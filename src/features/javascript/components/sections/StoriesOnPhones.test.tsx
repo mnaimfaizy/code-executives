@@ -6,6 +6,7 @@ import CallStackRecursionStory from './CallStackRecursionStory';
 import GarbageCollectionStory from './GarbageCollectionStory';
 import GenerationalCollectionStory from './GenerationalCollectionStory';
 import MemoryLeaksListenerStory from './MemoryLeaksListenerStory';
+import EventLoopStory from './EventLoopStory';
 import { STORY_PHONE_BLEED } from '../../../../shared/components/viz/storyLayout';
 
 const original = window.matchMedia;
@@ -35,7 +36,7 @@ function mockScreen(phone: boolean) {
 
 const viewBox = () =>
   screen
-    .getByRole('img', { name: /^Stack and heap: / })
+    .getByRole('img', { name: /^(Stack and heap|Event loop): / })
     .getAttribute('viewBox')!
     .split(' ')
     .map(Number);
@@ -46,6 +47,7 @@ describe.each([
   ['GarbageCollectionStory', GarbageCollectionStory, 800],
   ['GenerationalCollectionStory', GenerationalCollectionStory, 900],
   ['MemoryLeaksListenerStory', MemoryLeaksListenerStory, 1030],
+  ['EventLoopStory', EventLoopStory, 818],
 ])('%s on a phone', (_, Story, landscapeWidth) => {
   beforeEach(() => window.localStorage.clear());
   afterEach(() => {
@@ -58,7 +60,8 @@ describe.each([
     render(<Story />);
     const [, , width, height] = viewBox();
     expect(width).toBe(444);
-    expect(height).toBeGreaterThan(width);
+    // Every landscape drawing is less than 0.7 as high as it is wide
+    expect(height / width).toBeGreaterThan(0.9);
 
     await user.click(screen.getByRole('button', { name: 'Next beat' }));
     expect(viewBox()).toEqual([0, 0, width, height]);

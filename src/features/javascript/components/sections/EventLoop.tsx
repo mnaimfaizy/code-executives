@@ -343,7 +343,7 @@ const EventLoop: React.FC = () => {
 
         <div className="grid md:grid-cols-2 gap-6">
           {/* Code panel */}
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2 mb-3">
               <BookOpen className="w-4 h-4 text-indigo-600" />
               <span className="font-semibold text-gray-800 text-sm">{scenario.title}</span>
@@ -365,7 +365,7 @@ const EventLoop: React.FC = () => {
           </div>
 
           {/* Output panel */}
-          <div>
+          <div className="min-w-0">
             <div className="font-semibold text-gray-800 text-sm mb-3">
               Console Output (in order)
             </div>

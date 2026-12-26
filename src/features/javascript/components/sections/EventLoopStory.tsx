@@ -1,5 +1,5 @@
 import React, { lazy, useRef, useState } from 'react';
-import { useReducedMotion, useStoryViewer } from '../../../../shared/hooks';
+import { usePhoneScreen, useReducedMotion, useStoryViewer } from '../../../../shared/hooks';
 import { useViewChoice } from '../../../../shared/hooks/useViewChoice';
 import ViewToggle from '../../../../shared/components/viz/ViewToggle';
 import View3DBoundary from '../../../../shared/components/viz/View3DBoundary';
@@ -9,6 +9,7 @@ import StoryCodePanel from '../../../../shared/components/viz/StoryCodePanel';
 import StoryControls from '../../../../shared/components/viz/StoryControls';
 import TryInPlaygroundLink from '../../../../shared/components/viz/TryInPlaygroundLink';
 import { useStoryPlayback } from '../../../../shared/components/viz/useStoryPlayback';
+import { STORY_PHONE_BLEED } from '../../../../shared/components/viz/storyLayout';
 import EventLoopStory2D from '../visualizations/2d/EventLoopStory2D';
 import { STORY_BEATS, STORY_CODE, running } from '../../utils/eventLoopStory';
 import { consoleAt } from '../../utils/eventLoopStoryConsole';
@@ -41,6 +42,7 @@ const EventLoopStory: React.FC = () => {
   const rootRef = useRef<HTMLDivElement>(null);
 
   const beat = STORY_BEATS[index];
+  const phone = usePhoneScreen();
   const is3D = view === '3d';
 
   const viewer = useStoryViewer({ rootRef, is3D, step: go });
@@ -48,19 +50,21 @@ const EventLoopStory: React.FC = () => {
 
   const printed = consoleAt(beat);
   const guessed = PREDICT_OPTIONS.find((o) => o.id === guess);
-  const view2D = <EventLoopStory2D beat={beat} />;
+  const view2D = <EventLoopStory2D beat={beat} orientation={phone ? 'portrait' : 'landscape'} />;
 
   return (
     <div
       ref={rootRef}
       className={`relative w-full border bg-gradient-to-br from-slate-50 to-slate-200 p-4 shadow-xl sm:p-6 ${
-        fullscreen ? 'h-full overflow-y-auto bg-white' : 'overflow-hidden rounded-2xl'
+        fullscreen
+          ? 'h-full overflow-y-auto bg-white'
+          : `overflow-hidden rounded-2xl ${STORY_PHONE_BLEED}`
       }`}
       onKeyDown={viewer.onKeyDown}
       tabIndex={0}
       aria-label="Event loop story. Use the left and right arrow keys to step."
     >
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-1 rounded-t-2xl bg-gradient-to-r from-indigo-500 via-violet-500 to-indigo-500" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-1 rounded-t-2xl max-sm:rounded-none bg-gradient-to-r from-indigo-500 via-violet-500 to-indigo-500" />
 
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -78,8 +82,8 @@ const EventLoopStory: React.FC = () => {
 
       <div className="flex min-w-0 flex-col gap-3">
         {/*
-          Viewer: the drawing is four regions wide, so it takes the full width at every size,
-          and below xl it gives up its padding too (the drawing has its own margin).
+          Viewer: the drawing is four regions wide (two on a phone), so it takes the full width at
+          every size, and below xl it gives up its padding too (the drawing has its own margin).
         */}
         <div
           data-viz-viewer

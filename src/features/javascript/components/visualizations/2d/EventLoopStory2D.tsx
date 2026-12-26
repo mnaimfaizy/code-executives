@@ -6,6 +6,8 @@ import type { EventLoopRegion } from '../../../../../shared/components/viz/event
 
 interface EventLoopStory2DProps {
   beat: StoryBeat;
+  /** `portrait` on a phone. Default `landscape`. */
+  orientation?: 'landscape' | 'portrait';
 }
 
 /**
@@ -21,10 +23,11 @@ const SHOT_REGIONS: Record<ShotId, readonly EventLoopRegion[]> = {
 };
 
 /** The Event Loop story's 2D view: the shared event loop view, drawing one beat. */
-const EventLoopStory2D: React.FC<EventLoopStory2DProps> = ({ beat }) => (
+const EventLoopStory2D: React.FC<EventLoopStory2DProps> = ({ beat, orientation }) => (
   <EventLoopView2D
     {...drawingOf(beat)}
     emphasis={SHOT_REGIONS[beat.shot]}
+    orientation={orientation}
     label={`Event loop: ${beat.title}`}
   />
 );
