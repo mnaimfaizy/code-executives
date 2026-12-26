@@ -304,7 +304,6 @@ oldData = null; // No longer referenced
               </p>
               <ul className="text-red-600 text-xs space-y-1">
                 <li>• Unremoved event listeners</li>
-                <li>• Circular references</li>
                 <li>• Global variables accumulation</li>
                 <li>• Detached DOM nodes</li>
               </ul>

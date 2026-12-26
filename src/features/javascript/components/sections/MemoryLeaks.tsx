@@ -1,82 +1,16 @@
 import React, { useState } from 'react';
-import MemoryLeaks2D from '../visualizations/2d/MemoryLeaks2D';
+import MemoryLeaksListenerStory from './MemoryLeaksListenerStory';
 import TryInPlaygroundLink from '../../../../shared/components/viz/TryInPlaygroundLink';
-import {
-  circularReferencesSolutionSample,
-  clearedTimersSolutionSample,
-} from '../../utils/sectionSamples';
+import { clearedTimersSolutionSample } from '../../utils/sectionSamples';
+
+const GARBAGE_COLLECTION_HREF = '/javascript?section=Garbage%20Collection';
 
 const MemoryLeaks: React.FC = () => {
   const [activeExample, setActiveExample] = useState(0);
-  const [isAnimating, setIsAnimating] = useState(false);
 
   const leakExamples = [
     {
       id: 0,
-      title: 'Event Listener Memory Leak',
-      description:
-        'Forgetting to remove event listeners causes references to DOM elements and callback functions to persist in memory.',
-      problemCode: `// PROBLEM: Event listener not removed
-function setupButton() {
-  const button = document.getElementById('myButton');
-  const handler = () => console.log('Clicked!');
-  
-  button.addEventListener('click', handler);
-  // Missing: button.removeEventListener('click', handler);
-}
-
-// Each call creates a new listener
-setupButton(); // Leak 1
-setupButton(); // Leak 2
-setupButton(); // Leak 3`,
-      solutionCode: `// SOLUTION: Properly remove event listeners
-function setupButton() {
-  const button = document.getElementById('myButton');
-  const handler = () => console.log('Clicked!');
-  
-  button.addEventListener('click', handler);
-  
-  // Cleanup function
-  return () => {
-    button.removeEventListener('click', handler);
-  };
-}
-
-// Use cleanup function
-const cleanup = setupButton();
-// Later, when component unmounts:
-cleanup();`,
-      impact: 'High - DOM elements and callback functions remain in memory indefinitely',
-    },
-    {
-      id: 1,
-      title: 'Circular Reference Memory Leak',
-      description:
-        'Objects that reference each other in a circular pattern prevent garbage collection even when no longer needed.',
-      problemCode: `// PROBLEM: Circular references
-function createCircularReference() {
-  const parent = { name: 'Parent' };
-  const child = { name: 'Child' };
-  
-  // Creating circular reference
-  parent.child = child;
-  child.parent = parent;
-  
-  return { parent, child };
-}
-
-// Each call creates unreachable circular objects
-let refs = [];
-for (let i = 0; i < 1000; i++) {
-  refs.push(createCircularReference());
-}
-refs = null; // Objects still not garbage collected!`,
-      solutionCode: circularReferencesSolutionSample.code,
-      playground: circularReferencesSolutionSample,
-      impact: 'Medium - Objects remain in memory until circular references are broken',
-    },
-    {
-      id: 2,
       title: 'Global Variable Accumulation',
       description:
         'Accidentally creating global variables or not cleaning up global references leads to memory accumulation.',
@@ -130,7 +64,7 @@ class DataProcessor {
       impact: 'High - Global variables persist for the entire page lifetime',
     },
     {
-      id: 3,
+      id: 1,
       title: 'Detached DOM Nodes',
       description:
         "Keeping references to DOM elements after they've been removed from the document prevents garbage collection.",
@@ -193,7 +127,7 @@ function updateDOM() {
       impact: 'High - DOM elements and their entire subtrees remain in memory',
     },
     {
-      id: 4,
+      id: 2,
       title: 'Timer and Interval Leaks',
       description:
         'Forgetting to clear timers and intervals keeps their callback functions and referenced variables in memory.',
@@ -227,27 +161,15 @@ startDataPolling();`,
     },
   ];
 
-  const handleExampleChange = (exampleIndex: number) => {
-    if (!isAnimating) {
-      setActiveExample(exampleIndex);
-    }
-  };
-
   const handleNext = () => {
-    if (!isAnimating && activeExample < leakExamples.length - 1) {
+    if (activeExample < leakExamples.length - 1) {
       setActiveExample(activeExample + 1);
     }
   };
 
   const handlePrevious = () => {
-    if (!isAnimating && activeExample > 0) {
+    if (activeExample > 0) {
       setActiveExample(activeExample - 1);
-    }
-  };
-
-  const handleReset = () => {
-    if (!isAnimating) {
-      setActiveExample(0);
     }
   };
 
@@ -335,10 +257,6 @@ startDataPolling();`,
               </div>
               <div className="flex items-start space-x-2">
                 <div className="w-4 h-4 bg-green-500 rounded-full mt-1 flex-shrink-0"></div>
-                <p className="text-gray-700 text-sm">Avoid creating circular references</p>
-              </div>
-              <div className="flex items-start space-x-2">
-                <div className="w-4 h-4 bg-green-500 rounded-full mt-1 flex-shrink-0"></div>
                 <p className="text-gray-700 text-sm">Use proper variable scoping</p>
               </div>
               <div className="flex items-start space-x-2">
@@ -349,27 +267,48 @@ startDataPolling();`,
           </div>
         </div>
 
-        {/* Interactive Visualization */}
-        <div className="bg-white rounded-xl shadow-lg p-6 mb-8">
-          <h2 className="text-2xl font-bold text-gray-900 mb-4 text-center">
-            Interactive Memory Leak Visualization
-          </h2>
-          <MemoryLeaks2D activeExample={activeExample} onAnimationStateChange={setIsAnimating} />
+        {/* The story. It takes back this page's side padding: its drawing is three heap columns
+            wide, and needs the full width to keep its labels readable. */}
+        <div className="-mx-4 mb-8 sm:-mx-6 lg:-mx-8">
+          <MemoryLeaksListenerStory />
+          <p
+            className="mt-3 px-4 text-sm text-slate-700 sm:px-6 lg:px-8"
+            data-testid="remove-listener-note"
+          >
+            <code>removeEventListener</code> must get the same function and the same{' '}
+            <code>capture</code> value that <code>addEventListener</code> got, or it removes
+            nothing. In the story <code>fit</code> removes itself. More often, the code that adds a
+            listener returns a cleanup function that removes it, and you call that function when the
+            element goes.
+          </p>
         </div>
 
         {/* Example Controls */}
         <div className="bg-white rounded-xl shadow-lg p-6 mb-8">
+          <h2 className="text-2xl font-bold text-gray-900 mb-2 text-center">Other Common Leaks</h2>
+          <p
+            className="mb-6 text-center text-sm text-gray-700"
+            data-testid="circular-reference-note"
+          >
+            A circular reference is not a leak by itself:{' '}
+            <a
+              href={GARBAGE_COLLECTION_HREF}
+              className="font-semibold text-indigo-700 underline underline-offset-2 hover:text-indigo-900"
+            >
+              see the collector free one in the Garbage Collection story
+            </a>
+            .
+          </p>
           <div className="flex flex-wrap justify-center gap-2 mb-6">
             {leakExamples.map((example, index) => (
               <button
                 key={example.id}
-                onClick={() => handleExampleChange(index)}
-                disabled={isAnimating}
-                className={`px-3 py-2 rounded-lg font-medium transition-all text-sm ${
+                onClick={() => setActiveExample(index)}
+                className={`px-3 py-2 rounded-lg font-medium transition-all text-sm cursor-pointer ${
                   activeExample === index
                     ? 'bg-red-600 text-white shadow-lg'
                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                } ${isAnimating ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+                }`}
               >
                 {index + 1}. {example.title}
               </button>
@@ -379,21 +318,20 @@ startDataPolling();`,
           <div className="flex justify-center gap-4">
             <button
               onClick={handlePrevious}
-              disabled={isAnimating || activeExample === 0}
+              disabled={activeExample === 0}
               className="px-6 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               Previous
             </button>
             <button
-              onClick={handleReset}
-              disabled={isAnimating}
+              onClick={() => setActiveExample(0)}
               className="px-6 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               Reset
             </button>
             <button
               onClick={handleNext}
-              disabled={isAnimating || activeExample === leakExamples.length - 1}
+              disabled={activeExample === leakExamples.length - 1}
               className="px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               Next
@@ -436,7 +374,6 @@ startDataPolling();`,
               <h4 className="font-semibold text-green-800 mb-2">Key Improvements:</h4>
               <ul className="text-green-700 text-sm space-y-1">
                 <li>• Proper cleanup and resource management</li>
-                <li>• Breaking circular references</li>
                 <li>• Using appropriate data structures</li>
                 <li>• Implementing lifecycle methods</li>
               </ul>
@@ -522,7 +459,6 @@ startDataPolling();`,
                 Reference Management
               </h3>
               <ul className="text-purple-700 text-sm space-y-1">
-                <li>• Avoid circular references in object design</li>
                 <li>• Use WeakSet and WeakMap when appropriate</li>
                 <li>• Set large objects to null when done</li>
                 <li>• Implement proper component lifecycle methods</li>
