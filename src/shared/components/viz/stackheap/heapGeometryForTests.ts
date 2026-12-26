@@ -4,8 +4,8 @@
  * few commands `refPath` writes (M, L, Q, C) are sampled here.
  */
 
-import { getReferences } from '../../../snapshot';
-import { layout2D, refPath, type StackHeapLayout2D } from './heapGeometry';
+import { getCopyTrails, getReferences } from '../../../snapshot';
+import { layout2D, refPath, type StackHeapDrawing, type StackHeapLayout2D } from './heapGeometry';
 import type { Box } from './stackGeometry';
 import type { PlacedSnapshot } from './types';
 import type { HeapGrid } from '../../../snapshot';
@@ -109,4 +109,60 @@ export function checkArrows(snapshot: PlacedSnapshot, grid?: HeapGrid): ArrowChe
     }
   }
   return { layout, arrows, crossings };
+}
+
+/** Generous: 12px bold capitals with letter spacing take less than this each. */
+const TITLE_CHAR_W = 9;
+
+/** The box each title and space header takes up, by its text. */
+export function titleBoxes(snapshot: PlacedSnapshot, drawing: StackHeapDrawing): Map<string, Box> {
+  const at = (text: string, x: number, y: number): [string, Box] => [
+    text,
+    { x, y: y - 10, w: text.length * TITLE_CHAR_W, h: 13 },
+  ];
+  const boxes = [
+    at('CALL STACK', drawing.stack.labelX, drawing.stack.labelY),
+    at('HEAP', drawing.heap.labelX, drawing.heap.labelY),
+  ];
+  for (const space of snapshot.spaces ?? []) {
+    const { labelX, labelY, tagX } = drawing.spaces.get(space.id)!;
+    boxes.push(at(space.label, labelX, labelY));
+    // The longest tags a header can show, whichever this beat has
+    const tags = 'FROM-SPACE · FREE';
+    const [, box] = at(tags, tagX - tags.length * TITLE_CHAR_W, labelY);
+    boxes.push([`${space.label} tags`, box]);
+  }
+  return new Map(boxes);
+}
+
+export interface DrawnLine {
+  id: string;
+  points: Point[];
+}
+
+/** Every arrow and copy trail of a drawing, sampled. */
+export function drawnLines(snapshot: PlacedSnapshot, drawing: StackHeapDrawing): DrawnLine[] {
+  const arrows = getReferences(snapshot).flatMap((ref) => {
+    const d = drawing.refPath(ref);
+    return d ? [{ id: ref.id, points: samplePath(d) }] : [];
+  });
+  const trails = getCopyTrails(snapshot).map((trail) => ({
+    id: trail.id,
+    points: samplePath(
+      drawing.trailPath(drawing.objects.get(trail.from)!, drawing.objects.get(trail.to)!)
+    ),
+  }));
+  return [...arrows, ...trails];
+}
+
+/** Every arrow or trail that passes through a frame, an object or a title. */
+export function lineCrossings(snapshot: PlacedSnapshot, drawing: StackHeapDrawing): Crossing[] {
+  const entities = [...drawing.frames, ...drawing.objects];
+  const titles = [...titleBoxes(snapshot, drawing)];
+  return drawnLines(snapshot, drawing).flatMap(({ id, points }) =>
+    [
+      ...entities.filter(([, box]) => points.some((point) => inside(point, box, 0.5))),
+      ...titles.filter(([, box]) => points.some((point) => inside(point, box, -2))),
+    ].map(([through]) => ({ ref: id, through }))
+  );
 }

@@ -1,5 +1,5 @@
 import React, { lazy, useRef } from 'react';
-import { useReducedMotion, useStoryViewer } from '../../../../shared/hooks';
+import { usePhoneScreen, useReducedMotion, useStoryViewer } from '../../../../shared/hooks';
 import { useViewChoice } from '../../../../shared/hooks/useViewChoice';
 import ViewToggle from '../../../../shared/components/viz/ViewToggle';
 import View3DBoundary from '../../../../shared/components/viz/View3DBoundary';
@@ -8,7 +8,9 @@ import { Viewer3DHint, WheelZoomHint } from '../../../../shared/components/viz/V
 import StoryCodePanel from '../../../../shared/components/viz/StoryCodePanel';
 import StoryControls from '../../../../shared/components/viz/StoryControls';
 import { useStoryPlayback } from '../../../../shared/components/viz/useStoryPlayback';
+import { STORY_PHONE_BLEED } from '../../../../shared/components/viz/storyLayout';
 import StackHeapView2D from '../../../../shared/components/viz/stackheap/StackHeapView2D';
+import { portraitPlan } from '../../../../shared/components/viz/stackheap/portraitGeometry';
 import { STORY_CODE, STORY_BEATS } from '../../utils/generationalCollectionStory';
 
 // The shared stack-and-heap 3D view draws this beat model. three.js + R3F only download when
@@ -17,6 +19,8 @@ const StackHeapView3D = lazy(() => import('../../../../shared/viz3d/stackheap/St
 
 const VIEW_KEY = 'code-executives.generational-collection-story.view';
 const CODE_LINES = STORY_CODE.split('\n');
+/** The phone drawing, laid out once for all beats so it keeps one size. */
+const PORTRAIT_PLAN = portraitPlan(STORY_BEATS);
 
 /**
  * Where this story puts its code: always above the picture. Its heap is three spaces of three
@@ -38,6 +42,7 @@ const GenerationalCollectionStory: React.FC = () => {
   const rootRef = useRef<HTMLDivElement>(null);
 
   const beat = STORY_BEATS[index];
+  const phone = usePhoneScreen();
   const is3D = view === '3d';
 
   const viewer = useStoryViewer({ rootRef, is3D, step: go });
@@ -48,6 +53,8 @@ const GenerationalCollectionStory: React.FC = () => {
       snapshot={beat}
       focus={beat.focus}
       gcPhase={beat.gcPhase}
+      orientation={phone ? 'portrait' : 'landscape'}
+      plan={PORTRAIT_PLAN}
       label={`Stack and heap: ${beat.title}`}
     />
   );
@@ -56,13 +63,15 @@ const GenerationalCollectionStory: React.FC = () => {
     <div
       ref={rootRef}
       className={`relative w-full border bg-gradient-to-br from-slate-50 to-slate-200 p-4 shadow-xl sm:p-6 ${
-        fullscreen ? 'h-full overflow-y-auto bg-white' : 'overflow-hidden rounded-2xl'
+        fullscreen
+          ? 'h-full overflow-y-auto bg-white'
+          : `overflow-hidden rounded-2xl ${STORY_PHONE_BLEED}`
       }`}
       onKeyDown={viewer.onKeyDown}
       tabIndex={0}
       aria-label="Generational collection story. Use the left and right arrow keys to step."
     >
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-1 rounded-t-2xl bg-gradient-to-r from-indigo-500 via-violet-500 to-indigo-500" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-1 rounded-t-2xl max-sm:rounded-none bg-gradient-to-r from-indigo-500 via-violet-500 to-indigo-500" />
 
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -104,7 +113,7 @@ const GenerationalCollectionStory: React.FC = () => {
             onWheel={viewer.onViewerWheel}
             // 2D: no fixed height, so the drawing is as large as the width allows.
             className={`relative overflow-hidden rounded-xl border border-slate-300 bg-white shadow-lg ${
-              fullscreen ? 'h-[75vh]' : is3D ? 'h-[420px] sm:h-[500px]' : ''
+              fullscreen && (is3D || !phone) ? 'h-[75vh]' : is3D ? 'h-[420px] sm:h-[500px]' : ''
             }`}
           >
             {is3D ? (

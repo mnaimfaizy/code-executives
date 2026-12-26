@@ -6,9 +6,12 @@
  * picture gets 62% of the section; that is only wide enough once the page content has reached
  * its full width, so the code stays above the picture below Tailwind's `2xl`.
  *
- * Pure: no React. The numbers model the page chrome from `lg` up (sidebar visible), and
+ * Pure: no React. The numbers model the page chrome from `lg` up (sidebar visible) and on a phone, and
  * `storyLayout.test.ts` holds each split story to the 10px rule with them.
  */
+
+/** Tailwind `sm`: below it a story takes the phone layout. */
+const SM = 640;
 
 /** Tailwind `2xl`: the first breakpoint where the page content is at its full width. */
 export const SPLIT_FROM = 1536;
@@ -23,6 +26,15 @@ export const STORY_SPLIT = {
   /** The viewer and its controls. */
   viewer: 'flex min-w-0 flex-col gap-2 2xl:w-[62%]',
 } as const;
+
+/**
+ * A story section below Tailwind's `sm`: the page's full width, so a portrait drawing's labels
+ * are readable. `-mx-8` takes back the 16px of <main> and the 16px of the module page. It is not
+ * `w-screen`, which counts a scrollbar's width and would make the page scroll sideways. Not for
+ * full screen, where the section fills the screen already.
+ */
+export const STORY_PHONE_BLEED =
+  'max-sm:-mx-8 max-sm:w-auto max-sm:rounded-none max-sm:border-x-0 max-sm:px-2';
 
 /** The viewer column's share beside the code (`2xl:w-[62%]`), and the gap between them (`gap-3`). */
 const VIEWER_SHARE = 0.62;
@@ -44,8 +56,12 @@ export function storyContentWidth(page: number): number {
   return Math.min(page - SIDEBAR, MAIN_MAX) - CHROME;
 }
 
-/** Width of the viewer column: the whole section above the split, its share beside the code. */
+/**
+ * Width of the viewer column: the whole section above the split, its share beside the code. On a
+ * phone (below `sm`) it is the page less the 8px each side of `STORY_PHONE_BLEED`.
+ */
 export function viewerColumnWidth(page: number): number {
+  if (page < SM) return page - 2 * 8;
   const content = storyContentWidth(page);
   // Two flex items of 38% and 62% and a gap: each gives up its share of the gap.
   return page >= SPLIT_FROM ? VIEWER_SHARE * (content - SPLIT_GAP) : content;

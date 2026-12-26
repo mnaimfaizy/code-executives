@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   SPLIT_FROM,
+  STORY_PHONE_BLEED,
   STORY_SPLIT,
   labelPx,
   storyContentWidth,
@@ -54,5 +55,16 @@ describe('storyLayout', () => {
     expect(labelPx(1024, { view, inset: 2 })).toBeCloseTo((12 * 604) / 800, 5);
     expect(labelPx(1280, { view, inset: 2, height: 498 })).toBeCloseTo((12 * 498) / 480, 5);
     expect(labelPx(1280, { view, inset: 2 }, 10)).toBeCloseTo((10 * 860) / 800, 5);
+  });
+
+  it('takes the full width on a phone, with classes that apply below sm only', () => {
+    for (const c of STORY_PHONE_BLEED.split(' ')) expect(c).toMatch(/^max-sm:/);
+    // A viewport width would count a scrollbar and make the page scroll sideways.
+    expect(STORY_PHONE_BLEED).not.toMatch(/screen|vw/);
+    expect(viewerColumnWidth(390)).toBe(374);
+    expect(labelPx(390, { view: { width: 444, height: 600 }, inset: 2 })).toBeCloseTo(
+      (12 * 372) / 444,
+      5
+    );
   });
 });
