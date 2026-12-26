@@ -3,32 +3,35 @@ import { Database, Cpu, Package, RefreshCw, LayoutList, ArrowRight, Lightbulb } 
 import TwoDLayout from '../../../../components/TwoDLayout';
 import StackHeapStory from './StackHeapStory';
 import MemoryHeap2D, { type MemoryHeap2DHandle } from '../visualizations/2d/MemoryHeap2D';
-import {
-  instrumentCode,
-  colorForLabel,
-  resetLabelColors,
-  type FunctionInfo,
-} from '../../../../utils/instrument';
 import { type Speed } from '../../../../components/shared/RunnerToolbar';
 import OutputPanel, { type OutputLine } from '../../../../components/shared/OutputPanel';
 import InstrumentedSource, { type Segment } from '../../../../components/shared/InstrumentedSource';
 import Editor from '../../../../components/shared/Editor';
 import useRunner from '../../../../hooks/useRunner';
+import SandboxFrame, {
+  type SandboxFrameHandle,
+} from '../../../playground/components/execution/SandboxFrame';
+import { DEFAULT_EXECUTION_TIMEOUT_MS } from '../../../playground/types';
+import {
+  HEAP_TRACE_LIMITS,
+  functionBodies,
+  heapInstructions,
+  instrumentHeapCode,
+  splitByFunction,
+  type FunctionBody,
+  type HeapInstruction,
+} from '../../utils/heapProgram';
+import { colorForLabel, resetLabelColors } from '../../utils/labelColors';
 
-type Instruction =
-  | { type: 'alloc'; label: string; size?: number; caller?: string }
-  | { type: 'free'; label?: string; caller?: string };
+/** What the editor's source came to: the calls to play back, and the bodies to highlight. */
+type Compiled = { program: HeapInstruction[]; functions: FunctionBody[] };
 
-// Using shared OutputLine (kind is a loose string)
-
-type Compiled = { program: Instruction[]; functions: FunctionInfo[] };
-
-function parseProgram(src: string): Instruction[] {
+function parseProgram(src: string): HeapInstruction[] {
   const lines = src
     .split(/\r?\n/g)
     .map((l) => l.trim())
     .filter(Boolean);
-  const program: Instruction[] = [];
+  const program: HeapInstruction[] = [];
   for (const line of lines) {
     const [cmd, ...rest] = line.split(/\s+/);
     if (cmd === 'alloc') {
@@ -83,7 +86,9 @@ const MemoryHeap: React.FC = () => {
   const [running] = useState<boolean>(false); // kept for minimal UI logic compatibility if needed
   const runnerRef = useRef<number | null>(null);
   const compiledRef = useRef<Compiled | null>(null);
-  const lastSrcRef = useRef<string>('');
+  const sandboxRef = useRef<SandboxFrameHandle | null>(null);
+  /** The compilation in progress. Editing or resetting replaces it, so its result is dropped. */
+  const compilingRef = useRef<symbol | null>(null);
 
   const log = (msg: string, opts?: { label?: string; kind?: OutputLine['kind'] }) =>
     setOutput((o) => [...o, { text: msg, label: opts?.label, kind: opts?.kind }]);
@@ -95,8 +100,8 @@ const MemoryHeap: React.FC = () => {
     step: runnerStep,
     reset: runnerReset,
     setSpeed: setRunnerSpeed,
-  } = useRunner<Instruction>({
-    getProgram: () => ensureCompiled().program,
+  } = useRunner<HeapInstruction>({
+    getProgram: () => compiledRef.current?.program ?? [],
     apply: async (ins) => {
       if (ins.type === 'alloc') {
         heapRef.current?.alloc(ins.label, ins.size);
@@ -119,100 +124,78 @@ const MemoryHeap: React.FC = () => {
     setRunnerSpeed(speed);
   }, [speed, setRunnerSpeed]);
 
-  const reset = () => {
+  /** Back to the start: whatever was compiled or playing belonged to the previous program. */
+  const startOver = (message: string) => {
     runnerReset();
     heapRef.current?.reset();
-    setOutput([{ text: 'Reset.', kind: 'info' }]);
     compiledRef.current = null;
+    compilingRef.current = null;
+    setIp(0);
+    setOutput([{ text: message, kind: 'info' }]);
     resetLabelColors();
   };
 
-  const ensureCompiled = (): Compiled => {
-    if (compiledRef.current && lastSrcRef.current === source) return compiledRef.current;
+  const compileJavaScript = async (
+    sandbox: SandboxFrameHandle
+  ): Promise<Compiled & { printed: OutputLine[] }> => {
+    const functions = functionBodies(source);
+    const instrumented = instrumentHeapCode(source);
+    if (!instrumented.ok) {
+      const { message, line } = instrumented.error;
+      const text = `Compile error: ${message}${line ? ` (line ${line})` : ''}`;
+      return { functions, program: [], printed: [{ text, kind: 'error' }] };
+    }
     try {
-      if (inputMode === 'dsl') {
-        const program = parseProgram(source);
-        compiledRef.current = { program, functions: [] };
-        lastSrcRef.current = source;
-        return compiledRef.current;
-      }
-      // JavaScript mode: instrument, execute once to collect events
-      const instrumented = instrumentCode(source);
-      const events: Instruction[] = [];
-      const callStack: string[] = [];
-      const origLog = console.log;
-      const toStr = (a: unknown) => {
-        if (typeof a === 'string') return a;
-        try {
-          return JSON.stringify(a);
-        } catch {
-          return String(a);
-        }
-      };
-      console.log = (...args: unknown[]) => {
-        const line = args.map((a) => toStr(a)).join(' ');
-        log(line, { kind: 'log' });
-        try {
-          (origLog as unknown as (...data: unknown[]) => void)(...args);
-        } catch {
-          // ignore forwarding errors
-        }
-      };
-      try {
-        const fn = new Function(
-          '__push',
-          '__pop',
-          'alloc',
-          'free',
-          `'use strict';\n${instrumented.transpiled}`
-        ) as (
-          __push: (l: string) => void,
-          __pop: (l: string) => void,
-          alloc: (l: string, s?: number) => void,
-          free: (l?: string) => void
-        ) => unknown;
-        const __push = (l: string) => {
-          callStack.push(l);
-        };
-        const __pop = (l: string) => {
-          if (callStack.length && callStack[callStack.length - 1] === l) callStack.pop();
-          else callStack.pop();
-        };
-        const alloc = (label: string, size?: number) => {
-          const caller = callStack[callStack.length - 1];
-          events.push({ type: 'alloc', label, size, caller });
-        };
-        const free = (label?: string) => {
-          const caller = callStack[callStack.length - 1];
-          events.push({ type: 'free', label, caller });
-        };
-        fn(__push, __pop, alloc, free);
-      } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : String(err);
-        log(`Error: ${msg}`, { kind: 'error' });
-      } finally {
-        console.log = origLog;
-      }
-      compiledRef.current = { program: events, functions: instrumented.functions };
-      lastSrcRef.current = source;
-      return compiledRef.current;
-    } catch (e: unknown) {
-      const msg = e instanceof Error ? e.message : String(e);
-      log(`Compile error: ${msg}`, { kind: 'error' });
-      compiledRef.current = { program: [], functions: [] };
-      lastSrcRef.current = source;
-      return compiledRef.current;
+      const { entries, trace } = await sandbox.execute(
+        instrumented.code,
+        DEFAULT_EXECUTION_TIMEOUT_MS,
+        HEAP_TRACE_LIMITS
+      );
+      const printed = entries.map(({ type, args, line }) => ({
+        text: args.join(' ') + (line ? ` (line ${line})` : ''),
+        kind: type,
+      }));
+      return { functions, program: trace ? heapInstructions(trace) : [], printed };
+    } catch (error) {
+      // The sandbox was not there, or a newer run replaced this one (its result is dropped)
+      const text = `Error: ${error instanceof Error ? error.message : String(error)}`;
+      return { functions, program: [], printed: [{ text, kind: 'error' }] };
     }
   };
 
-  const step = () => {
-    runnerStep();
-    setIp((n) => n + 1);
+  /**
+   * Runs `then` once the program is known. JavaScript runs once, in the sandbox, to collect its
+   * alloc and free calls; Run and Step then play them back.
+   */
+  const whenCompiled = async (then: () => void) => {
+    if (compiledRef.current) {
+      then();
+      return;
+    }
+    if (inputMode === 'dsl') {
+      compiledRef.current = { program: parseProgram(source), functions: [] };
+      then();
+      return;
+    }
+    const sandbox = sandboxRef.current;
+    if (compilingRef.current || !sandbox) return;
+    const compiling = Symbol('compiling');
+    compilingRef.current = compiling;
+    const compiled = await compileJavaScript(sandbox);
+    if (compilingRef.current !== compiling) return;
+    compilingRef.current = null;
+    compiledRef.current = compiled;
+    if (compiled.printed.length) setOutput((o) => [...o, ...compiled.printed]);
+    then();
   };
 
-  const run = () => {
-    toggleRun();
-  };
+  const step = () =>
+    whenCompiled(() => {
+      runnerStep();
+      setIp((n) => n + 1);
+    });
+
+  const run = () => whenCompiled(toggleRun);
 
   // Cleanup on unmount
   useEffect(() => {
@@ -223,27 +206,13 @@ const MemoryHeap: React.FC = () => {
   }, []);
 
   const buildSegments = (): Segment[] => {
-    const compiled = compiledRef.current;
-    const functions = compiled?.functions ?? [];
-    if (!functions.length) return [];
-    const segments: Segment[] = [];
-    const sortedFns = [...functions].sort((a, b) => a.bodyStart - b.bodyStart);
-    let cursor = 0;
-    const src = source;
-    const program = compiled?.program ?? [];
+    const { program, functions } = compiledRef.current ?? { program: [], functions: [] };
     const activeCaller = program[Math.min(ip, Math.max(0, program.length - 1))]?.caller;
-    for (const fn of sortedFns) {
-      if (fn.bodyStart > cursor) segments.push({ text: src.slice(cursor, fn.bodyStart) });
-      const bodyText = src.slice(fn.bodyStart, fn.bodyEnd);
-      segments.push({
-        text: bodyText,
-        color: colorForLabel(fn.label),
-        emphasize: activeCaller === fn.label,
-      });
-      cursor = fn.bodyEnd;
-    }
-    if (cursor < src.length) segments.push({ text: src.slice(cursor) });
-    return segments;
+    return splitByFunction(source, functions).map(({ text, label }) =>
+      label === undefined
+        ? { text }
+        : { text, color: colorForLabel(label), emphasize: activeCaller === label }
+    );
   };
 
   const showHighlighted = inputMode === 'js' && (running || ip > 0);
@@ -256,22 +225,12 @@ const MemoryHeap: React.FC = () => {
       onInputModeChange={(mode) => {
         setInputMode(mode);
         setSource(mode === 'js' ? DEFAULT_JS : DEFAULT_DSL);
-        compiledRef.current = null;
-        lastSrcRef.current = '';
-        setIp(0);
-        heapRef.current?.reset();
-        setOutput([{ text: 'Mode changed.', kind: 'info' }]);
-        resetLabelColors();
+        startOver('Mode changed.');
       }}
       source={source}
       onSourceChange={(val) => {
         setSource(val);
-        compiledRef.current = null;
-        lastSrcRef.current = '';
-        setIp(0);
-        heapRef.current?.reset();
-        setOutput([{ text: 'Program updated.', kind: 'info' }]);
-        resetLabelColors();
+        startOver('Program updated.');
       }}
       placeholderJs="Write JavaScript. Use alloc(label, size?) and free(label?) to emit heap events."
       placeholderDsl="Type instructions: alloc <label> [size] | free [label]"
@@ -281,19 +240,16 @@ const MemoryHeap: React.FC = () => {
       speed={speed}
       onRunToggle={run}
       onStep={step}
-      onReset={reset}
+      onReset={() => startOver('Reset.')}
       onSpeedChange={(s) => setSpeed(s)}
       onLoadExample={() => {
-        const sample = inputMode === 'js' ? DEFAULT_JS : DEFAULT_DSL;
-        setSource(sample);
-        compiledRef.current = null;
-        lastSrcRef.current = '';
-        setIp(0);
-        heapRef.current?.reset();
-        setOutput([{ text: 'Loaded example.', kind: 'info' }]);
-        resetLabelColors();
+        setSource(inputMode === 'js' ? DEFAULT_JS : DEFAULT_DSL);
+        startOver('Loaded example.');
       }}
-      onClear={() => setSource('')}
+      onClear={() => {
+        setSource('');
+        startOver('Program cleared.');
+      }}
     />
   );
 
@@ -440,6 +396,7 @@ const MemoryHeap: React.FC = () => {
           output={outputPanel}
           canvas={canvas2D}
         />
+        <SandboxFrame ref={sandboxRef} />
       </div>
     </section>
   );
