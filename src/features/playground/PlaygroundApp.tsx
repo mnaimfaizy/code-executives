@@ -233,14 +233,11 @@ const PlaygroundApp: React.FC = () => {
   }, [language, code, sandbox, pyodide, setExecutionState, instrumentedMode, trace, runJavaScript]);
 
   const handleStop = useCallback((): void => {
-    if (language === 'python') {
-      // Pyodide doesn't support easy termination; mark as error
-      setExecutionState('error');
-    } else {
-      sandbox.terminate();
-      setExecutionState('idle');
-    }
-  }, [language, sandbox, setExecutionState]);
+    // Python's worker or the sandbox's iframe: either way what is running is discarded
+    if (language === 'python') pyodide.terminate();
+    else sandbox.terminate();
+    setExecutionState('idle');
+  }, [language, sandbox, pyodide, setExecutionState]);
 
   const handleClearConsole = useCallback((): void => {
     if (language === 'python') {
