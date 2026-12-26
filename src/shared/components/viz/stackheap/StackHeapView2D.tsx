@@ -10,9 +10,10 @@ import {
 } from '../../../snapshot';
 import { useReducedMotion } from '../../../hooks/useReducedMotion';
 import { vizPalette, type EntityColors } from '../../../viz/palette';
-import { SlotLines, StackFrames, StackPanel } from './StackFrames2D';
+import { RegionPanel, SlotLines, StackFrames } from './StackFrames2D';
 import { MONO, STACK_CSS, clip, slotY } from './stackGeometry';
-import { copyTrailPath, layout2D, refPath } from './heapGeometry';
+import { landscapeDrawing } from './heapGeometry';
+import { portraitDrawing, portraitPlan, type PortraitPlan } from './portraitGeometry';
 import type { StackHeapViewProps } from './types';
 
 /** How each heap kind is outlined; colour alone never carries the difference. */
@@ -29,22 +30,40 @@ const HEAVY_STROKE = 3;
 /** The label shares its line with `#id`, so it gets what the id leaves (13px bold ≈ 7.5px). */
 const labelChars = (id: string) => Math.max(6, Math.floor((160 - (id.length + 3) * 6.2) / 7.5));
 
+export interface StackHeapView2DProps extends StackHeapViewProps {
+  /**
+   * `portrait` puts the stack above a two-column heap, for phones. The caller decides: the view
+   * does not read the screen. Default `landscape`.
+   */
+  orientation?: 'landscape' | 'portrait';
+  /**
+   * Portrait only: `portraitPlan` of all the story's beats, so the drawing keeps one size from
+   * beat to beat. Default: a plan of this snapshot alone. `grid` is for landscape only.
+   */
+  plan?: PortraitPlan;
+}
+
 /**
  * The shared 2D view of a stack-and-heap snapshot. It does not know whether the snapshot is a
  * story beat or a Playground trace step (ADR 0004); every colour comes from the palette.
  */
-const StackHeapView2D: React.FC<StackHeapViewProps> = ({
+const StackHeapView2D: React.FC<StackHeapView2DProps> = ({
   snapshot,
   focus,
   theme = 'light',
   gcPhase,
   markUnreachable = false,
   grid,
+  orientation = 'landscape',
+  plan,
   label,
 }) => {
   const reducedMotion = useReducedMotion();
   const P = vizPalette[theme];
-  const at = layout2D(snapshot, grid);
+  const at =
+    orientation === 'portrait'
+      ? portraitDrawing(snapshot, plan ?? portraitPlan([snapshot]))
+      : landscapeDrawing(snapshot, grid);
   const refs = getReferences(snapshot);
   const reachable = markUnreachable ? getReachable(snapshot) : null;
   // Every collection starts from the roots: a copying one as much as a marking one.
@@ -107,28 +126,10 @@ const StackHeapView2D: React.FC<StackHeapViewProps> = ({
       </defs>
 
       {/* Regions */}
-      <StackPanel height={at.height} palette={P} width={at.stackW} />
-      <rect
-        x={at.heapX}
-        y={20}
-        width={at.width - at.heapX - 16}
-        height={at.height - 36}
-        rx={14}
-        fill={P.region.fill}
-        stroke={P.region.stroke}
-      />
-      <text
-        x={at.heapX + 14}
-        y={42}
-        fill={P.region.label}
-        fontSize={12}
-        fontWeight={700}
-        letterSpacing={1.5}
-      >
-        HEAP
-      </text>
+      <RegionPanel at={at.stack} title="CALL STACK" palette={P} />
+      <RegionPanel at={at.heap} title="HEAP" palette={P} />
 
-      {/* Spaces: one band per heap row, its label and tags in a header above the row */}
+      {/* Spaces: one band per space, its label and tags in a header above its objects */}
       {snapshot.spaces?.map((space) => {
         const band = at.spaces.get(space.id)!;
         const isFreed = freed.has(space.id);
@@ -151,7 +152,7 @@ const StackHeapView2D: React.FC<StackHeapViewProps> = ({
             />
             <g data-viz-label data-viz-entity="space">
               <text
-                x={band.x + 12}
+                x={band.labelX}
                 y={band.labelY}
                 fill={P.region.label}
                 fontSize={12}
@@ -162,7 +163,7 @@ const StackHeapView2D: React.FC<StackHeapViewProps> = ({
               </text>
               {tags.length > 0 && (
                 <text
-                  x={band.x + band.w - 12}
+                  x={band.tagX}
                   y={band.labelY}
                   fontSize={11}
                   fontWeight={700}
@@ -197,7 +198,7 @@ const StackHeapView2D: React.FC<StackHeapViewProps> = ({
 
       {/* References (drawn under objects) */}
       {refs.map((r) => {
-        const d = refPath(r, snapshot, at);
+        const d = at.refPath(r);
         if (!d) return null;
         const on = focused(r.from);
         return (
@@ -224,7 +225,7 @@ const StackHeapView2D: React.FC<StackHeapViewProps> = ({
             key={t.id}
             className={reducedMotion ? undefined : 'sh-enter'}
             data-viz-trail={t.id}
-            d={copyTrailPath(from, to)}
+            d={at.trailPath(from, to)}
             fill="none"
             stroke={P.text.muted}
             strokeWidth={2}

@@ -1,6 +1,7 @@
 import React from 'react';
 import { slotKey, type HeapKind, type Slot, type StackFrame } from '../../../snapshot';
 import type { VizPalette } from '../../../viz/palette';
+import type { TitledBox } from './heapGeometry';
 import {
   FRAME_NAME_CHARS,
   MONO,
@@ -37,33 +38,45 @@ export const SlotLines: React.FC<{
     );
   });
 
-/** The stack region's panel and its caption. */
-export const StackPanel: React.FC<{ height: number; palette: VizPalette; width?: number }> = ({
-  height,
+/** A region's panel and its title. */
+export const RegionPanel: React.FC<{ at: TitledBox; title: string; palette: VizPalette }> = ({
+  at,
+  title,
   palette: P,
-  width = STACK_W,
 }) => (
   <>
     <rect
-      x={STACK_X}
-      y={20}
-      width={width}
-      height={height - 36}
+      x={at.x}
+      y={at.y}
+      width={at.w}
+      height={at.h}
       rx={14}
       fill={P.region.fill}
       stroke={P.region.stroke}
     />
     <text
-      x={STACK_X + 14}
-      y={42}
+      x={at.labelX}
+      y={at.labelY}
       fill={P.region.label}
       fontSize={12}
       fontWeight={700}
       letterSpacing={1.5}
     >
-      CALL STACK
+      {title}
     </text>
   </>
+);
+
+/** The stack region of a drawing `height` tall, standing at its left edge. */
+export const StackPanel: React.FC<{ height: number; palette: VizPalette }> = ({
+  height,
+  palette,
+}) => (
+  <RegionPanel
+    at={{ x: STACK_X, y: 20, w: STACK_W, h: height - 36, labelX: STACK_X + 14, labelY: 42 }}
+    title="CALL STACK"
+    palette={palette}
+  />
 );
 
 export interface StackFramesProps {

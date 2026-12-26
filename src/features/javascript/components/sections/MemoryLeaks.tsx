@@ -341,7 +341,7 @@ startDataPolling();`,
 
         {/* Code Examples */}
         <div className="grid lg:grid-cols-2 gap-8 mb-8">
-          <div className="bg-white rounded-xl shadow-lg p-6">
+          <div className="min-w-0 bg-white rounded-xl shadow-lg p-6">
             <h3 className="text-xl font-bold text-gray-900 mb-4 flex items-center">
               <span className="text-red-500 mr-2">❌</span>
               Problem Code
@@ -362,7 +362,7 @@ startDataPolling();`,
             </div>
           </div>
 
-          <div className="bg-white rounded-xl shadow-lg p-6">
+          <div className="min-w-0 bg-white rounded-xl shadow-lg p-6">
             <h3 className="text-xl font-bold text-gray-900 mb-4 flex items-center">
               <span className="text-green-500 mr-2">✅</span>
               Solution Code

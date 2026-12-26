@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { render } from '@testing-library/react';
 import StackHeapView2D from './StackHeapView2D';
+import { portraitPlan } from './portraitGeometry';
 import type { PlacedSnapshot } from './types';
 import type { HeapObject, Placed, Slot, StackFrame } from '../../../snapshot';
 import { vizPalette } from '../../../viz/palette';
@@ -419,5 +420,54 @@ describe('StackHeapView2D', () => {
         expect(roots, beat.id).toHaveLength(beat.gcPhase === 'scavenge' ? beat.frames.length : 0);
       }
     });
+  });
+});
+
+describe('StackHeapView2D in portrait', () => {
+  it.each([
+    ['stack and heap', STORY_BEATS],
+    ['garbage collection', GC_BEATS],
+    ['generational collection', GEN_BEATS],
+  ])('draws every beat of the %s story with the same marks and styles', (_, beats) => {
+    /** Everything but where things stand. */
+    const marks = (svg: Element) =>
+      [...svg.querySelectorAll('*')].map((el) =>
+        [
+          el.tagName,
+          ...[...el.attributes]
+            .filter(({ name }) => !['x', 'y', 'width', 'height', 'd'].includes(name))
+            .map(({ name, value }) => `${name}=${value}`),
+          el.children.length === 0 ? el.textContent : '',
+        ].join(' ')
+      );
+    const plan = portraitPlan(beats);
+    for (const beat of beats) {
+      const drawn = (orientation: 'landscape' | 'portrait') => {
+        const { container, unmount } = render(
+          <StackHeapView2D
+            snapshot={beat}
+            focus={beat.focus}
+            gcPhase={beat.gcPhase}
+            orientation={orientation}
+            plan={plan}
+            label={beat.title}
+          />
+        );
+        const result = marks(container.querySelector('svg')!);
+        unmount();
+        return result;
+      };
+      expect(drawn('portrait'), beat.id).toEqual(drawn('landscape'));
+    }
+  });
+
+  it('lays out a snapshot on its own when it gets no plan', () => {
+    const { container } = render(
+      <StackHeapView2D snapshot={STORY_BEATS[4]} focus={[]} orientation="portrait" label="x" />
+    );
+    expect(container.querySelector('svg')).toHaveAttribute(
+      'viewBox',
+      expect.stringMatching(/^0 0 444 \d+$/)
+    );
   });
 });

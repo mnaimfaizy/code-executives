@@ -1,5 +1,5 @@
 import React, { lazy, useRef } from 'react';
-import { useReducedMotion, useStoryViewer } from '../../../../shared/hooks';
+import { usePhoneScreen, useReducedMotion, useStoryViewer } from '../../../../shared/hooks';
 import { useViewChoice } from '../../../../shared/hooks/useViewChoice';
 import ViewToggle from '../../../../shared/components/viz/ViewToggle';
 import View3DBoundary from '../../../../shared/components/viz/View3DBoundary';
@@ -9,7 +9,8 @@ import StoryCodePanel from '../../../../shared/components/viz/StoryCodePanel';
 import StoryControls from '../../../../shared/components/viz/StoryControls';
 import TryInPlaygroundLink from '../../../../shared/components/viz/TryInPlaygroundLink';
 import { useStoryPlayback } from '../../../../shared/components/viz/useStoryPlayback';
-import { STORY_SPLIT } from '../../../../shared/components/viz/storyLayout';
+import { STORY_PHONE_BLEED, STORY_SPLIT } from '../../../../shared/components/viz/storyLayout';
+import { portraitPlan } from '../../../../shared/components/viz/stackheap/portraitGeometry';
 import StackHeap2D from '../visualizations/2d/StackHeap2D';
 import { STORY_CODE, STORY_BEATS } from '../../utils/stackHeapStory';
 
@@ -18,6 +19,8 @@ const StackHeap3D = lazy(() => import('../visualizations/3d/StackHeap3D'));
 
 const VIEW_KEY = 'code-executives.stack-heap-story.view';
 const CODE_LINES = STORY_CODE.split('\n');
+/** The phone drawing, laid out once for all beats so it keeps one size. */
+const PORTRAIT_PLAN = portraitPlan(STORY_BEATS);
 
 const StackHeapStory: React.FC = () => {
   const reducedMotion = useReducedMotion();
@@ -27,24 +30,27 @@ const StackHeapStory: React.FC = () => {
   const rootRef = useRef<HTMLDivElement>(null);
 
   const beat = STORY_BEATS[index];
+  const phone = usePhoneScreen();
   const is3D = view === '3d';
 
   const viewer = useStoryViewer({ rootRef, is3D: view === '3d', step: go });
   const fullscreen = viewer.fullscreen.isFullscreen;
 
-  const view2D = <StackHeap2D beat={beat} />;
+  const view2D = <StackHeap2D beat={beat} portraitPlan={phone ? PORTRAIT_PLAN : undefined} />;
 
   return (
     <div
       ref={rootRef}
       className={`relative w-full border bg-gradient-to-br from-slate-50 to-slate-200 p-4 shadow-xl sm:p-6 ${
-        fullscreen ? 'h-full overflow-y-auto bg-white' : 'overflow-hidden rounded-2xl'
+        fullscreen
+          ? 'h-full overflow-y-auto bg-white'
+          : `overflow-hidden rounded-2xl ${STORY_PHONE_BLEED}`
       }`}
       onKeyDown={viewer.onKeyDown}
       tabIndex={0}
       aria-label="Stack and heap story. Use the left and right arrow keys to step."
     >
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-1 rounded-t-2xl bg-gradient-to-r from-indigo-500 via-violet-500 to-indigo-500" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-1 rounded-t-2xl max-sm:rounded-none bg-gradient-to-r from-indigo-500 via-violet-500 to-indigo-500" />
 
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -86,7 +92,11 @@ const StackHeapStory: React.FC = () => {
             onWheel={viewer.onViewerWheel}
             // 2D below xl: no fixed height, so the drawing is as large as the width allows.
             className={`relative overflow-hidden rounded-xl border border-slate-300 bg-white shadow-lg ${
-              fullscreen ? 'h-[75vh]' : is3D ? 'h-[420px] sm:h-[500px]' : 'xl:h-[500px]'
+              fullscreen && (is3D || !phone)
+                ? 'h-[75vh]'
+                : is3D
+                  ? 'h-[420px] sm:h-[500px]'
+                  : 'xl:h-[500px]'
             }`}
           >
             {view === '3d' ? (

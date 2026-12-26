@@ -1,13 +1,17 @@
 import React, { useRef } from 'react';
-import { useStoryViewer } from '../../../../shared/hooks';
+import { usePhoneScreen, useStoryViewer } from '../../../../shared/hooks';
 import StoryCodePanel from '../../../../shared/components/viz/StoryCodePanel';
 import StoryControls from '../../../../shared/components/viz/StoryControls';
 import TryInPlaygroundLink from '../../../../shared/components/viz/TryInPlaygroundLink';
 import { useStoryPlayback } from '../../../../shared/components/viz/useStoryPlayback';
+import { STORY_PHONE_BLEED } from '../../../../shared/components/viz/storyLayout';
 import StackHeapView2D from '../../../../shared/components/viz/stackheap/StackHeapView2D';
+import { portraitPlan } from '../../../../shared/components/viz/stackheap/portraitGeometry';
 import { HEAP_GRID, STORY_CODE, STORY_BEATS } from '../../utils/memoryLeaksListenerStory';
 
 const CODE_LINES = STORY_CODE.split('\n');
+/** The phone drawing, laid out once for all beats so it keeps one size. */
+const PORTRAIT_PLAN = portraitPlan(STORY_BEATS);
 
 /**
  * Where this story puts its code: always above the picture. Its heap is three columns, a drawing
@@ -30,6 +34,7 @@ const MemoryLeaksListenerStory: React.FC = () => {
   const rootRef = useRef<HTMLDivElement>(null);
 
   const beat = STORY_BEATS[index];
+  const phone = usePhoneScreen();
 
   const viewer = useStoryViewer({ rootRef, is3D: false, step: go });
   const fullscreen = viewer.fullscreen.isFullscreen;
@@ -38,13 +43,15 @@ const MemoryLeaksListenerStory: React.FC = () => {
     <div
       ref={rootRef}
       className={`relative w-full border bg-gradient-to-br from-slate-50 to-slate-200 p-4 shadow-xl sm:p-6 ${
-        fullscreen ? 'h-full overflow-y-auto bg-white' : 'overflow-hidden rounded-2xl'
+        fullscreen
+          ? 'h-full overflow-y-auto bg-white'
+          : `overflow-hidden rounded-2xl ${STORY_PHONE_BLEED}`
       }`}
       onKeyDown={viewer.onKeyDown}
       tabIndex={0}
       aria-label="Memory leaks story. Use the left and right arrow keys to step."
     >
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-1 rounded-t-2xl bg-gradient-to-r from-indigo-500 via-violet-500 to-indigo-500" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-1 rounded-t-2xl max-sm:rounded-none bg-gradient-to-r from-indigo-500 via-violet-500 to-indigo-500" />
 
       <div className="mb-4">
         <h3 className="bg-gradient-to-tr from-indigo-500 to-violet-500 bg-clip-text text-2xl font-bold tracking-tight text-transparent">
@@ -80,7 +87,7 @@ const MemoryLeaksListenerStory: React.FC = () => {
             data-viz-viewer
             // No fixed height, so the drawing is as large as the width allows.
             className={`relative overflow-hidden rounded-xl border border-slate-300 bg-white shadow-lg ${
-              fullscreen ? 'h-[75vh]' : ''
+              fullscreen && !phone ? 'h-[75vh]' : ''
             }`}
           >
             <StackHeapView2D
@@ -88,6 +95,8 @@ const MemoryLeaksListenerStory: React.FC = () => {
               focus={beat.focus}
               gcPhase={beat.gcPhase}
               grid={HEAP_GRID}
+              orientation={phone ? 'portrait' : 'landscape'}
+              plan={PORTRAIT_PLAN}
               label={`Stack and heap: ${beat.title}`}
             />
           </div>

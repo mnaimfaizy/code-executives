@@ -102,6 +102,28 @@ const RETURN_RISE = 36;
 
 type PlacedObject = Placed<HeapObject>;
 
+/** A region's panel or a space's band, and where its title starts. */
+export type TitledBox = Box & { labelX: number; labelY: number };
+
+/**
+ * One snapshot laid out, as the 2D view draws it: whichever way up the drawing is, the view
+ * knows only this.
+ */
+export interface StackHeapDrawing {
+  width: number;
+  height: number;
+  stack: TitledBox;
+  heap: TitledBox;
+  frames: Map<string, Box>;
+  objects: Map<string, Box>;
+  /** One band per space, by space id; its tags end at `tagX`. */
+  spaces: Map<string, TitledBox & { tagX: number }>;
+  /** The arrow for a reference, or null when its source or its target is not in the drawing. */
+  refPath: (ref: Reference) => string | null;
+  /** The dotted trail from an object a collector copied to its copy. */
+  trailPath: (from: Box, to: Box) => string;
+}
+
 export interface StackHeapLayout2D {
   width: number;
   height: number;
@@ -205,6 +227,34 @@ export function layout2D(snapshot: PlacedSnapshot, minGrid?: HeapGrid): StackHea
   };
 }
 
+/** The landscape drawing: the call stack beside the heap. */
+export function landscapeDrawing(snapshot: PlacedSnapshot, grid?: HeapGrid): StackHeapDrawing {
+  const at = layout2D(snapshot, grid);
+  const panel = (x: number, w: number): TitledBox => ({
+    x,
+    y: 20,
+    w,
+    h: at.height - 36,
+    labelX: x + 14,
+    labelY: 42,
+  });
+  const spaces: StackHeapDrawing['spaces'] = new Map();
+  for (const [id, band] of at.spaces) {
+    spaces.set(id, { ...band, labelX: band.x + 12, tagX: band.x + band.w - 12 });
+  }
+  return {
+    width: at.width,
+    height: at.height,
+    stack: panel(STACK_X, at.stackW),
+    heap: panel(at.heapX, at.width - at.heapX - 16),
+    frames: at.frames,
+    objects: at.objects,
+    spaces,
+    refPath: (ref) => refPath(ref, snapshot, at),
+    trailPath: copyTrailPath,
+  };
+}
+
 /**
  * The dotted trail from an object a collector copied to its copy: not a reference, so it takes
  * none of a reference's lanes. In one column it runs down the gutter right of the column (the
@@ -234,7 +284,7 @@ export function copyTrailPath(from: Box, to: Box): string {
 type Point = readonly [number, number];
 
 /** A path through `points` with straight runs and rounded corners. */
-function lanes(points: Point[]): string {
+export function lanes(points: Point[], corner = CORNER): string {
   // Drop a point that repeats the one before it, so no corner is made of a zero-length run
   const path = points.filter(
     (p, i) => i === 0 || p[0] !== points[i - 1][0] || p[1] !== points[i - 1][1]
@@ -246,7 +296,7 @@ function lanes(points: Point[]): string {
     const [nx, ny] = path[i + 1];
     const before = Math.hypot(x - px, y - py);
     const after = Math.hypot(nx - x, ny - y);
-    const r = Math.min(CORNER, before / 2, after / 2);
+    const r = Math.min(corner, before / 2, after / 2);
     const ax = x - ((x - px) / before) * r;
     const ay = y - ((y - py) / before) * r;
     const bx = x + ((nx - x) / after) * r;
