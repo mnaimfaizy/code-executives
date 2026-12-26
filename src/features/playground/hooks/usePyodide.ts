@@ -29,7 +29,7 @@ export interface PyodideExecuteResult {
 interface UsePyodideReturn {
   /** Execute Python code and return console entries */
   runPython: (code: string) => Promise<PyodideExecuteResult>;
-  /** Execute Python code with instrumentation (sys.settrace) */
+  /** Execute Python code with instrumentation (sys.monitoring) */
   runPythonInstrumented: (code: string) => Promise<PyodideExecuteResult>;
   /** Current loading state */
   loadingState: PyodideLoadingState;

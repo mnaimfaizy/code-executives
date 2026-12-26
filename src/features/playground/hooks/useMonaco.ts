@@ -25,8 +25,13 @@ export const FILE_EXTENSION_MAP: Record<PlaygroundLanguage, string> = {
   python: 'main.py',
 };
 
-/** Build the custom dark theme matching our space palette */
-function createSpaceTheme(): editor.IStandaloneThemeData {
+/**
+ * Build the custom dark theme matching our space palette.
+ *
+ * Every colour must be hex (`#rrggbb` or `#rrggbbaa`): Monaco draws anything else,
+ * `rgba()` included, as solid red.
+ */
+export function createSpaceTheme(): editor.IStandaloneThemeData {
   const { colors } = playgroundTokens;
   return {
     base: 'vs-dark',
@@ -52,13 +57,13 @@ function createSpaceTheme(): editor.IStandaloneThemeData {
       'editorLineNumber.foreground': colors.text.muted,
       'editorLineNumber.activeForeground': colors.accent.electricBlue,
       'editorGutter.background': colors.editor.gutter,
-      'editor.inactiveSelectionBackground': 'rgba(139, 92, 246, 0.1)',
+      'editor.inactiveSelectionBackground': '#8b5cf61a',
       'editorIndentGuide.activeBackground': colors.border.default,
-      'editorBracketMatch.background': 'rgba(0, 212, 255, 0.15)',
+      'editorBracketMatch.background': '#00d4ff26',
       'editorBracketMatch.border': colors.accent.electricBlue,
-      'scrollbarSlider.background': 'rgba(26, 26, 62, 0.6)',
-      'scrollbarSlider.hoverBackground': 'rgba(58, 58, 110, 0.8)',
-      'scrollbarSlider.activeBackground': 'rgba(58, 58, 110, 1)',
+      'scrollbarSlider.background': '#1a1a3e99',
+      'scrollbarSlider.hoverBackground': '#3a3a6ecc',
+      'scrollbarSlider.activeBackground': '#3a3a6e',
     },
   };
 }
