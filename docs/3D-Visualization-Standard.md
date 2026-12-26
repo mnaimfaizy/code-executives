@@ -1,6 +1,6 @@
 # 3D Visualization Standard
 
-Status: **Prototype** (branch `prototype/3d-js-memory`). This document records the decisions from the September 2026 design session. Read it before building any 3D view.
+Status: **Accepted**. The owner signed off on the look and feel in September 2026, and the standard has shipped in the JavaScript and Git modules (see [Shipped 3D views](#shipped-3d-views)). It records the decisions from the September 2026 design session. Read it before building any 3D view.
 
 ## Why this exists
 
@@ -41,7 +41,7 @@ This standard exists so that doesn't happen again.
 ```
 utils/<story>.ts               beat model (pure data, unit-tested)
 visualizations/2d/<Name>2D.tsx SVG renderer of one beat
-visualizations/3d/<Name>3D.tsx R3F renderer of one beat (lazy chunk)
+visualizations/3d/<Name>3D.tsx R3F renderer of one beat (lazy chunk); a thin wrapper when a shared view fits
 sections/<Story>.tsx           shell: code panel, caption, controls, 2D/3D toggle
 ```
 
@@ -77,16 +77,30 @@ Every 3D story uses the shared toolbar and camera (`src/shared/components/viz/Vi
 
 ## Review checklist (pass/fail)
 
-1. From the 3D view alone, a learner can explain the story's key insight (for the prototype: *why Bob survives `bob = null`*).
+1. From the 3D view alone, a learner can explain the story's key insight (for Stack ↔ Heap: *why Bob survives `bob = null`*).
 2. Every label is readable at every preset shot (isometric preset). Zooming, panning and the other presets never show a clipped label.
 3. It runs smoothly on a normal laptop. 3D loads only on toggle, and 2D pages are the same size as before.
 4. Switching views mid-story keeps the beat.
 5. With no WebGL or with reduced motion on, it falls back correctly.
 6. It meets the look and feel of the references above.
 
-## Prototype: JavaScript › Memory Heap › "Stack ↔ Heap"
+## Shipped 3D views
 
-- **Story:** 10 beats following `makeUser('Ada')` / `makeUser('Bob')`: frames pushed and popped, a heap-to-heap reference, `bob = null` (Bob survives through Ada), `ada = null`, the GC mark phase, and the GC sweep.
-- **Model:** `src/features/javascript/utils/stackHeapStory.ts`, with tests covering reachability and consistency.
-- **Views:** `StackHeap2D.tsx` and `StackHeap3D.tsx`. The shell is `sections/StackHeapStory.tsx`, mounted in `MemoryHeap.tsx`.
-- **Rollout gate:** don't roll out to other modules until the owner signs off on the checklist. After that, replace the hand-authored beats with traces from the playground's `JsInstrumenter`, then pick the next module.
+| Module › section | Story (spec) | 3D renderer |
+|---|---|---|
+| JavaScript › Memory Heap & Objects | Stack ↔ Heap (the first story, built before specs) | `StackHeapView3D`, through `StackHeap3D.tsx` |
+| JavaScript › Event Loop & Coordination | [Event Loop](stories/javascript/event-loop.md) | `EventLoopView3D`, through `EventLoop3D.tsx` |
+| JavaScript › Garbage Collection | [Garbage Collection](stories/javascript/garbage-collection.md) | `StackHeapView3D` |
+| JavaScript › Garbage Collection | [Generational Collection](stories/javascript/generational-collection.md) | `StackHeapView3D` |
+| Git › Branching & Merging | [Branch Pointers](stories/git/branch-pointers.md) | `BranchPointers3D.tsx` |
+| Git › Visualization (scenario) | [Ship a feature](stories/git/ship-a-feature.md) | `ShipAFeature3D.tsx` |
+
+`StackHeapView3D` and `EventLoopView3D` are shared views in `src/shared/viz3d/`. The Playground's lenses draw traces with the same two ([ADR 0004](adr/0004-playground-traces-share-the-snapshot.md)).
+
+## Gate for a new 3D view
+
+The original rollout gate, the owner's sign-off before 3D left the prototype, passed in September 2026: the look and feel in PR #170 (Branch Pointers) and PR #173 (Ship a feature), the viewer controls in PR #172. Any module may now have 3D views. Each new one passes these steps:
+
+1. The owner approves the story's spec, which says why depth carries meaning. If it doesn't, the spec says "2D only".
+2. The `verify-viz` 3D checklist passes.
+3. Every item of the [review checklist](#review-checklist-passfail) passes, and the owner signs off on the look and feel (item 6) in the pull request.
