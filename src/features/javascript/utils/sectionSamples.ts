@@ -3,7 +3,6 @@ import {
   ALL_QUEUE_TYPES_CODE,
   ASYNC_AWAIT_ORDER_CODE,
   BETWEEN_MACROTASKS_CODE,
-  CALL_STACK_CODE,
   CIRCULAR_REFERENCES_SOLUTION_CODE,
   CLEARED_TIMERS_SOLUTION_CODE,
   MICROTASK_STARVATION_CODE,
@@ -36,17 +35,6 @@ export interface SectionSample {
   /** The rest of the link's sentence: what the learner will see, and one change to try. */
   tryIt: string;
 }
-
-export const callStackSample: SectionSample = {
-  example: 'js-call-stack',
-  section: 'Call Stack & Execution',
-  title: 'main → foo → baz, then bar',
-  description: 'Four functions that call one another: frames stack up, then pop',
-  lens: 'stack-heap',
-  code: CALL_STACK_CODE,
-  tryIt:
-    'step through this program and watch main, foo and baz stack up, then pop one by one. Then call bar() from inside baz and see how deep the stack gets.',
-};
 
 export const promiseVsTimeoutSample: SectionSample = {
   example: 'js-event-loop-promise-vs-timeout',
@@ -160,7 +148,6 @@ export const clearedTimersSolutionSample: SectionSample = {
 
 /** Every section sample, in the order the Playground's Examples menu lists them. */
 export const sectionSamples: readonly SectionSample[] = [
-  callStackSample,
   promiseVsTimeoutSample,
   nestedPromisesSample,
   asyncAwaitOrderSample,

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { examples, labelWithinSource } from './examples';
 import { parsePlaygroundLink, playgroundHref } from './playgroundLink';
+import { PLAYGROUND_CODE as CALL_STACK_RECURSION_CODE } from '../../javascript/utils/callStackRecursionStory';
 import { STORY_CODE as EVENT_LOOP_STORY_CODE } from '../../javascript/utils/eventLoopStory';
 import { STORY_CODE as GARBAGE_COLLECTION_STORY_CODE } from '../../javascript/utils/garbageCollectionStory';
 import { STORY_CODE as STACK_HEAP_STORY_CODE } from '../../javascript/utils/stackHeapStory';
@@ -28,21 +29,27 @@ describe('examples', () => {
     expect(examples.some((example) => example.label === 'Event Loop Demo')).toBe(false);
   });
 
+  it('no longer hold the old call stack sample, which the Recursion story replaced', () => {
+    expect(byId('js-call-stack')).toBeUndefined();
+  });
+
   it('list the stories’ programs first, named as such', () => {
-    expect(examples.slice(0, 3).map((example) => example.id)).toEqual([
+    expect(examples.slice(0, 4).map((example) => example.id)).toEqual([
       'stack-heap-story',
       'event-loop-story',
       'garbage-collection-story',
+      'call-stack-recursion-story',
     ]);
-    for (const example of examples.slice(0, 3)) expect(example.label).toMatch(/^Story: /);
-    expect(examples.slice(3).every((example) => example.source?.kind !== 'story')).toBe(true);
+    for (const example of examples.slice(0, 4)) expect(example.label).toMatch(/^Story: /);
+    expect(examples.slice(4).every((example) => example.source?.kind !== 'story')).toBe(true);
   });
 
   it.each([
     ['stack-heap-story', STACK_HEAP_STORY_CODE, 'stack-heap'],
     ['event-loop-story', EVENT_LOOP_STORY_CODE, 'stack-queues'],
     ['garbage-collection-story', GARBAGE_COLLECTION_STORY_CODE, 'stack-heap'],
-  ])('%s is the story’s own program, with its lens', (id, code, lens) => {
+    ['call-stack-recursion-story', CALL_STACK_RECURSION_CODE, 'stack-heap'],
+  ])('%s is the program its story gives the Playground, with its lens', (id, code, lens) => {
     const example = byId(id);
     expect(example?.code).toBe(code);
     expect(example?.language).toBe('javascript');
@@ -51,7 +58,7 @@ describe('examples', () => {
 
   it('point a story’s example back at a section that exists', () => {
     const withStory = examples.filter((example) => example.source?.kind === 'story');
-    expect(withStory).toHaveLength(3);
+    expect(withStory).toHaveLength(4);
     for (const { source } of withStory) {
       const label = getSectionQueryValue(source!.href);
       expect(label).toBeTruthy();
