@@ -1,8 +1,8 @@
 /**
- * PythonInstrumenter — Generates Python wrapper code that uses sys.settrace()
- * to capture execution state at each line.
+ * PythonInstrumenter — Generates Python wrapper code that uses sys.monitoring
+ * (Python 3.12+) to capture execution state at each line.
  *
- * The trace function captures: line number, local variables, call stack depth.
+ * The callbacks capture: line number, local variables, call stack depth.
  * Internal Pyodide frames are filtered out — only user code is traced.
  * The collected records are serialized to JSON and returned to JavaScript, where
  * `parsePythonSteps` turns them into the steps every trace holds (ADR 0004).
@@ -10,6 +10,10 @@
  * Python records values only: a step's snapshot has frames and no heap objects, so
  * a list shows as its text and two names for one list cannot be told apart. A record
  * is taken when a line is about to run, so a step shows what the lines before it did.
+ *
+ * sys.settrace is not used because it changes the program: after each event Python 3.12
+ * writes the locals back to the frame, and up to at least 3.12.7 (Pyodide's version) that
+ * sets the variable of a module-level comprehension to None, so correct code fails.
  */
 
 import { slotKey } from '../../../shared/snapshot';
@@ -20,10 +24,10 @@ import type { Step } from '../tracer';
 const MAX_PYTHON_STEPS = 1000;
 
 /**
- * Generate the Python instrumentation wrapper that uses sys.settrace().
+ * Generate the Python instrumentation wrapper that uses sys.monitoring.
  *
  * The wrapper:
- * 1. Sets up a trace function that fires on every line
+ * 1. Registers callbacks that fire on every line, call and return
  * 2. Captures local variables, call stack, and line numbers
  * 3. Filters out Pyodide internals (exec frames, importlib, etc.)
  * 4. Stores one record per line in a JSON-serializable list
@@ -43,6 +47,7 @@ import traceback
 _records = []
 _call_stack = []
 _step_counter = [0]
+_line_tables = {}
 _MAX_STEPS = ${MAX_PYTHON_STEPS}
 _TRACE_FILE = '<user_code>'
 
@@ -107,53 +112,83 @@ def _capture_vars(local_vars):
         })
     return result
 
-def _trace_function(frame, event, arg):
-    if _step_counter[0] >= _MAX_STEPS:
-        return None
+_mon = sys.monitoring
+_events = _mon.events
+_TOOL = _mon.DEBUGGER_ID
 
-    filename = frame.f_code.co_filename
+def _is_traced(code):
+    filename = code.co_filename
     if filename != _TRACE_FILE and not filename.endswith('<string>'):
-        return _trace_function
+        return False
+    return code.co_name == '<module>' or not code.co_name.startswith('_')
 
-    if event == 'call':
-        func_name = frame.f_code.co_name
-        if func_name.startswith('_') and func_name != '<module>':
-            return None
-        _call_stack.append({
-            'functionName': func_name,
-            'line': frame.f_lineno
-        })
-        return _trace_function
+def _on_enter(code, *_):
+    if _is_traced(code):
+        _call_stack.append({'functionName': code.co_name})
 
-    if event == 'return':
-        if _call_stack:
-            _call_stack.pop()
-        return _trace_function
+def _on_leave(code, *_):
+    if _is_traced(code) and _call_stack:
+        _call_stack.pop()
 
-    if event == 'line':
-        local_vars = {k: v for k, v in frame.f_locals.items()
-                       if not k.startswith('__') and not callable(v)}
+def _record(frame, line):
+    local_vars = {k: v for k, v in frame.f_locals.items()
+                   if not k.startswith('__') and not callable(v)}
+    _records.append({
+        'line': line,
+        'callStack': list(_call_stack),
+        'variables': _capture_vars(local_vars)
+    })
+    _step_counter[0] += 1
+    if _step_counter[0] >= _MAX_STEPS:
+        _mon.set_events(_TOOL, _events.NO_EVENTS)
 
-        _records.append({
-            'line': frame.f_lineno,
-            'callStack': list(_call_stack),
-            'variables': _capture_vars(local_vars)
-        })
-        _step_counter[0] += 1
-        return _trace_function
+def _on_line(code, line):
+    if _is_traced(code):
+        _record(sys._getframe(1), line)
 
-    return _trace_function
+def _line_at(code, offset):
+    if code not in _line_tables:
+        _line_tables[code] = list(code.co_lines())
+    for start, end, line in _line_tables[code]:
+        if start <= offset < end:
+            return line
+    return None
+
+def _on_jump(code, offset, destination):
+    # A loop written on one line never starts a new line, so LINE misses its rounds
+    if destination < offset and _is_traced(code):
+        line = _line_at(code, destination)
+        if line is not None and line == _line_at(code, offset):
+            _record(sys._getframe(1), line)
+
+_CALLBACKS = {
+    _events.PY_START: _on_enter,
+    _events.PY_RESUME: _on_enter,
+    _events.PY_THROW: _on_enter,
+    _events.PY_RETURN: _on_leave,
+    _events.PY_YIELD: _on_leave,
+    _events.PY_UNWIND: _on_leave,
+    _events.LINE: _on_line,
+    _events.JUMP: _on_jump,
+}
 
 # Decode and execute user code with tracing
 _user_code = base64.b64decode('${encoded}').decode('utf-8')
-sys.settrace(_trace_function)
+_mon.use_tool_id(_TOOL, 'playground')
+for _event, _callback in _CALLBACKS.items():
+    _mon.register_callback(_TOOL, _event, _callback)
 try:
+    _compiled = compile(_user_code, _TRACE_FILE, 'exec')
+    _mon.set_events(_TOOL, sum(_CALLBACKS))
     # A namespace of its own, so that the wrapper's imports are not the learner's variables
-    exec(compile(_user_code, _TRACE_FILE, 'exec'), {'__name__': '__main__'})
+    exec(_compiled, {'__name__': '__main__'})
 except Exception as e:
     print(f"Error: {e}", file=sys.stderr)
 finally:
-    sys.settrace(None)
+    _mon.set_events(_TOOL, _events.NO_EVENTS)
+    for _event in _CALLBACKS:
+        _mon.register_callback(_TOOL, _event, None)
+    _mon.free_tool_id(_TOOL)
 
 # Make the records available to JavaScript
 _instrumentation_result = json.dumps(_records)

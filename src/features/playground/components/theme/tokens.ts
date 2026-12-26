@@ -38,7 +38,7 @@ export const playgroundTokens = {
       background: '#0d0d22',
       gutter: '#1a1a3e',
       lineHighlight: '#1e1e42',
-      selection: 'rgba(0, 212, 255, 0.15)',
+      selection: '#00d4ff26',
       cursor: '#00d4ff',
     },
     /** Console */

@@ -51,7 +51,7 @@ describe('Integration: JS tracing pipeline', () => {
 describe('Integration: Python instrumentation pipeline', () => {
   it('wraps Python template code and produces parseable instrumentation', () => {
     const wrapped = wrapPythonCodeWithTrace(codeTemplates.python);
-    expect(wrapped).toContain('sys.settrace');
+    expect(wrapped).toContain('sys.monitoring');
     expect(wrapped).toContain('_instrumentation_result');
   });
 

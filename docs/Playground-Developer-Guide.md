@@ -39,7 +39,7 @@ The Playground is a **standalone feature module** at `src/features/playground/` 
 | Pyodide for Python                              | WASM-based CPython in the browser, lazy-loaded from CDN (~11 MB)               |
 | `acorn` + `astring` for JS instrumentation      | Parse → transform → regenerate; the code runs on the browser's own engine      |
 | A loop guard for runs with Trace off            | Counting calls spliced into the learner's own text stop code that does not end |
-| `sys.settrace()` for Python instrumentation     | CPython's native tracing mechanism, captured via Pyodide FFI                   |
+| `sys.monitoring` for Python instrumentation     | Only observes; `sys.settrace()` breaks comprehensions on Pyodide's Python 3.12 |
 | One snapshot shape, shared with the stories     | A lens draws a step with the same 2D/3D views a story uses (ADR 0004)          |
 
 ### Data Flow

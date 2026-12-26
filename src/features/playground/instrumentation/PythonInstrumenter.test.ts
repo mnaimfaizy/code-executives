@@ -1,12 +1,14 @@
+import { spawnSync } from 'node:child_process';
 import { describe, it, expect } from 'vitest';
 import { wrapPythonCodeWithTrace, parsePythonSteps } from './PythonInstrumenter';
 
 describe('PythonInstrumenter', () => {
   describe('wrapPythonCodeWithTrace', () => {
-    it('generates a Python wrapper with sys.settrace', () => {
+    it('generates a Python wrapper that observes with sys.monitoring, not sys.settrace', () => {
       const wrapped = wrapPythonCodeWithTrace('x = 1');
-      expect(wrapped).toContain('sys.settrace');
-      expect(wrapped).toContain('_trace_function');
+      expect(wrapped).toContain('sys.monitoring');
+      // It writes locals back, which breaks comprehensions on Pyodide's Python
+      expect(wrapped).not.toContain('settrace');
     });
 
     it('encodes user code as base64 to avoid escaping issues', () => {
@@ -59,14 +61,73 @@ print(z)`;
       const wrapped = wrapPythonCodeWithTrace('x = 1');
       expect(wrapped).toContain('try:');
       expect(wrapped).toContain('finally:');
-      expect(wrapped).toContain('sys.settrace(None)');
+      expect(wrapped).toContain('free_tool_id');
     });
 
     it('tracks call stack with call/return events', () => {
       const wrapped = wrapPythonCodeWithTrace('def foo(): pass');
-      expect(wrapped).toContain("event == 'call'");
-      expect(wrapped).toContain("event == 'return'");
+      expect(wrapped).toContain('PY_START: _on_enter');
+      expect(wrapped).toContain('PY_RETURN: _on_leave');
       expect(wrapped).toContain('_call_stack');
+    });
+  });
+
+  /**
+   * Runs the wrapper itself. sys.monitoring needs Python 3.12, so these are skipped where
+   * `python3` is older or missing; 3.12.7 and earlier also show the settrace fault.
+   */
+  const supported =
+    spawnSync('python3', ['-c', 'import sys; sys.monitoring'], { encoding: 'utf8' }).status === 0;
+
+  describe.skipIf(!supported)('the wrapper, run by Python', () => {
+    const run = (code: string) => {
+      const source = `${wrapPythonCodeWithTrace(code)}\nprint('@@' + _instrumentation_result)`;
+      // From stdin: with -c the wrapper would be named <string>, which counts as user code
+      const { stdout, stderr } = spawnSync('python3', ['-'], { input: source, encoding: 'utf8' });
+      const [printed, json] = stdout.split('@@');
+      return { printed: printed.trim(), stderr, steps: parsePythonSteps(json) };
+    };
+
+    it.each([
+      ['on one line', 'print([x ** 2 for x in range(4)])', '[0, 1, 4, 9]'],
+      [
+        'over several lines',
+        'print([\n  x * 10\n  for x in range(4)\n  if x % 2 == 0\n])',
+        '[0, 20]',
+      ],
+      ['nested', 'print([[a * b for a in range(3)] for b in range(2)])', '[[0, 0, 0], [0, 1, 2]]'],
+    ])('leaves a comprehension %s as it is, with no warning', (_, code, expected) => {
+      const { printed, stderr, steps } = run(code);
+      expect(stderr).toBe('');
+      expect(printed).toBe(expected);
+      expect(steps.length).toBeGreaterThan(1);
+    });
+
+    it('takes a step for every round of a loop written on one line', () => {
+      const { steps } = run('t = 3\nwhile t > 0: t -= 1\nprint(t)');
+      const lines = steps.map((step) => step.line);
+      expect([lines[0], lines[lines.length - 1]]).toEqual([1, 3]);
+      const rounds = lines.slice(1, -1);
+      expect(new Set(rounds)).toEqual(new Set([2]));
+      // Python versions differ on whether the last check, which ends the loop, is a step too
+      expect([3, 4]).toContain(rounds.length);
+    });
+
+    it('pushes a frame per call and pops it on return, on yield and on an error', () => {
+      const depths = (code: string) => run(code).steps.map((s) => s.snapshot.frames.length);
+      expect(depths('def f(n):\n  if n:\n    f(n - 1)\nf(1)\nx = 1')).toEqual([1, 1, 2, 2, 3, 1]);
+      expect(depths('def g():\n  yield 1\nfor v in g():\n  pass\nx = 1')).toEqual([
+        1, 1, 2, 1, 1, 1,
+      ]);
+      expect(
+        depths('def b():\n  raise ValueError\ntry:\n  b()\nexcept ValueError:\n  x = 1')
+      ).toEqual([1, 1, 1, 2, 1, 1]);
+    });
+
+    it('stops recording at the step limit and lets the program finish', () => {
+      const { printed, steps } = run('n = 0\nwhile n < 3000:\n  n += 1\nprint(n)');
+      expect(steps).toHaveLength(1000);
+      expect(printed).toBe('3000');
     });
   });
 
