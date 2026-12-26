@@ -97,6 +97,21 @@ Every 3D story uses the shared toolbar and camera (`src/shared/components/viz/Vi
 
 `StackHeapView3D` and `EventLoopView3D` are shared views in `src/shared/viz3d/`. The Playground's lenses draw traces with the same two ([ADR 0004](adr/0004-playground-traces-share-the-snapshot.md)).
 
+### Commit graph kit
+
+The two Git views are separate scenes built from one kit, `src/shared/viz3d/commitgraph/`. A new Git story starts from it and never copies a renderer:
+
+| File | Holds |
+|---|---|
+| `layout.ts` | `commitPos`, `commitBox` (for shots) and `parentArc`, over a grid of columns and rows |
+| `theme.ts` | The colours and words for commit states, branches, parent arrows and focus |
+| `blocks.tsx` | `CommitBlock`, `CardSlab` (refs, reflogs, pull requests) and `FocusPad`, with their enter, exit and state animations |
+| `arrows.tsx` | `Arrow`, which swings when its target changes, and `ArrowHead` for other lines |
+| `labels.tsx` | `GraphLabel` and `CommitName` |
+| `GraphCanvas.tsx` | The canvas, background and lights |
+
+The story keeps what is its own: where its regions stand, its shots, what its labels say and any colour only it uses.
+
 ## Gate for a new 3D view
 
 The original rollout gate, the owner's sign-off before 3D left the prototype, passed in September 2026: the look and feel in PR #170 (Branch Pointers) and PR #173 (Ship a feature), the viewer controls in PR #172. Any module may now have 3D views. Each new one passes these steps:
