@@ -1,7 +1,12 @@
 import React, { useCallback, useEffect, useRef } from 'react';
 import Editor, { type OnChange } from '@monaco-editor/react';
 import type { editor as MonacoEditorType } from 'monaco-editor';
-import { useMonaco, getEditorOptions, getMonacoLanguage } from '../../hooks/useMonaco';
+import {
+  PLAYGROUND_THEME,
+  useMonaco,
+  getEditorOptions,
+  getMonacoLanguage,
+} from '../../hooks/useMonaco';
 import type { PlaygroundLanguage } from '../../types';
 
 interface MonacoEditorProps {
@@ -91,6 +96,7 @@ const MonacoEditor: React.FC<MonacoEditorProps> = ({
     <div className="w-full h-full" aria-label={`${language} code editor`}>
       <Editor
         language={getMonacoLanguage(language)}
+        theme={PLAYGROUND_THEME}
         value={code}
         onChange={handleChange}
         beforeMount={handleBeforeMount}
