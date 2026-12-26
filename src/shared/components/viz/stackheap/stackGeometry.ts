@@ -46,19 +46,20 @@ export const stackHeight = (frames: readonly StackFrame[]) =>
 
 /**
  * Where each frame is drawn in a drawing `height` tall: the stack stands on its bottom edge.
- * `width` is the stack panel's (a heap split into spaces draws a narrower stack).
+ * `width` is the stack panel's (a heap split into spaces draws a narrower stack), `x` its left edge.
  */
 export function stackBoxes(
   frames: readonly StackFrame[],
   height: number,
-  width: number = STACK_W
+  width: number = STACK_W,
+  x: number = STACK_X
 ): Map<string, Box> {
   const boxes = new Map<string, Box>();
   let y = height - STACK_PAD_BOTTOM;
   for (const f of frames) {
     const h = boxHeight(f.slots);
     y -= h + FRAME_GAP;
-    boxes.set(f.id, { x: STACK_X + 12, y, w: width - 24, h });
+    boxes.set(f.id, { x: x + 12, y, w: width - 24, h });
   }
   return boxes;
 }
