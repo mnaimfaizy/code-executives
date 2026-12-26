@@ -81,7 +81,7 @@ There is exactly one Playground, at `/playground`. It is where a learner runs th
 - **Console.** What the code printed, in order.
 - **Examples.** Prebuilt code to load and watch, each with a suggested lens and no goal.
 - **Exercises.** Tasks with a goal, checks that pass or fail on the learner's code, hints and a solution. A check can be watched step by step in a lens.
-- **Python.** Python can be selected and runs in Pyodide, loaded from a CDN on first use. It records values only: its snapshots have frames and no heap objects.
+- **Python.** Python can be selected and runs in Pyodide, loaded from a CDN on first use, in a worker that Stop can end. It records values only: its snapshots have frames and no heap objects.
 - **Links.** `?example=<id>`, `?exercise=<id>` and `&lens=<lens>` open the Playground on an example or an exercise.
 
 A trace is recorded, not authored, so it is never presented as a story: it has no captions and never shows a garbage-collection sweep. [docs/Playground-Developer-Guide.md](docs/Playground-Developer-Guide.md) covers the tracer, the sandbox, examples and exercises.

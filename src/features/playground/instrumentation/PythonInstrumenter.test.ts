@@ -1,5 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { describe, it, expect } from 'vitest';
+import { DEFAULT_MAX_STEPS } from '../tracer';
 import { wrapPythonCodeWithTrace, parsePythonSteps } from './PythonInstrumenter';
 
 describe('PythonInstrumenter', () => {
@@ -20,7 +21,7 @@ describe('PythonInstrumenter', () => {
     it('includes frame filtering for user code only', () => {
       const wrapped = wrapPythonCodeWithTrace('x = 1');
       expect(wrapped).toContain('<user_code>');
-      expect(wrapped).toContain('filename != _TRACE_FILE');
+      expect(wrapped).toContain('filename == _TRACE_FILE');
     });
 
     it('captures local variables', () => {
@@ -51,10 +52,8 @@ print(z)`;
       expect(wrapped).toContain('base64.b64decode');
     });
 
-    it('includes MAX_STEPS limit', () => {
-      const wrapped = wrapPythonCodeWithTrace('x = 1');
-      expect(wrapped).toContain('_MAX_STEPS');
-      expect(wrapped).toContain('1000');
+    it("has the JavaScript tracer's step limit", () => {
+      expect(wrapPythonCodeWithTrace('x = 1')).toContain(`_MAX_STEPS = ${DEFAULT_MAX_STEPS}\n`);
     });
 
     it('includes error handling with try/finally', () => {
@@ -80,12 +79,23 @@ print(z)`;
     spawnSync('python3', ['-c', 'import sys; sys.monitoring'], { encoding: 'utf8' }).status === 0;
 
   describe.skipIf(!supported)('the wrapper, run by Python', () => {
-    const run = (code: string) => {
-      const source = `${wrapPythonCodeWithTrace(code)}\nprint('@@' + _instrumentation_result)`;
-      // From stdin: with -c the wrapper would be named <string>, which counts as user code
-      const { stdout, stderr } = spawnSync('python3', ['-'], { input: source, encoding: 'utf8' });
-      const [printed, json] = stdout.split('@@');
-      return { printed: printed.trim(), stderr, steps: parsePythonSteps(json) };
+    const run = (code: string, maxSteps?: number) => {
+      const source = `${wrapPythonCodeWithTrace(code, maxSteps)}
+print('@@' + _instrumentation_result + '@@' + _instrumentation_outcome)`;
+      // From stdin: with -c the wrapper would be named <string>, which counts as user code.
+      // The timeout ends a program the step limit failed to stop; its output then has no @@.
+      const { stdout, stderr } = spawnSync('python3', ['-'], {
+        input: source,
+        encoding: 'utf8',
+        timeout: 4_000,
+      });
+      const [printed, json = '', outcome = 'never ended'] = stdout.split('@@');
+      return {
+        printed: printed.trim(),
+        stderr,
+        steps: parsePythonSteps(json),
+        outcome: outcome.trim(),
+      };
     };
 
     it.each([
@@ -124,10 +134,70 @@ print(z)`;
       ).toEqual([1, 1, 1, 2, 1, 1]);
     });
 
-    it('stops recording at the step limit and lets the program finish', () => {
-      const { printed, steps } = run('n = 0\nwhile n < 3000:\n  n += 1\nprint(n)');
-      expect(steps).toHaveLength(1000);
-      expect(printed).toBe('3000');
+    describe('the step limit', () => {
+      it('stops the run, not only the recording, and keeps the steps so far', () => {
+        const { printed, stderr, steps, outcome } = run(
+          'print("start")\nn = 0\nwhile n < 5000:\n  n += 1\nprint("end")'
+        );
+        expect(outcome).toBe('step-limit');
+        expect(steps).toHaveLength(DEFAULT_MAX_STEPS);
+        expect(printed).toBe('start');
+        // The stop is not an error of the learner's
+        expect(stderr).toBe('');
+      });
+
+      it('leaves a program that takes exactly the limit alone', () => {
+        const three = 'a = 1\nb = 2\nprint(a + b)';
+        expect(run(three, 3)).toMatchObject({ printed: '3', outcome: 'completed' });
+        expect(run(three, 2)).toMatchObject({ printed: '', outcome: 'step-limit' });
+      });
+
+      it.each([
+        ['with a body', 'n = 0\nwhile True:\n  n += 1'],
+        ['on one line', 'while True: pass'],
+        ['inside a function', 'def f():\n  while True: pass\nf()'],
+        ['in a comprehension', 'import itertools\nx = [n for n in itertools.count()]'],
+      ])('stops an endless loop %s', (_, code) => {
+        const { stderr, steps, outcome } = run(code, 50);
+        expect(outcome).toBe('step-limit');
+        expect(steps).toHaveLength(50);
+        expect(stderr).toBe('');
+      });
+
+      it.each([
+        ['except', 'while True:\n  try:\n    n = 1\n  except BaseException:\n    pass'],
+        ['a bare except on one line', 'while True:\n  try: n = 1\n  except: pass'],
+        ['finally', 'while True:\n  try:\n    n = 1\n  finally:\n    continue'],
+        [
+          'contextlib.suppress',
+          'import contextlib\nwhile True:\n  with contextlib.suppress(BaseException): n = 1',
+        ],
+        [
+          'a function the trace leaves out',
+          'def _keep(f):\n  while True:\n    try:\n      f()\n    except BaseException:\n      pass\ndef f():\n  n = 1\n_keep(f)',
+        ],
+        [
+          'an error of its own',
+          'try:\n  while True: pass\nexcept BaseException:\n  raise ValueError("mine")',
+        ],
+        [
+          'a generator that cleans up',
+          'def g():\n  try:\n    while True: yield 1\n  finally:\n    print("closed")\nfor v in g(): pass',
+        ],
+      ])('cannot be swallowed by %s', (_, code) => {
+        const { printed, stderr, outcome } = run(code, 50);
+        expect({ printed, stderr, outcome }).toEqual({
+          printed: '',
+          stderr: '',
+          outcome: 'step-limit',
+        });
+      });
+    });
+
+    it('still reports an error of the learner, and a run that ends by itself', () => {
+      const { stderr, outcome } = run('x = 1\nx / 0');
+      expect(stderr.trim()).toBe('Error: division by zero');
+      expect(outcome).toBe('completed');
     });
   });
 

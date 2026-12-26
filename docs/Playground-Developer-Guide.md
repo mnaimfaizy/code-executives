@@ -36,7 +36,7 @@ The Playground is a **standalone feature module** at `src/features/playground/` 
 | Standalone layout (`PlaygroundLayout`)          | Full viewport needed for editor + lenses                                       |
 | Dark theme scoped via `data-theme="playground"` | CSS custom properties avoid polluting the light-mode main site                 |
 | Sandboxed `<iframe>` for JS/TS execution        | Defense-in-depth: CSP + `sandbox="allow-scripts"` + network API blocking       |
-| Pyodide for Python                              | WASM-based CPython in the browser, lazy-loaded from CDN (~11 MB)               |
+| Pyodide for Python, in a Web Worker             | WASM-based CPython, lazy-loaded from CDN (~11 MB); a worker can be terminated  |
 | `acorn` + `astring` for JS instrumentation      | Parse → transform → regenerate; the code runs on the browser's own engine      |
 | A loop guard for runs with Trace off            | Counting calls spliced into the learner's own text stop code that does not end |
 | `sys.monitoring` for Python instrumentation     | Only observes; `sys.settrace()` breaks comprehensions on Pyodide's Python 3.12 |
@@ -63,7 +63,7 @@ With Trace off the same sandbox runs the code with no tracer: `guardLoops()` (`t
 - **JavaScript.** With Trace on, `PlaygroundApp` calls `instrument()` and sends the result to the sandbox together with `runtimeSource` (the tracer runtime as a string) and the limits from `resolveTraceLimits()`. The sandbox script builds the tracer, runs the code with it, waits for pending timers, and posts the trace back with its report.
 - **JavaScript, Trace off.** `PlaygroundApp` calls `guardLoops()` and sends the guarded code with its `guard` (`{ name, limit, message }`). See [Runs, Stop and Limits](#runs-stop-and-limits).
 - **TypeScript.** `services/transpileTypeScript.ts` strips the types first, and the JavaScript it emits takes the same path as JavaScript, traced or guarded. Its `mapLine` is applied to every step's `line`, to `trace.error.line` (`mapTraceLines` in `useSandbox.ts`) and to the line of an uncaught error in the Console.
-- **Python.** `PythonInstrumenter.ts` records a line, the call stack and the running function's locals with `sys.settrace`; `parsePythonSteps` turns that into `Step[]`. Python records values only: its snapshots have frames and no heap objects.
+- **Python.** The code runs in a worker: `usePyodide` hands it to `services/pythonRuntime.ts` (the page's side), which posts it to `services/pythonWorker.ts`. With Trace on it is wrapped first: `PythonInstrumenter.ts` records a line, the call stack and the running function's locals with `sys.monitoring`; `parsePythonSteps` turns that into `Step[]`. Python records values only: its snapshots have frames and no heap objects.
 
 ### How a traced run ends
 
@@ -103,15 +103,24 @@ Stop (`terminate()` in `SandboxFrame.tsx`) rejects the pending run and **discard
 
 **What Stop cannot interrupt.** Discarding the iframe only happens when the page's own thread gets to run. Chromium runs a sandboxed iframe without `allow-same-origin` in a process of its own, so there the page stays responsive during a synchronous loop and Stop ends it. A browser that runs the iframe on the page's thread freezes with it: the click on Stop is not handled until the loop ends, and neither is the backstop's timer. In those browsers the loop guard (Trace off) and the step limit (Trace on) are what end a loop; code neither of them counts, listed above, can still freeze the page.
 
-Python runs in Pyodide on the page's thread and has no Stop that interrupts it; the Stop button only marks the run as ended.
+### Python
+
+Python has the same limits, met another way. Pyodide runs in a worker of its own, so the page stays responsive whatever the code does, and `terminate()` in `services/pythonRuntime.ts` ends the worker's thread mid-loop.
+
+- **Stop, the time limit, or a run started over another one** terminate the worker. The run resolves with "Execution terminated" or "Execution timed out", the Console keeps what was printed until then (the worker sends each line as it is printed), and steps are lost. A fresh worker starts loading Pyodide at once, from the browser's cache, so the next run waits a moment. Stop while Pyodide still loads only drops the run; the download goes on.
+- **The step limit** (Trace on) is the JavaScript tracer's `DEFAULT_MAX_STEPS`. The `sys.monitoring` callback that would record one step more raises a `BaseException` of the wrapper's, and raises it again on every later line and loop round of the learner's code, so no `except` or `finally` keeps the run alive. The steps are kept, the outcome is `step-limit`, the Console gets the same note as for JavaScript, and the worker lives on.
+- **The time limit** starts when the code does, not while Pyodide loads.
+- **There is no loop guard for Trace off.** JavaScript needs one because its iframe can share the page's thread; a worker never does, so the time limit covers it. The time limit is also what ends traced code that records no step: one long built-in call (`sum(itertools.count())`), or a loop inside a function whose name starts with `_`, which the trace leaves out.
+- **`exit()`** raises `SystemExit`, which Pyodide does not hand back. It surfaces as the worker's `error` event; the run ends with it and the worker is replaced.
+- **`input()` is refused** with a message. A worker has no `prompt()`, and waiting for the page's answer needs shared memory, which needs cross-origin isolation headers. The same is why Pyodide's own interrupt buffer is not used.
 
 ### Limits
 
 | Limit                                 | Value       | Where                                                 |
 | ------------------------------------- | ----------- | ----------------------------------------------------- |
-| Steps of a trace                      | 2,000       | `DEFAULT_MAX_STEPS`, `tracer/types.ts`                |
-| Loop turns and calls, Trace off       | 1,000,000   | `LOOP_GUARD_LIMIT`, `tracer/loopGuard.ts`             |
-| Run time                              | 10 s        | `DEFAULT_EXECUTION_TIMEOUT_MS`                        |
+| Steps of a trace, Python's too        | 2,000       | `DEFAULT_MAX_STEPS`, `tracer/types.ts`                |
+| Loop turns and calls, Trace off (JS)  | 1,000,000   | `LOOP_GUARD_LIMIT`, `tracer/loopGuard.ts`             |
+| Run time, Python's too                | 10 s        | `DEFAULT_EXECUTION_TIMEOUT_MS`                        |
 | Slots recorded per frame or object    | 20          | `MAX_SLOTS`, `tracer/types.ts`                        |
 | Heap objects recorded per snapshot    | 60          | `MAX_HEAP_OBJECTS`, `tracer/types.ts`                 |
 | Frame boxes drawn                     | 5           | `MAX_DRAWN_FRAMES`, `lenses/stackHeapLensModel.ts`    |
@@ -145,15 +154,19 @@ src/features/playground/
 │   ├── useMonaco.ts               # Monaco lifecycle + theme
 │   ├── usePlaygroundState.ts      # Language, code, execution state
 │   ├── useSandbox.ts              # JS/TS sandbox execution; maps a trace's lines
-│   ├── usePyodide.ts              # Python/Pyodide execution
+│   ├── usePyodide.ts              # Python execution: checks, Console entries, the trace
 │   ├── useTrace.ts                # The trace held, the current step, auto-play
 │   └── usePaneLayout.ts           # Resizable 3-pane layout; widens the lens pane for 3D
 ├── instrumentation/
-│   └── PythonInstrumenter.ts      # Python sys.settrace wrapper → Step[]
+│   └── PythonInstrumenter.ts      # Python sys.monitoring wrapper → Step[]
 ├── services/
 │   ├── transpileTypeScript.ts     # Strips types with Monaco's TypeScript worker
 │   ├── sourceMapLines.ts          # Emitted line → source line
-│   └── pyodide-loader.ts          # Loads Pyodide
+│   ├── pythonRuntime.ts           # The page's side of Python: owns the worker, Stop, the time limit
+│   ├── pythonWorker.ts            # The worker: loads Pyodide from the CDN
+│   ├── pythonRunner.ts            # What the worker does with a run; the security preamble
+│   ├── pythonProtocol.ts          # The messages between the two
+│   └── fakePythonWorker.ts        # Test support: a worker the test answers for
 ├── utils/
 │   ├── codeTemplates.ts           # Default starter code per language
 │   ├── examples.ts                # The examples
@@ -509,7 +522,8 @@ An example with a `source` (`{ kind, label, href }`) shows a link in the editor'
 
 ### Python Security
 
-- A **security preamble** runs before user code, blocking `urllib`, `requests`, `httpx`, `aiohttp`, `socket`, `http`, `subprocess`, `os.system`, `os.popen`.
+- Python runs in a worker, so it has no `document` or `localStorage` to reach through Pyodide's `js` module. The worker has the site's origin: it is a way to stop code, not a sandbox like the iframe.
+- A **security preamble** (`PYTHON_PREAMBLE`, `services/pythonRunner.ts`) runs before user code, blocking `urllib`, `requests`, `httpx`, `aiohttp`, `socket`, `http`, `subprocess`, `os.system`, `os.popen` and `input()`.
 - Pyodide's `loadPackagesFromImports` is not called — only stdlib is available.
 
 ### Input Validation
@@ -584,6 +598,7 @@ npm run test:coverage                 # Coverage report
 | Loop guard        | `tracer/loopGuard.test.ts` (what is counted, lines kept, what `try`/`catch`/`finally` cannot swallow), and the guarded runs in `sandboxRuntime.test.ts`                                                                                                                                                                      |
 | Sandbox script    | `sandboxRuntime.test.ts` runs the real iframe script, traced and with Trace off: aliasing, timers, the step limit, the loop guard, errors                                                                                                                                                                                    |
 | Stop              | `SandboxFrame.test.tsx`: Stop and the timeout backstop replace the iframe, the next run waits for `ready` and goes to the new one                                                                                                                                                                                            |
+| Python limits     | `PythonInstrumenter.test.ts` (the step limit stops endless loops on a real `python3`, whatever catches it), `pythonRuntime.test.ts` (Stop and the time limit terminate the worker, the next run gets a new one), `usePyodide.test.ts`, `pythonRunner.test.ts`                                                                |
 | Lenses            | `lenses/*.test.ts(x)`: limits per view, placement, the 2D fallback of a 3D step, arrows of lists and trees (`stackHeapLensArrows.test.ts`); the shared geometry in `src/shared/components/viz/stackheap/heapGeometry.test.ts` and `src/shared/viz3d/stackheap/`                                                              |
 | Layout, settings  | `hooks/usePaneLayout.test.ts` (widening for 3D), `components/layout/playgroundSettings.test.ts` (old stored settings load)                                                                                                                                                                                                   |
 | Exercises         | `exercises/exercises.test.ts` (every solution passes and has an explanation, every starter fails), `components/exercises/TaskPanel.test.tsx` (the panel and the solution's reveal flow), `runChecks.test.ts` (verdicts, endless loops, what cannot fool a check), `exerciseProgress.test.ts`, all on the real sandbox script |
@@ -597,7 +612,7 @@ npm run test:coverage                 # Coverage report
 - **Monaco Editor**: Mocked with a `<textarea>` wrapper (WASM/WebWorker can't run in jsdom).
 - **SandboxFrame**: Real component but iframe content doesn't execute in jsdom.
 - **SpaceBackground**: Canvas context mocked (`getContext` returns stub).
-- **Pyodide**: Hook fully mocked (WASM can't load in jsdom).
+- **Pyodide**: The hook is mocked in `PlaygroundApp` tests (WASM can't load in jsdom). The hook and the runtime are tested on `FakePythonWorker`, the worker's logic on a fake Pyodide, and the tracing wrapper and the preamble on a real `python3` (3.12 or newer; skipped without one).
 - **Pure utilities** (`sanitize`, `codeTemplates`, the tracer, `parsePythonSteps`): Tested directly, no mocks.
 
 ### Adding Tests
