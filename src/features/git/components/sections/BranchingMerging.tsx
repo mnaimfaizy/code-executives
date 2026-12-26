@@ -214,7 +214,8 @@ const BranchingMerging: React.FC = () => {
       </div>
 
       {/* Story: what a branch really is */}
-      <div className="mb-12">
+      {/* This page has its own p-6; on a phone the story takes it back and fills the screen. */}
+      <div className="mb-12 max-sm:-mx-6">
         <BranchPointersStory />
       </div>
 

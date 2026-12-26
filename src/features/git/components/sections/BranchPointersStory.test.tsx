@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { BranchPointers3DProps } from '../visualizations/3d/BranchPointers3D';
 import { STORY_BEATS } from '../../utils/branchPointersStory';
@@ -27,7 +27,12 @@ vi.mock('../visualizations/3d/BranchPointers3D', () => ({
 }));
 
 import BranchPointersStory from './BranchPointersStory';
-import { SPLIT_FROM, STORY_SPLIT, labelPx } from '../../../../shared/components/viz/storyLayout';
+import {
+  SPLIT_FROM,
+  STORY_PHONE_BLEED,
+  STORY_SPLIT,
+  labelPx,
+} from '../../../../shared/components/viz/storyLayout';
 
 const total = STORY_BEATS.length;
 const VIEW_KEY = 'code-executives.branch-pointers-story.view';
@@ -181,5 +186,90 @@ describe('BranchPointersStory', () => {
     render(<BranchPointersStory />);
 
     expect(await screen.findByTestId('scene-3d')).toHaveAttribute('data-instant', 'true');
+  });
+});
+
+/** A screen the test can turn: only the phone query follows it. */
+function mockScreen(phone: boolean) {
+  let matches = phone;
+  const listeners = new Set<() => void>();
+  window.matchMedia = vi.fn((query: string) => {
+    const isPhoneQuery = query === '(max-width: 639px)';
+    return {
+      get matches() {
+        return isPhoneQuery && matches;
+      },
+      addEventListener: (_: string, listener: () => void) => {
+        if (isPhoneQuery) listeners.add(listener);
+      },
+      removeEventListener: (_: string, listener: () => void) => listeners.delete(listener),
+    } as unknown as MediaQueryList;
+  });
+  return (next: boolean) =>
+    act(() => {
+      matches = next;
+      listeners.forEach((listener) => listener());
+    });
+}
+
+describe('BranchPointersStory on a phone', () => {
+  const originalMatchMedia = window.matchMedia;
+  const PORTRAIT = '0 0 408 662';
+  const drawing = () => screen.getByRole('img', { name: /^Branch pointers: / });
+  const viewer = () => document.querySelector<HTMLElement>('[data-viz-viewer]')!;
+
+  beforeEach(() => {
+    window.localStorage.clear();
+    webgl.available = true;
+    motion.reduced = false;
+  });
+  afterEach(() => {
+    window.matchMedia = originalMatchMedia;
+  });
+
+  it('draws every beat in portrait, in one view box, with no label below 11 units', async () => {
+    mockScreen(true);
+    const user = userEvent.setup();
+    render(<BranchPointersStory />);
+
+    for (let i = 0; i < total; i++) {
+      if (i > 0) await user.click(screen.getByRole('button', { name: 'Next beat' }));
+      expect(drawing()).toHaveAccessibleName(`Branch pointers: ${STORY_BEATS[i].title}`);
+      expect(drawing()).toHaveAttribute('viewBox', PORTRAIT);
+      for (const text of drawing().querySelectorAll('text'))
+        expect(Number(text.getAttribute('font-size')), text.textContent!).toBeGreaterThanOrEqual(
+          11
+        );
+    }
+  });
+
+  it('keeps the beat when the phone turns', async () => {
+    const turn = mockScreen(true);
+    const user = userEvent.setup();
+    render(<BranchPointersStory />);
+    await user.click(screen.getByRole('button', { name: 'Next beat' }));
+
+    turn(false);
+    expect(drawing()).toHaveAttribute('viewBox', '0 0 680 532');
+    expect(screen.getByText(`Beat 2 / ${total}`)).toBeInTheDocument();
+    turn(true);
+    expect(drawing()).toHaveAttribute('viewBox', PORTRAIT);
+    expect(screen.getByText(`Beat 2 / ${total}`)).toBeInTheDocument();
+  });
+
+  it('takes the page’s full width, and follows the drawing’s height in 2D only', async () => {
+    const turn = mockScreen(true);
+    const user = userEvent.setup();
+    render(<BranchPointersStory />);
+    expect(screen.getByLabelText(/^Branch pointers story/).className).toContain(STORY_PHONE_BLEED);
+    expect(viewer().className).not.toMatch(/h-\[/);
+
+    await user.click(screen.getByRole('radio', { name: /3d/i }));
+    await screen.findByTestId('scene-3d');
+    expect(viewer().className).toContain('h-[420px]');
+
+    await user.click(screen.getByRole('radio', { name: /2d/i }));
+    turn(false);
+    expect(viewer().className).toContain('sm:h-[500px]');
   });
 });
