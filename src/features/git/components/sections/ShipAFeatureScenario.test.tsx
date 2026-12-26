@@ -1,8 +1,9 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ShipAFeature3DProps } from '../visualizations/3d/ShipAFeature3D';
-import { routeFor } from '../../utils/shipAFeatureScenario';
+import { SCENARIO_PATHS, routeFor } from '../../utils/shipAFeatureScenario';
+import { STORY_PHONE_BLEED } from '../../../../shared/components/viz/storyLayout';
 
 const webgl = vi.hoisted(() => ({ available: true }));
 const motion = vi.hoisted(() => ({ reduced: false }));
@@ -21,6 +22,7 @@ vi.mock('../visualizations/3d/ShipAFeature3D', () => ({
 }));
 
 import ShipAFeatureScenario from './ShipAFeatureScenario';
+import ShipAFeature2D from '../visualizations/2d/ShipAFeature2D';
 
 const VIEW_KEY = 'code-executives.ship-a-feature-scenario.view';
 
@@ -230,4 +232,126 @@ describe('ShipAFeatureScenario', { timeout: 20_000 }, () => {
     expect(link('link.you.origin/main')).toHaveAttribute('data-stale', 'false');
     expect(container.querySelectorAll('[data-crossing]')).toHaveLength(2);
   });
+});
+
+const originalMatchMedia = window.matchMedia;
+
+/** A screen the test can turn: only the phone query follows it. */
+function mockScreen(phone: boolean) {
+  let matches = phone;
+  const listeners = new Set<() => void>();
+  window.matchMedia = vi.fn((query: string) => {
+    const isPhoneQuery = query === '(max-width: 639px)';
+    return {
+      get matches() {
+        return isPhoneQuery && matches;
+      },
+      addEventListener: (_: string, listener: () => void) => {
+        if (isPhoneQuery) listeners.add(listener);
+      },
+      removeEventListener: (_: string, listener: () => void) => listeners.delete(listener),
+    } as unknown as MediaQueryList;
+  });
+  return (next: boolean) =>
+    act(() => {
+      matches = next;
+      listeners.forEach((listener) => listener());
+    });
+}
+
+const PORTRAIT_BOX = '0 0 410 696';
+const LANDSCAPE_BOX = '0 0 660 496';
+const viewBox = () =>
+  screen.getByRole('img', { name: /^Shipping a feature: / }).getAttribute('viewBox');
+const viewer = () => document.querySelector('[data-viz-viewer]')!;
+
+describe('ShipAFeatureScenario on a phone', { timeout: 20_000 }, () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    webgl.available = true;
+    motion.reduced = false;
+  });
+  afterEach(() => {
+    window.matchMedia = originalMatchMedia;
+  });
+
+  it('draws in portrait, at one size along the whole route', async () => {
+    mockScreen(true);
+    const user = userEvent.setup();
+    render(<ShipAFeatureScenario />);
+    expect(viewBox()).toBe(PORTRAIT_BOX);
+    for (let i = 1; i < CHOICE_BEAT; i++) {
+      await next(user);
+      expect(viewBox()).toBe(PORTRAIT_BOX);
+    }
+    await user.click(choice('merge')!);
+    expect(viewBox()).toBe(PORTRAIT_BOX);
+    while (!screen.getByRole('button', { name: 'Next beat' }).hasAttribute('disabled')) {
+      await next(user);
+      expect(viewBox()).toBe(PORTRAIT_BOX);
+    }
+  });
+
+  it('keeps the beat and the chosen path when the phone turns', async () => {
+    const turn = mockScreen(true);
+    const user = userEvent.setup();
+    render(<ShipAFeatureScenario />);
+    await toChoice(user);
+    await user.click(choice('rebase')!);
+
+    const onTheRebasePath = () => {
+      expect(screen.getByText(`Beat ${CHOICE_BEAT + 1}`)).toBeInTheDocument();
+      expect(scene('Rebase writes a new commit')).toBeInTheDocument();
+      expect(strip()).toHaveLength(routeFor(['rebase']).length);
+    };
+    turn(false);
+    expect(viewBox()).toBe(LANDSCAPE_BOX);
+    onTheRebasePath();
+    turn(true);
+    expect(viewBox()).toBe(PORTRAIT_BOX);
+    onTheRebasePath();
+  });
+
+  it('takes the page’s full width, and lets the drawing set the 2D height only', async () => {
+    const turn = mockScreen(true);
+    const user = userEvent.setup();
+    render(<ShipAFeatureScenario />);
+    const section = screen.getByLabelText(/scenario\. Use the left and right arrow keys/);
+    expect(section.className).toContain(STORY_PHONE_BLEED);
+    expect(viewer().className).not.toMatch(/aspect-|\bh-/);
+
+    await user.click(screen.getByRole('radio', { name: /3d/i }));
+    await screen.findByTestId('scene-3d');
+    expect(viewer()).toHaveClass('aspect-[660/496]');
+
+    await user.click(screen.getByRole('radio', { name: /2d/i }));
+    turn(false);
+    expect(viewer()).toHaveClass('aspect-[660/496]');
+  });
+
+  it.each(SCENARIO_PATHS.flatMap((p) => p.beats).map((b) => [b.id, b] as const))(
+    'shows the same entities as the wide view, in text of 11 or more: %s',
+    (_, beat) => {
+      const draw = (orientation: 'portrait' | 'landscape') => {
+        const { container, unmount } = render(
+          <ShipAFeature2D beat={beat} orientation={orientation} />
+        );
+        const keys = [
+          ...container.querySelectorAll(
+            '[data-commit], [data-ref], [data-pr], [data-ci], [data-link], [data-crossing], [data-region-tag]'
+          ),
+        ].map((el) => Object.values((el as SVGElement).dataset).join(' '));
+        const sizes = [...container.querySelectorAll('[font-size]')].map((el) =>
+          Number(el.getAttribute('font-size'))
+        );
+        const unsized = [...container.querySelectorAll('text:not([font-size])')];
+        unmount();
+        return { keys: keys.sort(), sizes, unsized };
+      };
+      const portrait = draw('portrait');
+      expect(portrait.keys).toEqual(draw('landscape').keys);
+      expect(portrait.unsized).toEqual([]);
+      expect(Math.min(...portrait.sizes)).toBeGreaterThanOrEqual(11);
+    }
+  );
 });

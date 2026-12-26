@@ -13,11 +13,18 @@ import ScenarioGallery, {
 import ShipAFeatureScenario from './ShipAFeatureScenario';
 import { SCENARIO, SCENARIO_PATHS } from '../../utils/shipAFeatureScenario';
 
+/** This page has its own p-6; on a phone the scenario takes it back and fills the screen. */
+const ShipAFeatureOnThisPage: React.FC = () => (
+  <div className="max-sm:-mx-6">
+    <ShipAFeatureScenario />
+  </div>
+);
+
 const GIT_SCENARIOS: ScenarioEntry[] = [
   {
     ...SCENARIO,
     choicePoints: SCENARIO_PATHS.filter((p) => p.beats[p.beats.length - 1].choice).length,
-    component: ShipAFeatureScenario,
+    component: ShipAFeatureOnThisPage,
   },
 ];
 
@@ -170,7 +177,7 @@ const Visualization: React.FC = () => {
 
       {/* Current Visualization */}
       <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-8">
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center justify-between mb-6 max-sm:flex-wrap max-sm:gap-3">
           <div>
             <h3 className="text-2xl font-bold text-gray-900">{currentViz.name}</h3>
             <p className="text-gray-600">{currentViz.description}</p>

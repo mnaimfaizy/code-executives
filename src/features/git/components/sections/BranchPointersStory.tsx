@@ -11,10 +11,10 @@ import {
   Square,
 } from 'lucide-react';
 import { ErrorBoundary } from '../../../../shared/components/feedback';
-import { useReducedMotion, useStoryViewer } from '../../../../shared/hooks';
+import { usePhoneScreen, useReducedMotion, useStoryViewer } from '../../../../shared/hooks';
 import Viewer3DToolbar from '../../../../shared/components/viz/Viewer3DToolbar';
 import { Viewer3DHint, WheelZoomHint } from '../../../../shared/components/viz/ViewerHints';
-import { STORY_SPLIT } from '../../../../shared/components/viz/storyLayout';
+import { STORY_PHONE_BLEED, STORY_SPLIT } from '../../../../shared/components/viz/storyLayout';
 import BranchPointers2D from '../visualizations/2d/BranchPointers2D';
 import { STORY_CODE, STORY_BEATS } from '../../utils/branchPointersStory';
 import { canUseWebGL } from '../../../../shared/utils/webgl';
@@ -75,22 +75,27 @@ const BranchPointersStory: React.FC = () => {
     return () => window.clearTimeout(t);
   }, [playing, index, last, speed, go]);
 
-  const viewer = useStoryViewer({ rootRef, is3D: view === '3d', step: go });
+  const phone = usePhoneScreen();
+  const is3D = view === '3d';
+
+  const viewer = useStoryViewer({ rootRef, is3D, step: go });
   const fullscreen = viewer.fullscreen.isFullscreen;
 
-  const view2D = <BranchPointers2D beat={beat} />;
+  const view2D = <BranchPointers2D beat={beat} orientation={phone ? 'portrait' : 'landscape'} />;
 
   return (
     <div
       ref={rootRef}
       className={`relative w-full border border-orange-200 bg-gradient-to-br from-orange-50 via-red-50 to-pink-50 p-4 shadow-xl sm:p-6 ${
-        fullscreen ? 'h-full overflow-y-auto bg-white' : 'overflow-hidden rounded-2xl'
+        fullscreen
+          ? 'h-full overflow-y-auto bg-white'
+          : `overflow-hidden rounded-2xl ${STORY_PHONE_BLEED}`
       }`}
       onKeyDown={viewer.onKeyDown}
       tabIndex={0}
       aria-label="Branch pointers story. Use the left and right arrow keys to step."
     >
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-1 rounded-t-2xl bg-gradient-to-r from-orange-500 via-red-500 to-pink-500" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-1 rounded-t-2xl max-sm:rounded-none bg-gradient-to-r from-orange-500 via-red-500 to-pink-500" />
 
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -184,8 +189,9 @@ const BranchPointersStory: React.FC = () => {
           <div
             data-viz-viewer
             onWheel={viewer.onViewerWheel}
+            // 2D on a phone: no fixed height, so the portrait drawing takes the full width.
             className={`relative overflow-hidden rounded-xl border border-slate-300 bg-white shadow-lg ${
-              fullscreen ? 'h-[75vh]' : 'h-[420px] sm:h-[500px]'
+              phone && !is3D ? 'h-auto' : fullscreen ? 'h-[75vh]' : 'h-[420px] sm:h-[500px]'
             }`}
           >
             {view === '3d' ? (

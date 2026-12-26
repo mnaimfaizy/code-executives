@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import {
   getCommit,
   getReferences,
@@ -8,11 +8,31 @@ import {
   isRefFocused,
   type Commit,
   type Ref,
+  type Reference,
   type StoryBeat,
 } from '../../../utils/branchPointersStory';
+import {
+  NODE_R as R,
+  PORTRAIT_GRAPH,
+  PORTRAIT_REFLOG,
+  PORTRAIT_REFS,
+  PORTRAIT_VIEW,
+  isBlockedAbove,
+  parentPath,
+  portraitArrowPath,
+  portraitNode,
+  portraitRefBox,
+  shortAction,
+  type Box,
+  type Point,
+} from './branchPointersGeometry';
+
+type Orientation = 'landscape' | 'portrait';
 
 interface BranchPointers2DProps {
   beat: StoryBeat;
+  /** `portrait` stacks the regions for a phone; the section decides, the view never looks. */
+  orientation?: Orientation;
 }
 
 const W = 680;
@@ -37,7 +57,6 @@ const NODE_X0 = 70;
 const NODE_DX = 170;
 const NODE_Y0 = 358;
 const NODE_DY = 62;
-const R = 18;
 
 const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace';
 
@@ -51,19 +70,7 @@ const COLORS = {
 
 type ArrowColor = keyof typeof COLORS;
 
-interface Box {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
-
-interface Point {
-  x: number;
-  y: number;
-}
-
-/** The one layout function: model cells to SVG coordinates, identical for every beat. */
+/** Landscape layout: model cells to SVG coordinates, identical for every beat. */
 const nodeCenter = (c: Commit): Point => ({
   x: NODE_X0 + c.cell.col * NODE_DX,
   y: NODE_Y0 + c.cell.row * NODE_DY,
@@ -82,18 +89,6 @@ const onCircle = (c: Point, angle: number, radius: number): Point => ({
 });
 
 const DEG = Math.PI / 180;
-
-/** Parent arrow: straight, from the child's rim to the parent's rim (child to parent). */
-function parentPath(child: Point, parent: Point): string {
-  const dx = parent.x - child.x;
-  const dy = parent.y - child.y;
-  const len = Math.hypot(dx, dy);
-  const ux = dx / len;
-  const uy = dy / len;
-  const s = { x: child.x + ux * R, y: child.y + uy * R };
-  const e = { x: parent.x - ux * (R + 3), y: parent.y - uy * (R + 3) };
-  return `M ${s.x} ${s.y} L ${e.x} ${e.y}`;
-}
 
 /**
  * Branch arrow: from the card's bottom edge into the commit's upper rim. When a commit sits
@@ -146,6 +141,108 @@ function headToCommitPath(head: Box, target: Point): string {
   ].join(' ');
 }
 
+/** The path of one landscape arrow, or `null` when an end of it is not in the beat. */
+function landscapeArrowPath(beat: StoryBeat, ref: Reference): string | null {
+  const card = (id: string) => {
+    const r = beat.refs.find((x) => x.id === id);
+    return r && refBox(r);
+  };
+  if (ref.toKind === 'ref') {
+    const head = card(ref.fromOwner);
+    const to = card(ref.to);
+    return head && to ? headToCardPath(head, to) : null;
+  }
+  const commit = getCommit(beat, ref.to);
+  if (!commit) return null;
+  const target = nodeCenter(commit);
+  if (ref.kind === 'parent') {
+    const child = getCommit(beat, ref.fromOwner);
+    return child ? parentPath(nodeCenter(child), target) : null;
+  }
+  const from = card(ref.fromOwner);
+  if (!from) return null;
+  return ref.fromOwner === 'HEAD'
+    ? headToCommitPath(from, target)
+    : branchPath(from, target, isBlockedAbove(beat, commit));
+}
+
+/** Everything that differs between the two orientations; the drawing below is shared. */
+interface Layout {
+  view: { width: number; height: number };
+  refs: Box;
+  graph: Box;
+  /** x of the region titles, and where the refs region says `.git/`. */
+  titleX: number;
+  gitDirBelowTitle: boolean;
+  /** Right end and baseline of the gc phase label. */
+  phase: Point;
+  node: (c: Commit) => Point;
+  refBox: (r: Ref) => Box;
+  arrowPath: (beat: StoryBeat, ref: Reference) => string | null;
+  /** An outline that keeps a commit's message readable where an arrow passes under it. */
+  messageHalo?: React.SVGProps<SVGTextElement>;
+  opacity: { reflogOnly: number; unreachable: number };
+  /** Measured from the reflog card's top left corner; `baseline` from a row's top. */
+  reflog: {
+    radius: number;
+    titleY: number;
+    top: number;
+    line: number;
+    baseline: number;
+    hotInset: number;
+    indexX: number;
+    commitX: number;
+    actionX: number;
+    maxAction: number;
+  };
+}
+
+const LAYOUTS: Record<Orientation, Layout> = {
+  landscape: {
+    view: { width: W, height: H },
+    refs: { x: 6, y: REFS_TOP, w: W - 12, h: REFS_BOTTOM - REFS_TOP },
+    graph: { x: 6, y: GRAPH_TOP, w: W - 12, h: GRAPH_BOTTOM - GRAPH_TOP },
+    titleX: 20,
+    gitDirBelowTitle: false,
+    phase: { x: W - 20, y: GRAPH_TOP + 18 },
+    node: nodeCenter,
+    refBox,
+    arrowPath: landscapeArrowPath,
+    opacity: { reflogOnly: 0.7, unreachable: 0.5 },
+    reflog: {
+      radius: 8,
+      titleY: 19,
+      top: 30,
+      line: REFLOG_LINE,
+      baseline: 10.5,
+      hotInset: 4,
+      indexX: 10,
+      commitX: 66,
+      actionX: 100,
+      maxAction: 24,
+    },
+  },
+  portrait: {
+    view: PORTRAIT_VIEW,
+    refs: PORTRAIT_REFS,
+    graph: PORTRAIT_GRAPH,
+    titleX: 16,
+    gitDirBelowTitle: true,
+    phase: { x: 392, y: PORTRAIT_GRAPH.y + 216 },
+    node: portraitNode,
+    refBox: portraitRefBox,
+    arrowPath: portraitArrowPath,
+    messageHalo: {
+      stroke: '#f8fafc',
+      strokeWidth: 5,
+      strokeLinejoin: 'round',
+      paintOrder: 'stroke',
+    },
+    opacity: { reflogOnly: 0.8, unreachable: 0.6 },
+    reflog: { radius: 14, titleY: 20, baseline: 11, hotInset: 6, ...PORTRAIT_REFLOG },
+  },
+};
+
 interface Arrow {
   id: string;
   d: string;
@@ -154,15 +251,13 @@ interface Arrow {
   faded: boolean;
 }
 
-function buildArrows(beat: StoryBeat): Arrow[] {
+function buildArrows(beat: StoryBeat, layout: Layout): Arrow[] {
   const arrows: Arrow[] = [];
-  const cards = new Map(beat.refs.map((r) => [r.id as string, refBox(r)]));
-  const liveAt = (col: number, row: number) =>
-    beat.commits.some((c) => c.state !== 'collected' && c.cell.col === col && c.cell.row < row);
-
   for (const ref of getReferences(beat)) {
+    const d = layout.arrowPath(beat, ref);
+    if (d === null) continue;
     const focused = isRefFocused(beat, ref);
-    const arrow = (d: string, color: ArrowColor, width: number, faded = false) =>
+    const arrow = (color: ArrowColor, width: number, faded = false) =>
       arrows.push({
         id: ref.id,
         d,
@@ -171,44 +266,13 @@ function buildArrows(beat: StoryBeat): Arrow[] {
         faded,
       });
 
-    if (ref.kind === 'parent') {
-      const child = getCommit(beat, ref.fromOwner);
-      const parent = getCommit(beat, ref.to);
-      if (!child || !parent) continue;
-      arrow(
-        parentPath(nodeCenter(child), nodeCenter(parent)),
-        'parent',
-        1.6,
-        child.state !== 'live'
-      );
-    } else if (ref.fromOwner === 'HEAD') {
-      const head = cards.get('HEAD')!;
-      if (ref.toKind === 'ref') {
-        arrow(headToCardPath(head, cards.get(ref.to)!), 'head', 2);
-      } else {
-        const target = getCommit(beat, ref.to);
-        if (target) arrow(headToCommitPath(head, nodeCenter(target)), 'detached', 2.6);
-      }
-    } else {
-      const card = cards.get(ref.fromOwner);
-      const target = getCommit(beat, ref.to);
-      if (!card || !target) continue;
-      arrow(
-        branchPath(card, nodeCenter(target), liveAt(target.cell.col, target.cell.row)),
-        'branch',
-        2
-      );
-    }
+    if (ref.kind === 'parent')
+      arrow('parent', 1.6, getCommit(beat, ref.fromOwner)?.state !== 'live');
+    else if (ref.fromOwner !== 'HEAD') arrow('branch', 2);
+    else if (ref.toKind === 'ref') arrow('head', 2);
+    else arrow('detached', 2.6);
   }
   return arrows;
-}
-
-/** Keeps reflog actions inside the card: `checkout: moving from a to b` reads `checkout: a → b`. */
-function shortAction(action: string): string {
-  const moved = action.match(/^checkout: moving from (\S+) to (\S+)$/);
-  if (moved) return `checkout: ${moved[1]} → ${moved[2]}`;
-  if (action.length <= 24) return action;
-  return action.split(':')[0];
 }
 
 const STATE_TAG: Record<Commit['state'], string | null> = {
@@ -218,14 +282,20 @@ const STATE_TAG: Record<Commit['state'], string | null> = {
   collected: null,
 };
 
-const BranchPointers2D: React.FC<BranchPointers2DProps> = ({ beat }) => {
-  const arrows = buildArrows(beat);
+const BranchPointers2D: React.FC<BranchPointers2DProps> = ({ beat, orientation = 'landscape' }) => {
+  const layout = LAYOUTS[orientation];
+  const { view, refs, graph, titleX, phase, reflog } = layout;
+  const arrows = buildArrows(beat, layout);
+  // Two drawings on one page must not share marker ids; landscape keeps its plain ones.
+  const uid = useId();
+  const markerId = (color: ArrowColor) =>
+    orientation === 'portrait' ? `bp-arrow-${color}-${uid}` : `bp-arrow-${color}`;
   const detached = isDetached(beat);
   const reflogFocused = isFocused(beat, 'head-reflog');
 
   return (
     <svg
-      viewBox={`0 0 ${W} ${H}`}
+      viewBox={`0 0 ${view.width} ${view.height}`}
       className="h-full w-full"
       role="img"
       aria-label={`Branch pointers: ${beat.title}`}
@@ -246,7 +316,7 @@ const BranchPointers2D: React.FC<BranchPointers2DProps> = ({ beat }) => {
         {(Object.keys(COLORS) as ArrowColor[]).map((k) => (
           <marker
             key={k}
-            id={`bp-arrow-${k}`}
+            id={markerId(k)}
             viewBox="0 0 10 10"
             refX="8"
             refY="5"
@@ -261,39 +331,52 @@ const BranchPointers2D: React.FC<BranchPointers2DProps> = ({ beat }) => {
 
       {/* Regions */}
       <rect
-        x={6}
-        y={REFS_TOP}
-        width={W - 12}
-        height={REFS_BOTTOM - REFS_TOP}
+        x={refs.x}
+        y={refs.y}
+        width={refs.w}
+        height={refs.h}
         rx={14}
         fill="#fff7ed"
         stroke="#fed7aa"
       />
       <text
-        x={20}
-        y={24}
+        x={titleX}
+        y={refs.y + 18}
         fontSize={12}
         fontWeight={700}
         letterSpacing={1.5}
         className="fill-orange-700"
       >
         REFS
-        <tspan fontWeight={400} letterSpacing={0} fontFamily={MONO} className="fill-orange-500">
-          {'  .git/'}
-        </tspan>
+        {!layout.gitDirBelowTitle && (
+          <tspan fontWeight={400} letterSpacing={0} fontFamily={MONO} className="fill-orange-500">
+            {'  .git/'}
+          </tspan>
+        )}
       </text>
+      {layout.gitDirBelowTitle && (
+        <text
+          x={titleX}
+          y={refs.y + 34}
+          fontSize={12}
+          fontFamily={MONO}
+          className="fill-orange-500"
+        >
+          .git/
+        </text>
+      )}
       <rect
-        x={6}
-        y={GRAPH_TOP}
-        width={W - 12}
-        height={GRAPH_BOTTOM - GRAPH_TOP}
+        x={graph.x}
+        y={graph.y}
+        width={graph.w}
+        height={graph.h}
         rx={14}
         fill="#f8fafc"
         stroke="#cbd5e1"
       />
       <text
-        x={20}
-        y={GRAPH_TOP + 18}
+        x={titleX}
+        y={graph.y + 18}
         fontSize={12}
         fontWeight={700}
         letterSpacing={1.5}
@@ -303,8 +386,8 @@ const BranchPointers2D: React.FC<BranchPointers2DProps> = ({ beat }) => {
       </text>
       {beat.phase && (
         <text
-          x={W - 20}
-          y={GRAPH_TOP + 18}
+          x={phase.x}
+          y={phase.y}
           fontSize={11}
           fontWeight={700}
           textAnchor="end"
@@ -327,19 +410,25 @@ const BranchPointers2D: React.FC<BranchPointers2DProps> = ({ beat }) => {
           strokeWidth={a.width}
           strokeDasharray={a.faded ? '5 4' : undefined}
           opacity={a.faded ? 0.55 : 1}
-          markerEnd={`url(#bp-arrow-${a.color})`}
+          markerEnd={`url(#${markerId(a.color)})`}
         />
       ))}
 
       {/* Commits */}
       {beat.commits.map((c) => {
-        const p = nodeCenter(c);
+        const p = layout.node(c);
         const focused = isFocused(beat, c.id);
         const tag = STATE_TAG[c.state];
         const live = c.state === 'live';
         const unreachable = c.state === 'unreachable';
         const opacity =
-          c.state === 'collected' ? 0 : c.state === 'live' ? 1 : unreachable ? 0.5 : 0.7;
+          c.state === 'collected'
+            ? 0
+            : live
+              ? 1
+              : unreachable
+                ? layout.opacity.unreachable
+                : layout.opacity.reflogOnly;
         return (
           <g
             key={c.id}
@@ -380,6 +469,7 @@ const BranchPointers2D: React.FC<BranchPointers2DProps> = ({ beat }) => {
                 textAnchor="middle"
                 fontSize={12}
                 className={live ? 'fill-slate-700' : 'fill-slate-500'}
+                {...layout.messageHalo}
               >
                 {c.message}
               </text>
@@ -401,7 +491,7 @@ const BranchPointers2D: React.FC<BranchPointers2DProps> = ({ beat }) => {
 
       {/* Ref cards */}
       {beat.refs.map((r) => {
-        const b = refBox(r);
+        const b = layout.refBox(r);
         const focused = isFocused(beat, r.id);
         if (r.kind === 'reflog') {
           const count = r.entries.length;
@@ -413,14 +503,14 @@ const BranchPointers2D: React.FC<BranchPointers2DProps> = ({ beat }) => {
                 y={b.y}
                 width={b.w}
                 height={b.h}
-                rx={8}
+                rx={reflog.radius}
                 fill="#ffffff"
                 stroke={focused ? COLORS.focus : '#cbd5e1'}
                 strokeWidth={focused ? 3 : 1.5}
               />
               <text
                 x={b.x + 10}
-                y={b.y + 19}
+                y={b.y + reflog.titleY}
                 fontSize={13}
                 fontWeight={700}
                 className="fill-slate-800"
@@ -429,7 +519,7 @@ const BranchPointers2D: React.FC<BranchPointers2DProps> = ({ beat }) => {
               </text>
               <text
                 x={b.x + b.w - 10}
-                y={b.y + 19}
+                y={b.y + reflog.titleY}
                 fontSize={11}
                 textAnchor="end"
                 fontFamily={MONO}
@@ -439,7 +529,7 @@ const BranchPointers2D: React.FC<BranchPointers2DProps> = ({ beat }) => {
               </text>
               {r.entries.map((e, i) => {
                 const hot = reflogFocused && isFocused(beat, e.commit);
-                const y = b.y + 30 + i * REFLOG_LINE;
+                const y = b.y + reflog.top + i * reflog.line;
                 return (
                   <g
                     key={`${e.commit}:${e.action}`}
@@ -450,17 +540,17 @@ const BranchPointers2D: React.FC<BranchPointers2DProps> = ({ beat }) => {
                       <title>{`HEAD@{${i}} ${e.commit} ${e.action}`}</title>
                       {hot && (
                         <rect
-                          x={b.x + 4}
+                          x={b.x + reflog.hotInset}
                           y={0}
-                          width={b.w - 8}
-                          height={REFLOG_LINE}
+                          width={b.w - 2 * reflog.hotInset}
+                          height={reflog.line}
                           rx={3}
                           fill="#fef3c7"
                         />
                       )}
                       <text
-                        x={b.x + 10}
-                        y={10.5}
+                        x={b.x + reflog.indexX}
+                        y={reflog.baseline}
                         fontSize={11}
                         fontFamily={MONO}
                         className="fill-slate-400"
@@ -468,8 +558,8 @@ const BranchPointers2D: React.FC<BranchPointers2DProps> = ({ beat }) => {
                         {`HEAD@{${i}}`}
                       </text>
                       <text
-                        x={b.x + 66}
-                        y={10.5}
+                        x={b.x + reflog.commitX}
+                        y={reflog.baseline}
                         fontSize={11}
                         fontWeight={700}
                         fontFamily={MONO}
@@ -478,13 +568,13 @@ const BranchPointers2D: React.FC<BranchPointers2DProps> = ({ beat }) => {
                         {e.commit}
                       </text>
                       <text
-                        x={b.x + 100}
-                        y={10.5}
+                        x={b.x + reflog.actionX}
+                        y={reflog.baseline}
                         fontSize={11}
                         fontFamily={MONO}
                         className="fill-slate-600"
                       >
-                        {shortAction(e.action)}
+                        {shortAction(e.action, reflog.maxAction)}
                       </text>
                     </g>
                   </g>
