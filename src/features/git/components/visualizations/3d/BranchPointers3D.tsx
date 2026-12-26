@@ -29,6 +29,7 @@ import {
 import type { CameraState } from '../../../../../shared/components/viz/viewerCamera';
 import { LabelFramer, StoryCamera } from '../../../../../shared/viz3d/camera';
 import { boundsOf, type Box3, type Shot, type V3 } from '../../../../../shared/viz3d/frameShot';
+import { useLabelHost } from '../../../../../shared/viz3d/useLabelHost';
 
 /**
  * 3D renderer for the Branch Pointers story. Pure view: everything it draws comes from `beat`.
@@ -189,7 +190,7 @@ const Label: React.FC<{
   attrs?: Record<string, string>;
   children: React.ReactNode;
 }> = ({ position, anchor, opacity = 1, instant, className, attrs, children }) => (
-  <Html position={position} zIndexRange={[10, 0]}>
+  <Html position={position} zIndexRange={[10, 0]} portal={useLabelHost()}>
     <div
       style={{
         ...labelStyle,
@@ -710,7 +711,7 @@ const RegionLabel: React.FC<{ position: V3; children: React.ReactNode }> = ({
   position,
   children,
 }) => (
-  <Html position={position} zIndexRange={[10, 0]}>
+  <Html position={position} zIndexRange={[10, 0]} portal={useLabelHost()}>
     <div
       data-viz-framed
       style={{ ...labelStyle, transition: 'opacity 200ms' }}
