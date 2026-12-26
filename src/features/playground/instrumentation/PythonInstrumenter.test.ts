@@ -84,7 +84,8 @@ print(z)`;
 print('@@' + _instrumentation_result + '@@' + _instrumentation_outcome)`;
       // From stdin: with -c the wrapper would be named <string>, which counts as user code.
       // The timeout ends a program the step limit failed to stop; its output then has no @@.
-      const { stdout, stderr } = spawnSync('python3', ['-'], {
+      // Python 3.14 warns about a `continue` in `finally`, which a program below has on purpose.
+      const { stdout, stderr } = spawnSync('python3', ['-W', 'ignore::SyntaxWarning', '-'], {
         input: source,
         encoding: 'utf8',
         timeout: 4_000,
