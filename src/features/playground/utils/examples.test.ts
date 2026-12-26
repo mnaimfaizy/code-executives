@@ -4,6 +4,10 @@ import { parsePlaygroundLink, playgroundHref } from './playgroundLink';
 import { PLAYGROUND_CODE as CALL_STACK_RECURSION_CODE } from '../../javascript/utils/callStackRecursionStory';
 import { STORY_CODE as EVENT_LOOP_STORY_CODE } from '../../javascript/utils/eventLoopStory';
 import { STORY_CODE as GARBAGE_COLLECTION_STORY_CODE } from '../../javascript/utils/garbageCollectionStory';
+import {
+  PLAYGROUND_CODE as MEMORY_LEAKS_LISTENER_CODE,
+  STORY_CODE as MEMORY_LEAKS_LISTENER_STORY_CODE,
+} from '../../javascript/utils/memoryLeaksListenerStory';
 import { STORY_CODE as STACK_HEAP_STORY_CODE } from '../../javascript/utils/stackHeapStory';
 import { sectionSamples } from '../../javascript/utils/sectionSamples';
 import {
@@ -33,15 +37,24 @@ describe('examples', () => {
     expect(byId('js-call-stack')).toBeUndefined();
   });
 
+  it('no longer hold the circular reference sample, which fixed something that is not a leak', () => {
+    expect(byId('js-memory-leaks-circular-references')).toBeUndefined();
+  });
+
+  it('never hold the Memory Leaks story’s own program, whose listener list no trace can see', () => {
+    expect(examples.some(({ code }) => code === MEMORY_LEAKS_LISTENER_STORY_CODE)).toBe(false);
+  });
+
   it('list the stories’ programs first, named as such', () => {
-    expect(examples.slice(0, 4).map((example) => example.id)).toEqual([
+    expect(examples.slice(0, 5).map((example) => example.id)).toEqual([
       'stack-heap-story',
       'event-loop-story',
       'garbage-collection-story',
       'call-stack-recursion-story',
+      'memory-leaks-listener-story',
     ]);
-    for (const example of examples.slice(0, 4)) expect(example.label).toMatch(/^Story: /);
-    expect(examples.slice(4).every((example) => example.source?.kind !== 'story')).toBe(true);
+    for (const example of examples.slice(0, 5)) expect(example.label).toMatch(/^Story: /);
+    expect(examples.slice(5).every((example) => example.source?.kind !== 'story')).toBe(true);
   });
 
   it.each([
@@ -49,6 +62,7 @@ describe('examples', () => {
     ['event-loop-story', EVENT_LOOP_STORY_CODE, 'stack-queues'],
     ['garbage-collection-story', GARBAGE_COLLECTION_STORY_CODE, 'stack-heap'],
     ['call-stack-recursion-story', CALL_STACK_RECURSION_CODE, 'stack-heap'],
+    ['memory-leaks-listener-story', MEMORY_LEAKS_LISTENER_CODE, 'stack-heap'],
   ])('%s is the program its story gives the Playground, with its lens', (id, code, lens) => {
     const example = byId(id);
     expect(example?.code).toBe(code);
@@ -58,7 +72,7 @@ describe('examples', () => {
 
   it('point a story’s example back at a section that exists', () => {
     const withStory = examples.filter((example) => example.source?.kind === 'story');
-    expect(withStory).toHaveLength(4);
+    expect(withStory).toHaveLength(5);
     for (const { source } of withStory) {
       const label = getSectionQueryValue(source!.href);
       expect(label).toBeTruthy();

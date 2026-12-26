@@ -7,7 +7,7 @@ interface MemoryLeaks2DProps {
 
 interface LeakObject {
   id: string;
-  type: 'event-listener' | 'dom-node' | 'timer' | 'closure' | 'global-var' | 'circular-ref';
+  type: 'event-listener' | 'dom-node' | 'timer' | 'closure' | 'global-var';
   name: string;
   size: number;
   x: number;
@@ -35,16 +35,13 @@ const MemoryLeaks2D: React.FC<MemoryLeaks2DProps> = ({ activeExample, onAnimatio
         case 0: // Event Listener Leak
           setupEventListenerLeak();
           break;
-        case 1: // Circular Reference Leak
-          setupCircularReferenceLeak();
-          break;
-        case 2: // Global Variable Leak
+        case 1: // Global Variable Leak
           setupGlobalVariableLeak();
           break;
-        case 3: // Detached DOM Nodes
+        case 2: // Detached DOM Nodes
           setupDetachedDOMNodesLeak();
           break;
-        case 4: // Timer Leak
+        case 3: // Timer Leak
           setupTimerLeak();
           break;
         default:
@@ -206,91 +203,6 @@ const MemoryLeaks2D: React.FC<MemoryLeaks2DProps> = ({ activeExample, onAnimatio
 
     setObjects(newObjects);
     setMemoryUsage({ current: 45, max: 100 });
-    setCurrentPhase('leaking');
-    setLeakCount(0);
-  };
-
-  const setupCircularReferenceLeak = () => {
-    const newObjects: LeakObject[] = [
-      // Parent objects
-      {
-        id: 'parent1',
-        type: 'dom-node',
-        name: 'Parent 1',
-        size: 35,
-        x: 80,
-        y: 100,
-        leaked: true,
-        connected: true,
-        references: ['child1'],
-        age: 0,
-      },
-      {
-        id: 'parent2',
-        type: 'dom-node',
-        name: 'Parent 2',
-        size: 35,
-        x: 200,
-        y: 100,
-        leaked: true,
-        connected: true,
-        references: ['child2'],
-        age: 0,
-      },
-      {
-        id: 'parent3',
-        type: 'dom-node',
-        name: 'Parent 3',
-        size: 35,
-        x: 320,
-        y: 100,
-        leaked: true,
-        connected: true,
-        references: ['child3'],
-        age: 0,
-      },
-
-      // Child objects creating circular references
-      {
-        id: 'child1',
-        type: 'circular-ref',
-        name: 'Child 1',
-        size: 30,
-        x: 80,
-        y: 200,
-        leaked: true,
-        connected: true,
-        references: ['parent1'],
-        age: 0,
-      },
-      {
-        id: 'child2',
-        type: 'circular-ref',
-        name: 'Child 2',
-        size: 30,
-        x: 200,
-        y: 200,
-        leaked: true,
-        connected: true,
-        references: ['parent2'],
-        age: 0,
-      },
-      {
-        id: 'child3',
-        type: 'circular-ref',
-        name: 'Child 3',
-        size: 30,
-        x: 320,
-        y: 200,
-        leaked: true,
-        connected: true,
-        references: ['parent3'],
-        age: 0,
-      },
-    ];
-
-    setObjects(newObjects);
-    setMemoryUsage({ current: 40, max: 100 });
     setCurrentPhase('leaking');
     setLeakCount(0);
   };
@@ -601,8 +513,6 @@ const MemoryLeaks2D: React.FC<MemoryLeaks2DProps> = ({ activeExample, onAnimatio
           return '#B91C1C'; // darker red
         case 'global-var':
           return '#991B1B'; // darkest red
-        case 'circular-ref':
-          return '#F59E0B'; // amber
         default:
           return '#6B7280'; // gray
       }
@@ -622,8 +532,6 @@ const MemoryLeaks2D: React.FC<MemoryLeaks2DProps> = ({ activeExample, onAnimatio
         return '🔒';
       case 'global-var':
         return '🌍';
-      case 'circular-ref':
-        return '🔄';
       default:
         return '📦';
     }
@@ -632,7 +540,6 @@ const MemoryLeaks2D: React.FC<MemoryLeaks2DProps> = ({ activeExample, onAnimatio
   const getExampleTitle = () => {
     const titles = [
       'Event Listener Memory Leak',
-      'Circular Reference Memory Leak',
       'Global Variable Accumulation',
       'Detached DOM Nodes',
       'Timer and Interval Leaks',
@@ -863,10 +770,6 @@ const MemoryLeaks2D: React.FC<MemoryLeaks2DProps> = ({ activeExample, onAnimatio
             <div className="w-4 h-4 bg-red-800 rounded"></div>
             <span className="text-sm">🌍 Global Variables</span>
           </div>
-          <div className="flex items-center space-x-2">
-            <div className="w-4 h-4 bg-amber-500 rounded"></div>
-            <span className="text-sm">🔄 Circular References</span>
-          </div>
         </div>
 
         <div className="mt-4 p-3 bg-red-50 rounded-lg">
@@ -888,14 +791,12 @@ const MemoryLeaks2D: React.FC<MemoryLeaks2DProps> = ({ activeExample, onAnimatio
             <h4 className="font-semibold text-red-700 mb-2">What's Happening:</h4>
             <p className="text-gray-700 text-sm mb-3">
               {activeExample === 0 &&
-                'Event listeners are attached but never removed, keeping DOM elements and callback functions in memory.'}
+                'Event listeners on something that lives longer, such as the window, are never removed, so they keep the elements they use in memory.'}
               {activeExample === 1 &&
-                'Parent and child objects reference each other, creating cycles that prevent garbage collection.'}
-              {activeExample === 2 &&
                 'Variables are accidentally created in global scope and accumulate over time.'}
-              {activeExample === 3 &&
+              {activeExample === 2 &&
                 'DOM elements are removed from the document but JavaScript still holds references to them.'}
-              {activeExample === 4 &&
+              {activeExample === 3 &&
                 'Timers are created but never cleared, keeping their callback closures and referenced data alive.'}
             </p>
           </div>

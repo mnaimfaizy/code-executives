@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import CallStack from './CallStack';
 import EventLoop from './EventLoop';
@@ -7,11 +7,11 @@ import MemoryLeaks from './MemoryLeaks';
 import TaskQueues from './TaskQueues';
 import WebAPIs from './WebAPIs';
 import { playgroundHref } from '../../../playground/utils/playgroundLink';
+import { getSectionPathByLabel } from '../../../../shared/constants/moduleNavigation';
 import {
   allQueueTypesSample,
   asyncAwaitOrderSample,
   betweenMacrotasksSample,
-  circularReferencesSolutionSample,
   clearedTimersSolutionSample,
   microtaskStarvationSample,
   nestedPromisesSample,
@@ -47,10 +47,6 @@ function expectLinkTo(sample: SectionSample): void {
 }
 
 const choose = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
-
-afterEach(() => {
-  vi.useRealTimers();
-});
 
 describe('the JavaScript sections’ links into the Playground', () => {
   it('Call Stack & Execution links its story’s program, and no other sample', () => {
@@ -95,25 +91,56 @@ describe('the JavaScript sections’ links into the Playground', () => {
     expect(sampleLinks()).toHaveLength(0);
   });
 
-  it('Memory Leaks links the two solutions that run in the Playground', () => {
-    // The section's buttons are disabled while its own animation plays
-    vi.useFakeTimers();
-    const settle = () => act(() => void vi.advanceTimersByTime(10_000));
+  it('Memory Leaks links its story’s program, and the one solution that runs in the Playground', () => {
     show(<MemoryLeaks />);
-    settle();
+    expect(screen.getAllByRole('link', { name: /Try it in the Playground/ })).toHaveLength(1);
+    expect(screen.getByRole('link', { name: /Try it in the Playground/ })).toHaveAttribute(
+      'href',
+      playgroundHref({ example: 'memory-leaks-listener-story', lens: 'stack-heap' })
+    );
     expect(sampleLinks()).toHaveLength(0);
-    choose(/Circular Reference Memory Leak/);
-    settle();
-    expectLinkTo(circularReferencesSolutionSample);
-    choose(/Global Variable Accumulation/);
-    settle();
+    choose('2. Detached DOM Nodes');
     expect(sampleLinks()).toHaveLength(0);
-    choose(/Timer and Interval Leaks/);
-    settle();
+    choose('3. Timer and Interval Leaks');
     expectLinkTo(clearedTimersSolutionSample);
   });
 
+  it('Memory Leaks steps through its three other examples', () => {
+    show(<MemoryLeaks />);
+    const step = (name: string) => screen.getByRole('button', { name });
+    expect(
+      screen.getAllByRole('button', { name: /^\d\. / }).map((button) => button.textContent)
+    ).toEqual([
+      '1. Global Variable Accumulation',
+      '2. Detached DOM Nodes',
+      '3. Timer and Interval Leaks',
+    ]);
+    expect(step('Previous')).toBeDisabled();
+    expect(screen.getByText(/Accidental global variables/)).toBeInTheDocument();
+    choose('Next');
+    expect(screen.getByText(/Detached DOM node references/)).toBeInTheDocument();
+    choose('Next');
+    expect(screen.getByText(/Uncleaned timers and intervals/)).toBeInTheDocument();
+    expect(step('Next')).toBeDisabled();
+    choose('Previous');
+    expect(screen.getByText(/Detached DOM node references/)).toBeInTheDocument();
+    choose('Reset');
+    expect(screen.getByText(/Accidental global variables/)).toBeInTheDocument();
+    expect(step('Previous')).toBeDisabled();
+  });
+
+  it('Memory Leaks says a circular reference is not a leak by itself, and links to why', () => {
+    const { container } = show(<MemoryLeaks />);
+    const note = screen.getByTestId('circular-reference-note');
+    expect(note).toHaveTextContent('A circular reference is not a leak by itself');
+    expect(within(note).getByRole('link')).toHaveAttribute(
+      'href',
+      getSectionPathByLabel('javascript', 'Garbage Collection')
+    );
+    expect(container.textContent!.match(/circular/gi)).toHaveLength(1);
+  });
+
   it('covers every sample', () => {
-    expect(sectionSamples).toHaveLength(10);
+    expect(sectionSamples).toHaveLength(9);
   });
 });

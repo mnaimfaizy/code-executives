@@ -140,28 +140,6 @@ console.log('sync: end');
 // micro: promise   ← microtask runs first
 // macro: timeout   ← macrotask runs last`;
 
-export const CIRCULAR_REFERENCES_SOLUTION_CODE = `// Two objects that refer to each other, and a function that ends both references
-function createCircularReference() {
-  const parent = { name: 'Parent' };
-  const child = { name: 'Child' };
-  
-  parent.child = child;
-  child.parent = parent;
-  
-  // Sets both references to null, which breaks the cycle
-  const cleanup = () => {
-    parent.child = null;
-    child.parent = null;
-  };
-
-  return { parent, child, cleanup };
-}
-
-// Here parent.child and child.parent form a cycle
-const { parent, child, cleanup } = createCircularReference();
-// After this call, neither object refers to the other
-cleanup();`;
-
 export const CLEARED_TIMERS_SOLUTION_CODE = `// An interval and a timeout that use an array, and a function that clears both
 function startDataPolling() {
   let largeDataSet = new Array(100000).fill('data');

@@ -3,7 +3,6 @@ import {
   ALL_QUEUE_TYPES_CODE,
   ASYNC_AWAIT_ORDER_CODE,
   BETWEEN_MACROTASKS_CODE,
-  CIRCULAR_REFERENCES_SOLUTION_CODE,
   CLEARED_TIMERS_SOLUTION_CODE,
   MICROTASK_STARVATION_CODE,
   NESTED_PROMISES_CODE,
@@ -124,17 +123,6 @@ export const timerApisSample: SectionSample = {
     'watch the promise callback leave the microtask queue before the timer’s callback leaves the task queue. Then change the delay from 0 to 50 and see the callback wait under Timers.',
 };
 
-export const circularReferencesSolutionSample: SectionSample = {
-  example: 'js-memory-leaks-circular-references',
-  section: 'Memory Leaks',
-  title: 'Breaking a circular reference',
-  description: 'Two objects point at each other until cleanup() sets both references to null',
-  lens: 'stack-heap',
-  code: CIRCULAR_REFERENCES_SOLUTION_CODE,
-  tryIt:
-    'watch parent and child point at each other, then cleanup() set both references to null. Then delete the last line and see the cycle stay.',
-};
-
 export const clearedTimersSolutionSample: SectionSample = {
   example: 'js-memory-leaks-cleared-timers',
   section: 'Memory Leaks',
@@ -156,6 +144,5 @@ export const sectionSamples: readonly SectionSample[] = [
   microtaskStarvationSample,
   betweenMacrotasksSample,
   timerApisSample,
-  circularReferencesSolutionSample,
   clearedTimersSolutionSample,
 ];

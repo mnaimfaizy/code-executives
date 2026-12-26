@@ -1,10 +1,11 @@
 import type { PlaygroundLanguage, VisualizationLens } from '../types';
 // Only code that the site already shows is imported, from pure data modules: an example that is
-// a story's program (or the part of it a run can follow), or a section's sample, is that same
+// a story's program (or the version of it a run can follow), or a section's sample, is that same
 // string, so the two cannot drift apart.
 import { PLAYGROUND_CODE as CALL_STACK_RECURSION_CODE } from '../../javascript/utils/callStackRecursionStory';
 import { STORY_CODE as EVENT_LOOP_STORY_CODE } from '../../javascript/utils/eventLoopStory';
 import { STORY_CODE as GARBAGE_COLLECTION_STORY_CODE } from '../../javascript/utils/garbageCollectionStory';
+import { PLAYGROUND_CODE as MEMORY_LEAKS_LISTENER_CODE } from '../../javascript/utils/memoryLeaksListenerStory';
 import { sectionSamples, type SectionSample } from '../../javascript/utils/sectionSamples';
 import { STORY_CODE as STACK_HEAP_STORY_CODE } from '../../javascript/utils/stackHeapStory';
 
@@ -105,6 +106,20 @@ export const examples: Example[] = [
       kind: 'story',
       label: 'Recursion: what happens to each call while it waits?',
       href: '/javascript?section=Call%20Stack%20%26%20Execution',
+    },
+  },
+  {
+    id: 'memory-leaks-listener-story',
+    label: 'Story: Memory Leaks',
+    description:
+      'A small version of the Memory Leaks story’s program: which reference keeps the panel?',
+    language: 'javascript',
+    suggestedLens: 'stack-heap',
+    code: MEMORY_LEAKS_LISTENER_CODE,
+    source: {
+      kind: 'story',
+      label: 'Memory Leaks: why is the removed panel still in memory?',
+      href: '/javascript?section=Memory%20Leaks',
     },
   },
   {

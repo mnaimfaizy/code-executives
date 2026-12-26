@@ -86,16 +86,10 @@ const vizCatalogue = [
     id: 'leaks',
     title: 'Memory Leaks',
     description:
-      'Explore the five most common memory leak patterns with animated visualizations of growing heap pressure.',
+      'Explore four common memory leak patterns with animated visualizations of growing heap pressure.',
     icon: <AlertTriangle className="w-6 h-6" />,
     color: 'rose',
-    demos: [
-      'Event Listener Leak',
-      'Circular Reference',
-      'Global Variable',
-      'Detached DOM Node',
-      'Timer Leak',
-    ],
+    demos: ['Event Listener Leak', 'Global Variable', 'Detached DOM Node', 'Timer Leak'],
   },
 ];
 
@@ -497,8 +491,7 @@ const Visualization: React.FC = () => {
               icon: <AlertTriangle className="w-5 h-5" />,
               title: 'Memory Leaks',
               concepts: [
-                'Event listeners prevent GC of attached objects',
-                'Circular references block collection',
+                'A listener on the window keeps what it uses in memory',
                 'Accidental globals are never freed',
                 'Detached DOM nodes stay in memory',
                 'Uncleared timers keep callbacks alive',

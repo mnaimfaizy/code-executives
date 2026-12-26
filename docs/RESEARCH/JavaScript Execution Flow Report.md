@@ -198,6 +198,20 @@ The roots are not only the global variables. Every local variable of a function 
 
 Reachability, and not being referenced, is therefore the test for what is kept. A group of objects that reference each other but that no root reaches, for example two objects that each hold a reference to the other, is unreachable: none of them is marked, and all of them are collected.34 A simpler rule, **reference counting**, treats an object as garbage only when no reference points to it at all. That rule can never free such a cycle, since every object in it is still referenced by another one, so the memory of the whole group would stay occupied for as long as the program runs. Mark-and-sweep has no such limit, because it never asks how many references an object has, only whether a path from a root leads to it (MDN, "Memory management", https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management).34
 
+### **6.4 Memory Leaks: Closures, Event Listeners and Detached Nodes**
+
+A **memory leak** in a garbage-collected language is memory that the program no longer needs but that a root still reaches. The collector is not at fault: it keeps whatever can still be reached, and it cannot know what the program will not use again.
+
+A function is an object on the heap, and it holds a reference to the variables that surrounded it when it was created.40 A function together with that surrounding state is a **closure**.41 Those variables can therefore outlive the call that created them: its frame is popped, but they stay for as long as something still reaches the function. The language describes this as a reference to the whole environment. What an engine really keeps differs, so no rule about unused variables should be taught as part of the language.42
+
+Event listeners make such a path easy to overlook. Every event target, such as the window or an element, has its own list of listeners, and each entry holds its function.43 The path then runs from the target to the function, to the function's variables, and to whatever those refer to, although no variable of the running program names any of it. The window's global object is a root.26,44 A listener that is registered on the window and never removed therefore keeps everything it refers to in memory.45
+
+Removing an element from the page takes it out of its parent and does nothing else.46 If JavaScript can still reach the element, it stays in memory and is called a **detached** node.47 It is freed only after the last path from a root is gone.
+
+What matters is who holds the listener, not whether it was removed. A listener registered on the element itself is held only by that element. When nothing outside reaches the element, the element, its listener and the listener's variables are an unreachable group, and all of them are collected (see 6.3). None of the sources states this case directly. It follows from the rule for unreachable cycles, and tests with weak references in Node.js and Chromium on December 26, 2026, both of which run V8, agreed.
+
+`removeEventListener` removes a listener only if it is given the same event type, the same function and the same `capture` value as when the listener was added.43,48 A new function with the same code does not match. Removing the listener cuts the reference but frees nothing at that moment: JavaScript gives a program no way to start a collection, although engines may offer one behind special flags.34
+
 ## **7. A Blueprint for Visualization and Implementation**
 
 ### **7.1 Principles for Visualizing Code Execution**
@@ -265,3 +279,12 @@ The proposed visual platform, built on these nuanced and precise technical insig
 37. InternalError: too much recursion - JavaScript | MDN, accessed December 26, 2026, https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Errors/Too_much_recursion
 38. Call stack - Glossary | MDN, accessed December 26, 2026, https://developer.mozilla.org/en-US/docs/Glossary/Call_stack
 39. throw - JavaScript | MDN, accessed December 26, 2026, https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/throw
+40. ECMAScript Language Specification (ECMA-262), "ECMAScript Function Objects", accessed December 26, 2026, https://tc39.es/ecma262/
+41. Closures - JavaScript | MDN, accessed December 26, 2026, https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures
+42. Record heap snapshots - Chrome DevTools, accessed December 26, 2026, https://developer.chrome.com/docs/devtools/memory-problems/heap-snapshots
+43. DOM Standard, "Interface EventTarget" - WHATWG, accessed December 26, 2026, https://dom.spec.whatwg.org/#interface-eventtarget
+44. Memory terminology - Chrome DevTools, accessed December 26, 2026, https://developer.chrome.com/docs/devtools/memory-problems/get-started
+45. Tracing from JS to the DOM and back again - V8 JavaScript engine, accessed December 26, 2026, https://v8.dev/blog/tracing-js-dom
+46. Element: remove() method - Web APIs | MDN, accessed December 26, 2026, https://developer.mozilla.org/en-US/docs/Web/API/Element/remove
+47. Fix memory problems - Chrome DevTools, accessed December 26, 2026, https://developer.chrome.com/docs/devtools/memory-problems
+48. EventTarget: removeEventListener() method - Web APIs | MDN, accessed December 26, 2026, https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/removeEventListener
