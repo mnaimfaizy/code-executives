@@ -4,8 +4,12 @@ import type { Monaco } from '@monaco-editor/react';
 import { playgroundTokens } from '../components/theme/tokens';
 import type { PlaygroundLanguage } from '../types';
 
-/** Custom dark theme name for Monaco */
-const THEME_NAME = 'playground-space' as const;
+/**
+ * Custom dark theme name for Monaco. Pass it as the `theme` prop of `<Editor>`,
+ * not in its options: the wrapper sets the prop (default "light") after creating
+ * the editor, which overrides a theme given in the options.
+ */
+export const PLAYGROUND_THEME = 'playground-space' as const;
 
 /** Map PlaygroundLanguage to Monaco language ID */
 const LANGUAGE_MAP: Record<PlaygroundLanguage, string> = {
@@ -62,7 +66,6 @@ function createSpaceTheme(): editor.IStandaloneThemeData {
 /** Default editor options for the playground */
 export function getEditorOptions(): editor.IStandaloneEditorConstructionOptions {
   return {
-    theme: THEME_NAME,
     fontFamily: playgroundTokens.fonts.mono,
     fontSize: 14,
     lineHeight: 22,
@@ -125,7 +128,7 @@ export function useMonaco(onExecute?: () => void): UseMonacoReturn {
 
   const handleBeforeMount = useCallback((monaco: Monaco): void => {
     // Register space dark theme
-    monaco.editor.defineTheme(THEME_NAME, createSpaceTheme());
+    monaco.editor.defineTheme(PLAYGROUND_THEME, createSpaceTheme());
   }, []);
 
   const handleEditorMount = useCallback(

@@ -42,12 +42,13 @@ vi.mock('@monaco-editor/react', () => ({
 
 // Mock useMonaco hook
 vi.mock('../../hooks/useMonaco', () => ({
+  PLAYGROUND_THEME: 'playground-space',
   useMonaco: () => ({
     handleBeforeMount: vi.fn(),
     handleEditorMount: vi.fn(),
     editorRef: { current: null },
   }),
-  getEditorOptions: () => ({ theme: 'playground-space' }),
+  getEditorOptions: () => ({}),
   getMonacoLanguage: (lang: string) =>
     ({ javascript: 'javascript', typescript: 'typescript', python: 'python' })[lang] ?? lang,
 }));
