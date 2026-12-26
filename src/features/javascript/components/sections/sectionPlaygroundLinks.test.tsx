@@ -11,7 +11,6 @@ import {
   allQueueTypesSample,
   asyncAwaitOrderSample,
   betweenMacrotasksSample,
-  callStackSample,
   circularReferencesSolutionSample,
   clearedTimersSolutionSample,
   microtaskStarvationSample,
@@ -29,8 +28,8 @@ const show = (section: React.ReactElement) => render(<MemoryRouter>{section}</Me
 const sampleLinks = (): HTMLElement[] =>
   screen
     .queryAllByRole('link', { name: /Try it in the Playground/ })
-    // The Event Loop story's own link is the story's, not a sample's
-    .filter((link) => !link.getAttribute('href')!.includes('example=event-loop-story'));
+    // A story's own link is the story's, not a sample's
+    .filter((link) => !/example=[a-z-]+-story(&|$)/.test(link.getAttribute('href')!));
 
 function expectLinkTo(sample: SectionSample): void {
   const links = sampleLinks();
@@ -54,13 +53,12 @@ afterEach(() => {
 });
 
 describe('the JavaScript sections’ links into the Playground', () => {
-  it('Call Stack & Execution links its JavaScript example', () => {
+  it('Call Stack & Execution links its story’s program, and no other sample', () => {
     show(<CallStack />);
-    const links = sampleLinks();
-    expect(links).toHaveLength(1);
-    expect(links[0]).toHaveAttribute(
+    expect(sampleLinks()).toHaveLength(0);
+    expect(screen.getByRole('link', { name: /Try it in the Playground/ })).toHaveAttribute(
       'href',
-      playgroundHref({ example: callStackSample.example, lens: callStackSample.lens })
+      playgroundHref({ example: 'call-stack-recursion-story', lens: 'stack-heap' })
     );
   });
 
@@ -116,6 +114,6 @@ describe('the JavaScript sections’ links into the Playground', () => {
   });
 
   it('covers every sample', () => {
-    expect(sectionSamples).toHaveLength(11);
+    expect(sectionSamples).toHaveLength(10);
   });
 });

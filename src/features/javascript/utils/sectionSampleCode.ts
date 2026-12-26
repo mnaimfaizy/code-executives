@@ -7,26 +7,6 @@
  * itself: nothing about the page around it, a framework, or what a tool does with the code.
  */
 
-export const CALL_STACK_CODE = `// main calls foo, foo calls baz, and then main calls bar.
-function main() {
-  foo();
-  bar();
-}
-
-function foo() {
-  baz();
-}
-
-function bar() {
-  // calls nothing, so it returns at once
-}
-
-function baz() {
-  // calls nothing, so it returns at once
-}
-
-main();`;
-
 export const PROMISE_VS_TIMEOUT_CODE = `console.log('1 – sync start');
 
 setTimeout(() => console.log('4 – macrotask'), 0);

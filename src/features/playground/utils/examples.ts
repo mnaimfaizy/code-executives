@@ -1,6 +1,8 @@
 import type { PlaygroundLanguage, VisualizationLens } from '../types';
 // Only code that the site already shows is imported, from pure data modules: an example that is
-// a story's program, or a section's sample, is that same string, so the two cannot drift apart.
+// a story's program (or the part of it a run can follow), or a section's sample, is that same
+// string, so the two cannot drift apart.
+import { PLAYGROUND_CODE as CALL_STACK_RECURSION_CODE } from '../../javascript/utils/callStackRecursionStory';
 import { STORY_CODE as EVENT_LOOP_STORY_CODE } from '../../javascript/utils/eventLoopStory';
 import { STORY_CODE as GARBAGE_COLLECTION_STORY_CODE } from '../../javascript/utils/garbageCollectionStory';
 import { sectionSamples, type SectionSample } from '../../javascript/utils/sectionSamples';
@@ -90,6 +92,19 @@ export const examples: Example[] = [
       kind: 'story',
       label: 'Garbage Collection: what does the collector free?',
       href: '/javascript?section=Garbage%20Collection',
+    },
+  },
+  {
+    id: 'call-stack-recursion-story',
+    label: 'Story: Recursion',
+    description: 'The first half of the Recursion story’s program: where does each call wait?',
+    language: 'javascript',
+    suggestedLens: 'stack-heap',
+    code: CALL_STACK_RECURSION_CODE,
+    source: {
+      kind: 'story',
+      label: 'Recursion: what happens to each call while it waits?',
+      href: '/javascript?section=Call%20Stack%20%26%20Execution',
     },
   },
   {
