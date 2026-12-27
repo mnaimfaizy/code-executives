@@ -42,12 +42,14 @@ const ThreeTreeModel: React.FC = () => {
     },
     {
       command: 'git reset',
-      description: 'Unstages a file: copies its last committed version to the Staging Area. Your file does not change',
+      description:
+        'Unstages a file: copies its last committed version to the Staging Area. Your file does not change',
       example: 'git reset HEAD filename.txt',
     },
     {
       command: 'git checkout',
-      description: 'Copies the staged version of a file from Staging Area → Working Directory. Edits you did not stage are lost',
+      description:
+        'Copies the staged version of a file from Staging Area → Working Directory. Edits you did not stage are lost',
       example: 'git checkout -- filename.txt',
     },
   ];
@@ -248,8 +250,8 @@ const ThreeTreeModel: React.FC = () => {
             <div>
               <h3 className="text-lg font-bold text-gray-900 mb-2">State Management</h3>
               <p className="text-gray-700">
-                Git commands copy file versions between these three trees. Understanding this flow helps you
-                predict what each command will do and recover from mistakes.
+                Git commands copy file versions between these three trees. Understanding this flow
+                helps you predict what each command will do and recover from mistakes.
               </p>
             </div>
           </div>

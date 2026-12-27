@@ -266,9 +266,11 @@ const Troubleshooting: React.FC = () => {
                 </code>
               </div>
               <div>
-                <h4 className="font-bold text-red-800 mb-1">Save Work and Reset:</h4>
+                <h4 className="font-bold text-red-800 mb-1">
+                  Save Work (New Files Too) and Reset:
+                </h4>
                 <code className="bg-red-100 text-red-800 px-2 py-1 rounded text-sm block">
-                  git stash && git status
+                  git stash -u && git status
                 </code>
               </div>
               <div>
