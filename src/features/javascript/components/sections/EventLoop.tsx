@@ -439,8 +439,9 @@ const EventLoop: React.FC = () => {
               <h3 className="text-lg font-semibold text-blue-900">Microtask Queue</h3>
             </div>
             <p className="text-sm text-gray-700 mb-4">
-              High-priority queue drained <strong>completely</strong> after every synchronous task,
-              before any macrotask. Newly enqueued microtasks are processed in the same drain pass.
+              High-priority queue drained <strong>completely</strong> each time the Call Stack
+              empties, before any macrotask. Newly enqueued microtasks are processed in the same
+              drain pass.
             </p>
             <div className="bg-white rounded-lg p-3 border border-blue-200">
               <div className="text-xs font-semibold text-blue-700 mb-2">Sources:</div>

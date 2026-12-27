@@ -187,7 +187,7 @@ const queueCards = [
     when: 'Before the next task',
     icon: <Zap className="w-5 h-5" />,
     description:
-      'The highest-priority async queue. Drained completely after every synchronous task — including newly enqueued microtasks added during drainage.',
+      'The highest-priority async queue. Drained completely each time the Call Stack empties, which can be between two listeners for one click — including newly enqueued microtasks added during drainage.',
     sources: [
       'Promise.then / catch / finally',
       'await continuations',

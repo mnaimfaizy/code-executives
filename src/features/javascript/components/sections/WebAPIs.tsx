@@ -251,7 +251,7 @@ const apiCategories = [
     icon: <Network className="w-5 h-5" />,
     envs: ['browser', 'deno', 'node (v18+)'],
     description:
-      'Enable asynchronous HTTP communication. fetch() returns a Promise at once. When the response headers arrive, a task fulfils it, and only then do its .then() callbacks join the microtask queue.',
+      'Enable asynchronous HTTP communication. fetch() returns a Promise at once. When the response headers arrive, a task fulfils it, and only then do its .then() callbacks join the microtask queue. XMLHttpRequest and WebSocket fire events instead: a task calls their listeners.',
     examples: ['fetch(url)', 'XMLHttpRequest', 'WebSocket'],
     detail:
       'All network callbacks are async — the engine continues executing synchronous code while the request is in-flight.',
