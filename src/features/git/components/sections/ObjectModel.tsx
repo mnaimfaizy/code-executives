@@ -218,7 +218,9 @@ const ObjectModel: React.FC = () => {
                 </div>
                 <p className="text-gray-700 mb-3">{step.description}</p>
                 <div className="bg-gray-50 rounded p-3">
-                  <code className="break-words text-sm text-gray-800 font-mono">{step.example}</code>
+                  <code className="break-words text-sm text-gray-800 font-mono">
+                    {step.example}
+                  </code>
                 </div>
                 {index < hashingSteps.length - 1 && (
                   <div className="flex justify-center mt-4">
