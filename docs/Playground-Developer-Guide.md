@@ -504,6 +504,7 @@ An example with a `source` (`{ kind, label, href }`) shows a link in the editor'
 ### Sandbox Isolation
 
 - JS/TS code runs in an `<iframe sandbox="allow-scripts">` with a strict CSP.
+- The Memory Heap section's editor (`src/features/javascript/components/sections/MemoryHeap.tsx`) runs its code in the same `SandboxFrame`, traced. No page runs learner code outside it.
 - Network APIs (`fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `importScripts`, `window.open`, `navigator.sendBeacon`) are blocked via `Object.defineProperty` on the iframe's `window`.
 - `window.parent`, `window.top`, `window.opener` are overridden to prevent sandbox escape.
 
