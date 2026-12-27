@@ -642,6 +642,40 @@
       "explanation": "The Scavenger is a copying collector. Marking, copying and updating references are interleaved rather than separate phases, and they concern only the reachable objects. Once the survivors are in to-space, the whole of from-space is treated as garbage and the two semi-spaces swap roles, so the cost follows the number of survivors, not the number of dead objects. Mark-and-sweep is how the old generation is collected, in a major collection. Becoming unreachable frees nothing by itself, and promotion applies to objects that survive a second collection, not to dead ones.",
       "tags": ["generational-gc", "scavenger", "misconception", "mark-and-sweep"],
       "references": ["Garbage Collection"]
+    },
+    {
+      "id": "javascript-q37",
+      "type": "single-choice",
+      "difficulty": "advanced",
+      "scenario": "You are writing a lint rule that inspects calculations in their ESTree form. One of the lines it checks is const left = budget - cost / months; and the rule starts at the node stored in the declaration's init, which is the top of the calculation's tree.",
+      "prompt": "Which node does the rule start at?",
+      "options": [
+        "A BinaryExpression with the operator /, because the division is worked out first",
+        "An Identifier for budget, because it is the first name the parser reads",
+        "A BinaryExpression with the operator -, whose right side is the whole division",
+        "One BinaryExpression that holds both operators, - and /, in the order they are written"
+      ],
+      "correctAnswer": 2,
+      "explanation": "Division has higher precedence than subtraction, so cost belongs to the division, and the division as a whole is the right side of the subtraction. The operator on top is the one that is worked out last, because it needs the results of the nodes below it. The operator that is worked out first is lower in the tree. budget is the left side of the subtraction, one level down, and a BinaryExpression holds exactly one operator with a left and a right.",
+      "tags": ["ast", "parser", "precedence", "estree"],
+      "references": ["Parser & AST Generation"]
+    },
+    {
+      "id": "javascript-q38",
+      "type": "single-choice",
+      "difficulty": "advanced",
+      "scenario": "A teammate prints the ESTree tree of (width + margin) * 4 and searches it for the brackets. They are worried that a code-mod working on this tree could change the result.",
+      "prompt": "What does the ESTree tree contain for the brackets?",
+      "options": [
+        "No node of their own: the brackets only change the shape, so the addition is a node below the multiplication",
+        "A node for the brackets, which stands between the multiplication and the addition",
+        "A pair of brackets kept in the operator field of the addition's node",
+        "Nothing, and the tree is the same as for width + margin * 4, so the grouping is lost"
+      ],
+      "correctAnswer": 0,
+      "explanation": "ESTree defines no node for brackets, because the shape of the tree already holds the grouping. In (width + margin) * 4 the multiplication is on top and the addition is its left side. Without the brackets the addition would be on top and the multiplication would be its right side, so the two trees differ and nothing is lost. The operator field holds only the operator. Some tools with a tree format of their own do keep a node for brackets.",
+      "tags": ["ast", "parser", "grouping", "estree"],
+      "references": ["Parser & AST Generation"]
     }
   ]
 }
