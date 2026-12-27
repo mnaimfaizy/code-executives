@@ -75,7 +75,7 @@ const Troubleshooting: React.FC = () => {
           ],
           commands: [
             'git reset --soft HEAD~1 # Undo last commit',
-            'git rm --cached file.txt # Unstage file',
+            'git restore --staged file.txt # Unstage file',
             'git commit --amend # Modify last commit',
           ],
           prevention: 'Use git status before committing, maintain good .gitignore',
