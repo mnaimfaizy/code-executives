@@ -16,6 +16,9 @@ const mocks = vi.hoisted(() => ({
   execute: vi.fn(),
   reportError: vi.fn(),
   widenMiddle: vi.fn(),
+  runPythonInstrumented: vi.fn(),
+  terminatePython: vi.fn(),
+  terminateSandbox: vi.fn(),
 }));
 
 // Mock Monaco Editor
@@ -82,7 +85,8 @@ vi.mock('./components/theme/playground-theme.css', () => ({}));
 vi.mock('./hooks/usePyodide', () => ({
   usePyodide: () => ({
     runPython: vi.fn().mockResolvedValue({ error: null, trace: null }),
-    runPythonInstrumented: vi.fn().mockResolvedValue({ error: null, trace: null }),
+    runPythonInstrumented: mocks.runPythonInstrumented,
+    terminate: mocks.terminatePython,
     loadingState: { status: 'idle' },
     isReady: false,
     isRunning: false,
@@ -99,7 +103,7 @@ vi.mock('./hooks/useSandbox', () => ({
     sandboxRef: { current: null },
     execute: mocks.execute,
     reportError: mocks.reportError,
-    terminate: vi.fn(),
+    terminate: mocks.terminateSandbox,
     isRunning: false,
     entries: [],
     clearEntries: vi.fn(),
@@ -257,6 +261,26 @@ describe('PlaygroundApp', () => {
     // 760 for the viewer, and the 2px the pane puts around it
     expect(mocks.widenMiddle).toHaveBeenCalledTimes(1);
     expect(mocks.widenMiddle).toHaveBeenCalledWith({ pane: 690, needed: 762 });
+  });
+
+  it('Stop ends a Python run: the button is there while it runs, and Run comes back', async () => {
+    // An endless loop: the run answers only once it is terminated
+    let answer: (result: { error: string; trace: null }) => void = () => {};
+    mocks.runPythonInstrumented.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    mocks.terminatePython.mockImplementation(() =>
+      answer({ error: 'Execution terminated', trace: null })
+    );
+    render(<PlaygroundApp />);
+    fireEvent.click(screen.getByRole('radio', { name: 'Python' }));
+    await run();
+    expect(mocks.terminatePython).not.toHaveBeenCalled();
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Stop execution' }));
+    });
+    expect(mocks.terminatePython).toHaveBeenCalledTimes(1);
+    expect(mocks.terminateSandbox).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Run code' })).toBeEnabled();
   });
 
   it('keeps the steps of a run that ended in an error', async () => {
