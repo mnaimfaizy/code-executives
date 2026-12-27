@@ -1,7 +1,7 @@
 import React, { useMemo, useRef } from 'react';
 import { usePresence } from '../../../../../shared/hooks/usePresence';
 import { useFrame, useThree } from '@react-three/fiber';
-import { CubicBezierLine, Edges, Line, RoundedBox } from '@react-three/drei';
+import { Edges, Line, RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
 import {
   GRAPH_REGIONS,
@@ -20,12 +20,11 @@ import {
   type PullRequest,
   type RefCard,
   type ScenarioBeat,
-  type ShotId,
   type TrackingLink,
 } from '../../../utils/shipAFeatureScenario';
 import type { CameraState } from '../../../../../shared/components/viz/viewerCamera';
 import { LabelFramer, StoryCamera } from '../../../../../shared/viz3d/camera';
-import { boundsOf, type Box3, type Shot, type V3 } from '../../../../../shared/viz3d/frameShot';
+import { boundsOf, type V3 } from '../../../../../shared/viz3d/frameShot';
 import { MONO } from '../../../../../shared/viz3d/primitives';
 import { Arrow, ArrowHead } from '../../../../../shared/viz3d/commitgraph/arrows';
 import {
@@ -36,16 +35,30 @@ import {
 } from '../../../../../shared/viz3d/commitgraph/blocks';
 import { GraphCanvas } from '../../../../../shared/viz3d/commitgraph/GraphCanvas';
 import { CommitName, GraphLabel } from '../../../../../shared/viz3d/commitgraph/labels';
-import {
-  commitPos,
-  parentArc,
-  type CommitGrid,
-} from '../../../../../shared/viz3d/commitgraph/layout';
+import { parentArc } from '../../../../../shared/viz3d/commitgraph/layout';
 import {
   GRAPH_LINE,
   GRAPH_PALETTE,
   STATE_TAG,
 } from '../../../../../shared/viz3d/commitgraph/theme';
+import {
+  CARD_D,
+  HALF,
+  PLAT_H,
+  PW,
+  REGIONS,
+  at,
+  blockPos,
+  cardBase,
+  cardWidth,
+  layoutFor,
+  platformBox,
+  railCell,
+  shotFor,
+  stackedCrossing,
+  stackedLink,
+  type ShipLayout,
+} from './shipAFeatureLayout';
 
 /**
  * 3D renderer for the "Shipping a feature" scenario. Pure view: everything it draws comes from
@@ -54,7 +67,7 @@ import {
  *
  * Space: each cast member owns a platform, laid out like the 2D view. Your clone (back left)
  * and origin (back right) face each other across a gutter; Sam's clone and the CI runner sit in
- * front. A clone platform holds a commit grid (4 x 3) and, in front of it, a rail of upright ref
+ * front; in a portrait viewer they stand in one column. A clone platform holds a commit grid (4 x 3) and, in front of it, a rail of upright ref
  * cards. Tracking links cross the gutter from a clone's remote-tracking card to origin's branch
  * card; a pushed or fetched commit glides along its row from one platform to the other.
  */
@@ -93,131 +106,15 @@ const LINE = {
 const LINK_HEAD = { radius: 0.13, length: 0.32 };
 const PARENT_HEAD = { radius: 0.13 * 0.8, length: 0.32 * 0.8 };
 
-// ---- Layout (world units) -------------------------------------------------------------
-// Every platform is laid out in local coordinates: `lx` across (centre 0), `lz` from its back
-// edge toward the viewer.
-
-const PW = 10.8; // platform width
-const HALF = PW / 2;
-const GX = 2.2; // gutter between left and right platforms (tracking links cross it)
-const GZ = 1.2; // gutter between back and front rows
-const PLAT_H = 0.3;
-const COL_X = [-3.6, -1.2, 1.2, 3.6];
-const ROW_Z = [3.1, 5.0, 6.9];
-const BLOCK: V3 = [1.5, 0.45, 0.9];
-const BLOCK_LOOK: CommitBlockStyle = {
-  size: BLOCK,
+const BLOCK_LOOK: Omit<CommitBlockStyle, 'size'> = {
   radius: 0.1,
   unreachableOpacity: 0.3,
   riseRate: 6,
 };
 /** Parent arrows are flatter than the kit's: these blocks are smaller and closer together. */
 const PARENT_ARC = { height: 0.5, lean: 0.1, gap: 0.05, lift: 0.4, forkLift: 0.15 };
-
-// Ref rail: branches on the left column, remote-tracking refs on the right, as in 2D. Origin's
-// branches fill the left column's three rows; its PR card spans the right column.
-const RAIL_ROW_Z = [9.2, 12];
-const RAIL_COL = [
-  { x: -3.45, w: 3.7 },
-  { x: 2.95, w: 4.7 },
-];
-const CARD_H = 1;
-const CARD_D = 0.4;
-const PR_H = 1.6;
 /** Viewer width (px) under which labels switch to their compact form. */
 const COMPACT_BELOW = 700;
-
-const DEPTH: Record<CastId, number> = { you: 13.2, origin: 13.2, sam: 13.2, ci: 8.4 };
-const LEFT_X = -(PW + GX) / 2;
-const RIGHT_X = (PW + GX) / 2;
-const BACK_Z = -GZ / 2 - DEPTH.you;
-const FRONT_Z = GZ / 2;
-const PLATFORM: Record<CastId, { x: number; z: number }> = {
-  you: { x: LEFT_X, z: BACK_Z },
-  origin: { x: RIGHT_X, z: BACK_Z },
-  sam: { x: LEFT_X, z: FRONT_Z },
-  ci: { x: RIGHT_X, z: FRONT_Z },
-};
-
-/** World point from a platform's local coordinates. */
-const at = (r: CastId, lx: number, y: number, lz: number): V3 => [
-  PLATFORM[r].x + lx,
-  y,
-  PLATFORM[r].z + lz,
-];
-
-const grid = (r: GraphRegionId): CommitGrid => ({
-  colX: COL_X,
-  rowZ: ROW_Z,
-  origin: at(r, 0, 0, 0),
-});
-const blockPos = (r: GraphRegionId, cell: Cell): V3 => commitPos(grid(r), cell);
-
-/** Rail slot to (col, row). Clones: 0 main, 1 own branch, 2-3 remote-tracking refs. */
-const CLONE_RAIL: Cell[] = [
-  { col: 0, row: 0 },
-  { col: 0, row: 1 },
-  { col: 1, row: 0 },
-  { col: 1, row: 1 },
-];
-/**
- * Origin: 0 main, 1 rate-limit, 2 feature/search. rate-limit is gone before PR #7 opens, so it
- * borrows the front of the column the PR card later fills.
- */
-const ORIGIN_RAIL: Cell[] = [
-  { col: 0, row: 0 },
-  { col: 1, row: 1 },
-  { col: 0, row: 1 },
-];
-
-const railCell = (region: GraphRegionId, slot: number) =>
-  region === 'origin' ? ORIGIN_RAIL[slot] : CLONE_RAIL[slot];
-
-/** Centre of a ref card's base. */
-const cardBase = (region: GraphRegionId, slot: number): V3 => {
-  const c = railCell(region, slot);
-  return at(region, RAIL_COL[c.col].x, 0, RAIL_ROW_Z[c.row]);
-};
-const cardWidth = (region: GraphRegionId, slot: number) => RAIL_COL[railCell(region, slot).col].w;
-
-const PR_BASE: V3 = at('origin', RAIL_COL[1].x, 0, (RAIL_ROW_Z[0] + RAIL_ROW_Z[1]) / 2);
-const CI_CARD_Z = [3.8, 6.8];
-const CI_CARD_W = PW - 1;
-
-// ---- Camera shots ---------------------------------------------------------------------
-
-const platformBox = (r: CastId): Box3 => {
-  const { x, z } = PLATFORM[r];
-  return [
-    [x - HALF, -PLAT_H, z],
-    [x + HALF, CARD_H, z + DEPTH[r]],
-  ];
-};
-
-const localBox = (r: CastId, lx0: number, lx1: number, lz0: number, lz1: number): Box3 => {
-  const a = at(r, lx0, 0, lz0);
-  const b = at(r, lx1, CARD_H, lz1);
-  return [a, b];
-};
-
-const SCENE_BOUNDS: Box3 = boundsOf((['you', 'sam', 'origin', 'ci'] as const).map(platformBox), 3);
-
-const PAD = { left: 14, right: 14, top: 16, bottom: 24 };
-const SHOTS: Record<ShotId, Shot> = {
-  overview: { boxes: (['you', 'sam', 'origin', 'ci'] as const).map(platformBox), pad: PAD },
-  you: { boxes: [platformBox('you')], pad: PAD },
-  origin: { boxes: [platformBox('origin')], pad: PAD },
-  bridge: { boxes: [platformBox('you'), platformBox('origin')], pad: PAD },
-  ship: {
-    boxes: [
-      // Origin's grid columns 2-3, its whole rail (branches and PR #7), and the CI runner.
-      localBox('origin', COL_X[2] - BLOCK[0], HALF, ROW_Z[0] - 1, ROW_Z[2] + 1),
-      localBox('origin', -HALF, HALF, RAIL_ROW_Z[0] - 1, DEPTH.origin),
-      platformBox('ci'),
-    ],
-    pad: PAD,
-  },
-};
 
 /** The isometric preset turned a little toward the front: the scene is two platforms wide. */
 const DIRECTIONS = { iso: [0.8, 10, 11] as V3 };
@@ -235,14 +132,15 @@ const Pill: React.FC<{ className: string; children: React.ReactNode }> = ({
 
 // ---- Platforms -------------------------------------------------------------------------
 
-const Platform: React.FC<{ id: CastId; acting: boolean; compact: boolean; instant: boolean }> = ({
-  id,
-  acting,
-  compact,
-  instant,
-}) => {
-  const { x, z } = PLATFORM[id];
-  const d = DEPTH[id];
+const Platform: React.FC<{
+  id: CastId;
+  layout: ShipLayout;
+  acting: boolean;
+  compact: boolean;
+  instant: boolean;
+}> = ({ id, layout, acting, compact, instant }) => {
+  const { x, z } = layout.platform[id];
+  const d = layout.depth[id];
   const style = PLATFORM_STYLE[id];
   const member = SCENARIO.cast.find((m) => m.id === id)!;
   return (
@@ -264,7 +162,7 @@ const Platform: React.FC<{ id: CastId; acting: boolean; compact: boolean; instan
         </mesh>
       )}
       <GraphLabel
-        position={at(id, -HALF + 0.3, 0.01, 1.05)}
+        position={at(layout, id, -HALF + 0.3, 0.01, layout.headerZ)}
         anchor="translate(0, -50%)"
         instant={instant}
         attrs={{ 'data-region-tag': id }}
@@ -302,8 +200,9 @@ const CommitView: React.FC<{
   enterDelay: number;
   /** A wide label leans toward an empty neighbour cell. */
   lean: 'left' | 'right' | 'centre';
+  layout: ShipLayout;
   instant: boolean;
-}> = ({ commit, exiting, focused, enterDelay, lean, instant }) => {
+}> = ({ commit, exiting, focused, enterDelay, lean, layout, instant }) => {
   const wide = STATE_TAG[commit.state] !== null;
   const anchor =
     wide && lean === 'left'
@@ -313,8 +212,8 @@ const CommitView: React.FC<{
         : 'translate(-50%, -50%)';
   return (
     <CommitBlock
-      position={blockPos(commit.region, commit.cell)}
-      look={BLOCK_LOOK}
+      position={blockPos(layout, commit.region, commit.cell)}
+      look={{ ...BLOCK_LOOK, size: layout.block }}
       state={commit.state}
       exiting={exiting}
       focused={focused}
@@ -324,7 +223,7 @@ const CommitView: React.FC<{
       {/* The label sits on the block's top face; arrows land on its sides. */}
       {(landed) => (
         <GraphLabel
-          position={[0, BLOCK[1], 0]}
+          position={[0, layout.block[1], 0]}
           anchor={anchor}
           opacity={exiting || !landed ? 0 : 1}
           instant={instant}
@@ -373,20 +272,21 @@ const RefCardView: React.FC<{
   beat: ScenarioBeat;
   card: RefCard;
   exiting: boolean;
+  layout: ShipLayout;
   compact: boolean;
   instant: boolean;
-}> = ({ beat, card, exiting, compact, instant }) => {
+}> = ({ beat, card, exiting, layout, compact, instant }) => {
   const focused = isFocused(beat, card.id);
   const remote = card.kind === 'remote-tracking';
   const deleted = card.state === 'deleted';
   const head = hasHeadBadge(beat, card.id);
   const stale = remote && isStale(beat, card.id);
-  const w = cardWidth(card.region, card.slot);
+  const w = cardWidth(layout, card.region, card.slot);
   return (
-    <group position={cardBase(card.region, card.slot)}>
+    <group position={cardBase(layout, card.region, card.slot)}>
       <RailCard
         width={w}
-        height={CARD_H}
+        height={layout.cardH}
         color={remote ? PALETTE.remote : PALETTE.branch}
         exiting={exiting}
         faded={deleted}
@@ -394,7 +294,7 @@ const RefCardView: React.FC<{
         instant={instant}
       />
       <GraphLabel
-        position={[0, CARD_H / 2, CARD_D / 2 + 0.02]}
+        position={[0, layout.cardH / 2, CARD_D / 2 + 0.02]}
         anchor="translate(-50%, -50%)"
         opacity={exiting ? 0 : deleted ? 0.75 : 1}
         instant={instant}
@@ -436,17 +336,24 @@ const PRCardView: React.FC<{
   beat: ScenarioBeat;
   shown: PullRequest;
   exiting: boolean;
+  layout: ShipLayout;
   instant: boolean;
-}> = ({ beat, shown, exiting, instant }) => {
+}> = ({ beat, shown, exiting, layout, instant }) => {
+  const { x, z, w, h } = layout.pr;
   const focused = isFocused(beat, shown.id);
   const targets = getPullRequestTargets(beat);
   const check = getPullRequestCheck(beat);
   const merged = shown.state === 'merged';
+  const sha = (target?: string | null) => (
+    <span style={{ fontFamily: MONO }} className="font-bold text-orange-700">
+      {target ?? '—'}
+    </span>
+  );
   return (
-    <group position={PR_BASE}>
+    <group position={at(layout, 'origin', x, 0, z)}>
       <RailCard
-        width={RAIL_COL[1].w}
-        height={PR_H}
+        width={w}
+        height={h}
         color={merged ? PALETTE.prMerged : PALETTE.prOpen}
         exiting={exiting}
         faded={false}
@@ -454,7 +361,7 @@ const PRCardView: React.FC<{
         instant={instant}
       />
       <GraphLabel
-        position={[0, PR_H / 2, CARD_D / 2 + 0.02]}
+        position={[0, h / 2, CARD_D / 2 + 0.02]}
         anchor="translate(-50%, -50%)"
         opacity={exiting ? 0 : 1}
         instant={instant}
@@ -471,19 +378,26 @@ const PRCardView: React.FC<{
             {shown.state}
           </Pill>
         </div>
-        <div style={{ fontFamily: MONO }} className="text-slate-700">
-          {`${shown.head} → ${shown.base}`}
-        </div>
-        <div className="text-slate-500">
-          head{' '}
-          <span style={{ fontFamily: MONO }} className="font-bold text-orange-700">
-            {targets?.head ?? '—'}
-          </span>{' '}
-          base{' '}
-          <span style={{ fontFamily: MONO }} className="font-bold text-orange-700">
-            {targets?.base ?? '—'}
-          </span>
-        </div>
+        {layout.stacked ? (
+          // Half the column wide: each branch shares its line with the commit it names.
+          <div className="text-slate-700">
+            <div>
+              {shown.head} {sha(targets?.head)}
+            </div>
+            <div>
+              {`→ ${shown.base}`} {sha(targets?.base)}
+            </div>
+          </div>
+        ) : (
+          <>
+            <div style={{ fontFamily: MONO }} className="text-slate-700">
+              {`${shown.head} → ${shown.base}`}
+            </div>
+            <div className="text-slate-500">
+              head {sha(targets?.head)} base {sha(targets?.base)}
+            </div>
+          </>
+        )}
         <div
           className={`font-bold ${
             check === 'passed'
@@ -507,11 +421,23 @@ const JOB_DETAIL = {
   running: 'running the tests on the merge result',
   passed: 'tests passed on the merge result',
 } as const;
+/** Half a column wide, the job and the checkout stand side by side. */
+const JOB_DETAIL_SHORT: Record<keyof typeof JOB_DETAIL, string> = {
+  idle: 'waits for a PR',
+  running: 'tests the merge',
+  passed: 'the merge passed',
+};
 
-const CICards: React.FC<{ beat: ScenarioBeat; instant: boolean }> = ({ beat, instant }) => {
+const CICards: React.FC<{ beat: ScenarioBeat; layout: ShipLayout; instant: boolean }> = ({
+  beat,
+  layout,
+  instant,
+}) => {
   const { job, checkout } = beat.ci;
   const jobFocused = isFocused(beat, job.id);
   const coFocused = isFocused(beat, checkout.id);
+  const jobCard = layout.ciCards[job.slot];
+  const coCard = layout.ciCards[checkout.slot];
   const jobPill =
     job.state === 'passed'
       ? 'bg-emerald-100 text-emerald-700'
@@ -520,10 +446,10 @@ const CICards: React.FC<{ beat: ScenarioBeat; instant: boolean }> = ({ beat, ins
         : 'bg-slate-100 text-slate-500';
   return (
     <>
-      <group position={at('ci', 0, 0, CI_CARD_Z[job.slot])}>
+      <group position={at(layout, 'ci', jobCard.x, 0, jobCard.z)}>
         <RailCard
-          width={CI_CARD_W}
-          height={CARD_H}
+          width={jobCard.w}
+          height={layout.cardH}
           color={PALETTE.ci}
           exiting={false}
           faded={job.state === 'idle'}
@@ -531,11 +457,11 @@ const CICards: React.FC<{ beat: ScenarioBeat; instant: boolean }> = ({ beat, ins
           instant={instant}
         />
         <GraphLabel
-          position={[0, CARD_H / 2, CARD_D / 2 + 0.02]}
+          position={[0, layout.cardH / 2, CARD_D / 2 + 0.02]}
           anchor="translate(-50%, -50%)"
           instant={instant}
           attrs={{ 'data-ci': job.id, 'data-state': job.state }}
-          className={`border px-2 text-[11px] leading-4 ${
+          className={`border ${layout.stacked ? 'px-1' : 'px-2'} text-[11px] leading-4 ${
             jobFocused ? 'border-2 border-amber-400' : 'border-emerald-300'
           }`}
         >
@@ -546,13 +472,15 @@ const CICards: React.FC<{ beat: ScenarioBeat; instant: boolean }> = ({ beat, ins
             </span>
             <Pill className={jobPill}>{job.state}</Pill>
           </div>
-          <div className="text-slate-500">{JOB_DETAIL[job.state]}</div>
+          <div className="text-slate-500">
+            {(layout.stacked ? JOB_DETAIL_SHORT : JOB_DETAIL)[job.state]}
+          </div>
         </GraphLabel>
       </group>
-      <group position={at('ci', 0, 0, CI_CARD_Z[checkout.slot])}>
+      <group position={at(layout, 'ci', coCard.x, 0, coCard.z)}>
         <RailCard
-          width={CI_CARD_W}
-          height={CARD_H}
+          width={coCard.w}
+          height={layout.cardH}
           color={PALETTE.ci}
           exiting={false}
           faded={!checkout.ref}
@@ -560,11 +488,11 @@ const CICards: React.FC<{ beat: ScenarioBeat; instant: boolean }> = ({ beat, ins
           instant={instant}
         />
         <GraphLabel
-          position={[0, CARD_H / 2, CARD_D / 2 + 0.02]}
+          position={[0, layout.cardH / 2, CARD_D / 2 + 0.02]}
           anchor="translate(-50%, -50%)"
           instant={instant}
           attrs={{ 'data-ci': checkout.id }}
-          className={`border px-2 text-[11px] leading-4 ${
+          className={`border ${layout.stacked ? 'px-1' : 'px-2'} text-[11px] leading-4 ${
             coFocused ? 'border-2 border-amber-400' : 'border-emerald-300'
           }`}
         >
@@ -573,7 +501,7 @@ const CICards: React.FC<{ beat: ScenarioBeat; instant: boolean }> = ({ beat, ins
             style={{ fontFamily: MONO }}
             className={checkout.ref ? 'font-bold text-emerald-700' : 'text-slate-400'}
           >
-            {checkout.ref ?? 'nothing checked out'}
+            {checkout.ref ?? (layout.stacked ? 'nothing yet' : 'nothing checked out')}
           </div>
         </GraphLabel>
       </group>
@@ -583,7 +511,7 @@ const CICards: React.FC<{ beat: ScenarioBeat; instant: boolean }> = ({ beat, ins
 
 // ---- Lines ---------------------------------------------------------------------------------
 
-const ParentArrows: React.FC<{ beat: ScenarioBeat }> = ({ beat }) => (
+const ParentArrows: React.FC<{ beat: ScenarioBeat; layout: ShipLayout }> = ({ beat, layout }) => (
   <>
     {GRAPH_REGIONS.flatMap((r) => {
       const commits = beat.regions[r].commits;
@@ -596,7 +524,12 @@ const ParentArrows: React.FC<{ beat: ScenarioBeat }> = ({ beat }) => (
             // Parents never change, so these arrows are drawn in place, with nothing to swing.
             <Arrow
               key={`${child.id}>${sha}`}
-              arc={parentArc(blockPos(r, child.cell), blockPos(r, parent.cell), BLOCK, PARENT_ARC)}
+              arc={parentArc(
+                blockPos(layout, r, child.cell),
+                blockPos(layout, r, parent.cell),
+                layout.block,
+                PARENT_ARC
+              )}
               color={LINE.parent}
               lineWidth={2}
               head={PARENT_HEAD}
@@ -616,32 +549,44 @@ const ParentArrows: React.FC<{ beat: ScenarioBeat }> = ({ beat }) => (
 const REMOTE_SLOT: Record<string, number> = { main: 0, 'rate-limit': 1, 'feature/search': 2 };
 const vec = (p: V3) => new THREE.Vector3(...p);
 const v3 = (p: THREE.Vector3): V3 => [p.x, p.y, p.z];
+/** A smooth curve through every point. */
+const through = (points: V3[]) => new THREE.CatmullRomCurve3(points.map(vec));
 
 /**
  * Tracking link: from the clone's remote-tracking card to the side of origin's branch card that
  * faces it. Your links cross the gutter at their own row and land high; Sam's climb the gutter
  * from the front and land low, so the two never meet.
  */
-function linkCurve(beat: ScenarioBeat, link: TrackingLink): THREE.Curve<THREE.Vector3> | null {
+function linkCurve(
+  beat: ScenarioBeat,
+  link: TrackingLink,
+  layout: ShipLayout
+): THREE.Curve<THREE.Vector3> | null {
   const local = beat.regions[link.local.split('.')[0] as GraphRegionId].refs.find(
     (r) => r.id === link.local
   );
   if (!local) return null;
   const slot = REMOTE_SLOT[link.remote.slice('origin.'.length)];
-  const [sx, , sz] = cardBase(local.region, local.slot);
-  const [ex, , ez] = cardBase('origin', slot);
-  const start = vec([sx + cardWidth(local.region, local.slot) / 2 + 0.02, CARD_H * 0.55, sz]);
-  const endX = ex - cardWidth('origin', slot) / 2 - 0.04;
+  if (layout.stacked) return through(stackedLink(layout, local, slot));
+  const { cardH } = layout;
+  const [sx, , sz] = cardBase(layout, local.region, local.slot);
+  const [ex, , ez] = cardBase(layout, 'origin', slot);
+  const start = vec([
+    sx + cardWidth(layout, local.region, local.slot) / 2 + 0.02,
+    cardH * 0.55,
+    sz,
+  ]);
+  const endX = ex - cardWidth(layout, 'origin', slot) / 2 - 0.04;
   if (local.region === 'you') {
-    const end = vec([endX, CARD_H * 0.7, ez]);
+    const end = vec([endX, cardH * 0.7, ez]);
     const mid = start
       .clone()
       .lerp(end, 0.5)
-      .setY(CARD_H + 0.4);
+      .setY(cardH + 0.4);
     return new THREE.QuadraticBezierCurve3(start, mid, end);
   }
-  const end = vec([endX, CARD_H * 0.3, ez + CARD_D * 0.2]);
-  const front = railCell('origin', slot).col === 1;
+  const end = vec([endX, cardH * 0.3, ez + CARD_D * 0.2]);
+  const front = railCell(layout, 'origin', slot).col === 1;
   return new THREE.CubicBezierCurve3(
     start,
     start.clone().add(vec([1.4, 0, front ? -1.5 : -1])),
@@ -655,17 +600,18 @@ function linkCurve(beat: ScenarioBeat, link: TrackingLink): THREE.Curve<THREE.Ve
 const piece = (curve: THREE.Curve<THREE.Vector3>, t0: number, t1: number, n = 24): V3[] =>
   Array.from({ length: n + 1 }, (_, i) => v3(curve.getPoint(t0 + ((t1 - t0) * i) / n)));
 
-const TrackingLinks: React.FC<{ beat: ScenarioBeat }> = ({ beat }) => (
+const TrackingLinks: React.FC<{ beat: ScenarioBeat; layout: ShipLayout }> = ({ beat, layout }) => (
   <>
     {getTrackingLinks(beat).map((l) => {
-      const curve = linkCurve(beat, l);
+      const curve = linkCurve(beat, l, layout);
       if (!curve) return null;
       const focused = isFocused(beat, l.local) || isFocused(beat, l.remote);
       const color = l.stale ? LINE.stale : focused ? LINE.focus : LINE.link;
       const lineWidth = focused ? 3.5 : 2.5;
-      // Stale: the link is broken in the middle, in the warning colour.
+      // Stale: the link is broken in the middle, in the warning colour. Stacked links are longer.
+      const gap = layout.stacked ? 0.04 : 0.08;
       const pieces = l.stale
-        ? [piece(curve, 0, 0.42), piece(curve, 0.58, 1)]
+        ? [piece(curve, 0, 0.5 - gap), piece(curve, 0.5 + gap, 1)]
         : [piece(curve, 0, 1)];
       const end = v3(curve.getPoint(1));
       return (
@@ -702,13 +648,15 @@ const CROSS_DELAY = 1.1; // the arriving commit grows in after the first glide
  * source block's side, across the gutter, into the target block's side. A ghost of the commit
  * glides along it.
  */
-function crossingCurve(c: Crossing, cell: Cell): THREE.CubicBezierCurve3 {
-  const [sx, , sz] = blockPos(c.from, cell);
-  const [ex, , ez] = blockPos(c.to, cell);
+function crossingCurve(c: Crossing, cell: Cell, layout: ShipLayout): THREE.Curve<THREE.Vector3> {
+  if (layout.stacked) return through(stackedCrossing(layout, c.from, c.to, cell));
+  const { block } = layout;
+  const [sx, , sz] = blockPos(layout, c.from, cell);
+  const [ex, , ez] = blockPos(layout, c.to, cell);
   const dir = Math.sign(ex - sx);
-  const y = BLOCK[1] * 0.5;
-  const start = new THREE.Vector3(sx + (dir * BLOCK[0]) / 2, y, sz);
-  const end = new THREE.Vector3(ex - (dir * BLOCK[0]) / 2 - dir * 0.05, y, ez);
+  const y = block[1] * 0.5;
+  const start = new THREE.Vector3(sx + (dir * block[0]) / 2, y, sz);
+  const end = new THREE.Vector3(ex - (dir * block[0]) / 2 - dir * 0.05, y, ez);
   const lane = 0.95;
   return new THREE.CubicBezierCurve3(
     start,
@@ -718,16 +666,17 @@ function crossingCurve(c: Crossing, cell: Cell): THREE.CubicBezierCurve3 {
   );
 }
 
-const CrossingView: React.FC<{ crossing: Crossing; cell: Cell; instant: boolean }> = ({
-  crossing,
-  cell,
-  instant,
-}) => {
-  const curve = useMemo(() => crossingCurve(crossing, cell), [crossing, cell]);
+const CrossingView: React.FC<{
+  crossing: Crossing;
+  cell: Cell;
+  layout: ShipLayout;
+  instant: boolean;
+}> = ({ crossing, cell, layout, instant }) => {
+  const { block } = layout;
+  const curve = useMemo(() => crossingCurve(crossing, cell, layout), [crossing, cell, layout]);
   const ghost = useRef<THREE.Group>(null);
   const mat = useRef<THREE.MeshLambertMaterial>(null);
   const t = useRef(0);
-  const v = v3;
 
   useFrame((_, dt) => {
     if (!ghost.current || !mat.current || instant) return;
@@ -739,33 +688,26 @@ const CrossingView: React.FC<{ crossing: Crossing; cell: Cell; instant: boolean 
     mat.current.opacity = k < 0.08 ? k / 0.08 : k > 0.75 ? Math.max(0, 1 - (k - 0.75) / 0.2) : 1;
   });
 
-  const end = curve.v3;
+  const points = useMemo(() => piece(curve, 0, 1), [curve]);
+  const end = points[points.length - 1];
   return (
     <group>
-      <CubicBezierLine
-        start={v(curve.v0)}
-        midA={v(curve.v1)}
-        midB={v(curve.v2)}
-        end={v(end)}
+      <Line
+        points={points}
         color={LINE.crossing}
         lineWidth={2.5}
         dashed
         dashSize={0.3}
         gapSize={0.18}
       />
-      <ArrowHead
-        from={v(curve.getPoint(0.95))}
-        end={v(end)}
-        color={LINE.crossing}
-        head={LINK_HEAD}
-      />
+      <ArrowHead from={v3(curve.getPoint(0.95))} end={end} color={LINE.crossing} head={LINK_HEAD} />
       {!instant && (
-        <group ref={ghost} position={v(curve.v0)}>
+        <group ref={ghost} position={points[0]}>
           <RoundedBox
-            args={[BLOCK[0] * 0.9, BLOCK[1] * 0.9, BLOCK[2] * 0.9]}
+            args={[block[0] * 0.9, block[1] * 0.9, block[2] * 0.9]}
             radius={0.1}
             smoothness={3}
-            position={[0, BLOCK[1] / 2, 0]}
+            position={[0, block[1] / 2, 0]}
           >
             <meshLambertMaterial ref={mat} color={PALETTE.ghost} transparent opacity={0} />
           </RoundedBox>
@@ -782,11 +724,11 @@ const cardKey = (c: RefCard) => c.id;
 const prKey = (p: PullRequest) => p.id;
 
 /** A tagged (wide) label leans toward whichever neighbour cell is empty. */
-function leanOf(commits: Commit[], c: Commit): 'left' | 'right' | 'centre' {
+function leanOf(commits: Commit[], c: Commit, cols: number): 'left' | 'right' | 'centre' {
   const taken = (col: number) =>
     commits.some((o) => o.cell.row === c.cell.row && o.cell.col === col);
   if (!taken(c.cell.col - 1) && c.cell.col > 0) return 'left';
-  if (!taken(c.cell.col + 1) && c.cell.col < COL_X.length - 1) return 'right';
+  if (!taken(c.cell.col + 1) && c.cell.col < cols - 1) return 'right';
   return 'centre';
 }
 
@@ -800,12 +742,29 @@ const Scene: React.FC<ShipAFeature3DProps> = ({ beat, camera, instant = false })
   const prList = useMemo(() => (beat.regions.origin.pr ? [beat.regions.origin.pr] : []), [beat]);
   const prs = usePresence(prList, prKey, 500);
   // Narrow viewers get terser labels (no region blurb, lighter ref names) to keep them apart.
-  const compact = useThree((s) => s.size.width) < COMPACT_BELOW;
+  const { width, height } = useThree((s) => s.size);
+  const layout = layoutFor(width, height);
+  const compact = layout.stacked || width < COMPACT_BELOW;
+  const bounds = useMemo(
+    () =>
+      boundsOf(
+        REGIONS.map((r) => platformBox(layout, r)),
+        3
+      ),
+    [layout]
+  );
 
   return (
     <>
-      {(['you', 'sam', 'origin', 'ci'] as const).map((id) => (
-        <Platform key={id} id={id} acting={beat.actor === id} compact={compact} instant={instant} />
+      {REGIONS.map((id) => (
+        <Platform
+          key={id}
+          id={id}
+          layout={layout}
+          acting={beat.actor === id}
+          compact={compact}
+          instant={instant}
+        />
       ))}
 
       {commits.map(({ item, exiting }) => (
@@ -815,7 +774,8 @@ const Scene: React.FC<ShipAFeature3DProps> = ({ beat, camera, instant = false })
           exiting={exiting}
           focused={isFocused(beat, item.id)}
           enterDelay={arriving.has(item.id) ? CROSS_DELAY : 0}
-          lean={leanOf(beat.regions[item.region].commits, item)}
+          lean={leanOf(beat.regions[item.region].commits, item, layout.colX.length)}
+          layout={layout}
           instant={instant}
         />
       ))}
@@ -826,28 +786,42 @@ const Scene: React.FC<ShipAFeature3DProps> = ({ beat, camera, instant = false })
           beat={beat}
           card={item}
           exiting={exiting}
+          layout={layout}
           compact={compact}
           instant={instant}
         />
       ))}
       {prs.map(({ item, exiting }) => (
-        <PRCardView key={item.id} beat={beat} shown={item} exiting={exiting} instant={instant} />
+        <PRCardView
+          key={item.id}
+          beat={beat}
+          shown={item}
+          exiting={exiting}
+          layout={layout}
+          instant={instant}
+        />
       ))}
-      <CICards beat={beat} instant={instant} />
+      <CICards beat={beat} layout={layout} instant={instant} />
 
-      <ParentArrows beat={beat} />
-      {showLinks && <TrackingLinks beat={beat} />}
+      <ParentArrows beat={beat} layout={layout} />
+      {showLinks && <TrackingLinks beat={beat} layout={layout} />}
       {beat.crossings.map((c) => {
         const cell = beat.regions[c.to].commits.find((x) => x.sha === c.sha)?.cell;
         return cell ? (
-          <CrossingView key={`${beat.id}:${c.id}`} crossing={c} cell={cell} instant={instant} />
+          <CrossingView
+            key={`${beat.id}:${c.id}`}
+            crossing={c}
+            cell={cell}
+            layout={layout}
+            instant={instant}
+          />
         ) : null;
       })}
 
       <LabelFramer />
       <StoryCamera
-        shot={SHOTS[beat.shot]}
-        bounds={SCENE_BOUNDS}
+        shot={shotFor(layout, beat.shot)}
+        bounds={bounds}
         camera={camera}
         instant={instant}
         directions={DIRECTIONS}
