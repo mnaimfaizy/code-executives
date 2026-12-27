@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { STORY_BEATS, STORY_CODE, getLinks } from '../../../utils/tokensToTreeStory';
+import { STORY_BEATS, STORY_CODE, getLinks, looseNodes } from '../../../utils/tokensToTreeStory';
 import { labelPx } from '../../../../../shared/components/viz/storyLayout';
 import {
   COLORS,
@@ -28,14 +28,16 @@ const apart = (a: Box, b: Box) =>
 describe.each(ORIENTATIONS)('the %s drawing', (orientation) => {
   const at = tokensToTreeDrawing(orientation);
   const rowOf = (line: number) => last.tokens.filter((t) => t.line === line).length;
-  // With the word each can carry: `waiting` under a token, `loose` above a node.
+  const everLoose = new Set(STORY_BEATS.flatMap(looseNodes));
+  // With the word each can carry: `waiting` under a token, `loose` above a node that is ever loose.
   const tokens = last.tokens.map((t) => {
     const box = at.token(t, rowOf(t.line));
     return { line: t.line, text: t.text, box: { ...box, h: TOKEN_WORD_Y + 4 } };
   });
   const nodes = last.nodes.map((n) => {
     const box = at.node(n);
-    return { line: n.line, text: n.type, box: { ...box, y: box.y - 20, h: box.h + 20 } };
+    const word = everLoose.has(n.id) ? 20 : 0;
+    return { line: n.line, text: n.type, box: { ...box, y: box.y - word, h: box.h + word } };
   });
 
   it('keeps both panels in the view, and everything in its own panel', () => {
