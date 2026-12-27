@@ -137,7 +137,7 @@ The repository contains no deployment workflow. CI ([.github/workflows/ci.yml](.
 1. Create a branch.
 2. Make the change, with tests next to the code.
 3. Run the four checks above.
-4. Open a pull request.
+4. Open a pull request. If it changes anything a visitor can see, include before and after screenshots, as [AGENTS.md](AGENTS.md#pull-requests) describes.
 
 Dependency changes need the owner's approval. Report security issues as described in [SECURITY.md](SECURITY.md), not in a public issue.
 

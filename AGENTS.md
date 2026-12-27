@@ -55,6 +55,12 @@ After editing anything in `.agents/`, run `npm run agents:sync` and commit the g
 ### Quiz banks
 - Banks live at the repository root in `quiz-banks/<moduleId>.quiz.json`; the file's `moduleId` must equal its filename or the bank is silently rejected.
 - `references` are exact section labels from `moduleNavigation.ts`. 30+ questions per bank; existing ids stay stable, new ids continue the sequence.
+
+### Pull requests
+- A pull request that changes anything a visitor can see shows **before and after screenshots** in its description, so the owner can review it by looking ([ADR 0006](docs/adr/0006-before-and-after-screenshots.md)). Something entirely new needs only the after.
+- They are real captures of the running site, never mock-ups. Both show the same page, in the same state, at the same window size. If the layout changes on a phone, add a phone-width pair.
+- If a capture isn't possible, say which one is missing and why, and give the exact steps to see both states: the branches, the commands, the page and what to click.
+- Keep the screenshot files out of the branch that gets merged.
 <!-- review-rules:end -->
 
 ## Agents: the architect and the specialists
