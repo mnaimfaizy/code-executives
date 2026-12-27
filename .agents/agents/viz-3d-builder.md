@@ -16,7 +16,8 @@ Decide this first, from the entities in the beat model:
 
 - **Frames, heap objects and references** (including garbage collection and heap spaces): reuse `StackHeapView3D` from `src/shared/viz3d/stackheap/`.
 - **Frames, microtask and task queues, timers**: reuse `EventLoopView3D` from `src/shared/viz3d/eventloop/`.
-- **Anything else** (commits, requests, trees): write a module renderer on the shared kit in `src/shared/viz3d/`.
+- **Commits, branches and other refs**: write a module renderer on the commit graph kit in `src/shared/viz3d/commitgraph/` (blocks, cards, arrows, labels, layout, canvas). Reference: `BranchPointers3D.tsx`.
+- **Anything else** (requests, trees): write a module renderer on the shared kit in `src/shared/viz3d/`.
 
 To reuse a view, pass it the beat as its `snapshot`. The section can lazy-load the shared view directly (`GarbageCollectionStory.tsx`) or through a thin wrapper that maps the beat to its props (`visualizations/3d/StackHeap3D.tsx`, about 30 lines). Skip the scene work in step 1 and go on to steps 2 and 3.
 

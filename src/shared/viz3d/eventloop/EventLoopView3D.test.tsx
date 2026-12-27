@@ -3,48 +3,12 @@ import { render, screen, waitFor } from '@testing-library/react';
 import EventLoopView3D from './EventLoopView3D';
 import type { Snapshot } from '../../snapshot';
 import type { CameraState } from '../../components/viz/viewerCamera';
+import { stubWebGL } from '../../../test/webgl';
 
 /*
  * The real Canvas, the real drei `Html` and the real three renderer, over a WebGL context that
- * does nothing. jsdom has no WebGL and no layout, so the test supplies the three things the
- * Canvas waits for: a context, a measured size and a ResizeObserver that reports it.
+ * does nothing (`src/test/webgl.ts`).
  */
-
-/** A WebGL2 context that accepts every call: constants are numbers, calls return a default. */
-function fakeContext(canvas: HTMLCanvasElement): unknown {
-  const constants = new Map<string, number>();
-  const names = new Map<number, string>();
-  const constant = (name: string) => {
-    if (!constants.has(name)) {
-      constants.set(name, 1000 + constants.size);
-      names.set(constants.get(name)!, name);
-    }
-    return constants.get(name)!;
-  };
-  const calls: Record<string, (...args: number[]) => unknown> = {
-    getParameter: (p) => {
-      const name = names.get(p);
-      if (name === 'VERSION') return 'WebGL 2.0';
-      if (name === 'SHADING_LANGUAGE_VERSION') return 'WebGL GLSL ES 3.00';
-      if (name === 'SCISSOR_BOX' || name === 'VIEWPORT') return [0, 0, 800, 500];
-      return 16;
-    },
-    getContextAttributes: () => ({ alpha: true, antialias: true }),
-    getShaderPrecisionFormat: () => ({ precision: 23, rangeMin: 127, rangeMax: 127 }),
-    getExtension: () => null,
-    getSupportedExtensions: () => [],
-  };
-  return new Proxy(
-    { canvas, drawingBufferWidth: 800, drawingBufferHeight: 500 },
-    {
-      get(target, prop: string) {
-        if (prop in target) return target[prop as keyof typeof target];
-        if (/^[A-Z][A-Z0-9_]*$/.test(prop)) return constant(prop);
-        return calls[prop] ?? (() => (prop.startsWith('create') ? {} : undefined));
-      },
-    }
-  );
-}
 
 const CAMERA: CameraState = { preset: 'iso', hold: false, pan: false, command: null };
 
@@ -64,41 +28,7 @@ describe('EventLoopView3D', () => {
 
   beforeEach(() => {
     errors = vi.spyOn(console, 'error');
-    // three says here that the fake context lacks an extension, and that its Clock is deprecated.
-    vi.spyOn(console, 'warn').mockImplementation(() => {});
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (
-      this: HTMLCanvasElement
-    ) {
-      return fakeContext(this) as RenderingContext;
-    });
-    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
-      x: 0,
-      y: 0,
-      top: 0,
-      left: 0,
-      right: 800,
-      bottom: 500,
-      width: 800,
-      height: 500,
-      toJSON: () => ({}),
-    });
-    vi.stubGlobal(
-      'ResizeObserver',
-      class {
-        private readonly report: () => void;
-        constructor(report: () => void) {
-          this.report = report;
-        }
-        observe() {
-          this.report();
-        }
-        unobserve() {}
-        disconnect() {}
-      }
-    );
-    // No frames: the scene's DOM is what is under test, and a frame would draw with the fake.
-    vi.stubGlobal('requestAnimationFrame', () => 0);
-    vi.stubGlobal('cancelAnimationFrame', () => {});
+    stubWebGL();
   });
 
   afterEach(() => {

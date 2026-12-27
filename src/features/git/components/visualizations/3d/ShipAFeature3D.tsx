@@ -1,14 +1,7 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef } from 'react';
 import { usePresence } from '../../../../../shared/hooks/usePresence';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import {
-  CubicBezierLine,
-  Edges,
-  Html,
-  Line,
-  QuadraticBezierLine,
-  RoundedBox,
-} from '@react-three/drei';
+import { useFrame, useThree } from '@react-three/fiber';
+import { CubicBezierLine, Edges, Line, RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
 import {
   GRAPH_REGIONS,
@@ -33,7 +26,26 @@ import {
 import type { CameraState } from '../../../../../shared/components/viz/viewerCamera';
 import { LabelFramer, StoryCamera } from '../../../../../shared/viz3d/camera';
 import { boundsOf, type Box3, type Shot, type V3 } from '../../../../../shared/viz3d/frameShot';
-import { useLabelHost } from '../../../../../shared/viz3d/useLabelHost';
+import { MONO } from '../../../../../shared/viz3d/primitives';
+import { Arrow, ArrowHead } from '../../../../../shared/viz3d/commitgraph/arrows';
+import {
+  CardSlab,
+  CommitBlock,
+  FocusPad,
+  type CommitBlockStyle,
+} from '../../../../../shared/viz3d/commitgraph/blocks';
+import { GraphCanvas } from '../../../../../shared/viz3d/commitgraph/GraphCanvas';
+import { CommitName, GraphLabel } from '../../../../../shared/viz3d/commitgraph/labels';
+import {
+  commitPos,
+  parentArc,
+  type CommitGrid,
+} from '../../../../../shared/viz3d/commitgraph/layout';
+import {
+  GRAPH_LINE,
+  GRAPH_PALETTE,
+  STATE_TAG,
+} from '../../../../../shared/viz3d/commitgraph/theme';
 
 /**
  * 3D renderer for the "Shipping a feature" scenario. Pure view: everything it draws comes from
@@ -55,17 +67,14 @@ export interface ShipAFeature3DProps {
   instant?: boolean;
 }
 
+/** The graph's own colours, and the ones only this scenario has. */
 const PALETTE = {
-  commit: '#fb923c',
-  reflogOnly: '#cbd5e1',
-  unreachable: '#fb7185',
-  branch: '#f87171',
+  ...GRAPH_PALETTE,
   remote: '#7dd3fc',
   prOpen: '#86efac',
   prMerged: '#c4b5fd',
   ci: '#6ee7b7',
   ghost: '#38bdf8',
-  focus: '#f59e0b',
 };
 
 const PLATFORM_STYLE: Record<CastId, { top: string; side: string; accent: string }> = {
@@ -76,12 +85,13 @@ const PLATFORM_STYLE: Record<CastId, { top: string; side: string; accent: string
 };
 
 const LINE = {
-  parent: '#64748b',
+  ...GRAPH_LINE,
   link: '#0ea5e9',
   stale: '#e11d48',
   crossing: '#0284c7',
-  focus: '#f59e0b',
 };
+const LINK_HEAD = { radius: 0.13, length: 0.32 };
+const PARENT_HEAD = { radius: 0.13 * 0.8, length: 0.32 * 0.8 };
 
 // ---- Layout (world units) -------------------------------------------------------------
 // Every platform is laid out in local coordinates: `lx` across (centre 0), `lz` from its back
@@ -95,6 +105,14 @@ const PLAT_H = 0.3;
 const COL_X = [-3.6, -1.2, 1.2, 3.6];
 const ROW_Z = [3.1, 5.0, 6.9];
 const BLOCK: V3 = [1.5, 0.45, 0.9];
+const BLOCK_LOOK: CommitBlockStyle = {
+  size: BLOCK,
+  radius: 0.1,
+  unreachableOpacity: 0.3,
+  riseRate: 6,
+};
+/** Parent arrows are flatter than the kit's: these blocks are smaller and closer together. */
+const PARENT_ARC = { height: 0.5, lean: 0.1, gap: 0.05, lift: 0.4, forkLift: 0.15 };
 
 // Ref rail: branches on the left column, remote-tracking refs on the right, as in 2D. Origin's
 // branches fill the left column's three rows; its PR card spans the right column.
@@ -128,7 +146,12 @@ const at = (r: CastId, lx: number, y: number, lz: number): V3 => [
   PLATFORM[r].z + lz,
 ];
 
-const commitPos = (r: GraphRegionId, cell: Cell): V3 => at(r, COL_X[cell.col], 0, ROW_Z[cell.row]);
+const grid = (r: GraphRegionId): CommitGrid => ({
+  colX: COL_X,
+  rowZ: ROW_Z,
+  origin: at(r, 0, 0, 0),
+});
+const blockPos = (r: GraphRegionId, cell: Cell): V3 => commitPos(grid(r), cell);
 
 /** Rail slot to (col, row). Clones: 0 main, 1 own branch, 2-3 remote-tracking refs. */
 const CLONE_RAIL: Cell[] = [
@@ -201,50 +224,6 @@ const DIRECTIONS = { iso: [0.8, 10, 11] as V3 };
 
 // ---- Helpers --------------------------------------------------------------------------
 
-const damp = (from: number, to: number, instant: boolean, dt: number, lambda = 8) =>
-  instant ? to : THREE.MathUtils.damp(from, to, lambda, dt);
-
-const labelStyle: React.CSSProperties = {
-  pointerEvents: 'none',
-  userSelect: 'none',
-  whiteSpace: 'nowrap',
-};
-const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace';
-
-/**
- * A DOM label pinned to a world point. The outer box carries fade-in/out; the inner box is the
- * `data-viz-label` that LabelFramer hides whenever it would be cut by the viewer's edge.
- */
-const Label: React.FC<{
-  position: V3;
-  anchor: string;
-  opacity?: number;
-  instant: boolean;
-  className: string;
-  attrs?: Record<string, string>;
-  children: React.ReactNode;
-}> = ({ position, anchor, opacity = 1, instant, className, attrs, children }) => (
-  <Html position={position} zIndexRange={[10, 0]} portal={useLabelHost()}>
-    <div
-      style={{
-        ...labelStyle,
-        transform: anchor,
-        opacity,
-        transition: instant ? undefined : 'opacity 400ms',
-      }}
-    >
-      <div
-        data-viz-label
-        {...attrs}
-        style={{ transition: instant ? undefined : 'opacity 200ms' }}
-        className={`rounded-md bg-white/95 shadow-sm ${className}`}
-      >
-        {children}
-      </div>
-    </div>
-  </Html>
-);
-
 const Pill: React.FC<{ className: string; children: React.ReactNode }> = ({
   className,
   children,
@@ -252,19 +231,6 @@ const Pill: React.FC<{ className: string; children: React.ReactNode }> = ({
   <span className={`rounded-full px-1.5 text-[11px] font-bold leading-4 ${className}`}>
     {children}
   </span>
-);
-
-/** Amber footprint under a focused object. */
-const FocusPad: React.FC<{ w: number; d: number; y?: number; z?: number }> = ({
-  w,
-  d,
-  y = 0.012,
-  z = 0,
-}) => (
-  <mesh position={[0, y, z]} rotation={[-Math.PI / 2, 0, 0]}>
-    <planeGeometry args={[w, d]} />
-    <meshBasicMaterial color={PALETTE.focus} transparent opacity={0.6} />
-  </mesh>
 );
 
 // ---- Platforms -------------------------------------------------------------------------
@@ -297,7 +263,7 @@ const Platform: React.FC<{ id: CastId; acting: boolean; compact: boolean; instan
           <Edges color={style.accent} lineWidth={2.5} />
         </mesh>
       )}
-      <Label
+      <GraphLabel
         position={at(id, -HALF + 0.3, 0.01, 1.05)}
         anchor="translate(0, -50%)"
         instant={instant}
@@ -321,20 +287,14 @@ const Platform: React.FC<{ id: CastId; acting: boolean; compact: boolean; instan
           )}
         </div>
         {!compact && <div className="text-slate-500">{member.copy}</div>}
-      </Label>
+      </GraphLabel>
     </group>
   );
 };
 
 // ---- Commits ---------------------------------------------------------------------------
 
-const STATE_TAG: Record<Commit['state'], string | null> = {
-  live: null,
-  'reflog-only': 'reflog only',
-  unreachable: 'unreachable',
-};
-
-const CommitBlock: React.FC<{
+const CommitView: React.FC<{
   commit: Commit;
   exiting: boolean;
   focused: boolean;
@@ -344,105 +304,50 @@ const CommitBlock: React.FC<{
   lean: 'left' | 'right' | 'centre';
   instant: boolean;
 }> = ({ commit, exiting, focused, enterDelay, lean, instant }) => {
-  const group = useRef<THREE.Group>(null);
-  const mat = useRef<THREE.MeshLambertMaterial>(null);
-  const age = useRef(0);
-  const [landed, setLanded] = useState(instant || enterDelay === 0);
-  const unreachable = commit.state === 'unreachable';
-  const color = useMemo(
-    () =>
-      new THREE.Color(
-        commit.state === 'live'
-          ? PALETTE.commit
-          : commit.state === 'reflog-only'
-            ? PALETTE.reflogOnly
-            : PALETTE.unreachable
-      ),
-    [commit.state]
-  );
-  const opacity = exiting ? 0 : unreachable ? 0.3 : 1;
-
-  useFrame((_, dt) => {
-    if (!group.current || !mat.current) return;
-    age.current += dt;
-    const waiting = !instant && age.current < enterDelay;
-    if (!waiting && !landed) setLanded(true);
-    const s = group.current.scale;
-    const grow = exiting || waiting ? 0.05 : 1;
-    s.x = damp(s.x, exiting ? 0.8 : waiting ? 0.2 : 1, instant, dt);
-    s.z = s.x;
-    s.y = damp(s.y, grow, instant, dt, 6);
-    mat.current.opacity = damp(mat.current.opacity, opacity, instant, dt, 5);
-    mat.current.color.lerp(color, instant ? 1 : Math.min(1, dt * 6));
-  });
-
-  const tag = STATE_TAG[commit.state];
+  const wide = STATE_TAG[commit.state] !== null;
   const anchor =
-    tag && lean === 'left'
+    wide && lean === 'left'
       ? 'translate(calc(-100% + 24px), -50%)'
-      : tag && lean === 'right'
+      : wide && lean === 'right'
         ? 'translate(-24px, -50%)'
         : 'translate(-50%, -50%)';
   return (
-    <group position={commitPos(commit.region, commit.cell)}>
-      {focused && !exiting && <FocusPad w={BLOCK[0] + 0.45} d={BLOCK[2] + 0.45} />}
-      <group ref={group} scale={instant ? [1, 1, 1] : [0.2, 0.01, 0.2]}>
-        <RoundedBox args={BLOCK} radius={0.1} smoothness={3} position={[0, BLOCK[1] / 2, 0]}>
-          <meshLambertMaterial
-            ref={mat}
-            color={color}
-            transparent
-            opacity={instant ? opacity : 1}
-            flatShading
-          />
-        </RoundedBox>
-        {unreachable && (
-          <mesh position={[0, BLOCK[1] / 2, 0]}>
-            <boxGeometry args={BLOCK} />
-            <meshBasicMaterial visible={false} />
-            <Edges color={PALETTE.unreachable} lineWidth={2} />
-          </mesh>
-        )}
-      </group>
+    <CommitBlock
+      position={blockPos(commit.region, commit.cell)}
+      look={BLOCK_LOOK}
+      state={commit.state}
+      exiting={exiting}
+      focused={focused}
+      enterDelay={enterDelay}
+      instant={instant}
+    >
       {/* The label sits on the block's top face; arrows land on its sides. */}
-      <Label
-        position={[0, BLOCK[1], 0]}
-        anchor={anchor}
-        opacity={exiting || !landed ? 0 : 1}
-        instant={instant}
-        attrs={{ 'data-commit': commit.id, 'data-state': commit.state }}
-        className={`border px-1.5 text-[11px] leading-4 ${
-          focused
-            ? 'border-2 border-amber-400'
-            : unreachable
-              ? 'border-rose-300'
-              : 'border-slate-200'
-        }`}
-      >
-        <span className="flex items-center gap-1.5">
-          <span
-            style={{ fontFamily: MONO }}
-            className={`text-[12px] font-bold ${
-              commit.state === 'live' ? 'text-orange-800' : 'text-slate-500'
-            }`}
-          >
-            {commit.sha}
-          </span>
-          {tag && (
-            <span className={`font-bold ${unreachable ? 'text-rose-600' : 'text-slate-500'}`}>
-              {tag}
-            </span>
-          )}
-        </span>
-      </Label>
-    </group>
+      {(landed) => (
+        <GraphLabel
+          position={[0, BLOCK[1], 0]}
+          anchor={anchor}
+          opacity={exiting || !landed ? 0 : 1}
+          instant={instant}
+          attrs={{ 'data-commit': commit.id, 'data-state': commit.state }}
+          className={`border px-1.5 text-[11px] leading-4 ${
+            focused
+              ? 'border-2 border-amber-400'
+              : commit.state === 'unreachable'
+                ? 'border-rose-300'
+                : 'border-slate-200'
+          }`}
+        >
+          <CommitName id={commit.sha} state={commit.state} />
+        </GraphLabel>
+      )}
+    </CommitBlock>
   );
 };
 
 // ---- Ref cards ---------------------------------------------------------------------------
 
-/** An upright card on a rail; its DOM label covers the front face. */
-const CardSlab: React.FC<{
+/** An upright card on a rail, on an amber pad when focused; its DOM label covers the front face. */
+const RailCard: React.FC<{
   width: number;
   height: number;
   color: string;
@@ -450,32 +355,19 @@ const CardSlab: React.FC<{
   faded: boolean;
   focused: boolean;
   instant: boolean;
-}> = ({ width, height, color, exiting, faded, focused, instant }) => {
-  const group = useRef<THREE.Group>(null);
-  const mat = useRef<THREE.MeshLambertMaterial>(null);
-  const target = useMemo(() => new THREE.Color(color), [color]);
-  useFrame((_, dt) => {
-    if (!group.current || !mat.current) return;
-    group.current.scale.y = damp(group.current.scale.y, exiting ? 0.01 : 1, instant, dt);
-    mat.current.color.lerp(target, instant ? 1 : Math.min(1, dt * 6));
-    mat.current.opacity = damp(mat.current.opacity, faded ? 0.35 : 1, instant, dt, 5);
-  });
-  return (
-    <>
-      {focused && !exiting && <FocusPad w={width + 0.4} d={CARD_D + 0.7} />}
-      <group ref={group} scale={[1, instant ? 1 : 0.01, 1]}>
-        <RoundedBox
-          args={[width, height, CARD_D]}
-          radius={0.06}
-          smoothness={2}
-          position={[0, height / 2, 0]}
-        >
-          <meshLambertMaterial ref={mat} color={color} transparent flatShading />
-        </RoundedBox>
-      </group>
-    </>
-  );
-};
+}> = ({ width, height, color, exiting, faded, focused, instant }) => (
+  <>
+    {focused && !exiting && <FocusPad w={width + 0.4} d={CARD_D + 0.7} />}
+    <CardSlab
+      size={[width, height, CARD_D]}
+      radius={0.06}
+      color={color}
+      exiting={exiting}
+      faded={faded}
+      instant={instant}
+    />
+  </>
+);
 
 const RefCardView: React.FC<{
   beat: ScenarioBeat;
@@ -492,7 +384,7 @@ const RefCardView: React.FC<{
   const w = cardWidth(card.region, card.slot);
   return (
     <group position={cardBase(card.region, card.slot)}>
-      <CardSlab
+      <RailCard
         width={w}
         height={CARD_H}
         color={remote ? PALETTE.remote : PALETTE.branch}
@@ -501,7 +393,7 @@ const RefCardView: React.FC<{
         focused={focused}
         instant={instant}
       />
-      <Label
+      <GraphLabel
         position={[0, CARD_H / 2, CARD_D / 2 + 0.02]}
         anchor="translate(-50%, -50%)"
         opacity={exiting ? 0 : deleted ? 0.75 : 1}
@@ -535,7 +427,7 @@ const RefCardView: React.FC<{
           {stale && <Pill className="bg-rose-100 text-rose-700">stale</Pill>}
           {deleted && <Pill className="bg-rose-100 text-rose-700">deleted</Pill>}
         </div>
-      </Label>
+      </GraphLabel>
     </group>
   );
 };
@@ -552,7 +444,7 @@ const PRCardView: React.FC<{
   const merged = shown.state === 'merged';
   return (
     <group position={PR_BASE}>
-      <CardSlab
+      <RailCard
         width={RAIL_COL[1].w}
         height={PR_H}
         color={merged ? PALETTE.prMerged : PALETTE.prOpen}
@@ -561,7 +453,7 @@ const PRCardView: React.FC<{
         focused={focused}
         instant={instant}
       />
-      <Label
+      <GraphLabel
         position={[0, PR_H / 2, CARD_D / 2 + 0.02]}
         anchor="translate(-50%, -50%)"
         opacity={exiting ? 0 : 1}
@@ -603,7 +495,7 @@ const PRCardView: React.FC<{
         >
           {check === 'none' ? 'no check yet' : `check ${check}`}
         </div>
-      </Label>
+      </GraphLabel>
     </group>
   );
 };
@@ -629,7 +521,7 @@ const CICards: React.FC<{ beat: ScenarioBeat; instant: boolean }> = ({ beat, ins
   return (
     <>
       <group position={at('ci', 0, 0, CI_CARD_Z[job.slot])}>
-        <CardSlab
+        <RailCard
           width={CI_CARD_W}
           height={CARD_H}
           color={PALETTE.ci}
@@ -638,7 +530,7 @@ const CICards: React.FC<{ beat: ScenarioBeat; instant: boolean }> = ({ beat, ins
           focused={jobFocused}
           instant={instant}
         />
-        <Label
+        <GraphLabel
           position={[0, CARD_H / 2, CARD_D / 2 + 0.02]}
           anchor="translate(-50%, -50%)"
           instant={instant}
@@ -655,10 +547,10 @@ const CICards: React.FC<{ beat: ScenarioBeat; instant: boolean }> = ({ beat, ins
             <Pill className={jobPill}>{job.state}</Pill>
           </div>
           <div className="text-slate-500">{JOB_DETAIL[job.state]}</div>
-        </Label>
+        </GraphLabel>
       </group>
       <group position={at('ci', 0, 0, CI_CARD_Z[checkout.slot])}>
-        <CardSlab
+        <RailCard
           width={CI_CARD_W}
           height={CARD_H}
           color={PALETTE.ci}
@@ -667,7 +559,7 @@ const CICards: React.FC<{ beat: ScenarioBeat; instant: boolean }> = ({ beat, ins
           focused={coFocused}
           instant={instant}
         />
-        <Label
+        <GraphLabel
           position={[0, CARD_H / 2, CARD_D / 2 + 0.02]}
           anchor="translate(-50%, -50%)"
           instant={instant}
@@ -683,80 +575,13 @@ const CICards: React.FC<{ beat: ScenarioBeat; instant: boolean }> = ({ beat, ins
           >
             {checkout.ref ?? 'nothing checked out'}
           </div>
-        </Label>
+        </GraphLabel>
       </group>
     </>
   );
 };
 
 // ---- Lines ---------------------------------------------------------------------------------
-
-const UP = new THREE.Vector3(0, 1, 0);
-const CONE_LEN = 0.32;
-
-/** A cone at `end`, pointing along `end - from`. */
-const ArrowHead: React.FC<{ from: V3; end: V3; color: string; size?: number }> = ({
-  from,
-  end,
-  color,
-  size = 1,
-}) => {
-  const { position, quaternion } = useMemo(() => {
-    const e = new THREE.Vector3(...end);
-    const dir = e
-      .clone()
-      .sub(new THREE.Vector3(...from))
-      .normalize();
-    return {
-      position: e.clone().addScaledVector(dir, (-CONE_LEN * size) / 2),
-      quaternion: new THREE.Quaternion().setFromUnitVectors(UP, dir),
-    };
-  }, [from, end, size]);
-  return (
-    <mesh position={position} quaternion={quaternion}>
-      <coneGeometry args={[0.13 * size, CONE_LEN * size, 12]} />
-      <meshBasicMaterial color={color} />
-    </mesh>
-  );
-};
-
-interface LineStyle {
-  color: string;
-  lineWidth: number;
-  dashed?: boolean;
-  dashSize?: number;
-  gapSize?: number;
-  opacity?: number;
-}
-
-const Quad: React.FC<{ pts: [V3, V3, V3]; style: LineStyle }> = ({ pts, style }) => (
-  <QuadraticBezierLine
-    start={pts[0]}
-    mid={pts[1]}
-    end={pts[2]}
-    transparent
-    opacity={style.opacity ?? 1}
-    {...style}
-  />
-);
-
-// Parent arrows run low inside a region, from the child's side face to the parent's.
-function parentArc(r: GraphRegionId, child: Commit, parent: Commit): [V3, V3, V3] {
-  const [cx, , cz] = commitPos(r, child.cell);
-  const [px, , pz] = commitPos(r, parent.cell);
-  const y = BLOCK[1] * 0.5;
-  if (child.cell.col === parent.cell.col) {
-    // Same column: back face to front face, over the empty cell between them.
-    const start: V3 = [cx, y, cz - BLOCK[2] / 2 - 0.02];
-    const end: V3 = [px, y, pz + BLOCK[2] / 2 + 0.05];
-    return [start, [cx - 0.5, y + 0.3, (cz + pz) / 2], end];
-  }
-  const lean = (dz: number) => THREE.MathUtils.clamp(dz * 0.1, -BLOCK[2] * 0.3, BLOCK[2] * 0.3);
-  const start: V3 = [cx - BLOCK[0] / 2 - 0.02, y, cz + lean(pz - cz)];
-  const end: V3 = [px + BLOCK[0] / 2 + 0.05, y, pz + lean(cz - pz)];
-  const mid: V3 = [(start[0] + end[0]) / 2, y + (cz === pz ? 0.4 : 0.15), (start[2] + end[2]) / 2];
-  return [start, mid, end];
-}
 
 const ParentArrows: React.FC<{ beat: ScenarioBeat }> = ({ beat }) => (
   <>
@@ -766,23 +591,21 @@ const ParentArrows: React.FC<{ beat: ScenarioBeat }> = ({ beat }) => (
         child.parents.flatMap((sha) => {
           const parent = commits.find((c) => c.sha === sha);
           if (!parent) return [];
-          const pts = parentArc(r, child, parent);
           const faded = child.state !== 'live';
           return [
-            <group key={`${child.id}>${sha}`}>
-              <Quad
-                pts={pts}
-                style={{
-                  color: LINE.parent,
-                  lineWidth: 2,
-                  dashed: faded,
-                  dashSize: 0.18,
-                  gapSize: 0.12,
-                  opacity: faded ? 0.6 : 1,
-                }}
-              />
-              <ArrowHead from={pts[1]} end={pts[2]} color={LINE.parent} size={0.8} />
-            </group>,
+            // Parents never change, so these arrows are drawn in place, with nothing to swing.
+            <Arrow
+              key={`${child.id}>${sha}`}
+              arc={parentArc(blockPos(r, child.cell), blockPos(r, parent.cell), BLOCK, PARENT_ARC)}
+              color={LINE.parent}
+              lineWidth={2}
+              head={PARENT_HEAD}
+              dashed={faded}
+              dashSize={0.18}
+              gapSize={0.12}
+              opacity={faded ? 0.6 : 1}
+              instant
+            />,
           ];
         })
       );
@@ -851,7 +674,7 @@ const TrackingLinks: React.FC<{ beat: ScenarioBeat }> = ({ beat }) => (
             <Line key={i} points={pts} color={color} lineWidth={lineWidth} />
           ))}
           {l.remoteTarget ? (
-            <ArrowHead from={v3(curve.getPoint(0.96))} end={end} color={color} />
+            <ArrowHead from={v3(curve.getPoint(0.96))} end={end} color={color} head={LINK_HEAD} />
           ) : (
             // origin's branch is gone: the link ends in a cross.
             <group position={end}>
@@ -880,8 +703,8 @@ const CROSS_DELAY = 1.1; // the arriving commit grows in after the first glide
  * glides along it.
  */
 function crossingCurve(c: Crossing, cell: Cell): THREE.CubicBezierCurve3 {
-  const [sx, , sz] = commitPos(c.from, cell);
-  const [ex, , ez] = commitPos(c.to, cell);
+  const [sx, , sz] = blockPos(c.from, cell);
+  const [ex, , ez] = blockPos(c.to, cell);
   const dir = Math.sign(ex - sx);
   const y = BLOCK[1] * 0.5;
   const start = new THREE.Vector3(sx + (dir * BLOCK[0]) / 2, y, sz);
@@ -930,7 +753,12 @@ const CrossingView: React.FC<{ crossing: Crossing; cell: Cell; instant: boolean 
         dashSize={0.3}
         gapSize={0.18}
       />
-      <ArrowHead from={v(curve.getPoint(0.95))} end={v(end)} color={LINE.crossing} />
+      <ArrowHead
+        from={v(curve.getPoint(0.95))}
+        end={v(end)}
+        color={LINE.crossing}
+        head={LINK_HEAD}
+      />
       {!instant && (
         <group ref={ghost} position={v(curve.v0)}>
           <RoundedBox
@@ -976,16 +804,12 @@ const Scene: React.FC<ShipAFeature3DProps> = ({ beat, camera, instant = false })
 
   return (
     <>
-      <color attach="background" args={['#f8fafc']} />
-      <hemisphereLight args={['#ffffff', '#cbd5e1', 1.4]} />
-      <directionalLight position={[6, 12, 8]} intensity={1.6} />
-
       {(['you', 'sam', 'origin', 'ci'] as const).map((id) => (
         <Platform key={id} id={id} acting={beat.actor === id} compact={compact} instant={instant} />
       ))}
 
       {commits.map(({ item, exiting }) => (
-        <CommitBlock
+        <CommitView
           key={item.id}
           commit={item}
           exiting={exiting}
@@ -1033,16 +857,14 @@ const Scene: React.FC<ShipAFeature3DProps> = ({ beat, camera, instant = false })
 };
 
 const ShipAFeature3D: React.FC<ShipAFeature3DProps> = (props) => (
-  <Canvas
-    orthographic
-    dpr={[1, 2]}
-    camera={{ position: [10, 10, 14], zoom: 20, near: -200, far: 400 }}
-    gl={{ antialias: true, powerPreference: 'high-performance' }}
-    aria-label={`3D view of shipping a feature: ${props.beat.title}`}
-    role="img"
+  <GraphCanvas
+    label={`3D view of shipping a feature: ${props.beat.title}`}
+    zoom={20}
+    near={-200}
+    far={400}
   >
     <Scene {...props} />
-  </Canvas>
+  </GraphCanvas>
 );
 
 export default ShipAFeature3D;
