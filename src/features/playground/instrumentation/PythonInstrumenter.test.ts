@@ -1,7 +1,11 @@
-import { spawnSync } from 'node:child_process';
 import { describe, it, expect } from 'vitest';
-import { DEFAULT_MAX_STEPS } from '../tracer';
+import { getReachable, getReferences } from '../../../shared/snapshot';
+import { DEFAULT_MAX_STEPS, MAX_HEAP_OBJECTS } from '../tracer';
+import type { Step } from '../tracer';
+import { codeTemplates } from '../utils/codeTemplates';
+import { examples } from '../utils/examples';
 import { wrapPythonCodeWithTrace, parsePythonSteps } from './PythonInstrumenter';
+import { pythonSupported, runPython as run } from './pythonForTests';
 
 describe('PythonInstrumenter', () => {
   describe('wrapPythonCodeWithTrace', () => {
@@ -26,8 +30,7 @@ describe('PythonInstrumenter', () => {
 
     it('captures local variables', () => {
       const wrapped = wrapPythonCodeWithTrace('x = 1');
-      expect(wrapped).toContain('_capture_vars');
-      expect(wrapped).toContain('local_vars');
+      expect(wrapped).toContain('f_locals');
     });
 
     it('serializes what it recorded to JSON', () => {
@@ -71,34 +74,7 @@ print(z)`;
     });
   });
 
-  /**
-   * Runs the wrapper itself. sys.monitoring needs Python 3.12, so these are skipped where
-   * `python3` is older or missing; 3.12.7 and earlier also show the settrace fault.
-   */
-  const supported =
-    spawnSync('python3', ['-c', 'import sys; sys.monitoring'], { encoding: 'utf8' }).status === 0;
-
-  describe.skipIf(!supported)('the wrapper, run by Python', () => {
-    const run = (code: string, maxSteps?: number) => {
-      const source = `${wrapPythonCodeWithTrace(code, maxSteps)}
-print('@@' + _instrumentation_result + '@@' + _instrumentation_outcome)`;
-      // From stdin: with -c the wrapper would be named <string>, which counts as user code.
-      // The timeout ends a program the step limit failed to stop; its output then has no @@.
-      // Python 3.14 warns about a `continue` in `finally`, which a program below has on purpose.
-      const { stdout, stderr } = spawnSync('python3', ['-W', 'ignore::SyntaxWarning', '-'], {
-        input: source,
-        encoding: 'utf8',
-        timeout: 4_000,
-      });
-      const [printed, json = '', outcome = 'never ended'] = stdout.split('@@');
-      return {
-        printed: printed.trim(),
-        stderr,
-        steps: parsePythonSteps(json),
-        outcome: outcome.trim(),
-      };
-    };
-
+  describe.skipIf(!pythonSupported)('the wrapper, run by Python', () => {
     it.each([
       ['on one line', 'print([x ** 2 for x in range(4)])', '[0, 1, 4, 9]'],
       [
@@ -133,6 +109,223 @@ print('@@' + _instrumentation_result + '@@' + _instrumentation_outcome)`;
       expect(
         depths('def b():\n  raise ValueError\ntry:\n  b()\nexcept ValueError:\n  x = 1')
       ).toEqual([1, 1, 1, 2, 1, 1]);
+    });
+
+    describe('heap objects', () => {
+      const last = (steps: Step[]) => steps[steps.length - 1].snapshot;
+      const slotsOf = (step: Step['snapshot'], name: string) => {
+        const refId = step.frames[0].slots.find((slot) => slot.name === name)?.refId;
+        return step.objects.find((object) => object.id === refId)?.slots;
+      };
+
+      it('draws two names for one list as two references to one object, and a copy apart', () => {
+        const { steps } = run('a = [1, 2]\nb = a\nc = a.copy()\nb.append(3)\nprint(a)');
+        const { frames, objects } = last(steps);
+        expect(frames[0].slots).toEqual([
+          { name: 'a', refId: 'o1' },
+          { name: 'b', refId: 'o1' },
+          { name: 'c', refId: 'o2' },
+        ]);
+        expect(objects).toEqual([
+          {
+            id: 'o1',
+            label: 'list',
+            kind: 'array',
+            state: 'live',
+            slots: [
+              { name: '0', value: '1' },
+              { name: '1', value: '2' },
+              { name: '2', value: '3' },
+            ],
+          },
+          {
+            id: 'o2',
+            label: 'list',
+            kind: 'array',
+            state: 'live',
+            slots: [
+              { name: '0', value: '1' },
+              { name: '1', value: '2' },
+            ],
+          },
+        ]);
+        // The change made through b is one change to one object
+        expect(steps[steps.length - 1].focus).toEqual(['o1.2']);
+        expect(steps[2].focus).toEqual(['frame-0.b']);
+      });
+
+      it('sees a list that a function was passed as the same list, and what it does to it', () => {
+        const { steps } = run('def add(items):\n  items.append(1)\n  x = 0\nmine = []\nadd(mine)');
+        const { frames, objects } = last(steps);
+        expect(frames.map((frame) => frame.name)).toEqual(['global', 'add']);
+        const at = (frame: number, name: string) =>
+          frames[frame].slots.find((slot) => slot.name === name)?.refId;
+        expect(at(0, 'mine')).toBe(at(1, 'items'));
+        expect(objects).toHaveLength(1);
+        expect(objects[0].slots).toEqual([{ name: '0', value: '1' }]);
+      });
+
+      it('sees a waiting frame change when the running one rebinds its variable', () => {
+        const { steps } = run(
+          'def outer():\n  n = 1\n  def inner():\n    nonlocal n\n    n = 2\n    return 0\n  inner()\ng = 1\ndef f():\n  global g\n  g = [5]\n  return 0\nouter()\nf()'
+        );
+        const inInner = steps.filter((s) => s.snapshot.frames.some((f) => f.name === 'inner'));
+        const outerN = inInner.map(
+          (s) => s.snapshot.frames[1].slots.find((slot) => slot.name === 'n')?.value
+        );
+        expect(outerN).toEqual(['1', '2']);
+        expect(slotsOf(last(steps), 'g')).toEqual([{ name: '0', value: '5' }]);
+      });
+
+      it('draws instances with their attributes, and a cycle once', () => {
+        const { steps } = run(
+          'class Node:\n  def __init__(self, v):\n    self.v = v\n    self.next = self\nn = Node(7)\nx = 1'
+        );
+        expect(last(steps).objects).toEqual([
+          {
+            id: 'o1',
+            label: 'Node',
+            kind: 'object',
+            state: 'live',
+            slots: [
+              { name: 'v', value: '7' },
+              { name: 'next', refId: 'o1' },
+            ],
+          },
+        ]);
+      });
+
+      it.each([
+        ['a dict', "{'k': [1], 5: None, (0, 1): 'g'}", 'dict', ["'k'", '5', '(0, 1)']],
+        ['a tuple', '(1, [2])', 'tuple', ['0', '1']],
+        ['a set', '{4}', 'set', ['0']],
+        ['a deque', '__import__("collections").deque([1])', 'deque', ['0']],
+        ['an error', "ValueError('bad')", 'ValueError', ['args[0]']],
+        [
+          'a named tuple',
+          '__import__("collections").namedtuple("P", "x y")(1, 2)',
+          'P',
+          ['x', 'y'],
+        ],
+        [
+          'two long keys that are cut to the same text',
+          "{'the same start 1': 1, 'the same start 2': 2}",
+          'dict',
+          ["'the same sta…'", "'the same sta…' [1]"],
+        ],
+      ])('draws %s', (_, code, label, names) => {
+        const { objects } = last(run(`v = ${code}\nx = 1`).steps);
+        expect(objects[0].label).toBe(label);
+        expect(objects[0].slots.map((slot) => slot.name)).toEqual(names);
+      });
+
+      it('draws __slots__, named attributes and all', () => {
+        const { steps } = run(
+          "class P:\n  __slots__ = ('x', 'unset')\n  def __init__(self): self.x = 1\np = P()\ny = 1"
+        );
+        expect(slotsOf(last(steps), 'p')).toEqual([{ name: 'x', value: '1' }]);
+      });
+
+      it('writes plain values in the slot, the way Python does', () => {
+        const values = {
+          name: "'Ada'",
+          quote: '"it\'s"',
+          whole: '1.0',
+          odd: "float('nan')",
+          done: 'True',
+          nothing: 'None',
+          long: "'x' * 100",
+          huge: '10 ** 5000',
+        };
+        const { steps } = run(
+          `${Object.entries(values)
+            .map(([name, value]) => `${name} = ${value}`)
+            .join('\n')}\nlast = 1`
+        );
+        const { frames, objects } = last(steps);
+        expect(objects).toEqual([]);
+        expect(Object.fromEntries(frames[0].slots.map((s) => [s.name, s.value]))).toEqual({
+          name: "'Ada'",
+          quote: '"it\'s"',
+          whole: '1.0',
+          odd: 'nan',
+          done: 'True',
+          nothing: 'None',
+          long: `'${'x'.repeat(40)}…'`,
+          huge: '<int of 16610 bits>',
+        });
+      });
+
+      it('lets an object go once nothing reaches it, and never gives its id to another', () => {
+        const { steps } = run(
+          'rows = []\nfor i in range(6):\n  tmp = [i]\n  tmp = None\nprint("end")'
+        );
+        const contents = new Map<string, Set<string>>();
+        for (const { snapshot } of steps) {
+          for (const { id, slots } of snapshot.objects) {
+            if (slots.length === 0) continue;
+            contents.set(id, (contents.get(id) ?? new Set()).add(String(slots[0].value)));
+          }
+        }
+        expect(contents.size).toBe(6);
+        for (const seen of contents.values()) expect(seen.size).toBe(1);
+        expect(last(steps).objects.map((object) => object.label)).toEqual(['list']);
+      });
+
+      it('does not change what the program does or prints', () => {
+        const { printed, stderr } = run(`import sys, weakref
+class Loud:
+  def __init__(self): self.items = [1]
+  def __del__(self): print('gone')
+  def __str__(self): print('str'); return ''
+  def __repr__(self): print('repr'); return ''
+  def __getattribute__(self, name): print('get'); return object.__getattribute__(self, name)
+  @property
+  def total(self): print('total')
+a = Loud()
+b = a
+ref = weakref.ref(a)
+del a
+print(ref() is b)
+b = None
+print(ref())
+shared = []
+again = shared
+print(sys.getrefcount(shared))`);
+        expect(stderr).toBe('');
+        expect(printed.split('\n')).toEqual(['True', 'gone', 'None', '3']);
+      });
+
+      it('stops at the limits of a trace, with the step marked', () => {
+        const { steps } = run('big = list(range(50))\nrows = [[n] for n in range(100)]\nx = 1');
+        const { objects } = last(steps);
+        expect(slotsOf(last(steps), 'big')).toHaveLength(21);
+        expect(slotsOf(last(steps), 'big')?.[20]).toEqual({ name: '…', value: '+30 more' });
+        expect(objects.length).toBeLessThanOrEqual(MAX_HEAP_OBJECTS);
+        expect(steps[steps.length - 1].truncated).toBe(false);
+
+        const wide = run('m = [[[j] for j in range(20)] for i in range(20)]\nx = 1').steps;
+        expect(last(wide).objects).toHaveLength(MAX_HEAP_OBJECTS);
+        expect(wide[wide.length - 1].truncated).toBe(true);
+      });
+
+      it.each([
+        ['the Python template', codeTemplates.python],
+        ...examples
+          .filter((example) => example.language === 'python')
+          .map((example) => [example.id, example.code]),
+      ])('records %s with every reference landing on something drawn', (_, code) => {
+        const { steps, stderr, outcome } = run(code);
+        expect(stderr).toBe('');
+        expect(outcome).toBe('completed');
+        expect(last(steps).objects.length).toBeGreaterThan(0);
+        for (const { snapshot, truncated } of steps) {
+          expect(truncated).toBe(false);
+          const ids = new Set(snapshot.objects.map((object) => object.id));
+          for (const reference of getReferences(snapshot)) expect(ids).toContain(reference.to);
+          expect(getReachable(snapshot)).toEqual(ids);
+        }
+      });
     });
 
     describe('the step limit', () => {
@@ -203,103 +396,63 @@ print('@@' + _instrumentation_result + '@@' + _instrumentation_outcome)`;
   });
 
   describe('parsePythonSteps', () => {
-    /** What the trace function records for: x = 1 / def add(a, b) / total = add(x, 2) */
-    const records = [
-      { line: 1, callStack: [{ functionName: '<module>' }], variables: [] },
-      {
-        line: 4,
-        callStack: [{ functionName: '<module>' }],
-        variables: [{ name: 'x', value: 1, type: 'number' }],
-      },
-      {
-        line: 3,
-        callStack: [{ functionName: '<module>' }, { functionName: 'add' }],
-        variables: [
-          { name: 'a', value: 1, type: 'number' },
-          { name: 'b', value: 2, type: 'number' },
-        ],
-      },
-      {
-        line: 5,
-        callStack: [{ functionName: '<module>' }],
-        variables: [
-          { name: 'x', value: 1, type: 'number' },
-          { name: 'total', value: 3, type: 'number' },
-        ],
-      },
-    ];
-    const steps = parsePythonSteps(JSON.stringify(records));
+    const frame = (id: string, name: string, slots: object[]) => ({ id, name, slots });
+    /** What the wrapper records for: x = [1] / def add(a, b) / total = add(x, 2) */
+    const recording = {
+      entities: [
+        frame('frame-0', 'global', []),
+        frame('frame-0', 'global', [{ name: 'x', refId: 'o1' }]),
+        {
+          id: 'o1',
+          label: 'list',
+          kind: 'array',
+          slots: [{ name: '0', value: '1' }],
+          state: 'live',
+        },
+        frame('frame-1', 'add', [
+          { name: 'a', refId: 'o1' },
+          { name: 'b', value: '2' },
+        ]),
+        frame('frame-0', 'global', [
+          { name: 'x', refId: 'o1' },
+          { name: 'total', value: '3' },
+        ]),
+        { id: 'o1', label: 'list', kind: 'array', slots: [], state: 'live' },
+      ],
+      records: [
+        { line: 1, frames: [0], objects: [], truncated: false },
+        { line: 4, frames: [1], objects: [2], truncated: false },
+        { line: 3, frames: [1, 3], objects: [2], truncated: false },
+        { line: 5, frames: [4], objects: [5], truncated: true },
+      ],
+    };
+    const steps = parsePythonSteps(JSON.stringify(recording));
 
-    it('makes one statement step per record, with its line and no heap', () => {
+    it('makes one statement step per record, with its line', () => {
       expect(steps.map((step) => step.line)).toEqual([1, 4, 3, 5]);
-      for (const step of steps) {
-        expect(step.kind).toBe('statement');
-        expect(step.snapshot.objects).toEqual([]);
-      }
+      expect(steps.every((step) => step.kind === 'statement')).toBe(true);
+      expect(steps.map((step) => step.truncated)).toEqual([false, false, false, true]);
     });
 
-    it('builds the frames from the call stack, with ids that are stable per depth', () => {
-      expect(steps[1].snapshot.frames).toEqual([
-        { id: 'frame-0', name: 'global', slots: [{ name: 'x', value: '1' }] },
-      ]);
-      expect(steps[2].snapshot.frames.map((frame) => [frame.id, frame.name])).toEqual([
-        ['frame-0', 'global'],
-        ['frame-1', 'add'],
-      ]);
-      expect(steps[3].snapshot.frames.map((frame) => frame.id)).toEqual(['frame-0']);
+    it('gives each step its frames and objects, and shares the ones that did not change', () => {
+      expect(steps[2].snapshot.frames.map((f) => f.name)).toEqual(['global', 'add']);
+      expect(steps[2].snapshot.objects.map((o) => o.id)).toEqual(['o1']);
+      expect(steps[2].snapshot.objects[0]).toBe(steps[1].snapshot.objects[0]);
+      expect(steps[3].snapshot.frames.map((f) => f.id)).toEqual(['frame-0']);
     });
 
-    it('gives the top frame the recorded values; a frame below keeps its last slots', () => {
-      const [global, add] = steps[2].snapshot.frames;
-      expect(add.slots).toEqual([
-        { name: 'a', value: '1' },
-        { name: 'b', value: '2' },
-      ]);
-      expect(global.slots).toEqual([{ name: 'x', value: '1' }]);
-    });
-
-    it('derives the focus from the values that changed since the previous step', () => {
+    it('derives the focus from what changed since the previous step', () => {
       expect(steps[0].focus).toEqual(['frame-0']);
-      expect(steps[1].focus).toEqual(['frame-0.x']);
+      expect(steps[1].focus).toEqual(['frame-0.x', 'o1']);
       expect(steps[2].focus).toEqual(['frame-1', 'frame-1.a', 'frame-1.b']);
-      expect(steps[3].focus).toEqual(['frame-0.total']);
+      // The list lost its item: there is no slot left to point at
+      expect(steps[3].focus).toEqual(['frame-0.total', 'o1']);
     });
 
-    it('writes values the way Python does', () => {
-      const [step] = parsePythonSteps(
-        JSON.stringify([
-          {
-            line: 1,
-            callStack: [],
-            variables: [
-              { name: 'name', value: 'Ada' },
-              { name: 'done', value: true },
-              { name: 'nothing', value: null },
-              { name: 'items', value: [1, 'two', [3]] },
-              { name: 'ages', value: { ada: 36 } },
-              { name: 'long', value: 'x'.repeat(100) },
-            ],
-          },
-        ])
-      );
-      const [frame] = step.snapshot.frames;
-      expect(frame.name).toBe('global');
-      expect(frame.slots.slice(0, 5).map((slot) => slot.value)).toEqual([
-        "'Ada'",
-        'True',
-        'None',
-        "[1, 'two', [3]]",
-        "{'ada': 36}",
-      ]);
-      expect(frame.slots[5].value).toHaveLength(61);
-      expect(frame.slots.every((slot) => slot.refId === undefined)).toBe(true);
-    });
-
-    it('returns no steps for JSON that is invalid, empty or not a list', () => {
-      expect(parsePythonSteps('not valid json')).toEqual([]);
-      expect(parsePythonSteps('')).toEqual([]);
-      expect(parsePythonSteps('{}')).toEqual([]);
-      expect(parsePythonSteps('[]')).toEqual([]);
+    it('returns no steps for JSON that is invalid, empty or not a recording', () => {
+      for (const json of ['not valid json', '', 'null', '{}', '[]', '{"records":[]}']) {
+        expect(parsePythonSteps(json)).toEqual([]);
+      }
     });
   });
 });
