@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { GitBranch, Eye, Play, RotateCcw, Download, BookOpen, Zap } from 'lucide-react';
 import GitArchitecture2D from '../visualizations/2d/GitArchitecture2D';
-import ObjectModel2D from '../visualizations/2d/ObjectModel2D';
 import Workflow2D from '../visualizations/2d/Workflow2D';
 import Branching2D from '../visualizations/2d/Branching2D';
 import Collaboration2D from '../visualizations/2d/Collaboration2D';
@@ -10,6 +9,7 @@ import ScenarioGallery, {
   type ScenarioEntry,
 } from '../../../../shared/components/viz/ScenarioGallery';
 import ShipAFeatureScenario from './ShipAFeatureScenario';
+import WhatDoesACommitWriteStory from './WhatDoesACommitWriteStory';
 import WhichVersionIsWhereStory from './WhichVersionIsWhereStory';
 import { SCENARIO, SCENARIO_PATHS } from '../../utils/shipAFeatureScenario';
 
@@ -31,6 +31,7 @@ const GIT_SCENARIOS: ScenarioEntry[] = [
 /** Entries that are a story: it brings its own frame and controls, so it replaces the card. */
 const STORIES: Record<string, React.ComponentType> = {
   threetree: WhichVersionIsWhereStory,
+  objects: WhatDoesACommitWriteStory,
 };
 
 const Visualization: React.FC = () => {
@@ -51,8 +52,8 @@ const Visualization: React.FC = () => {
     },
     objects: {
       name: 'Object Model',
-      description: 'Commits, trees, and blobs visualization',
-      component: ObjectModel2D,
+      description: 'What a commit writes and what it reuses',
+      component: WhatDoesACommitWriteStory,
       color: 'purple',
     },
     workflow: {
@@ -211,9 +212,6 @@ const Visualization: React.FC = () => {
             {selectedVisualization === 'architecture' && (
               <GitArchitecture2D activeDemo={0} onAnimationStateChange={() => {}} />
             )}
-            {selectedVisualization === 'objects' && (
-              <ObjectModel2D selectedObject="commit" onObjectSelect={() => {}} />
-            )}
             {selectedVisualization === 'workflow' && (
               <Workflow2D activeCommand={0} onCommandChange={() => {}} />
             )}
@@ -257,13 +255,6 @@ const Visualization: React.FC = () => {
                     <div>• Understand Git's core components</div>
                     <div>• Learn how data flows between areas</div>
                     <div>• See the relationship between commands and state</div>
-                  </>
-                )}
-                {selectedVisualization === 'objects' && (
-                  <>
-                    <div>• Explore Git's object database</div>
-                    <div>• Understand commit, tree, and blob objects</div>
-                    <div>• See how objects reference each other</div>
                   </>
                 )}
                 {selectedVisualization === 'workflow' && (
