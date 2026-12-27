@@ -167,7 +167,7 @@ const ObjectModel: React.FC = () => {
       {selectedObjectData && (
         <div className="grid lg:grid-cols-2 gap-8 mb-12">
           <div
-            className={`${selectedObjectData.lightColor} rounded-xl p-8 border ${selectedObjectData.borderColor}`}
+            className={`${selectedObjectData.lightColor} min-w-0 rounded-xl p-8 border ${selectedObjectData.borderColor}`}
           >
             <div className="flex items-center mb-6">
               <div className={`${selectedObjectData.color} rounded-full p-3 mr-4 text-white`}>
@@ -194,7 +194,7 @@ const ObjectModel: React.FC = () => {
                 <h4 className="text-lg font-bold text-gray-900 mb-2">Object Hash</h4>
                 <div className="flex items-center gap-2">
                   <Hash className="w-5 h-5 text-gray-500" />
-                  <code className="bg-gray-100 px-3 py-1 rounded text-sm font-mono text-gray-800">
+                  <code className="min-w-0 break-all bg-gray-100 px-3 py-1 rounded text-sm font-mono text-gray-800">
                     {selectedObjectData.sha}
                   </code>
                 </div>
@@ -202,7 +202,7 @@ const ObjectModel: React.FC = () => {
             </div>
           </div>
 
-          <div className="space-y-6">
+          <div className="min-w-0 space-y-6">
             <h3 className="text-2xl font-bold text-gray-900">SHA-1 Hashing Process</h3>
 
             {hashingSteps.map((step, index) => (
@@ -218,7 +218,7 @@ const ObjectModel: React.FC = () => {
                 </div>
                 <p className="text-gray-700 mb-3">{step.description}</p>
                 <div className="bg-gray-50 rounded p-3">
-                  <code className="text-sm text-gray-800 font-mono">{step.example}</code>
+                  <code className="break-words text-sm text-gray-800 font-mono">{step.example}</code>
                 </div>
                 {index < hashingSteps.length - 1 && (
                   <div className="flex justify-center mt-4">
