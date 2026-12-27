@@ -91,6 +91,25 @@ describe('the JavaScript sections’ links into the Playground', () => {
     expect(sampleLinks()).toHaveLength(0);
   });
 
+  it('Task Queues & Priority links to the story of where a callback is before a queue', () => {
+    show(<TaskQueues />);
+    expect(
+      screen.getByRole('link', { name: /See the story on the Web APIs page/ })
+    ).toHaveAttribute('href', getSectionPathByLabel('javascript', 'Web APIs & Platform'));
+  });
+
+  it('Web APIs & Platform tells that story, without a Playground link, between two of its parts', () => {
+    const { container } = show(<WebAPIs />);
+    const story = screen.getByLabelText(/^Where a callback waits story\./);
+    expect(within(story).queryByRole('link')).not.toBeInTheDocument();
+    const before = screen.getByRole('heading', { name: 'API Call Lifecycle' });
+    const after = screen.getByRole('heading', { name: 'API Categories in Depth' });
+    expect(before.compareDocumentPosition(story) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(story.compareDocumentPosition(after) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // The tool it replaced drew on a canvas
+    expect(container.querySelector('canvas')).toBeNull();
+  });
+
   it('Memory Leaks links its story’s program, and the one solution that runs in the Playground', () => {
     show(<MemoryLeaks />);
     expect(screen.getAllByRole('link', { name: /Try it in the Playground/ })).toHaveLength(1);

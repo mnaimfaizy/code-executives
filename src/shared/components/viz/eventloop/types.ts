@@ -1,7 +1,7 @@
 import type { QueueEntry, Snapshot } from '../../../snapshot';
 import type { VizTheme } from '../../../viz/palette';
 import type { CameraState } from '../viewerCamera';
-import type { EventLoopExtent, EventLoopRegion, QueueRegion } from './layout';
+import type { DrawnRegion, EventLoopExtent, QueueRegion } from './layout';
 
 /**
  * The callback the stack is running: an entry that has left its queue. A snapshot does not
@@ -20,7 +20,9 @@ export interface RunningEntry {
  * timers of one snapshot. The views do not know whether the snapshot came from a story beat or
  * a Playground trace step (ADR 0004). Regions and cells come from `./layout`.
  *
- * A snapshot with none of the three queue fields is drawn as its call stack alone.
+ * A snapshot with none of the three queue fields is drawn as its call stack alone. One that
+ * records `waiting` (stories only) has that area in place of the timers, in 2D; there is no 3D
+ * drawing of it.
  *
  * There is no clock here on purpose: a snapshot carries no time today. When it does, the views
  * read it from the snapshot and draw it in the timers region, whose header line keeps room for it.
@@ -45,7 +47,7 @@ export interface EventLoopViewProps {
    * derives it from the beat's shot; a trace has no shots and leaves it out, which draws every
    * region alike.
    */
-  emphasis?: readonly EventLoopRegion[];
+  emphasis?: readonly DrawnRegion[];
   /** Accessible name of the drawing, e.g. the beat's title. */
   label: string;
 }

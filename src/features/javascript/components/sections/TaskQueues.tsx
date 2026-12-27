@@ -22,6 +22,8 @@ import {
   microtaskStarvationSample,
 } from '../../utils/sectionSamples';
 
+const WEB_APIS_HREF = '/javascript?section=Web%20APIs%20%26%20Platform';
+
 type TaskType = 'script' | 'microtask' | 'macrotask' | 'animation' | 'idle';
 type TaskSource =
   'script' | 'promise' | 'timer' | 'dom-event' | 'network' | 'animation-frame' | 'idle-callback';
@@ -995,6 +997,16 @@ const TaskQueues: React.FC = () => {
               );
             })}
           </div>
+          <p className="mt-5 text-sm text-gray-700">
+            Where is a callback before it reaches a queue?{' '}
+            <a
+              href={WEB_APIS_HREF}
+              className="font-semibold text-indigo-700 underline underline-offset-2 hover:text-indigo-900"
+            >
+              See the story on the Web APIs page
+            </a>
+            .
+          </p>
         </div>
       </div>
 

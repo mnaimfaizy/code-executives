@@ -73,9 +73,17 @@ export type Placed<T> = T & { cell: Cell };
 
 /**
  * Where a queued callback came from: a promise reaction (`then`, `catch`, `finally`), the rest
- * of an async function after an `await`, `queueMicrotask`, or a timer.
+ * of an async function after an `await`, `queueMicrotask`, or a timer. `networking` and
+ * `user interaction` are story only: a task of the browser's own steps, which is not a callback.
  */
-export type QueueSource = 'promise' | 'await' | 'queueMicrotask' | 'timeout' | 'interval';
+export type QueueSource =
+  | 'promise'
+  | 'await'
+  | 'queueMicrotask'
+  | 'timeout'
+  | 'interval'
+  | 'networking'
+  | 'user interaction';
 
 /** One callback waiting to run: an entry of the microtask queue, the task queue or the timers. */
 export interface QueueEntry {
@@ -85,6 +93,24 @@ export interface QueueEntry {
   source: QueueSource;
   /** Timers only: the delay asked for, in milliseconds. */
   delay?: number;
+}
+
+/**
+ * Story only: something outside every queue that a callback is waiting for. `done` = it has done
+ * its part and is drawn for the last time.
+ */
+export interface WaitingItem {
+  id: string;
+  kind: 'timer' | 'request' | 'promise' | 'element';
+  label: string;
+  state: 'waiting' | 'done';
+  /** The callback it holds. Absent when it holds none, or no longer does. */
+  callback?: { id: string; label: string };
+  /** Who keeps the callback, or the item itself when it never holds one. */
+  keptBy: string;
+  /** The id of the promise a request will settle. */
+  settles?: string;
+  cell: Cell;
 }
 
 export interface Snapshot<O extends HeapObject = HeapObject> {
@@ -99,7 +125,8 @@ export interface Snapshot<O extends HeapObject = HeapObject> {
   roots?: string[];
   /**
    * The event loop's regions, first to run first. All three are absent in a snapshot that does
-   * not record them (every stack-and-heap story), and present together otherwise.
+   * not record them (every stack-and-heap story), and present together otherwise, except when
+   * `waiting` replaces `timers`.
    */
   /** Callbacks that run as soon as the stack is empty, before any task. */
   microtasks?: QueueEntry[];
@@ -107,6 +134,11 @@ export interface Snapshot<O extends HeapObject = HeapObject> {
   tasks?: QueueEntry[];
   /** Timers still counting down, soonest first. Not a queue: a timer joins `tasks` when it fires. */
   timers?: QueueEntry[];
+  /**
+   * Story only: what callbacks wait for before they reach a queue. Not a queue. It takes the
+   * place of `timers`, which is then absent. Absent in every trace.
+   */
+  waiting?: WaitingItem[];
   /**
    * Story only: the heap's spaces, one per heap row. Absent (every trace, and every story but the
    * generational one) means the heap is one region.
