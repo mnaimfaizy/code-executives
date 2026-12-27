@@ -205,7 +205,11 @@ class _Heap:
 
     def slot(self, name, val):
         if not _is_heap_object(val):
-            return {'name': name, 'value': _text(val)}
+            try:
+                return {'name': name, 'value': _text(val)}
+            except Exception:
+                # Such as an enum member whose __new__ has not finished
+                return {'name': name, 'value': f'<{type(val).__name__}>'}
         key = (id(val), id(type(val)))
         if key not in self.ids:
             self.ids[key] = _ids.get(key) or next(_id_count)

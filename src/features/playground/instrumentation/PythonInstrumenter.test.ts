@@ -219,6 +219,25 @@ print(z)`;
         expect(objects[0].slots.map((slot) => slot.name)).toEqual(names);
       });
 
+      it('reads an enum member, also while it is being made', () => {
+        const { stderr, steps } = run(`import enum
+def look(member):
+  return 0
+class Size(enum.Enum):
+  SMALL = 1
+  def __new__(cls, n):
+    self = object.__new__(cls)
+    look(self)
+    self._value_ = n
+    return self
+size = Size.SMALL
+x = 1`);
+        expect(stderr).toBe('');
+        const making = steps.flatMap(({ snapshot }) => snapshot.frames.flatMap((f) => f.slots));
+        expect(making).toContainEqual({ name: 'member', value: '<Size>' });
+        expect(last(steps).frames[0].slots).toContainEqual({ name: 'size', value: 'Size.SMALL' });
+      });
+
       it('draws __slots__, named attributes and all', () => {
         const { steps } = run(
           "class P:\n  __slots__ = ('x', 'unset')\n  def __init__(self): self.x = 1\np = P()\ny = 1"
