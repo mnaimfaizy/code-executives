@@ -79,10 +79,10 @@ There is exactly one Playground, at `/playground`. It is where a learner runs th
 - **Trace.** The learner's JavaScript is instrumented and run on the browser's own engine inside a sandboxed iframe. The run is recorded as a trace: one **step** per statement, each holding the line that ran and a snapshot in the same shape a story's beat holds. TypeScript runs through the same tracer with its types stripped. A step limit ends an endless loop and keeps the steps recorded so far.
 - **Lenses.** A lens chooses which part of a snapshot is drawn: Stack & Heap or Stack & Queues. Both are drawn with the views the stories use, in 2D or 3D. The queues are the tracer's model of the specification, not the engine's own queues.
 - **Console.** What the code printed, in order.
-- **Examples.** Prebuilt code to load and watch, each with a suggested lens and no goal.
+- **Examples.** Prebuilt code to load and watch, each with a suggested lens and no goal. A link with `?example=<id>&step=<n>` runs one and opens its trace at step n; a story's link does this for the beat it is on.
 - **Exercises.** Tasks with a goal, checks that pass or fail on the learner's code, hints and a solution. A check can be watched step by step in a lens.
 - **Python.** Python can be selected and runs in Pyodide, loaded from a CDN on first use, in a worker that Stop can end. It records values only: its snapshots have frames and no heap objects.
-- **Links.** `?example=<id>`, `?exercise=<id>` and `&lens=<lens>` open the Playground on an example or an exercise. `&step=<n>` runs the example and opens its trace at step n, as each story's link does for the beat it is on.
+- **Links.** `?example=<id>`, `?exercise=<id>` and `&lens=<lens>` open the Playground on an example or an exercise.
 
 A trace is recorded, not authored, so it is never presented as a story: it has no captions and never shows a garbage-collection sweep. [docs/Playground-Developer-Guide.md](docs/Playground-Developer-Guide.md) covers the tracer, the sandbox, examples and exercises.
 
