@@ -102,6 +102,19 @@ describe('the Memory Heap editor', () => {
     expect(screen.getByText('alloc(a)')).toBeInTheDocument();
   });
 
+  it('keeps the stop message out of the lines that scroll', async () => {
+    render(<MemoryHeap />);
+    write(`console.log('hi');\nalloc('a');\nwhile (true) {}`);
+    await step('alloc(a)');
+    await step('Program complete.');
+    const scroller = screen.getByText('Program complete.').closest('.overflow-y-auto');
+    expect(scroller).toContainElement(screen.getByText('hi'));
+    expect(scroller).not.toContainElement(screen.getByText(/^Stopped after 20,000 loop turns/));
+
+    press('Reset Code');
+    expect(screen.queryByText(/^Stopped after/)).not.toBeInTheDocument();
+  });
+
   it('drops the result of code that was edited while it ran', async () => {
     let finish: (result: unknown) => void = () => {};
     sandbox.execute.mockImplementationOnce(() => new Promise((resolve) => (finish = resolve)));

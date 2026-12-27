@@ -151,10 +151,13 @@ const MemoryHeap: React.FC = () => {
         DEFAULT_EXECUTION_TIMEOUT_MS,
         HEAP_TRACE_LIMITS
       );
-      const printed = entries.map(({ type, args, line }) => ({
+      const printed = entries.map(({ type, args, line }): OutputLine => ({
         text: args.join(' ') + (line ? ` (line ${line})` : ''),
         kind: type,
       }));
+      // The sandbox's own note comes last. The events played back after it would scroll it away.
+      const last = printed[printed.length - 1];
+      if (last?.kind === 'warn' && last.text.startsWith('Stopped after ')) last.pinned = true;
       return { functions, program: trace ? heapInstructions(trace) : [], printed };
     } catch (error) {
       // The sandbox was not there, or a newer run replaced this one (its result is dropped)
