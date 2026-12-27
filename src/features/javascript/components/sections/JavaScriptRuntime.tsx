@@ -720,7 +720,7 @@ const JavaScriptRuntime: React.FC = () => {
               {
                 icon: <Radio className="w-4 h-4" />,
                 title: 'Event-Driven Model',
-                body: 'The event loop processes one callback at a time from the task queue, guaranteeing that JavaScript code is never interrupted mid-execution.',
+                body: 'The event loop takes one task at a time and lets it finish, so running JavaScript code is never interrupted by another task.',
               },
               {
                 icon: <GitBranch className="w-4 h-4" />,
@@ -887,7 +887,7 @@ const JavaScriptRuntime: React.FC = () => {
             },
             {
               title: 'Microtasks First',
-              body: 'Promise callbacks always run before the next macrotask, regardless of when they are scheduled. Mastering this ordering is essential for predictable async code.',
+              body: 'Promise callbacks that are waiting in the microtask queue always run before the next macrotask. Mastering this ordering is essential for predictable async code.',
             },
           ].map(({ title, body }) => (
             <div key={title} className="bg-white rounded-lg p-5 shadow-sm border border-indigo-100">

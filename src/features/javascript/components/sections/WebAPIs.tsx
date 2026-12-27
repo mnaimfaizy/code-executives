@@ -217,15 +217,16 @@ const apiLifecycleSteps = [
   },
   {
     step: '4',
-    label: 'Callback Queued',
+    label: 'Task Queued',
     color: 'amber',
-    description: 'On completion, the callback is pushed onto the Task Queue.',
+    description:
+      'A task is queued. For a timer, it calls the callback. For fetch(), it fulfils the promise, and the .then() callback joins the microtask queue.',
   },
   {
     step: '5',
     label: 'Event Loop',
     color: 'green',
-    description: 'The Event Loop picks up the callback when the Call Stack is empty.',
+    description: 'The Event Loop takes queued work when the Call Stack is empty.',
   },
 ];
 
@@ -240,7 +241,8 @@ const apiCategories = [
     description:
       'Provides a structured, tree-based representation of HTML/XML documents. Every element, attribute, and text node can be read and manipulated programmatically.',
     examples: ['document.querySelector()', 'element.addEventListener()', 'node.appendChild()'],
-    detail: 'Triggers synchronous rendering re-calculations; batch updates with DocumentFragment.',
+    detail:
+      'A change applies at once, but the browser draws it later. Reading offsetHeight after a change forces a layout calculation first.',
   },
   {
     id: 'network',
@@ -249,7 +251,7 @@ const apiCategories = [
     icon: <Network className="w-5 h-5" />,
     envs: ['browser', 'deno', 'node (v18+)'],
     description:
-      'Enable asynchronous HTTP communication. fetch() returns a Promise and feeds callbacks through the microtask queue when the response arrives.',
+      'Enable asynchronous HTTP communication. fetch() returns a Promise at once. When the response headers arrive, a task fulfils it, and only then do its .then() callbacks join the microtask queue.',
     examples: ['fetch(url)', 'XMLHttpRequest', 'WebSocket'],
     detail:
       'All network callbacks are async — the engine continues executing synchronous code while the request is in-flight.',
@@ -261,10 +263,10 @@ const apiCategories = [
     icon: <Timer className="w-5 h-5" />,
     envs: ['browser', 'node', 'deno', 'bun'],
     description:
-      'Schedule code to run after a delay or at a recurring interval. Timers are macrotasks — they always run after all pending microtasks drain.',
+      'Schedule code to run after a delay or at a recurring interval. The callback runs in a task of its own (a macrotask), after all pending microtasks drain.',
     examples: ['setTimeout(fn, ms)', 'setInterval(fn, ms)', 'clearTimeout(id)'],
     detail:
-      'Browsers enforce a minimum ~4 ms clamp even for setTimeout(fn, 0). Use queueMicrotask() for near-immediate async execution.',
+      'The delay is a minimum, not a promise. Browsers raise it to at least 4 ms only once timers are nested more than five levels deep.',
   },
   {
     id: 'storage',
@@ -402,9 +404,9 @@ const scenarios = [
 console.log('1 – before fetch');
 
 fetch('https://api.example.com/users')
-  .then(res => res.json())          // microtask when response arrives
+  .then(res => res.json())          // microtask, after a task fulfils the promise
   .then(data => {
-    console.log('3 – data:', data); // microtask (chained .then)
+    console.log('3 – data:', data); // microtask, once the body is read
   });
 
 console.log('2 – after fetch (sync continues!)');
@@ -414,7 +416,7 @@ console.log('2 – after fetch (sync continues!)');
 // 2 – after fetch (sync continues!)
 // 3 – data: [...]  ← arrives later via microtask`,
     output: ['1 – before fetch', '2 – after fetch (sync continues!)', '3 – data: [...]'],
-    note: 'fetch() immediately returns a Promise. The network I/O happens off the JS thread. .then() callbacks arrive as microtasks when the response resolves.',
+    note: 'fetch() immediately returns a Promise. The network I/O happens off the JS thread. When the response headers arrive, the browser queues a task that fulfils the promise, and only then does the first .then() callback join the microtask queue. res.json() returns another promise, so the second callback waits for the body.',
   },
   {
     id: 'timer',
@@ -507,7 +509,7 @@ const gotchas = [
     title: "setTimeout(fn, 0) isn't immediate",
     severity: 'low',
     description:
-      'A 0 ms setTimeout is still a macrotask — it runs after all pending microtasks AND after the browser has had the chance to render. In practice browsers clamp it to a minimum of ~4 ms.',
+      'A 0 ms setTimeout still queues a task (a macrotask), so its callback runs after all pending microtasks. The browser may redraw the page before it, but does not have to. Browsers raise the delay to at least 4 ms only once timers are nested more than five levels deep.',
     fix: 'Use queueMicrotask(fn) or Promise.resolve().then(fn) when you need truly near-immediate async scheduling.',
   },
 ];

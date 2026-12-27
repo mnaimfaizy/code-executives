@@ -97,7 +97,7 @@ const gotchas = [
     title: 'Long synchronous tasks block everything',
     severity: 'high',
     description:
-      'JavaScript is single-threaded. A long loop or computation blocks the event loop entirely — no callbacks, no I/O, no rendering during that time.',
+      'JavaScript is single-threaded. A long loop or computation blocks the event loop: until it ends, no callback runs, clicks wait and the page is not redrawn.',
     fix: 'Break work into chunks using setTimeout, requestIdleCallback, or move to a Web Worker.',
   },
 ];
@@ -122,21 +122,22 @@ const loopPhases = [
     number: '3',
     label: 'One Macrotask',
     color: 'amber',
-    description: 'Dequeue and execute exactly ONE macrotask from the macrotask queue.',
+    description: 'Take exactly ONE macrotask and run it, then drain the microtasks again.',
     icon: <Clock className="w-5 h-5" />,
   },
   {
     number: '4',
     label: 'Render / Paint',
     color: 'green',
-    description: '(Browser only) Run requestAnimationFrame callbacks and repaint if needed.',
+    description:
+      '(Browser only) If the browser decides to redraw now, run requestAnimationFrame callbacks, then paint.',
     icon: <RefreshCw className="w-5 h-5" />,
   },
   {
     number: '→',
     label: 'Repeat',
     color: 'purple',
-    description: 'Go back to step 2 — drain microtasks again before the next macrotask.',
+    description: 'Go back to step 3 for the next macrotask.',
     icon: <GitMerge className="w-5 h-5" />,
   },
 ];
@@ -242,9 +243,9 @@ const EventLoop: React.FC = () => {
               "simultaneously". The Event Loop is the scheduler that makes this illusion real.
             </p>
             <p className="text-gray-700 leading-relaxed">
-              When an async operation (fetch, timer, I/O) completes, its callback is placed into a
-              queue. The Event Loop continuously checks whether the Call Stack is empty, and if so,
-              moves the next callback onto the stack for execution.
+              When an async operation (fetch, timer, I/O) completes, work that leads to its callback
+              is placed into a queue. Whenever the Call Stack is empty, the Event Loop takes the
+              next piece of work from a queue and runs it.
             </p>
           </div>
           <div>
@@ -262,7 +263,7 @@ const EventLoop: React.FC = () => {
                   { label: 'Synchronous', sub: 'Runs immediately', color: 'indigo' },
                   { label: 'Microtasks', sub: 'Before next tick', color: 'blue' },
                   { label: 'Macrotasks', sub: 'One per tick', color: 'amber' },
-                  { label: 'Rendering', sub: 'After microtasks', color: 'green' },
+                  { label: 'Rendering', sub: 'Between tasks, if needed', color: 'green' },
                 ].map(({ label, sub, color }) => {
                   const c = colorCls[color];
                   return (
@@ -481,7 +482,7 @@ const EventLoop: React.FC = () => {
                 <li>
                   • <code className="bg-amber-50 px-1 rounded">setImmediate</code> (Node.js)
                 </li>
-                <li>• DOM event callbacks</li>
+                <li>• User events (the task calls the listeners)</li>
                 <li>• I/O callbacks (Node.js)</li>
               </ul>
             </div>
