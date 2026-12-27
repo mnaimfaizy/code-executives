@@ -76,7 +76,7 @@ const Troubleshooting: React.FC = () => {
           commands: [
             'git reset --soft HEAD~1 # Undo last commit',
             'git restore --staged file.txt # Unstage file',
-            'git commit --amend # Modify last commit',
+            'git commit -m "Message" # Commit again',
           ],
           prevention: 'Use git status before committing, maintain good .gitignore',
         },
@@ -134,7 +134,7 @@ const Troubleshooting: React.FC = () => {
           commands: [
             'git remote -v # Check remote URLs',
             'git remote set-url origin <new-url> # Update remote URL',
-            'git config --global user.name "Your Name" # Set username',
+            'git ls-remote origin # Test the connection',
           ],
           prevention: 'Keep credentials updated, use SSH keys for authentication',
         },
@@ -157,7 +157,7 @@ const Troubleshooting: React.FC = () => {
           ],
           commands: [
             'git status --ignored # Show ignored files',
-            'git check-ignore file.txt # Check why file is ignored',
+            'git check-ignore -v file.txt # Show the rule that ignores the file',
             'git add -f file.txt # Force add ignored file',
           ],
           prevention: 'Understand .gitignore patterns, review status regularly',
@@ -169,13 +169,13 @@ const Troubleshooting: React.FC = () => {
           solution: [
             'Commit changes: git add . && git commit -m "message"',
             'Stash changes: git stash',
-            'Discard changes: git checkout -- .',
+            'Discard changes you did not stage: git checkout -- .',
             'Then proceed with original operation',
           ],
           commands: [
             'git stash # Save changes temporarily',
             'git stash pop # Restore stashed changes',
-            'git checkout -- . # Discard all changes',
+            'git checkout -- . # Discard unstaged changes',
           ],
           prevention: 'Commit changes regularly, use feature branches',
         },
@@ -379,7 +379,7 @@ const Troubleshooting: React.FC = () => {
                 commits
               </li>
               <li>
-                <code className="bg-gray-100 px-1 rounded">git reflog</code> - Command history
+                <code className="bg-gray-100 px-1 rounded">git reflog</code> - Where HEAD has been
               </li>
               <li>
                 <code className="bg-gray-100 px-1 rounded">git remote -v</code> - Remote
