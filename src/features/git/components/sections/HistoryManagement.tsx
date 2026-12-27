@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
-import { RotateCcw, GitBranch, AlertTriangle, Shield, Code, Eye, Play } from 'lucide-react';
-import History2D from '../visualizations/2d/History2D';
+import { RotateCcw, GitBranch, AlertTriangle, Shield, Code, Eye } from 'lucide-react';
+import WhyTheBadCommitComesBackStory from './WhyTheBadCommitComesBackStory';
 
 const HistoryManagement: React.FC = () => {
   const [activeOperation, setActiveOperation] = useState('reset');
-  const [showAdvanced, setShowAdvanced] = useState(false);
 
   const operations = {
     reset: {
@@ -262,24 +261,10 @@ const HistoryManagement: React.FC = () => {
         </div>
       </div>
 
-      {/* Interactive Visualization */}
-      <div className="bg-white rounded-lg border border-gray-200 p-6 mb-8">
-        <div className="flex items-center justify-between mb-6">
-          <h3 className="text-2xl font-bold text-gray-900">Interactive History Visualization</h3>
-          <button
-            onClick={() => setShowAdvanced(!showAdvanced)}
-            className="flex items-center gap-2 px-4 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors"
-          >
-            <Play className="w-4 h-4" />
-            {showAdvanced ? 'Hide Advanced' : 'Show Advanced'}
-          </button>
-        </div>
-
-        <History2D
-          activeOperation={activeOperation}
-          onOperationChange={setActiveOperation}
-          showAdvanced={showAdvanced}
-        />
+      {/* Story: undoing a commit that a teammate already has */}
+      {/* This page has its own p-6; on a phone the story takes it back and fills the screen. */}
+      <div className="mb-8 max-sm:-mx-6">
+        <WhyTheBadCommitComesBackStory />
       </div>
 
       {/* Best Practices */}
