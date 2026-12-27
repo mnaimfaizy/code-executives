@@ -459,6 +459,8 @@ One question for `quiz-banks/git.quiz.json`, described here and worded later by 
 
 The explanation says that the teammate's `main` still had the commit, that a pull with default settings does not take it away, and that a revert would have reached everyone. This order, pull before the commit, was run too and gives the same result. The question must say "default settings", because with `git pull --rebase` the first wrong answer would be right. It may not use discounts, a rate or a cart. It differs from git-q11, which asks what to do; this one asks what happens.
 
+**git-q30 is reworded in the same pull request as the story**, because the story deletes what it describes. Today it asks which visualization shows how "reset, rebase, cherry-pick, and reflog" change the timeline, and its explanation names the same operations. The new situation: you want to show why a commit removed with reset can come back from a teammate's copy, and how revert avoids that. The id, the four options, the answer ("History Management") and the references stay. The situation, the explanation and the tags change. Until the story is built, the current wording stays.
+
 ## UNSOURCED
 
 - Until the correction pull request adds the proposed text, beats 6 and 7 are outside the report. They rest on the Git documentation and the run.
@@ -472,3 +474,4 @@ The owner approved these with the spec on 2026-12-28:
 1. **The page shows the real commit ids from the run**, with the note that yours would be different. Git's output contains ids, and the same id coming back proves that it is the same commit. #270 shows messages only, but its output has no commit ids.
 2. **The intro says that `git pull --rebase` would give a different result.** Some learners have that setting, and without the note the story would be wrong for them.
 3. **The story replaces the whole white card on the Visualization page**, for this entry only, as in the specs for #269 and #270. The card's "Reset" and "Guide" buttons do nothing.
+4. **git-q30 is reworded when the story is built**, see "Quiz". Added after the approval, on the owner's word the same day.
