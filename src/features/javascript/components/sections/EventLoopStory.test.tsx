@@ -219,13 +219,22 @@ describe('EventLoopStory', () => {
     }
   });
 
-  it('opens its own program in the Playground, with its lens, in a new tab', () => {
+  it('opens its own program in the Playground, at the beat’s step, with its lens, in a new tab', async () => {
+    const user = userEvent.setup();
     render(<EventLoopStory />);
     const link = screen.getByRole('link', { name: /Try it in the Playground/ });
-    expect(link).toHaveAttribute('href', '/playground?example=event-loop-story&lens=stack-queues');
+    for (const [i, beat] of STORY_BEATS.entries()) {
+      if (i > 0) await user.click(next());
+      expect(link).toHaveAttribute(
+        'href',
+        `/playground?example=event-loop-story&lens=stack-queues&step=${beat.playgroundStep}`
+      );
+    }
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
-    expect(link.closest('p')).toHaveTextContent(/opens there with the Stack & Queues lens chosen/);
+    expect(link.closest('p')).toHaveTextContent(
+      /opens there with the Stack & Queues lens, already run, at the step that matches this beat/
+    );
     expect(link.closest('p')).not.toHaveTextContent(/paste/);
   });
 

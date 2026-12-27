@@ -105,17 +105,29 @@ describe('MemoryLeaksListenerStory', () => {
     }
   });
 
-  it('opens the Set version in the Playground, with the Stack & Heap lens, in a new tab', () => {
+  it('opens the Set version in the Playground, with the Stack & Heap lens, in a new tab', async () => {
+    const user = userEvent.setup();
     render(<MemoryLeaksListenerStory />);
     const link = screen.getByRole('link', { name: /Try it in the Playground/ });
     expect(link).toHaveAttribute('target', '_blank');
-    const start = resolvePlaygroundStart(new URL(link.getAttribute('href')!, 'http://x').search);
+    const opens = () =>
+      resolvePlaygroundStart(new URL(link.getAttribute('href')!, 'http://x').search);
+    const start = opens();
     expect(start.example?.id).toBe('memory-leaks-listener-story');
     expect(start.code).toBe(PLAYGROUND_CODE);
     expect(start.lens).toBe('stack-heap');
     expect(link.closest('p')).toHaveTextContent(
-      'a small version of this program opens there, with a Set in place of the window’s list, because the Playground cannot see a real one. Run it and watch the panel become unreachable at the end. Then delete line 6 and see it stay.'
+      'a small version of this program opens there, with a Set in place of the window’s list, because the Playground cannot see a real one. It is already run, at the step that matches this beat, and at the last step the panel is unreachable. Then delete line 6, run it again and see it stay.'
     );
+    for (const [i, beat] of STORY_BEATS.entries()) {
+      if (i > 0) await user.click(next());
+      expect(opens().step, beat.id).toBe(beat.playgroundStep);
+      if (beat.playgroundStep) continue;
+      // A beat this version has no moment for: the program opens as it is, not yet run
+      expect(link.closest('p')).toHaveTextContent(
+        /Run it and watch the panel become unreachable at the end\. Then delete line 6 and see it stay\.$/
+      );
+    }
     // The line the text says to delete is the one that removes the listener
     expect(PLAYGROUND_CODE.split('\n')[5]).toContain('listeners.delete(fit)');
   });

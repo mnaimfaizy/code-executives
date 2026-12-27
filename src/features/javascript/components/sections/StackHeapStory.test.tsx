@@ -143,13 +143,26 @@ describe('StackHeapStory', () => {
     expect(viewer.className).toContain('sm:h-[500px]');
   });
 
-  it('opens its own program in the Playground, with its lens, in a new tab', () => {
+  it('opens its own program in the Playground, at the beat’s step, with its lens, in a new tab', async () => {
+    const user = userEvent.setup();
     render(<StackHeapStory />);
     const link = screen.getByRole('link', { name: /Try it in the Playground/ });
-    expect(link).toHaveAttribute('href', '/playground?example=stack-heap-story&lens=stack-heap');
+    const text = link.closest('p');
+    for (const [i, beat] of STORY_BEATS.entries()) {
+      if (i > 0) await user.click(screen.getByRole('button', { name: 'Next beat' }));
+      expect(link).toHaveAttribute(
+        'href',
+        `/playground?example=stack-heap-story&lens=stack-heap&step=${beat.playgroundStep}`
+      );
+      // Only where the story shows a collection does the text say that a run cannot
+      if (beat.gcPhase) expect(text).toHaveTextContent(/cannot show them being collected/);
+      else expect(text).not.toHaveTextContent(/being collected/);
+    }
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
-    expect(link.closest('p')).toHaveTextContent(/opens there with the Stack & Heap lens chosen/);
+    expect(link.closest('p')).toHaveTextContent(
+      /opens there with the Stack & Heap lens, already run, at the step that matches this beat/
+    );
   });
 
   it('falls back to 2D when WebGL is unavailable', async () => {

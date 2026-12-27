@@ -19,6 +19,18 @@ describe('TryInPlaygroundLink', () => {
     });
   });
 
+  it('links to the step it is given', () => {
+    render(
+      <TryInPlaygroundLink example="event-loop-story" lens="stack-queues" step={7}>
+        the program opens there.
+      </TryInPlaygroundLink>
+    );
+    expect(screen.getByRole('link', { name: /Try it in the Playground/ })).toHaveAttribute(
+      'href',
+      '/playground?example=event-loop-story&lens=stack-queues&step=7'
+    );
+  });
+
   it('opens in a new tab and says so to a screen reader', () => {
     render(
       <TryInPlaygroundLink example="stack-heap-story" lens="stack-heap">

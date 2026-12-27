@@ -85,6 +85,21 @@ describe('tracing the Stack ↔ Heap story code', () => {
     }
   });
 
+  it('has, at the step each beat links to, that beat’s line, frames and references', () => {
+    // A run cannot see a collection: at the step the program has reached, every object is there
+    const live = (beat: (typeof STORY_BEATS)[number]): Snapshot => ({
+      ...beat,
+      objects: beat.objects.map((object) => ({ ...object, state: 'live' as const })),
+    });
+    let from = 1;
+    for (const beat of STORY_BEATS) {
+      expect(beat.playgroundStep, `beat ${beat.id}`).toBeGreaterThanOrEqual(from);
+      from = beat.playgroundStep!;
+      expect(trace.steps[from - 1].line, `beat ${beat.id}`).toBe(beat.line);
+      expect(steps[from - 1], `beat ${beat.id}`).toEqual(byStructure(live(beat)));
+    }
+  });
+
   it('shows each allocation, and each reference inside the heap, as the focus of its step', () => {
     const pushed = trace.steps.find((step) => step.line === 9 && step.kind === 'statement')!;
     const main = pushed.snapshot.frames[1];

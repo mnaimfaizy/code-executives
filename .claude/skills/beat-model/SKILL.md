@@ -26,6 +26,7 @@ Every `StoryBeat` carries these base fields, plus the story's own entity arrays 
 | `shot` | a `ShotId` from the story's shot vocabulary |
 | `focus` | keys to spotlight: entity ids and `owner.slot` keys |
 | `phase?` | optional story-specific stage (e.g. GC `mark` / `sweep`) |
+| `playgroundStep?` | when the story links to a Playground example: the step of its trace, counted from 1, that shows this beat's moment ([Links to a step](../../../docs/Playground-Developer-Guide.md#links-to-a-step)) |
 
 Stack-and-heap stories take `Slot`, `StackFrame`, `HeapObject`, `Snapshot` and the reference helpers (`slotKey`, `getReferences`, `getReachable`) from `src/shared/snapshot`, because a Playground trace step holds the same snapshot ([ADR 0004](../../../docs/adr/0004-playground-traces-share-the-snapshot.md)). The story narrows them: `Placed<HeapObject<…>>` makes the authored `cell` required. Other domains (e.g. Git commits and refs) keep their own typed snapshots.
 
@@ -45,6 +46,7 @@ Rules that make the model render cleanly:
 - Exactly the spec's beat count; unique ids.
 - Per beat: `line` within the code; every reference target exists; every `focus` key exists; no two entities share a cell.
 - One test per aha beat that proves its claim from the data through the helpers (e.g. "Bob is reachable after `bob = null`" via `getReachable`).
+- With `playgroundStep`: a trace of the example's code has, at each beat's step, that beat's line and frames.
 
 ## Scenarios
 

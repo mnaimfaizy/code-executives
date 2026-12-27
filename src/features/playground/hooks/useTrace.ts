@@ -43,8 +43,11 @@ interface UseTraceReturn {
   speed: PlaybackSpeed;
   /** Set playback speed */
   setSpeed: (speed: PlaybackSpeed) => void;
-  /** Load a trace (replaces the one held) and show its first step */
-  loadTrace: (trace: Trace) => void;
+  /**
+   * Load a trace (replaces the one held) and show its first step, or the step at `openAt`
+   * (an index). Past the end of the trace, that is the last step.
+   */
+  loadTrace: (trace: Trace, openAt?: number) => void;
   /** Drop the trace */
   clear: () => void;
 }
@@ -146,12 +149,12 @@ export function useTrace(): UseTraceReturn {
   }, [isPlaying, speed, stepCount, stopInterval]);
 
   const loadTrace = useCallback(
-    (trace: Trace): void => {
+    (trace: Trace, openAt = 0): void => {
       stopInterval();
       setIsPlaying(false);
       setSteps(trace.steps);
       setQueuesApproximate(trace.queuesApproximate === true);
-      setIndex(0);
+      setIndex(Math.max(0, Math.min(openAt, trace.steps.length - 1)));
     },
     [stopInterval]
   );

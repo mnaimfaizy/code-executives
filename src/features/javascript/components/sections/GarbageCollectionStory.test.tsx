@@ -102,6 +102,23 @@ describe('GarbageCollectionStory', () => {
     expect(next()).toBeEnabled();
   });
 
+  it('opens its own program in the Playground, at the beat’s step, with its lens, in a new tab', async () => {
+    const user = userEvent.setup();
+    render(<GarbageCollectionStory />);
+    const link = screen.getByRole('link', { name: /Try it in the Playground/ });
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link.closest('p')).toHaveTextContent(
+      'A run in the Playground marks objects that nothing can reach, but cannot show them being collected.'
+    );
+    for (const [i, beat] of STORY_BEATS.entries()) {
+      if (i > 0) await user.click(next());
+      expect(link).toHaveAttribute(
+        'href',
+        `/playground?example=garbage-collection-story&lens=stack-heap&step=${beat.playgroundStep}`
+      );
+    }
+  });
+
   it('says how many beats the model has', () => {
     const { container } = render(<GarbageCollectionStory />);
     expect(screen.getByText(new RegExp(`^A ${COUNT}-beat story\\.`))).toBeVisible();

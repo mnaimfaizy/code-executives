@@ -213,6 +213,70 @@ describe('PlaygroundApp exercises and links', () => {
       expect(screen.queryByRole('alertdialog')).toBeNull();
     });
 
+    describe('to a step of an example', () => {
+      const example = examples.find((item) => item.id === 'stack-heap-story')!;
+      const trace = traceSync(example.code);
+      const count = trace.steps.length;
+      const shown = (step: number): string => `Step ${step} of ${count}`;
+
+      beforeEach(() => {
+        mocks.execute.mockResolvedValue({ error: null, trace });
+      });
+
+      it('runs the example once and opens its trace there, with that line highlighted', async () => {
+        open(`?example=${example.id}&lens=stack-heap&step=5`);
+        expect(await screen.findByText(shown(5))).toBeInTheDocument();
+        expect(mocks.execute).toHaveBeenCalledTimes(1);
+        // The learner did not start this run, so it does not hold back the Run they press next
+        expect(mocks.execute.mock.calls[0][1]).toMatchObject({ rateLimit: false });
+        expect(lens()).toBe('stack-heap');
+        expect(screen.getByTestId('mock-editor')).toHaveAttribute(
+          'data-line',
+          String(trace.steps[4].line)
+        );
+        // The address still opens the same step
+        expect(window.location.search).toBe(`?example=${example.id}&lens=stack-heap&step=5`);
+      });
+
+      it('opens at the last step when the trace is shorter', async () => {
+        open(`?example=${example.id}&step=1999`);
+        expect(await screen.findByText(shown(count))).toBeInTheDocument();
+      });
+
+      it('starts the next run at its first step', async () => {
+        open(`?example=${example.id}&step=5`);
+        await screen.findByText(shown(5));
+        await act(async () => {
+          fireEvent.keyDown(window, { key: 'Enter', ctrlKey: true });
+        });
+        expect(await screen.findByText(shown(1))).toBeInTheDocument();
+        expect(mocks.execute).toHaveBeenCalledTimes(2);
+      });
+
+      it('runs once in StrictMode, where effects run twice', async () => {
+        window.history.replaceState(null, '', `/playground?example=${example.id}&step=5`);
+        render(
+          <React.StrictMode>
+            <PlaygroundApp />
+          </React.StrictMode>
+        );
+        expect(await screen.findByText(shown(5))).toBeInTheDocument();
+        expect(mocks.execute).toHaveBeenCalledTimes(1);
+      });
+
+      it('runs nothing without a step, or for an exercise', async () => {
+        for (const search of [`?example=${example.id}`, '?exercise=two-sum&step=5', '?step=5']) {
+          window.history.replaceState(null, '', `/playground${search}`);
+          const view = render(<PlaygroundApp />);
+          await act(async () => {
+            await new Promise((resolve) => setTimeout(resolve, 20));
+          });
+          expect(mocks.execute, search).not.toHaveBeenCalled();
+          view.unmount();
+        }
+      });
+    });
+
     it('links to the story of an example that has one, and to nothing otherwise', () => {
       const withStory = examples.find((item) => sourceOf(item)?.kind === 'story');
       const without = examples.find((item) => sourceOf(item) === null)!;
