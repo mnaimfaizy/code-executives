@@ -25,6 +25,7 @@ function createFakeMonaco() {
     focus: vi.fn(),
     getModel: () => model,
     onDidChangeModelContent: () => ({ dispose: vi.fn() }),
+    onDidDispose: () => ({ dispose: vi.fn() }),
     restoreViewState: vi.fn(),
   };
   const monaco = {
