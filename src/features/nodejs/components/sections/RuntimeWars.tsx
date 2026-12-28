@@ -57,8 +57,9 @@ const RuntimeWars: React.FC = () => {
           <div className="bg-green-50 rounded-xl p-5 border border-green-200">
             <h3 className="text-lg font-bold text-green-900 mb-2">🟢 Node.js (2009) — Ryan Dahl</h3>
             <p className="text-gray-700 leading-relaxed mb-2">
-              Born from frustration with Apache&apos;s threading model. Ryan Dahl chose V8 + libuv
-              to create an event-driven, non-blocking I/O runtime. It spawned a revolution: npm,
+              Born from frustration with Apache&apos;s threading model. Ryan Dahl combined V8 with
+              an event loop to create an event-driven, non-blocking I/O runtime. The first versions
+              used the C libraries libev and libeio. libuv came later. It spawned a revolution: npm,
               Express, full-stack JavaScript, and 2M+ packages.
             </p>
             <p className="text-sm text-green-700 font-medium">
