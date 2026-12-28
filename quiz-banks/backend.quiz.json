@@ -317,7 +317,7 @@
       "prompt": "True or false: for a distributed store like this, the practical choice is between consistency and availability during a partition, because partitions cannot be ruled out.",
       "options": ["True", "False"],
       "correctAnswer": 0,
-      "explanation": "The CAP theorem allows only two of the three guarantees at once. Network partitions are inevitable in a distributed system, so partition tolerance is not optional and the real decision is CP or AP.",
+      "explanation": "During a network partition, a distributed store cannot be both fully consistent and fully available. Network partitions are inevitable in a distributed system, so partition tolerance is not optional and the real decision is CP or AP.",
       "tags": ["cap-theorem", "partition-tolerance", "cp-vs-ap", "distributed-data"],
       "references": ["Database Theory"]
     },
@@ -559,7 +559,7 @@
         "Push the email and the warehouse sync to a message queue and return the response right away"
       ],
       "correctAnswer": 3,
-      "explanation": "Non-critical tasks belong on a message queue. Enqueueing takes only a few milliseconds, worker processes do the heavy work in the background, and the user's response returns without waiting for it.",
+      "explanation": "Non-critical tasks belong on a message queue. The service only puts the tasks on the queue, worker processes do the heavy work in the background, and the user's response returns without waiting for it.",
       "tags": ["message-queue", "async-processing", "latency", "background-workers"],
       "references": ["Request Lifecycle"]
     },
@@ -577,7 +577,7 @@
         "The cache is consulted only after the database has responded"
       ],
       "correctAnswer": [0, 2, 3],
-      "explanation": "The service checks the cache first, and a hit skips the database, which is the slowest step. On a miss the database is queried and the result is written back with a TTL so the next request is fast. DNS answers are cached too, from the browser up to the resolver.",
+      "explanation": "The service checks the cache first, and a hit skips the database query. On a miss the database is queried and the result is written back with a TTL so the next request is fast. DNS answers are cached too, from the browser up to the resolver.",
       "tags": ["caching", "redis", "ttl", "dns-cache", "latency-budget"],
       "references": ["Request Lifecycle"]
     },

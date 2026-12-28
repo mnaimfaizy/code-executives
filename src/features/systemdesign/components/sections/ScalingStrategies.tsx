@@ -285,7 +285,8 @@ const ScalingStrategies: React.FC = () => {
           <div className="bg-gradient-to-br from-purple-50 to-purple-100 p-6 rounded-lg">
             <h3 className="text-lg font-semibold text-purple-800 mb-3">Application Cache</h3>
             <p className="text-purple-700 text-sm mb-4">
-              In-memory caching within application servers (Redis, Memcached).
+              In-memory caching for the application, in its own memory or in a shared server (Redis,
+              Memcached).
             </p>
             <div className="text-xs text-purple-600">
               <strong>Best for:</strong> Database queries, API responses

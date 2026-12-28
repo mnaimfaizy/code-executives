@@ -77,7 +77,11 @@ const channels: Channel[] = [
     example:
       '// Server\nres.setHeader("Content-Type", "text/event-stream");\nres.write("event: price-update\\n");\nres.write("data: {\\"symbol\\": \\"AAPL\\", \\"price\\": 178.42}\\n\\n");\n\n// Client\nconst source = new EventSource("/api/stream");\nsource.addEventListener("price-update", handler);',
     pros: ['Simple HTTP (no special protocol)', 'Auto-reconnect built-in', 'Firewall-friendly'],
-    cons: ['Server-to-client only', 'Limited to text data', 'Browser connection limit (~6)'],
+    cons: [
+      'Server-to-client only',
+      'Limited to text data',
+      'Over HTTP/1.1, only about 6 connections per browser and domain',
+    ],
   },
 ];
 
