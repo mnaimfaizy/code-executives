@@ -605,6 +605,40 @@
       "references": ["Visualization", "Storage Engine"]
     },
     {
+      "id": "database-q36",
+      "type": "single-choice",
+      "difficulty": "intermediate",
+      "scenario": "A PostgreSQL table users has a B-tree index on email only. The query SELECT name FROM users WHERE email = 'kim@example.com' uses this index and has just found the email on a leaf page.",
+      "prompt": "What does the database read next to get the name?",
+      "explanation": "In PostgreSQL, an index is stored separately from the table. A leaf page holds the email and the location of the row, not the row itself. The name is not in the index, so the database reads the table page at that location. If the index also held the name, the query could sometimes be answered from the index alone.",
+      "tags": ["b-tree", "indexing", "heap", "table-page"],
+      "references": ["Indexing & Optimization"],
+      "options": [
+        "Nothing more, because the leaf page holds the whole row",
+        "Every page of the table, from the first to the last",
+        "The root page of the index again, this time to search for the name",
+        "The table page that the index entry points to"
+      ],
+      "correctAnswer": 3
+    },
+    {
+      "id": "database-q37",
+      "type": "single-choice",
+      "difficulty": "advanced",
+      "scenario": "A large PostgreSQL table tickets has an index on status. A query asks for all columns of the tickets with the status closed. That is 70% of the rows, and they are spread over all pages of the table. The statistics are up to date. The plan shows a full table scan (Seq Scan).",
+      "prompt": "What does this plan tell you?",
+      "explanation": "The matching rows are on all pages, so every table page has to be read in any case. Going through the index would add its own pages. For a query that matches only a few rows, the same index can save almost all of the reads. PostgreSQL's documentation shows this with a table of 10,000 rows: a full scan for 7,000 of them, and the index for one.",
+      "tags": ["full-table-scan", "indexing", "query-planner", "selectivity"],
+      "references": ["Indexing & Optimization"],
+      "options": [
+        "The index is damaged and has to be built again",
+        "Nothing is wrong: for this many scattered rows, reading the whole table can cost less than using the index",
+        "The query must be rewritten, because a full table scan is always a mistake",
+        "A B-tree index cannot search for text, so the database ignores it"
+      ],
+      "correctAnswer": 1
+    },
+    {
       "id": "database-q38",
       "type": "single-choice",
       "difficulty": "intermediate",
