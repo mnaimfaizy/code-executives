@@ -4,7 +4,7 @@
 - Story id: `which-two-to-free`
 - Question: Four objects have the same count. How does Python know which two to free?
 - Sources: `docs/RESEARCH/An Intermediate's Guide to the Python Programming Language_ From Philosophy to Architecture.md` › 2.2 (reference counting, cyclic references) and 3.2 "Memory Management: Stack vs. Heap" (names hold references). The report doesn't say how the collector works, see "Prerequisites". Runs of the story's code on five Python versions, Python's documentation and CPython's source supply the rest, see "Claim sources". Quiz: supports `python-q05` and `python-q24`; two new questions, `python-q32` and `python-q33`.
-- Status: draft, waiting for the owner's approval
+- Status: approved by the owner on 2026-12-28
 - Ticket: #279
 
 ## Decided by the owner
@@ -224,7 +224,7 @@ CPython 3.10.4, 3.11.15, 3.12.13, 3.13.14 and 3.14.6, default builds, on one Win
 - **More objects take part.** `gc.collect()` examines every object that the collector tracks. That was several thousand in the runs. The drawing shows only the four pages. The other objects don't change their numbers.
 - **Not drawn:** the class `Page`, the module `gc`, the methods, and the dictionaries that hold attributes. On Python 3.10, the link from home to about goes through home's dictionary. From 3.11 on, it usually doesn't need one. The numbers are the same.
 - **Strings** stand as values in the slot `name`. The collector doesn't track them.
-- **The number of about stays 0 on beat 9.** CPython sets it to 1 at the moment when it reaches about from home. It uses the field as a note there: "reached". The drawing keeps the 0, because the beat is about an object with 0 that is kept. See open question 1.
+- **The number of about stays 0 on beat 9.** CPython sets it to 1 at the moment when it reaches about from home. It uses the field as a note there: "reached". The drawing keeps the 0, because the beat is about an object with 0 that is kept. See approved decision 1.
 - **Steps 1 to 4 follow one another.** In step 3, CPython goes through a list, and it may put an object aside and bring it back later. Here it reaches about before it looks at it. The caption doesn't describe this.
 - **The free-threaded build** first marks objects from known roots. The page says that the story shows the default build.
 - **`__del__` runs before the count is 0** for draft and note: first both methods, then the links are cleared. The caption gives this order.
@@ -275,7 +275,7 @@ An object is `live` or `collected`. The states `marked` and `unmarked` belong to
 
 ### Reuse and new parts
 
-The view is `StackHeapView2D` with `orientation="portrait"`, **on every screen** (open question 2). The drawing for wide screens doesn't fit this story:
+The view is `StackHeapView2D` with `orientation="portrait"`, **on every screen** (approved decision 2). The drawing for wide screens doesn't fit this story:
 
 - On beats 3 and 4, its arrow from the name `note` runs behind the box of draft and comes out on the other side. It would look like a link from draft to note, one line before that link exists. In the portrait drawing, no arrow passes behind a box.
 - It is 800 units wide. Between 640 and 1024px, its 12-unit text would be smaller than 10px.
@@ -297,7 +297,7 @@ minText?: number;
 ```
 
 - **Badges** take free space on the right of the box, so the box keeps its size and the geometry files don't change. The tag stands in the heading's line, the count next to `name`, the working number next to `link`.
-- **A badge's tag replaces the view's own tag.** A freed object says `freed`, the word that the program prints, and not `RECLAIMED` (open question 3). Badges don't fade with a freed object, so they stay readable.
+- **A badge's tag replaces the view's own tag.** A freed object says `freed`, the word that the program prints, and not `RECLAIMED` (approved decision 3). Badges don't fade with a freed object, so they stay readable.
 - **`showIds={false}`**, because the slot `name` already says which page it is, and `unreachable` needs the space.
 - **`minText={13}`**, for 10px on a phone that is 360px wide.
 - **Existing prop:** `markUnreachable` is on for beat 9 only. It draws draft and note with the dashed outline and colour of unreachable objects. The view finds them by itself, with `getReachable`.
@@ -589,10 +589,10 @@ Two questions for `quiz-banks/python.quiz.json`. The bank has 31 questions and e
 - Until the corrections pull request adds the proposed text, beats 7 to 10 are outside the report. They rest on the design document, the source and the runs.
 - How common the wrong ideas under "Aha beats" are. They aren't measured.
 
-## Open questions
+## Approved decisions
 
-Each one has a recommendation, and "yes" is the recommended answer.
+The owner approved these with the spec on 2026-12-28:
 
-1. **May about keep the number 0 on beat 9?** CPython sets it to 1 at that moment, as a note that it has been reached. *Recommended: yes.* With 1, the beat could no longer show an object that has 0 and is kept. This spec names the difference.
-2. **May a desktop show the same upright drawing as a phone, at most 500px wide?** *Recommended: yes.* In the wide drawing, one arrow runs behind a box and looks like a link that doesn't exist yet. It would need a new way to draw arrows in the shared view.
-3. **May a freed page have the tag `freed`?** Decision 3 names only `kept` and `unreachable`, and the shared view would write `RECLAIMED`. *Recommended: yes.* `freed` is the word that the program prints and the captions use.
+1. **about keeps the number 0 on beat 9.** CPython sets it to 1 at that moment, as a note that it has been reached. With 1, the beat could no longer show an object that has 0 and is kept. This spec names the difference.
+2. **A desktop shows the same upright drawing as a phone, at most 500px wide.** In the wide drawing, one arrow runs behind a box and looks like a link that doesn't exist yet. It would need a new way to draw arrows in the shared view.
+3. **A freed page has the tag `freed`**, besides `kept` and `unreachable`, and not the shared view's `RECLAIMED`. `freed` is the word that the captions use.
