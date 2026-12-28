@@ -559,6 +559,40 @@
         "About half of all links, because the tree is split at the new key"
       ],
       "correctAnswer": 1
+    },
+    {
+      "id": "datastructures-q34",
+      "type": "single-choice",
+      "difficulty": "intermediate",
+      "scenario": "A hash table has 4 buckets and keeps a chain in each bucket. The two different keys pen and desk are in the same bucket.",
+      "prompt": "What does this alone say about their hash codes?",
+      "explanation": "The table works out the bucket number from the hash code and the number of buckets. Different hash codes can give the same bucket number. With the formula of Java's String.hashCode, pen is 110873 and desk is 3079833, and & 3 gives 1 for both. Two keys can also have equal hash codes. The table then keeps both entries, because it compares the keys too. Adding a key never changes the hash code of another.",
+      "tags": ["hash-tables", "collisions", "hash-code"],
+      "references": ["Hash Tables"],
+      "options": [
+        "They are equal, because the keys are in the same bucket",
+        "They lead to the same bucket number in this table, but they can be different",
+        "They must be different, because the table keeps two entries",
+        "One of them was changed when the second key was added"
+      ],
+      "correctAnswer": 1
+    },
+    {
+      "id": "datastructures-q35",
+      "type": "single-choice",
+      "difficulty": "intermediate",
+      "scenario": "A hash table works out the bucket number as hash & (number of buckets - 1). It has 4 buckets. The key jam has the hash code 104982 and is in bucket 2. Then the table doubles to 8 buckets.",
+      "prompt": "In which bucket is jam now? For a positive hash code, & 7 gives the remainder after dividing by 8.",
+      "explanation": "104982 & 7 is 6, because 104982 = 8 × 13122 + 6. The hash code is the same, but the bucket number also depends on the number of buckets. When a table like this doubles from 4 to 8, a key from bucket 2 goes to bucket 2 or to bucket 2 + 4 = 6.",
+      "tags": ["hash-tables", "resizing", "load-factor"],
+      "references": ["Hash Tables"],
+      "options": [
+        "Bucket 2, because its hash code has not changed",
+        "Bucket 4, because all bucket numbers double",
+        "Bucket 6",
+        "Bucket 0, because the new array starts empty and fills from the front"
+      ],
+      "correctAnswer": 2
     }
   ]
 }

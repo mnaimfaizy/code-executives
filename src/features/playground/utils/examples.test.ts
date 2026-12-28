@@ -9,6 +9,7 @@ import {
   STORY_CODE as MEMORY_LEAKS_LISTENER_STORY_CODE,
 } from '../../javascript/utils/memoryLeaksListenerStory';
 import { STORY_CODE as STACK_HEAP_STORY_CODE } from '../../javascript/utils/stackHeapStory';
+import { STORY_CODE as WHICH_BUCKET_IS_IT_IN_NOW_STORY_CODE } from '../../datastructures/utils/whichBucketIsItInNowStory';
 import { STORY_CODE as WHICH_LINKS_CHANGE_STORY_CODE } from '../../datastructures/utils/whichLinksChangeStory';
 import { sectionSamples } from '../../javascript/utils/sectionSamples';
 import {
@@ -23,6 +24,7 @@ const STORY_EXAMPLES = [
   ['garbage-collection-story', 'javascript'],
   ['call-stack-recursion-story', 'javascript'],
   ['memory-leaks-listener-story', 'javascript'],
+  ['which-bucket-is-it-in-now-story', 'datastructures'],
   ['which-links-change-story', 'datastructures'],
 ] as const;
 
@@ -70,6 +72,7 @@ describe('examples', () => {
     ['garbage-collection-story', GARBAGE_COLLECTION_STORY_CODE, 'stack-heap'],
     ['call-stack-recursion-story', CALL_STACK_RECURSION_CODE, 'stack-heap'],
     ['memory-leaks-listener-story', MEMORY_LEAKS_LISTENER_CODE, 'stack-heap'],
+    ['which-bucket-is-it-in-now-story', WHICH_BUCKET_IS_IT_IN_NOW_STORY_CODE, 'stack-heap'],
     ['which-links-change-story', WHICH_LINKS_CHANGE_STORY_CODE, 'stack-heap'],
   ])('%s is the program its story gives the Playground, with its lens', (id, code, lens) => {
     const example = byId(id);

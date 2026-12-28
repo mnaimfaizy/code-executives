@@ -6,6 +6,7 @@ import { PLAYGROUND_CODE as CALL_STACK_RECURSION_CODE } from '../../javascript/u
 import { STORY_CODE as EVENT_LOOP_STORY_CODE } from '../../javascript/utils/eventLoopStory';
 import { STORY_CODE as GARBAGE_COLLECTION_STORY_CODE } from '../../javascript/utils/garbageCollectionStory';
 import { PLAYGROUND_CODE as MEMORY_LEAKS_LISTENER_CODE } from '../../javascript/utils/memoryLeaksListenerStory';
+import { STORY_CODE as WHICH_BUCKET_IS_IT_IN_NOW_STORY_CODE } from '../../datastructures/utils/whichBucketIsItInNowStory';
 import { STORY_CODE as WHICH_LINKS_CHANGE_STORY_CODE } from '../../datastructures/utils/whichLinksChangeStory';
 import { sectionSamples, type SectionSample } from '../../javascript/utils/sectionSamples';
 import { STORY_CODE as STACK_HEAP_STORY_CODE } from '../../javascript/utils/stackHeapStory';
@@ -121,6 +122,20 @@ export const examples: Example[] = [
       kind: 'story',
       label: 'Memory Leaks: why is the removed panel still in memory?',
       href: '/javascript?section=Memory%20Leaks',
+    },
+  },
+  {
+    id: 'which-bucket-is-it-in-now-story',
+    label: 'Story: Which Bucket Is It in Now?',
+    description:
+      'The program from the Which Bucket Is It in Now? story: a small hash table that grows',
+    language: 'javascript',
+    suggestedLens: 'stack-heap',
+    code: WHICH_BUCKET_IS_IT_IN_NOW_STORY_CODE,
+    source: {
+      kind: 'story',
+      label: 'Which Bucket Is It in Now? How a hash table grows',
+      href: '/datastructures?section=Hash%20Tables',
     },
   },
   {
