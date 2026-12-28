@@ -322,10 +322,12 @@ describe('ShipAFeatureScenario on a phone', { timeout: 20_000 }, () => {
 
     await user.click(screen.getByRole('radio', { name: /3d/i }));
     await screen.findByTestId('scene-3d');
+    // The 3D platforms stand in one column on a phone, so their box is taller than it is wide.
+    expect(viewer()).toHaveClass('h-[660px]', 'w-full');
+    turn(false);
     expect(viewer()).toHaveClass('aspect-[660/496]');
 
     await user.click(screen.getByRole('radio', { name: /2d/i }));
-    turn(false);
     expect(viewer()).toHaveClass('aspect-[660/496]');
   });
 

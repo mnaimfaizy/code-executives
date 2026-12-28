@@ -7,8 +7,11 @@ import { runFrames, stubWebGL } from '../../../../../test/webgl';
 
 const CAMERA: CameraState = { preset: 'iso', hold: false, pan: false, command: null };
 
-describe('BranchPointers3D', () => {
-  beforeEach(() => stubWebGL());
+describe.each([
+  ['a wide viewer', { width: 800, height: 500 }],
+  ['a phone', { width: 374, height: 420 }],
+])('BranchPointers3D on %s', (_, size) => {
+  beforeEach(() => stubWebGL(size));
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
