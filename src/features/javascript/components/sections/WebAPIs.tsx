@@ -284,7 +284,7 @@ console.log('DOM update complete');`,
 
 console.log('1 – before readFile');
 
-// Async version: callback is queued as a macrotask
+// Async version: the callback runs later, in the poll phase
 fs.readFile('package.json', 'utf8', (err, data) => {
   if (err) throw err;
   console.log('3 – file contents received');
@@ -302,7 +302,7 @@ console.log('2 – after readFile (non-blocking)');
       '2 – after readFile (non-blocking)',
       '3 – file contents received',
     ],
-    note: "fs.readFile() uses libuv's thread pool for I/O — the JS event loop is never blocked. The callback arrives as a macrotask once the OS completes the read.",
+    note: "fs.readFile() uses libuv's thread pool for I/O — the JS event loop is never blocked. The callback runs in the poll phase, once a pool thread has finished the read.",
   },
 ];
 

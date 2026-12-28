@@ -66,14 +66,14 @@
       "id": "nodejs-q03",
       "type": "true-false",
       "difficulty": "expert",
-      "scenario": "A diagnostics library queues both process.nextTick callbacks and Promise.then reactions from the same synchronous function and wants deterministic ordering.",
-      "prompt": "True or false: in Node.js, a process.nextTick callback queued at the same moment as a Promise.then reaction will run first.",
+      "scenario": "Inside an fs.readFile callback, a diagnostics library first calls .then() on a promise that is already fulfilled. Then it calls process.nextTick().",
+      "prompt": "True or false: the process.nextTick callback runs before the promise callback.",
       "options": [
         "True",
         "False"
       ],
       "correctAnswer": 0,
-      "explanation": "Node.js processes the nextTick queue before ordinary Promise microtasks, which is why excessive nextTick usage can starve other work.",
+      "explanation": "When a callback ends, Node.js empties the nextTick queue first and then the promise microtasks. It doesn't matter which was queued first. The top level of an ES module is different: that code already runs as part of the microtask queue, so promise callbacks come first there.",
       "tags": [
         "microtasks",
         "process-nexttick",
@@ -89,8 +89,8 @@
       "id": "nodejs-q04",
       "type": "ordering",
       "difficulty": "expert",
-      "scenario": "You are walking a new platform engineer through the simplified visible phases of the Node.js event loop after the current script has finished executing.",
-      "prompt": "Arrange the event loop phases from earliest to latest for a normal Node.js iteration after the current script has finished.",
+      "scenario": "The main script has finished. Node.js first runs the timers that are already due, once. Then it enters the first round of the event loop.",
+      "prompt": "Arrange these steps in order, from the timers that run before the first round to the close callbacks of that round.",
       "items": [
         "Timers",
         "Pending callbacks",
@@ -105,7 +105,7 @@
         "Check",
         "Close callbacks"
       ],
-      "explanation": "In the simplified view most developers use, timers run first, then pending callbacks, then poll, then check, and finally close callbacks.",
+      "explanation": "Timers that are already due run once before the loop starts. Then the round goes through pending callbacks, poll, check and close callbacks. Since libuv 1.45, which came with Node.js 20, each round ends with timers, so after close callbacks the timers have their turn again.",
       "tags": [
         "event-loop-phases",
         "timers",
