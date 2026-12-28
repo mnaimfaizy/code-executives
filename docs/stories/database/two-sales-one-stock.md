@@ -6,7 +6,7 @@
 - Concepts touched: Transactions & ACID, Storage Engine
 - Sources: `docs/RESEARCH/Database and DBMS Explained for All.md` › "Ensuring Data Integrity: Transactions, ACID, and Normalization" (transactions roll back as a whole, line 213) and "The Perils of Concurrency: Isolation Levels" (Read Committed is PostgreSQL's default, line 231). The report says nothing about lost updates, `FOR UPDATE` or repeating a transaction, see "Prerequisites". A run in PostgreSQL 18.1 and its documentation supply the rest, see "Claim sources".
 - Quiz ids it supports: database-q23 (a second read at both levels) and database-q24 (an uncommitted change is hidden), plus two new questions, `database-q38` and `database-q39`
-- Status: draft, waiting for the owner's approval. **Not checked yet:** nobody has compared this draft with the PostgreSQL output or checked its references since it was written
+- Status: draft, waiting for the owner's approval. Checked on 2026-12-28 against the recorded PostgreSQL output (`276/postgres-run/tx1.log` on the branch `grilling-notes`): every statement, reply and stored number agrees
 - Ticket: #276
 
 ## Decided by the owner
@@ -87,7 +87,7 @@ PostgreSQL 18.1, the official `postgres:18.1-alpine` image, on 2026-12-28. Four 
 | `SET qty = qty - 2` at Read Committed | 5 | the text below the scenario |
 | Repeatable Read, next statement without `ROLLBACK` | 7 | a claim on `rr-rollback` |
 
-**Every state in this spec comes from one small simulation** of the row, its lock and the two sessions (`run276/spec/sim.mjs` in the session's scratchpad). It was checked against the whole log, all 8 parts: 97 replies, waits, "others see" and "stored" values, and none differed. The scenario uses every statement and reply of its four parts, in the order of the log.
+**Every state in this spec comes from one small simulation** of the row, its lock and the two sessions (`276/spec-checks/sim.mjs` on the branch `grilling-notes`, which is never merged). It was checked against the whole log, all 8 parts: 97 replies, waits, "others see" and "stored" values, and none differed. The scenario uses every statement and reply of its four parts, in the order of the log.
 
 ### What the page shows
 
