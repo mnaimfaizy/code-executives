@@ -115,13 +115,31 @@ WHERE order_no BETWEEN 118 AND 125;
 
 ### Checked on 2026-12-28
 
-The scripts and logs are in the session's scratchpad, in `run275/spec/`. **PostgreSQL was not run.** Everything about it comes from its documentation and its source code, version 18.1.
+The scripts and logs are in the session's scratchpad, in `run275/spec/`. The story's page counts come from the model. PostgreSQL 18.1 was run after the spec was approved, see "Run in PostgreSQL". Everything else about it comes from its documentation and its source code, version 18.1.
 
 - **Every beat's state** comes from `snapshots.mjs`. It builds the index from the 12 table pages and walks it. Nothing was written by hand.
 - **Every order number**: a lookup takes 4 pages for all 36.
 - **Ranges of 8**: neighbouring numbers take 12 or 13 pages, depending on where the range starts. 118 to 125 takes 13. See "When the scan wins".
 - **The script** (`sql.log`) ran in SQLite 3.49.1 and returned 1, 1 and 8 rows. This checks the SQL and the results only. SQLite's page counts and plans say nothing about this story's layout.
 - **Growth**: for 36, 108 and 324 rows, every single number was looked up. The results are 4, 5 and 6 pages without exception.
+
+### Run in PostgreSQL
+
+Added on 2026-12-28 with the owner's approval. PostgreSQL 18.1, the official `postgres:18.1-alpine` image. The table had the story's 36 rows. A `customer` text of 2,500 characters put three rows on each page, and `ctid` showed the same rows on the same 12 pages as in "The model". The page counts are the buffers in `EXPLAIN (ANALYZE, BUFFERS)`.
+
+| Query | Plan | Index pages | Table pages | Story |
+|---|---|---|---|---|
+| Order 125, no index | Full scan | | **12** | 12 |
+| Order 125, no index, `LIMIT 1` | Full scan, stopped early | | 2 | not in the story |
+| Order 125 | Index scan, PostgreSQL's own choice | 1 | **1** | 3 and 1 |
+| 118 to 125 | **Full scan, PostgreSQL's own choice** | | **12** | 12 |
+| 118 to 125, full scan switched off | Plain index scan | 1 | **8** | 5 and 8 |
+| 118 to 125, only a bitmap scan allowed | Bitmap scan | 1 | **8** | 5 and 8 |
+
+- **This confirms the table part**: 12 pages for the scan, one page for one row, and 8 pages for the 8 rows.
+- **It does not test the index part.** All 36 real entries fit on one index page, so there were no upper pages. The story's 9 index pages come from the model only.
+- **The planner weighs cost, not only pages.** For 118 to 125 it chose the full scan, although the index would have read 9 pages instead of 12. This holds for this one table. The story must not turn it into a rule.
+- The two queries and `CREATE INDEX` run in PostgreSQL without a change.
 
 ## The model
 
@@ -163,10 +181,10 @@ What the model simplifies:
 
 ### When the scan wins
 
-Beat 10 compares **page counts only**. It never says what PostgreSQL's planner would choose for this table. That was not run, and the planner weighs more than the number of pages.
+Beat 10 compares **page counts only**. It never says what PostgreSQL's planner would choose for the table in the drawing. A real index for 36 rows has one page, not nine, and the planner weighs more than the number of pages. See "Run in PostgreSQL".
 
 - 118 to 125 is one of the ranges where all 8 rows are on different table pages. For other ranges of 8 the count can be 12, a tie with the scan. The caption says "these 8 rows".
-- **A bitmap scan** is PostgreSQL's way to fetch many rows. It first collects the locations from the index, sorts them by page, and reads each table page once. For 118 to 125, it would count 13 pages as well: 5 index pages and 8 different table pages. Its order would be table page 1, 3, 4, 6, 7, 9, 10, 12. For other ranges of 8, it can be as low as 10 pages. This is calculated, not run.
+- **A bitmap scan** is PostgreSQL's way to fetch many rows. It first collects the locations from the index, sorts them by page, and reads each table page once. For 118 to 125, it would count 13 pages as well: 5 index pages and 8 different table pages. Its order would be table page 1, 3, 4, 6, 7, 9, 10, 12. For other ranges of 8, it can be as low as 10 pages. The 5 index pages are calculated. The 8 table pages were also seen in the run.
 
 ### Types
 
@@ -452,10 +470,10 @@ The isometric preset uses the direction `[1.2, 9, 11]`, through the `directions`
 | 5, 6 | A number equal to the first one of a branch leads into that branch | Run. [nbtsearch.c, lines 807 to 822](https://github.com/postgres/postgres/blob/REL_18_1/src/backend/access/nbtree/nbtsearch.c#L807-L822): "The search will descend right instead" |
 | 7 | A bottom page holds locations | PG `btree`: "Each leaf page contains tuples that point to table rows" |
 | 7, 8 | The row still has to be fetched | PG `indexes-index-only-scans`: "each row retrieval requires fetching data from both the index and the heap" |
-| 8 | 4 pages, and 12 for the scan | Run |
+| 8 | 4 pages, and 12 for the scan | Run. In PostgreSQL: 12 for the scan, and one table page for the lookup |
 | 9 | Bottom pages are linked | PG `btree`: "each level of the tree can be used as a doubly-linked list of pages" |
 | 9 | A plain index scan reads table pages in between | [indexam.c, lines 720 to 746](https://github.com/postgres/postgres/blob/REL_18_1/src/backend/access/index/indexam.c#L720-L746): it takes one location from the index, then fetches that row |
-| 9, 10 | 5 and 13 pages, in both orders | Run |
+| 9, 10 | 5 and 13 pages, in both orders | Run. In PostgreSQL: 8 table pages |
 | 10 | Index entries are close together, rows are not | PG `indexes-index-only-scans`: the rows "might be anywhere in the heap" |
 | 10 | In a real table the point is different | Research, a run in SQLite with 100,000 rows: from about 3% of the rows with a small cache, about 10% with a large one |
 | 11 | All numbers | Run |
@@ -464,7 +482,7 @@ The isometric preset uses the direction `[1.2, 9, 11]`, through the `directions`
 | Model | The metapage is not counted | [nbtpage.c, lines 356 to 360](https://github.com/postgres/postgres/blob/REL_18_1/src/backend/access/nbtree/nbtpage.c#L356-L360): the cached copy "normally saves one buffer access per index search" |
 | Model | A bitmap scan sorts the locations first | PG `using-explain`: it "sorts the row locations identified by the index into physical order before reading them" |
 | Page | A primary key or unique constraint creates an index | PG `indexes-unique`: "PostgreSQL automatically creates a unique index when a unique constraint or primary key is defined" |
-| Page | `LIMIT` stops a scan | [nodeLimit.c, lines 153 to 160](https://github.com/postgres/postgres/blob/REL_18_1/src/backend/executor/nodeLimit.c#L153-L160). Run: 1 page for order 125 |
+| Page | `LIMIT` stops a scan | [nodeLimit.c, lines 153 to 160](https://github.com/postgres/postgres/blob/REL_18_1/src/backend/executor/nodeLimit.c#L153-L160). Run in PostgreSQL: 2 pages instead of 12 for order 125. The model gives 1, so no text may give a number |
 | Page | InnoDB | [row0sel.cc, lines 794 to 797](https://github.com/mysql/mysql-server/blob/mysql-8.4.9/storage/innobase/row/row0sel.cc#L794-L797): "Retrieves the clustered index record corresponding to a record in a non-clustered index" |
 | Page | Hundreds of entries, two to four levels | Research, calculated for PostgreSQL with 8-byte keys: about 366 entries on a leaf page, 3 levels for a million rows. Measured in SQLite: 3 levels for a million, 4 for 10 million |
 | Page | 233,198 and 8 | Research, a run in SQLite 3.49.1: 4 index pages and 4 table pages for the lookup |
@@ -501,9 +519,8 @@ Two questions for `quiz-banks/database.quiz.json`. The bank has 35 questions and
 ## UNSOURCED
 
 - Until the corrections pull request adds the proposed text, beats 2, 3 and 7 to 11 are outside the report. They rest on the runs and on the sources above.
-- **Any live behaviour of PostgreSQL.** It was not run, so its counts for this table are not measured, and no text may say what its planner would choose here.
+- **The story's 9 index pages in a real PostgreSQL.** They come from the model. The run had one index page. No text may say what the planner would choose for the table in the drawing.
 - That these counts do not apply to InnoDB is a conclusion from its source code. Its page counts were not measured.
-- That the SQL runs in PostgreSQL. It uses only basic statements, but it ran only in SQLite.
 - How common the wrong ideas under "Aha beats" are. They are not measured.
 
 ## Approved decisions
