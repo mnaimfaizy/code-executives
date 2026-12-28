@@ -33,6 +33,8 @@ export interface ScenarioShellProps {
   prompt?: string;
   /** Option buttons as high as their text, not at least 44px. */
   compactOptions?: boolean;
+  /** The code the cast works on, under everything else and as wide as the section. */
+  code?: React.ReactNode;
   /** The picture, between the cast strip and the controls, and anything that belongs to it. */
   children: React.ReactNode;
 }
@@ -69,6 +71,7 @@ const ScenarioShell: React.FC<ScenarioShellProps> = ({
   fullscreenButton = true,
   prompt,
   compactOptions,
+  code,
   children,
 }) => {
   const theme = THEME[accent];
@@ -122,6 +125,8 @@ const ScenarioShell: React.FC<ScenarioShellProps> = ({
             accent={accent}
           />
         </div>
+
+        {code && <div className="order-3 min-w-0">{code}</div>}
       </div>
     </div>
   );

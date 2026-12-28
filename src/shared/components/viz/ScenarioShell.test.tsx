@@ -77,6 +77,15 @@ afterEach(() => {
 });
 
 describe('ScenarioShell', () => {
+  it('puts the code under everything else, and draws nothing without any', () => {
+    const { container, rerender } = render(<Scenario />);
+    expect(container.querySelector('.order-3')).toBeNull();
+    rerender(<Scenario code={<pre>let a = 1;</pre>} />);
+    const code = screen.getByText('let a = 1;');
+    const controls = screen.getByTestId('route-strip');
+    expect(controls.compareDocumentPosition(code)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
   it('frames the picture with title, cast and controls, full width on a phone', () => {
     render(<Scenario headerAside={<span>aside</span>} />);
     const section = screen.getByLabelText(

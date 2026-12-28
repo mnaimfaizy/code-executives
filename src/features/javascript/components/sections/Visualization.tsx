@@ -15,6 +15,19 @@ import CallStack2D, { type StackFrame } from '../visualizations/2d/CallStack2D';
 import MemoryHeap2D, { type HeapObject } from '../visualizations/2d/MemoryHeap2D';
 import MemoryManagement2D from '../visualizations/2d/MemoryManagement2D';
 import MemoryLeaks2D from '../visualizations/2d/MemoryLeaks2D';
+import ScenarioGallery, {
+  type ScenarioEntry,
+} from '../../../../shared/components/viz/ScenarioGallery';
+import FrozenPageScenario from './FrozenPageScenario';
+import { SCENARIO, SCENARIO_PATHS } from '../../utils/frozenPageScenario';
+
+const JAVASCRIPT_SCENARIOS: ScenarioEntry[] = [
+  {
+    ...SCENARIO,
+    choicePoints: SCENARIO_PATHS.filter((p) => p.beats[p.beats.length - 1].choice).length,
+    component: FrozenPageScenario,
+  },
+];
 
 // ─── Visualization catalogue ───────────────────────────────────────────────────
 const vizCatalogue = [
@@ -281,6 +294,8 @@ const Visualization: React.FC = () => {
 
   return (
     <section className="mb-8">
+      <ScenarioGallery scenarios={JAVASCRIPT_SCENARIOS} />
+
       {/* ── Hero ──────────────────────────────────────────────────────────── */}
       <div className="bg-linear-to-br from-indigo-50 via-blue-50 to-violet-50 rounded-2xl p-8 mb-8 border border-indigo-200 shadow-lg">
         <div className="max-w-4xl mx-auto text-center">
