@@ -32,8 +32,9 @@ const HashTables: React.FC = () => {
           Hash Tables
         </h1>
         <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
-          Hash tables provide average O(1) time complexity for insertions, deletions, and lookups by
-          using hash functions to map keys directly to array indices.
+          Hash tables provide average O(1) time complexity for insertions, deletions, and lookups. A
+          hash function turns a key into a number, its hash code. The hash code and the number of
+          buckets then give an array index.
         </p>
       </div>
     </div>
@@ -167,7 +168,10 @@ const HashTables: React.FC = () => {
                 <div className="w-3 h-3 bg-orange-500 rounded-full mt-1.5"></div>
                 <div>
                   <h4 className="font-semibold text-orange-700 mb-2">Avalanche Effect</h4>
-                  <p className="text-gray-600">Small input changes create large hash changes.</p>
+                  <p className="text-gray-600">
+                    Small input changes create large hash changes. Useful, but not required:
+                    Java&apos;s <code>String.hashCode</code> does not have it.
+                  </p>
                 </div>
               </div>
             </div>
@@ -215,9 +219,12 @@ const HashTables: React.FC = () => {
               <h4 className={`font-semibold text-${theme.primary}-700 mb-2`}>Load Factor Impact</h4>
               <p className="text-sm text-gray-600 mb-2">Load Factor = n / m (entries / buckets)</p>
               <ul className="text-xs text-gray-500 space-y-1">
-                <li>• &lt; 0.7: Excellent performance</li>
-                <li>• 0.7-0.8: Good performance</li>
-                <li>• &gt; 0.8: Consider resizing</li>
+                <li>• The higher the load factor, the slower a lookup</li>
+                <li>• When it passes a limit, the table grows by itself</li>
+                <li>
+                  • The limit depends on the table: 0.75 in Java&apos;s <code>HashMap</code>, two
+                  thirds in Python&apos;s <code>dict</code>
+                </li>
               </ul>
             </div>
           </div>
@@ -233,10 +240,10 @@ const HashTables: React.FC = () => {
             >
               <h4 className={`font-semibold text-${theme.primary}-700 mb-3`}>Simple Hash</h4>
               <p className="text-sm text-gray-600 mb-4">
-                Sum of ASCII values modulo table size. Easy to understand but poor distribution.
+                Sum of the character codes. Easy to understand but poor distribution.
               </p>
               <div className={`text-xs text-${theme.primary}-600 font-mono bg-white p-2 rounded`}>
-                hash = (sum of chars) % size
+                hash = sum of chars
               </div>
             </div>
 
@@ -264,6 +271,10 @@ const HashTables: React.FC = () => {
               </div>
             </div>
           </div>
+          <p className="mt-6 text-sm text-gray-600">
+            Each formula gives a hash code. The table then turns it into an index, for example with{' '}
+            <code>hash % size</code>, where <code>size</code> is the number of buckets.
+          </p>
         </div>
 
         {/* Real-World Applications */}
@@ -324,7 +335,6 @@ const HashTables: React.FC = () => {
                   <code className="text-xs bg-gray-200 px-1 rounded">Set</code> objects
                 </li>
                 <li>• Object property lookup</li>
-                <li>• V8 hidden classes</li>
               </ul>
             </div>
 
@@ -395,11 +405,7 @@ const HashTables: React.FC = () => {
               <ul className="space-y-2 text-gray-600">
                 <li className="flex items-start">
                   <span className="text-red-500 mr-2 mt-1">•</span>
-                  When you need ordered data (use BST)
-                </li>
-                <li className="flex items-start">
-                  <span className="text-red-500 mr-2 mt-1">•</span>
-                  Small datasets (&lt; 100 items)
+                  When you need sorted data (use a balanced search tree)
                 </li>
                 <li className="flex items-start">
                   <span className="text-red-500 mr-2 mt-1">•</span>
@@ -411,7 +417,8 @@ const HashTables: React.FC = () => {
                 </li>
                 <li className="flex items-start">
                   <span className="text-red-500 mr-2 mt-1">•</span>
-                  Frequent iteration over all elements
+                  Frequent iteration, if the table also visits its empty buckets, as Java&apos;s
+                  HashMap does
                 </li>
               </ul>
             </div>
@@ -437,7 +444,7 @@ const HashTables: React.FC = () => {
           title="Next: Tree Structures"
           description="Explore hierarchical data structures and tree algorithms"
           colorScheme="primary"
-          onClick={() => (window.location.href = '/data-structures?section=tree-structures')}
+          onClick={() => (window.location.href = '/datastructures?section=Tree%20Structures')}
         />
       </ThemeCard>
     </>
@@ -456,7 +463,7 @@ const HashTables: React.FC = () => {
         title="Ready to Explore More Data Structures?"
         description="Continue your journey through data structures and algorithms with tree structures and graph algorithms."
         buttonText="Explore Tree Structures"
-        onButtonClick={() => (window.location.href = '/data-structures?section=tree-structures')}
+        onButtonClick={() => (window.location.href = '/datastructures?section=Tree%20Structures')}
         colorScheme="primary"
       />
     </>
