@@ -520,12 +520,6 @@ const DesignPrinciples: React.FC = () => {
             colorScheme="purple"
             onClick={() => navigateToSection('Scaling Strategies')}
           />
-          <NavigationCard
-            title="Interactive Architecture Demo"
-            description="Visualize design principles in action"
-            colorScheme="purple"
-            onClick={() => navigateToSection('Interactive Architecture Demo')}
-          />
         </div>
       </ThemeCard>
 

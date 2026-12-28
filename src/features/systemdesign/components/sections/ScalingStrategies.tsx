@@ -85,11 +85,15 @@ const ScalingStrategies: React.FC = () => {
               </li>
               <li className="flex items-start space-x-3">
                 <CheckCircle className="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0" />
-                <span className="text-gray-700">No application changes required</span>
+                <span className="text-gray-700">
+                  Often no application changes, if the program can use the extra cores
+                </span>
               </li>
               <li className="flex items-start space-x-3">
                 <CheckCircle className="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0" />
-                <span className="text-gray-700">Hardware limits and single points of failure</span>
+                <span className="text-gray-700">
+                  Still one machine with a largest size; changing the size often needs a restart
+                </span>
               </li>
             </ul>
           </div>
@@ -106,7 +110,10 @@ const ScalingStrategies: React.FC = () => {
             <ul className="space-y-3">
               <li className="flex items-start space-x-3">
                 <CheckCircle className="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0" />
-                <span className="text-gray-700">Add more servers/instances to distribute load</span>
+                <span className="text-gray-700">
+                  Add more servers to share the load. This helps only if the servers are the
+                  bottleneck
+                </span>
               </li>
               <li className="flex items-start space-x-3">
                 <CheckCircle className="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0" />
@@ -114,7 +121,7 @@ const ScalingStrategies: React.FC = () => {
               </li>
               <li className="flex items-start space-x-3">
                 <CheckCircle className="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0" />
-                <span className="text-gray-700">Cost-effective for large scale</span>
+                <span className="text-gray-700">Capacity can grow in small steps</span>
               </li>
               <li className="flex items-start space-x-3">
                 <CheckCircle className="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0" />
@@ -268,7 +275,7 @@ const ScalingStrategies: React.FC = () => {
               Client-side caching of static assets, API responses, and resources.
             </p>
             <div className="text-xs text-blue-600">
-              <strong>Best for:</strong> Static content, user sessions
+              <strong>Best for:</strong> Static content
             </div>
           </div>
 
@@ -294,9 +301,7 @@ const ScalingStrategies: React.FC = () => {
         </div>
 
         <div className="bg-gray-50 p-6 rounded-lg">
-          <h3 className="text-lg font-semibold text-gray-800 mb-4">
-            Cache Invalidation Strategies
-          </h3>
+          <h3 className="text-lg font-semibold text-gray-800 mb-4">Caching Patterns</h3>
           <div className="grid md:grid-cols-2 gap-6">
             <div>
               <h4 className="font-semibold text-gray-700 mb-2">Cache-Aside (Lazy Loading)</h4>
@@ -307,7 +312,7 @@ const ScalingStrategies: React.FC = () => {
             <div>
               <h4 className="font-semibold text-gray-700 mb-2">Write-Through</h4>
               <p className="text-gray-600 text-sm">
-                Data written to both cache and database simultaneously.
+                Every write to the database also updates the cache.
               </p>
             </div>
             <div>
@@ -367,7 +372,7 @@ const ScalingStrategies: React.FC = () => {
                 <div>
                   <strong className="text-green-800">Reliability:</strong>
                   <span className="text-gray-700 text-sm ml-1">
-                    Messages persist until processed
+                    Messages can be kept until they are processed, depending on the queue's settings
                   </span>
                 </div>
               </div>

@@ -370,12 +370,6 @@ const ArchitecturePatterns: React.FC = () => {
             onClick={() => navigateToSection('Scaling Strategies')}
           />
           <NavigationCard
-            title="Interactive Comparison"
-            description="Compare architecture patterns visually"
-            colorScheme="blue"
-            onClick={() => navigateToSection('Architecture Comparison')}
-          />
-          <NavigationCard
             title="Design Principles"
             description="SOLID principles and architectural governance"
             colorScheme="blue"
