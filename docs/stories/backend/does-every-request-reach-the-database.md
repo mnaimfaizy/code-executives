@@ -4,7 +4,7 @@
 - Story id: `does-every-request-reach-the-database`
 - Question: Does every request reach the database?
 - Sources: `docs/RESEARCH/Backend Concepts Explained for Visualization.md` › "The Full Picture: The End-to-End Odyssey of a Request" (load balancer, application server, cache check, database). The report doesn't say who asks the database after a miss, that a cache is shared, or what happens when a value changes, see "Prerequisites". Runs of the story's code and primary documentation supply the rest, see "Claim sources". Quiz: supports `backend-q21` and `backend-q33`; two new questions, `backend-q36` and `backend-q37`; `backend-q35` is reworded.
-- Status: draft, waiting for the owner's approval
+- Status: approved by the owner on 2026-12-29
 - Ticket: #281
 
 ## Decided by the owner
@@ -16,7 +16,7 @@
 5. **2D and 3D.** 2D opens first. In 3D, the tiers stand one behind another, so depth means how many steps a request has gone. A hit is not a shorter trip in depth. What it saves is the second trip, to the database.
 6. The story stands on the Request Lifecycle page. It **replaces `RequestJourney2D` and its tab** on Backend › Visualization, where "Circuit Breaker" becomes the first tab. The six steps on the Request Lifecycle page stay, corrected. q35 names the old tool, so its scenario text is reworded. Its question, options and answer stay.
 7. **Two quiz questions**: q36 on a hit through another server, q37 on a cache entry that the code forgets. Neither uses the story's product, price or path.
-8. **One Backend corrections pull request comes first**, with the 18 corrections that remain when the old tool goes. It also removes the "Latency Budget" card with its wrong bars.
+8. **One Backend corrections pull request comes first**, with the 18 corrections that remain when the old tool goes. It also removes the "Latency Budget" card with its wrong bars. With this spec, the owner added eight more rows to it, see approved decision 2.
 
 The owner also approved the outline: the 11 beats below, in this order.
 
@@ -73,7 +73,7 @@ Already in the approved spec for #280, so not repeated here: `S/RequestLifecycle
 
 **No. They stay on the page when the card goes.** The card only reads them. They come from the field `latency` of each step (lines 37, 49, 61, 73, 85, 97), and the six steps show the same field in line 242: "Latency: ~1–50ms". The details of steps 1 and 4 have more of them. No source was found for any. The removal of the card alone leaves these behind:
 
-| Where | Line | Current text | Proposed text |
+| Where | Line | Current text | New text |
 |---|---|---|---|
 | `S/RequestLifecycle.tsx` | 23 | `latency: string;` | Remove, with lines 37, 49, 61, 73, 85 and 97 |
 | `S/RequestLifecycle.tsx` | 242 | `<div className="text-sm text-gray-500">Latency: {step.latency}</div>` | Remove |
@@ -84,12 +84,12 @@ Already in the approved spec for #280, so not repeated here: `S/RequestLifecycle
 
 The same two mistakes as in no. 18 and 20 are also on a Database page, which #353 doesn't change:
 
-| Where | Line | Current text | Proposed text |
+| Where | Line | Current text | New text |
 |---|---|---|---|
 | `src/features/database/components/sections/SQLvsNoSQLvsVector.tsx` | 282 | `In a distributed system, you can only guarantee <strong>two out of three</strong>: Consistency, Availability, and Partition tolerance. Since network partitions are inevitable,` | `The CAP Theorem is about Consistency, Availability, and Partition tolerance. During a network partition, a distributed store cannot be both fully consistent and fully available. Since network partitions are inevitable,` |
 | `src/features/database/components/sections/SQLvsNoSQLvsVector.tsx` | 295 | `['PostgreSQL', 'MongoDB', 'HBase', 'Redis Cluster', 'etcd']` | `['PostgreSQL', 'MongoDB', 'HBase', 'etcd']` |
 
-These eight rows are not in the approved list. See open question 2. The story doesn't depend on them.
+These eight rows go into the same corrections pull request (approved decision 2). The story doesn't depend on them.
 
 q33 also says "a 200 ms budget". That is a goal which its scenario sets itself, not a claim, so it stays.
 
@@ -413,7 +413,7 @@ database          product 42: 900
 
 `storyLayout.ts` has no formula for 640 to 1023px. There, the page has no sidebar and takes 146px from the width: `sm:px-6` in `App.tsx`, `sm:p-6` in `BackendPage.tsx`, and the story's own padding and border.
 
-**The code beside the drawing.** The longest line needs about 482px, with its line number and padding. `STORY_SPLIT` gives the code 38% of the section, 420px at most. The end of line 6, `{ ttl: 60 }`, would be cut off. So this story uses its own two classes from 1536px up: 45% for the code and 55% for the drawing. That is 498px and 608px. Below 1536px, there is no room for both: at 1280px, the code would get 382px and the drawing's labels 9.5px. There, the order is drawing, controls, caption, code. See open question 3.
+**The code beside the drawing.** The longest line needs about 482px, with its line number and padding. `STORY_SPLIT` gives the code 38% of the section, 420px at most. The end of line 6, `{ ttl: 60 }`, would be cut off. So this story uses its own two classes from 1536px up: 45% for the code and 55% for the drawing. That is 498px and 608px. Below 1536px, there is no room for both: at 1280px, the code would get 382px and the drawing's labels 9.5px. There, the order is drawing, controls, caption, code. See approved decision 3.
 
 Requirements:
 
@@ -524,7 +524,7 @@ Then the story: beat model, 2D view with the page changes and the quiz, 3D view.
 
 **`S/RequestLifecycle.tsx`:**
 
-- **The story stands below the six steps**, where the "Latency Budget" card was, and above "Key Takeaways". It takes the full width. See open question 1.
+- **The story stands below the six steps**, where the "Latency Budget" card was, and above "Key Takeaways". It takes the full width. See approved decision 1.
 - The story's heading is its title. The intro: "Two servers share one cache and one database. Watch which requests need the database, and what happens to the copy in the cache when the price changes."
 - Below the story, the takeaway, then this text:
   - "A hit is not a shorter way into the system. The cache and the database are both one step behind the servers. What a hit saves is the second trip, to the database."
@@ -663,8 +663,10 @@ The three changes come with the story, not with the corrections. Until then, q35
 - How common the wrong ideas under "Aha beats" are. They aren't measured.
 - Whether learners read `↑` in 3D and `↓` in 2D as the same thing. It should be looked at in the 3D pull request.
 
-## Open questions
+## Approved decisions
 
-1. **May the story stand below the six steps, where the "Latency Budget" card was?** The hero ends with "Let's follow it step by step", which leads into the six steps. They name the tiers, and the story then looks closely at three of them. Directly under the hero, the story would cut that in two. Recommendation: yes.
-2. **May the corrections pull request also take the eight rows found now?** They are the durations that stay when the card goes, the "<200ms" on the Introduction page, one sentence of q32, and the same two CAP mistakes on a Database page. Otherwise, the page keeps times that nobody can source. Recommendation: yes.
-3. **May the code stand beside the drawing only on pages from 1536px, and below it on smaller ones?** Beside the code at 1280px, the drawing's labels would shrink to 9.5px, and the longest line of code would be cut off. Recommendation: yes.
+The owner approved these with the spec on 2026-12-29:
+
+1. **The story stands below the six steps, where the "Latency Budget" card was.** The hero ends with "Let's follow it step by step", which leads into the six steps. They name the tiers, and the story then looks closely at three of them.
+2. **The corrections pull request also takes the eight rows found while writing this spec**: the durations that stay when the card goes, the "<200ms" on the Introduction page, one sentence of q32, and the same two CAP mistakes on a Database page. Otherwise, the page keeps times that nobody can source.
+3. **The code stands beside the drawing only on pages from 1536px, and below it on smaller ones.** Beside the code at 1280px, the drawing's labels would shrink to 9.5px, and the longest line of code would be cut off.
