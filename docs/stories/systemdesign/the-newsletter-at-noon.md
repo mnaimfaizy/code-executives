@@ -6,7 +6,7 @@
 - Concepts touched: Scaling Strategies
 - Sources: `docs/RESEARCH/System Design_ History, Types, Benefits.md` › "Scaling Strategies and Resource Management" (lines 84 to 90). The report does not mention waiting requests, how to find the bottleneck, a restart, a hit rate or an empty cache, see "Prerequisites". Primary documentation and simulations supply the rest, see "Claim sources".
 - Quiz ids it supports: systemdesign-q17 (scale the part that is the bottleneck), q11 and q28 (caches), plus two new questions, `systemdesign-q32` and `systemdesign-q33`
-- Status: draft, waiting for the owner's approval
+- Status: approved by the owner on 2026-12-29
 - Ticket: #282
 
 ## Decided by the owner
@@ -17,16 +17,16 @@
 4. **2D and 3D**, 2D opens first. In 3D, depth is the number of steps a request has gone, as in #281. Height is the cores of a machine. Width is machines side by side.
 5. **It replaces `ScalingVisualization2D`** on Scaling Strategies. A link to the scenario takes its place, and the "Interactive Scaling Demo" button leads there too. The scenario stands on System Design › Visualization, with a scenario gallery. The text on sharding and read replicas stays. One sentence on autoscaling is new.
 6. **Two quiz questions**, q32 on finding the bottleneck and q33 on how much a cache takes off.
-7. **One System Design corrections pull request comes first**, with the 21 corrections that remain when the tool goes.
+7. **One System Design corrections pull request comes first**, with the 21 corrections that remain when the tool goes. With this spec, the owner added one more, see approved decision 2.
 
 The owner also approved the outline: the 19 beats below.
 
-**The takeaway** (to be approved with this spec): "First find out which machine is full. More app servers do not help if every request waits for the same database. Then give the database more cores, or send it fewer queries. Both work, and each has its own weak place."
+**The takeaway** (approved with this spec): "First find out which machine is full. More app servers do not help if every request waits for the same database. Then give the database more cores, or send it fewer queries. Both work, and each has its own weak place."
 
 ### Departures
 
 - **Several entries on one beat.** The scenario rules give a beat one `command` and one `output`. Here a beat has a list, `entries`, as in the approved specs for #272, #276 and #280. The shared shell already accepts that.
-- **The load balancer and the cache show what they do, not how busy they are**: "in turn", "80 of 100 found". The example gives them no limit, so a percentage would be invented. The app servers and the database show a percentage. See open question 1.
+- **The load balancer and the cache show what they do, not how busy they are**: "in turn", "80 of 100 found". The example gives them no limit, so a percentage would be invented. The app servers and the database show a percentage. See approved decision 1.
 - **On the first path, the load balancer goes too**, together with app server B. With one app server it has nothing to share out. Then the database is the only difference from Monday, so the two days can be compared.
 
 ### Numbers in the outline that are now exact
@@ -121,7 +121,7 @@ The corrections pull request (decision 7) is merged before the scenario is built
 
 **Not repeated here:** line 288 of `S/ScalingStrategies.tsx` (Redis "within application servers"). The approved spec for #281 corrects it as no. 8.
 
-**Found while writing this spec**, the same mistake as no. 13 on another page (open question 2):
+**Found while writing this spec**, the same mistake as no. 13 on another page. It goes into the same corrections pull request (approved decision 2):
 
 | Where | Line | Current text | New text | Source |
 |---|---|---|---|---|
@@ -638,7 +638,7 @@ Its intro line: "A scenario with one choice point. The numbers are made up for t
 
 1. **#354**, the shared shell.
 2. **The Backend corrections of #281, then the System Design corrections.** Both change `S/ScalingStrategies.tsx`: #281 line 288, this one lines 88 to 117, 271, 298, 310 and 370. The lines are apart, so any order can be merged, but one after the other is easier to review. No open pull request changes a System Design page, the report or its quiz bank.
-3. **This spec**, after the owner's approval.
+3. **This spec**, approved on 2026-12-29.
 4. **The scenario**: beat model, then the 2D view with the page changes, the deletion and the quiz, then the 3D view.
 
 **With the #281 story:** neither needs the other. Both 3D views use the same places for the tiers. Whoever comes second moves these places (the rows' z, the columns' x, widths and depths, and the camera direction) into one three-free file in `src/shared/viz3d/`, and both read them from there. A feature never imports from another feature.
@@ -819,8 +819,10 @@ Two questions for `quiz-banks/systemdesign.quiz.json`. The bank ends at `systemd
 - **When exactly the larger machine is the better choice.** The list below the scenario is a judgement that follows from the sources and the runs.
 - How common the wrong ideas under "Aha beats" are.
 
-## Open questions
+## Approved decisions
 
-1. **May the load balancer and the cache show what they do, and not a percentage?** Decision 3 says that every machine shows how busy it is. The example gives these two no limit, so a percentage would be invented. Recommendation: yes.
-2. **Should the corrections pull request also take the one mistake found while writing**, "Cache Invalidation Patterns" in `S/CaseStudies.tsx`, line 486? It is the same as no. 13. Otherwise two pages name the same list differently. Recommendation: yes.
-3. **Is one shared row for all waiting requests right?** It makes the numbers before and after the second server exactly equal, and 200 = 100 × 2 can be checked by hand. With a pool for each server, as in a real app, there are more errors for two seconds, and an answer then takes 2.4 seconds, not 2.2. Recommendation: yes, with the sentence under "What is simplified".
+The owner approved these with the spec on 2026-12-29:
+
+1. **The load balancer and the cache show what they do, and not a percentage.** The example gives these two no limit, so a percentage would be invented. The app servers and the database show how busy they are.
+2. **The corrections pull request also takes the one mistake found while writing this spec**, "Cache Invalidation Patterns" in `S/CaseStudies.tsx`, line 486. It is the same as no. 13. Otherwise two pages name the same list differently.
+3. **All waiting requests stand in one shared row.** This makes the numbers before and after the second server exactly equal, and 200 = 100 × 2 can be checked by hand. With a pool for each server, as in a real app, there are more errors for two seconds, and an answer then takes 2.4 seconds, not 2.2. The spec says so under "What is simplified".
