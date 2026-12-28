@@ -1,0 +1,18 @@
+default (Read Committed): 12 lines, end 8
+Repeatable Read, then whole: 17 lines, end 5
+Repeatable Read, then last: 16 lines, end 8
+Repeatable Read, then same-tx: 13 lines, end 7
+FOR UPDATE, Read Committed: 10 lines, end 5
+atomic UPDATE, Read Committed: 8 lines, end 5
+Serializable: 12 lines, end 7
+FOR UPDATE at Repeatable Read: 9 lines, end 7
+model against log: 97 checked, 0 different
+route main > repeatable-read > whole-sale: 14 beats, ends with 5
+route main > repeatable-read > last-statement: 14 beats, ends with 8
+route main > for-update: 12 beats, ends with 5
+default (Read Committed): 9 of 9 statements and replies used in order
+Repeatable Read, then whole: 13 of 13 statements and replies used in order
+Repeatable Read, then last: 12 of 12 statements and replies used in order
+FOR UPDATE, Read Committed: 9 of 9 statements and replies used in order
+beats: 22, states that depend on the route: 0, problems 0
+longest caption 57 paths main 7, repeatable-read 4, for-update 5, whole-sale 3, last-statement 3 total 22

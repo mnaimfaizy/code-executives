@@ -1,0 +1,817 @@
+{
+ "ten-lamps": {
+  "id": "ten-lamps",
+  "committed": 10,
+  "uncommitted": null,
+  "lock": null,
+  "said": [],
+  "w": {
+   "w1": {
+    "state": "none",
+    "level": null,
+    "stmt": null,
+    "reply": null,
+    "pending": false
+   },
+   "w2": {
+    "state": "none",
+    "level": null,
+    "stmt": null,
+    "reply": null,
+    "pending": false
+   }
+  }
+ },
+ "first-read": {
+  "id": "first-read",
+  "committed": 10,
+  "uncommitted": null,
+  "lock": null,
+  "said": [
+   {
+    "w": "w1",
+    "kind": "sent",
+    "sql": "BEGIN",
+    "r": "BEGIN"
+   },
+   {
+    "w": "w1",
+    "kind": "sent",
+    "sql": "SELECT qty FROM stock WHERE item = 'lamp'",
+    "r": "10"
+   }
+  ],
+  "w": {
+   "w1": {
+    "state": "running",
+    "level": "Read Committed",
+    "stmt": "SELECT qty FROM stock WHERE item = 'lamp'",
+    "reply": "10",
+    "pending": false,
+    "read": 10
+   },
+   "w2": {
+    "state": "none",
+    "level": null,
+    "stmt": null,
+    "reply": null,
+    "pending": false
+   }
+  }
+ },
+ "second-read": {
+  "id": "second-read",
+  "committed": 10,
+  "uncommitted": null,
+  "lock": null,
+  "said": [
+   {
+    "w": "w2",
+    "kind": "sent",
+    "sql": "BEGIN",
+    "r": "BEGIN"
+   },
+   {
+    "w": "w2",
+    "kind": "sent",
+    "sql": "SELECT qty FROM stock WHERE item = 'lamp'",
+    "r": "10"
+   }
+  ],
+  "w": {
+   "w1": {
+    "state": "running",
+    "level": "Read Committed",
+    "stmt": "SELECT qty FROM stock WHERE item = 'lamp'",
+    "reply": "10",
+    "pending": false,
+    "read": 10
+   },
+   "w2": {
+    "state": "running",
+    "level": "Read Committed",
+    "stmt": "SELECT qty FROM stock WHERE item = 'lamp'",
+    "reply": "10",
+    "pending": false,
+    "read": 10
+   }
+  }
+ },
+ "first-write": {
+  "id": "first-write",
+  "committed": 10,
+  "uncommitted": {
+   "by": "w1",
+   "qty": 7
+  },
+  "lock": "w1",
+  "said": [
+   {
+    "w": "w1",
+    "kind": "sent",
+    "sql": "UPDATE stock SET qty = 7 WHERE item = 'lamp'",
+    "r": "UPDATE 1"
+   }
+  ],
+  "w": {
+   "w1": {
+    "state": "running",
+    "level": "Read Committed",
+    "stmt": "UPDATE stock SET qty = 7 WHERE item = 'lamp'",
+    "reply": "UPDATE 1",
+    "pending": false,
+    "read": 10,
+    "next": 7
+   },
+   "w2": {
+    "state": "running",
+    "level": "Read Committed",
+    "stmt": "SELECT qty FROM stock WHERE item = 'lamp'",
+    "reply": "10",
+    "pending": false,
+    "read": 10
+   }
+  }
+ },
+ "second-waits": {
+  "id": "second-waits",
+  "committed": 10,
+  "uncommitted": {
+   "by": "w1",
+   "qty": 7
+  },
+  "lock": "w1",
+  "said": [
+   {
+    "w": "w2",
+    "kind": "sent",
+    "sql": "UPDATE stock SET qty = 8 WHERE item = 'lamp'",
+    "r": null
+   }
+  ],
+  "w": {
+   "w1": {
+    "state": "running",
+    "level": "Read Committed",
+    "stmt": "UPDATE stock SET qty = 7 WHERE item = 'lamp'",
+    "reply": "UPDATE 1",
+    "pending": false,
+    "read": 10,
+    "next": 7
+   },
+   "w2": {
+    "state": "waiting",
+    "level": "Read Committed",
+    "stmt": "UPDATE stock SET qty = 8 WHERE item = 'lamp'",
+    "reply": null,
+    "pending": true,
+    "read": 10,
+    "next": 8
+   }
+  }
+ },
+ "update-goes-on": {
+  "id": "update-goes-on",
+  "committed": 7,
+  "uncommitted": {
+   "by": "w2",
+   "qty": 8
+  },
+  "lock": "w2",
+  "said": [
+   {
+    "w": "w1",
+    "kind": "sent",
+    "sql": "COMMIT",
+    "r": "COMMIT"
+   },
+   {
+    "w": "w2",
+    "kind": "reply",
+    "sql": "UPDATE stock SET qty = 8 WHERE item = 'lamp'",
+    "r": "UPDATE 1"
+   }
+  ],
+  "w": {
+   "w1": {
+    "state": "none",
+    "level": null,
+    "stmt": "COMMIT",
+    "reply": "COMMIT",
+    "pending": false,
+    "read": 10,
+    "next": 7
+   },
+   "w2": {
+    "state": "running",
+    "level": "Read Committed",
+    "stmt": "UPDATE stock SET qty = 8 WHERE item = 'lamp'",
+    "reply": "UPDATE 1",
+    "pending": false,
+    "read": 10,
+    "next": 8
+   }
+  }
+ },
+ "lost-update": {
+  "id": "lost-update",
+  "committed": 8,
+  "uncommitted": null,
+  "lock": null,
+  "said": [
+   {
+    "w": "w2",
+    "kind": "sent",
+    "sql": "COMMIT",
+    "r": "COMMIT"
+   }
+  ],
+  "w": {
+   "w1": {
+    "state": "none",
+    "level": null,
+    "stmt": "COMMIT",
+    "reply": "COMMIT",
+    "pending": false,
+    "read": 10,
+    "next": 7
+   },
+   "w2": {
+    "state": "none",
+    "level": null,
+    "stmt": "COMMIT",
+    "reply": "COMMIT",
+    "pending": false,
+    "read": 10,
+    "next": 8
+   }
+  }
+ },
+ "rr-both-read": {
+  "id": "rr-both-read",
+  "committed": 10,
+  "uncommitted": null,
+  "lock": null,
+  "said": [
+   {
+    "w": "w1",
+    "kind": "sent",
+    "sql": "BEGIN ISOLATION LEVEL REPEATABLE READ",
+    "r": "BEGIN"
+   },
+   {
+    "w": "w1",
+    "kind": "sent",
+    "sql": "SELECT qty FROM stock WHERE item = 'lamp'",
+    "r": "10"
+   },
+   {
+    "w": "w2",
+    "kind": "sent",
+    "sql": "BEGIN ISOLATION LEVEL REPEATABLE READ",
+    "r": "BEGIN"
+   },
+   {
+    "w": "w2",
+    "kind": "sent",
+    "sql": "SELECT qty FROM stock WHERE item = 'lamp'",
+    "r": "10"
+   }
+  ],
+  "w": {
+   "w1": {
+    "state": "running",
+    "level": "Repeatable Read",
+    "stmt": "SELECT qty FROM stock WHERE item = 'lamp'",
+    "reply": "10",
+    "pending": false,
+    "read": 10
+   },
+   "w2": {
+    "state": "running",
+    "level": "Repeatable Read",
+    "stmt": "SELECT qty FROM stock WHERE item = 'lamp'",
+    "reply": "10",
+    "pending": false,
+    "read": 10
+   }
+  }
+ },
+ "rr-second-waits": {
+  "id": "rr-second-waits",
+  "committed": 10,
+  "uncommitted": {
+   "by": "w1",
+   "qty": 7
+  },
+  "lock": "w1",
+  "said": [
+   {
+    "w": "w1",
+    "kind": "sent",
+    "sql": "UPDATE stock SET qty = 7 WHERE item = 'lamp'",
+    "r": "UPDATE 1"
+   },
+   {
+    "w": "w2",
+    "kind": "sent",
+    "sql": "UPDATE stock SET qty = 8 WHERE item = 'lamp'",
+    "r": null
+   }
+  ],
+  "w": {
+   "w1": {
+    "state": "running",
+    "level": "Repeatable Read",
+    "stmt": "UPDATE stock SET qty = 7 WHERE item = 'lamp'",
+    "reply": "UPDATE 1",
+    "pending": false,
+    "read": 10,
+    "next": 7
+   },
+   "w2": {
+    "state": "waiting",
+    "level": "Repeatable Read",
+    "stmt": "UPDATE stock SET qty = 8 WHERE item = 'lamp'",
+    "reply": null,
+    "pending": true,
+    "read": 10,
+    "next": 8
+   }
+  }
+ },
+ "rr-error": {
+  "id": "rr-error",
+  "committed": 7,
+  "uncommitted": null,
+  "lock": null,
+  "said": [
+   {
+    "w": "w1",
+    "kind": "sent",
+    "sql": "COMMIT",
+    "r": "COMMIT"
+   },
+   {
+    "w": "w2",
+    "kind": "reply",
+    "sql": "UPDATE stock SET qty = 8 WHERE item = 'lamp'",
+    "r": "ERROR:  could not serialize access due to concurrent update"
+   }
+  ],
+  "w": {
+   "w1": {
+    "state": "none",
+    "level": null,
+    "stmt": "COMMIT",
+    "reply": "COMMIT",
+    "pending": false,
+    "read": 10,
+    "next": 7
+   },
+   "w2": {
+    "state": "error",
+    "level": "Repeatable Read",
+    "stmt": "UPDATE stock SET qty = 8 WHERE item = 'lamp'",
+    "reply": "ERROR:  could not serialize access due to concurrent update",
+    "pending": false,
+    "read": 10,
+    "next": 8
+   }
+  }
+ },
+ "rr-rollback": {
+  "id": "rr-rollback",
+  "committed": 7,
+  "uncommitted": null,
+  "lock": null,
+  "said": [
+   {
+    "w": "w2",
+    "kind": "sent",
+    "sql": "ROLLBACK",
+    "r": "ROLLBACK"
+   }
+  ],
+  "w": {
+   "w1": {
+    "state": "none",
+    "level": null,
+    "stmt": "COMMIT",
+    "reply": "COMMIT",
+    "pending": false,
+    "read": 10,
+    "next": 7
+   },
+   "w2": {
+    "state": "none",
+    "level": null,
+    "stmt": "ROLLBACK",
+    "reply": "ROLLBACK",
+    "pending": false,
+    "read": 10,
+    "next": 8
+   }
+  }
+ },
+ "whole-read": {
+  "id": "whole-read",
+  "committed": 7,
+  "uncommitted": null,
+  "lock": null,
+  "said": [
+   {
+    "w": "w2",
+    "kind": "sent",
+    "sql": "BEGIN ISOLATION LEVEL REPEATABLE READ",
+    "r": "BEGIN"
+   },
+   {
+    "w": "w2",
+    "kind": "sent",
+    "sql": "SELECT qty FROM stock WHERE item = 'lamp'",
+    "r": "7"
+   }
+  ],
+  "w": {
+   "w1": {
+    "state": "none",
+    "level": null,
+    "stmt": "COMMIT",
+    "reply": "COMMIT",
+    "pending": false,
+    "read": 10,
+    "next": 7
+   },
+   "w2": {
+    "state": "running",
+    "level": "Repeatable Read",
+    "stmt": "SELECT qty FROM stock WHERE item = 'lamp'",
+    "reply": "7",
+    "pending": false,
+    "read": 7
+   }
+  }
+ },
+ "whole-write": {
+  "id": "whole-write",
+  "committed": 7,
+  "uncommitted": {
+   "by": "w2",
+   "qty": 5
+  },
+  "lock": "w2",
+  "said": [
+   {
+    "w": "w2",
+    "kind": "sent",
+    "sql": "UPDATE stock SET qty = 5 WHERE item = 'lamp'",
+    "r": "UPDATE 1"
+   }
+  ],
+  "w": {
+   "w1": {
+    "state": "none",
+    "level": null,
+    "stmt": "COMMIT",
+    "reply": "COMMIT",
+    "pending": false,
+    "read": 10,
+    "next": 7
+   },
+   "w2": {
+    "state": "running",
+    "level": "Repeatable Read",
+    "stmt": "UPDATE stock SET qty = 5 WHERE item = 'lamp'",
+    "reply": "UPDATE 1",
+    "pending": false,
+    "read": 7,
+    "next": 5
+   }
+  }
+ },
+ "whole-commit": {
+  "id": "whole-commit",
+  "committed": 5,
+  "uncommitted": null,
+  "lock": null,
+  "said": [
+   {
+    "w": "w2",
+    "kind": "sent",
+    "sql": "COMMIT",
+    "r": "COMMIT"
+   }
+  ],
+  "w": {
+   "w1": {
+    "state": "none",
+    "level": null,
+    "stmt": "COMMIT",
+    "reply": "COMMIT",
+    "pending": false,
+    "read": 10,
+    "next": 7
+   },
+   "w2": {
+    "state": "none",
+    "level": null,
+    "stmt": "COMMIT",
+    "reply": "COMMIT",
+    "pending": false,
+    "read": 7,
+    "next": 5
+   }
+  }
+ },
+ "last-begin": {
+  "id": "last-begin",
+  "committed": 7,
+  "uncommitted": null,
+  "lock": null,
+  "said": [
+   {
+    "w": "w2",
+    "kind": "sent",
+    "sql": "BEGIN ISOLATION LEVEL REPEATABLE READ",
+    "r": "BEGIN"
+   }
+  ],
+  "w": {
+   "w1": {
+    "state": "none",
+    "level": null,
+    "stmt": "COMMIT",
+    "reply": "COMMIT",
+    "pending": false,
+    "read": 10,
+    "next": 7
+   },
+   "w2": {
+    "state": "running",
+    "level": "Repeatable Read",
+    "stmt": "BEGIN ISOLATION LEVEL REPEATABLE READ",
+    "reply": "BEGIN",
+    "pending": false,
+    "read": 10,
+    "next": 8
+   }
+  }
+ },
+ "last-write": {
+  "id": "last-write",
+  "committed": 7,
+  "uncommitted": {
+   "by": "w2",
+   "qty": 8
+  },
+  "lock": "w2",
+  "said": [
+   {
+    "w": "w2",
+    "kind": "sent",
+    "sql": "UPDATE stock SET qty = 8 WHERE item = 'lamp'",
+    "r": "UPDATE 1"
+   }
+  ],
+  "w": {
+   "w1": {
+    "state": "none",
+    "level": null,
+    "stmt": "COMMIT",
+    "reply": "COMMIT",
+    "pending": false,
+    "read": 10,
+    "next": 7
+   },
+   "w2": {
+    "state": "running",
+    "level": "Repeatable Read",
+    "stmt": "UPDATE stock SET qty = 8 WHERE item = 'lamp'",
+    "reply": "UPDATE 1",
+    "pending": false,
+    "read": 10,
+    "next": 8
+   }
+  }
+ },
+ "last-commit": {
+  "id": "last-commit",
+  "committed": 8,
+  "uncommitted": null,
+  "lock": null,
+  "said": [
+   {
+    "w": "w2",
+    "kind": "sent",
+    "sql": "COMMIT",
+    "r": "COMMIT"
+   }
+  ],
+  "w": {
+   "w1": {
+    "state": "none",
+    "level": null,
+    "stmt": "COMMIT",
+    "reply": "COMMIT",
+    "pending": false,
+    "read": 10,
+    "next": 7
+   },
+   "w2": {
+    "state": "none",
+    "level": null,
+    "stmt": "COMMIT",
+    "reply": "COMMIT",
+    "pending": false,
+    "read": 10,
+    "next": 8
+   }
+  }
+ },
+ "fu-first-read": {
+  "id": "fu-first-read",
+  "committed": 10,
+  "uncommitted": null,
+  "lock": "w1",
+  "said": [
+   {
+    "w": "w1",
+    "kind": "sent",
+    "sql": "BEGIN",
+    "r": "BEGIN"
+   },
+   {
+    "w": "w1",
+    "kind": "sent",
+    "sql": "SELECT qty FROM stock WHERE item = 'lamp' FOR UPDATE",
+    "r": "10"
+   }
+  ],
+  "w": {
+   "w1": {
+    "state": "running",
+    "level": "Read Committed",
+    "stmt": "SELECT qty FROM stock WHERE item = 'lamp' FOR UPDATE",
+    "reply": "10",
+    "pending": false,
+    "read": 10
+   },
+   "w2": {
+    "state": "none",
+    "level": null,
+    "stmt": null,
+    "reply": null,
+    "pending": false
+   }
+  }
+ },
+ "fu-second-waits": {
+  "id": "fu-second-waits",
+  "committed": 10,
+  "uncommitted": null,
+  "lock": "w1",
+  "said": [
+   {
+    "w": "w2",
+    "kind": "sent",
+    "sql": "BEGIN",
+    "r": "BEGIN"
+   },
+   {
+    "w": "w2",
+    "kind": "sent",
+    "sql": "SELECT qty FROM stock WHERE item = 'lamp' FOR UPDATE",
+    "r": null
+   }
+  ],
+  "w": {
+   "w1": {
+    "state": "running",
+    "level": "Read Committed",
+    "stmt": "SELECT qty FROM stock WHERE item = 'lamp' FOR UPDATE",
+    "reply": "10",
+    "pending": false,
+    "read": 10
+   },
+   "w2": {
+    "state": "waiting",
+    "level": "Read Committed",
+    "stmt": "SELECT qty FROM stock WHERE item = 'lamp' FOR UPDATE",
+    "reply": null,
+    "pending": true
+   }
+  }
+ },
+ "fu-first-commit": {
+  "id": "fu-first-commit",
+  "committed": 7,
+  "uncommitted": null,
+  "lock": null,
+  "said": [
+   {
+    "w": "w1",
+    "kind": "sent",
+    "sql": "UPDATE stock SET qty = 7 WHERE item = 'lamp'",
+    "r": "UPDATE 1"
+   },
+   {
+    "w": "w1",
+    "kind": "sent",
+    "sql": "COMMIT",
+    "r": "COMMIT"
+   }
+  ],
+  "w": {
+   "w1": {
+    "state": "none",
+    "level": null,
+    "stmt": "COMMIT",
+    "reply": "COMMIT",
+    "pending": false,
+    "read": 10,
+    "next": 7
+   },
+   "w2": {
+    "state": "running",
+    "level": "Read Committed",
+    "stmt": "SELECT qty FROM stock WHERE item = 'lamp' FOR UPDATE",
+    "reply": null,
+    "pending": true
+   }
+  }
+ },
+ "fu-second-read": {
+  "id": "fu-second-read",
+  "committed": 7,
+  "uncommitted": null,
+  "lock": "w2",
+  "said": [
+   {
+    "w": "w2",
+    "kind": "reply",
+    "sql": "SELECT qty FROM stock WHERE item = 'lamp' FOR UPDATE",
+    "r": "7"
+   }
+  ],
+  "w": {
+   "w1": {
+    "state": "none",
+    "level": null,
+    "stmt": "COMMIT",
+    "reply": "COMMIT",
+    "pending": false,
+    "read": 10,
+    "next": 7
+   },
+   "w2": {
+    "state": "running",
+    "level": "Read Committed",
+    "stmt": "SELECT qty FROM stock WHERE item = 'lamp' FOR UPDATE",
+    "reply": "7",
+    "pending": false,
+    "read": 7
+   }
+  }
+ },
+ "fu-second-commit": {
+  "id": "fu-second-commit",
+  "committed": 5,
+  "uncommitted": null,
+  "lock": null,
+  "said": [
+   {
+    "w": "w2",
+    "kind": "sent",
+    "sql": "UPDATE stock SET qty = 5 WHERE item = 'lamp'",
+    "r": "UPDATE 1"
+   },
+   {
+    "w": "w2",
+    "kind": "sent",
+    "sql": "COMMIT",
+    "r": "COMMIT"
+   }
+  ],
+  "w": {
+   "w1": {
+    "state": "none",
+    "level": null,
+    "stmt": "COMMIT",
+    "reply": "COMMIT",
+    "pending": false,
+    "read": 10,
+    "next": 7
+   },
+   "w2": {
+    "state": "none",
+    "level": null,
+    "stmt": "COMMIT",
+    "reply": "COMMIT",
+    "pending": false,
+    "read": 7,
+    "next": 5
+   }
+  }
+ }
+}

@@ -1,0 +1,14 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+import {PATHS} from './beats.mjs';
+const S=JSON.parse(readFileSync('snapshots.json'));
+const who={w1:'worker 1',w2:'worker 2',db:'PostgreSQL'};
+const said=id=>S[id].said.map(e=>e.kind==='reply'?`${who[e.w]}, reply to the waiting statement: \`${e.r}\``:`${who[e.w]}: \`${e.sql}\` → ${e.r===null?'*waits, no reply yet*':`\`${e.r}\``}`).join('<br>')||'Action: Has 10 lamps in stock';
+const text={none:'no transaction',running:'running',waiting:'**waiting**',error:'**error**'};
+const W=w=>`${text[w.state]}${w.level?', '+(w.level==='Read Committed'?'RC':'RR'):''}; ${w.next!==undefined?`${w.next} (${w.read} - ${w.next===w.read-3?3:2})`:w.read??'nothing yet'}`;
+const shot=b=>{const a=new Set(b.st.map(s=>s[0]));return b.choice||b.outcome||a.size!==1?'overview':a.has('w1')?'first':'second'};
+const table=id=>{const p=PATHS.find(p=>p.id===id);return['| # | id | Time | Actor | Shot | Statements and replies | Focus | Title | Caption (≤ 60 words) |','|---|---|---|---|---|---|---|---|---|',...p.beats.map((b,i)=>`| ${i+1} | \`${b.id}\` | ${b.time} | ${who[b.actor]} | ${shot(b)} | ${b.id!=='ten-lamps'&&b.reset?'PostgreSQL: *stock set back to 10*<br>':''}${said(b.id)} | ${b.focus.map(f=>`\`${f}\``).join(', ')} | ${b.title} | ${b.caption} |`)].join('\n')};
+const last=id=>PATHS.find(p=>p.id===id).beats.at(-1);
+const choice=id=>{const c=last(id).choice;return`Choice point at beat ${PATHS.find(p=>p.id===id).beats.length}: "${c.question}"\n\n${c.options.map(([p,l])=>`- "${l}" → path \`${p}\``).join('\n')}`};
+const snap=['| Beat | Committed | Not committed | Row lock | Worker 1: state; holds | Worker 2: state; holds |','|---|---|---|---|---|---|',...PATHS.flatMap(p=>p.beats.map((b,i)=>{const s=S[b.id];return`| ${p.id} ${i+1} | ${s.committed} | ${s.uncommitted?`${s.uncommitted.qty}, ${who[s.uncommitted.by]}`:'none'} | ${s.lock?who[s.lock]:'none'} | ${W(s.w.w1)} | ${W(s.w.w2)} |`}))].join('\n');
+let t=readFileSync('spec.tpl.md','utf8').replace(/\{\{(\w+):?([\w-]*)\}\}/g,(m,k,a)=>({table:()=>table(a),choice:()=>choice(a),outcome:()=>last(a).outcome,snap:()=>snap})[k]());
+writeFileSync(process.argv[2],t);

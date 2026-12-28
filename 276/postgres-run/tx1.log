@@ -1,0 +1,115 @@
+PostgreSQL 18.1 on aarch64-unknown-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+default level: read committed
+
+== default (Read Committed)
+  worker1: BEGIN  -> BEGIN
+  worker1: SELECT qty FROM stock WHERE item = 'lamp'  -> 10
+  worker2: BEGIN  -> BEGIN
+  worker2: SELECT qty FROM stock WHERE item = 'lamp'  -> 10
+  worker1: UPDATE stock SET qty = 7 WHERE item = 'lamp'  -> UPDATE 1
+  others see: 10
+  worker2: UPDATE stock SET qty = 8 WHERE item = 'lamp'  -> WAITS (Lock)
+  worker1: COMMIT  -> COMMIT
+  others see: 7
+  worker2: ... continues  -> UPDATE 1
+  worker2: COMMIT  -> COMMIT
+  STORED: 8
+
+== Repeatable Read, then whole
+  worker1: BEGIN ISOLATION LEVEL REPEATABLE READ  -> BEGIN
+  worker1: SELECT qty FROM stock WHERE item = 'lamp'  -> 10
+  worker2: BEGIN ISOLATION LEVEL REPEATABLE READ  -> BEGIN
+  worker2: SELECT qty FROM stock WHERE item = 'lamp'  -> 10
+  worker1: UPDATE stock SET qty = 7 WHERE item = 'lamp'  -> UPDATE 1
+  others see: 10
+  worker2: UPDATE stock SET qty = 8 WHERE item = 'lamp'  -> WAITS (Lock)
+  worker1: COMMIT  -> COMMIT
+  others see: 7
+  worker2: ... continues  -> ERROR:  40001: could not serialize access due to concurrent update | LOCATION:  ExecUpdate, nodeModifyTable.c:2583
+  worker2: ROLLBACK  -> ROLLBACK
+  STORED: 7
+  worker2: BEGIN ISOLATION LEVEL REPEATABLE READ  -> BEGIN
+  worker2: SELECT qty FROM stock WHERE item = 'lamp'  -> 7
+  worker2: UPDATE stock SET qty = 5 WHERE item = 'lamp'  -> UPDATE 1
+  worker2: COMMIT  -> COMMIT
+  STORED: 5
+
+== Repeatable Read, then last
+  worker1: BEGIN ISOLATION LEVEL REPEATABLE READ  -> BEGIN
+  worker1: SELECT qty FROM stock WHERE item = 'lamp'  -> 10
+  worker2: BEGIN ISOLATION LEVEL REPEATABLE READ  -> BEGIN
+  worker2: SELECT qty FROM stock WHERE item = 'lamp'  -> 10
+  worker1: UPDATE stock SET qty = 7 WHERE item = 'lamp'  -> UPDATE 1
+  others see: 10
+  worker2: UPDATE stock SET qty = 8 WHERE item = 'lamp'  -> WAITS (Lock)
+  worker1: COMMIT  -> COMMIT
+  others see: 7
+  worker2: ... continues  -> ERROR:  40001: could not serialize access due to concurrent update | LOCATION:  ExecUpdate, nodeModifyTable.c:2583
+  worker2: ROLLBACK  -> ROLLBACK
+  STORED: 7
+  worker2: BEGIN ISOLATION LEVEL REPEATABLE READ  -> BEGIN
+  worker2: UPDATE stock SET qty = 8 WHERE item = 'lamp'  -> UPDATE 1
+  worker2: COMMIT  -> COMMIT
+  STORED: 8
+
+== Repeatable Read, then same-tx
+  worker1: BEGIN ISOLATION LEVEL REPEATABLE READ  -> BEGIN
+  worker1: SELECT qty FROM stock WHERE item = 'lamp'  -> 10
+  worker2: BEGIN ISOLATION LEVEL REPEATABLE READ  -> BEGIN
+  worker2: SELECT qty FROM stock WHERE item = 'lamp'  -> 10
+  worker1: UPDATE stock SET qty = 7 WHERE item = 'lamp'  -> UPDATE 1
+  others see: 10
+  worker2: UPDATE stock SET qty = 8 WHERE item = 'lamp'  -> WAITS (Lock)
+  worker1: COMMIT  -> COMMIT
+  others see: 7
+  worker2: ... continues  -> ERROR:  40001: could not serialize access due to concurrent update | LOCATION:  ExecUpdate, nodeModifyTable.c:2583
+  worker2: UPDATE stock SET qty = 8 WHERE item = 'lamp'  -> ERROR:  25P02: current transaction is aborted, commands ignored until end of transaction block | LOCATION:  exec_simple_query, postgres.c:1135
+  worker2: COMMIT  -> ROLLBACK
+  STORED: 7
+
+== FOR UPDATE, Read Committed
+  worker1: BEGIN  -> BEGIN
+  worker1: SELECT qty FROM stock WHERE item = 'lamp' FOR UPDATE  -> 10
+  worker2: BEGIN  -> BEGIN
+  worker2: SELECT qty FROM stock WHERE item = 'lamp' FOR UPDATE  -> WAITS (Lock)
+  worker1: UPDATE stock SET qty = 7 WHERE item = 'lamp'  -> UPDATE 1
+  worker1: COMMIT  -> COMMIT
+  worker2: ... continues  -> 7
+  worker2: UPDATE stock SET qty = 5 WHERE item = 'lamp'  -> UPDATE 1
+  worker2: COMMIT  -> COMMIT
+  STORED: 5
+
+== atomic UPDATE, Read Committed
+  worker1: BEGIN  -> BEGIN
+  worker1: UPDATE stock SET qty = qty - 3 WHERE item = 'lamp'  -> UPDATE 1
+  worker2: BEGIN  -> BEGIN
+  worker2: UPDATE stock SET qty = qty - 2 WHERE item = 'lamp'  -> WAITS (Lock)
+  worker1: COMMIT  -> COMMIT
+  worker2: ... continues  -> UPDATE 1
+  worker2: COMMIT  -> COMMIT
+  STORED: 5
+
+== Serializable
+  worker1: BEGIN ISOLATION LEVEL SERIALIZABLE  -> BEGIN
+  worker1: SELECT qty FROM stock WHERE item = 'lamp'  -> 10
+  worker2: BEGIN ISOLATION LEVEL SERIALIZABLE  -> BEGIN
+  worker2: SELECT qty FROM stock WHERE item = 'lamp'  -> 10
+  worker1: UPDATE stock SET qty = 7 WHERE item = 'lamp'  -> UPDATE 1
+  others see: 10
+  worker2: UPDATE stock SET qty = 8 WHERE item = 'lamp'  -> WAITS (Lock)
+  worker1: COMMIT  -> COMMIT
+  others see: 7
+  worker2: ... continues  -> ERROR:  40001: could not serialize access due to concurrent update | LOCATION:  ExecUpdate, nodeModifyTable.c:2583
+  worker2: ROLLBACK  -> ROLLBACK
+  STORED: 7
+
+== FOR UPDATE at Repeatable Read
+  worker1: BEGIN ISOLATION LEVEL REPEATABLE READ  -> BEGIN
+  worker1: SELECT qty FROM stock WHERE item = 'lamp' FOR UPDATE  -> 10
+  worker2: BEGIN ISOLATION LEVEL REPEATABLE READ  -> BEGIN
+  worker2: SELECT qty FROM stock WHERE item = 'lamp' FOR UPDATE  -> WAITS (Lock)
+  worker1: UPDATE stock SET qty = 7 WHERE item = 'lamp'  -> UPDATE 1
+  worker1: COMMIT  -> COMMIT
+  worker2: ... continues  -> ERROR:  40001: could not serialize access due to concurrent update | LOCATION:  ExecLockRows, nodeLockRows.c:226
+  worker2: ROLLBACK  -> ROLLBACK
+  STORED: 7

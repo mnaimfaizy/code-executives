@@ -1,0 +1,26 @@
+desktop: viewBox 590 x 228, worker 190 x 216 (24.6 characters), database 170 x 216; 22 beats, 513 texts, fullest line 97%, problems 0
+  page 640: label 10.0 drawing 492 x 190
+  page 681: label 10.8 drawing 533 x 206
+  page 745: label 12.1 drawing 597 x 231
+  page 1024: label 12.3 drawing 604 x 233
+  page 1280: label 17.5 drawing 860 x 332
+  page 1536: label 17.9 drawing 878 x 339
+phone: viewBox 410 x 348, worker 198 x 216 (25.7 characters), database 402 x 110; 22 beats, 513 texts, fullest line 93%, problems 0
+  page 360: label 10.0 drawing 342 x 290
+  page 375: label 10.4 drawing 357 x 303
+  page 390: label 10.9 drawing 372 x 316
+widest heading: "Worker 1 no transaction" 23 chars 166u
+  state: "no transaction" 14 chars 101u
+  level: "Repeatable Read" 15 chars 108u
+  sells: "sells: 3" 8 chars 58u
+  holds: "holds: nothing yet" 18 chars 130u
+  h: "statement" 9 chars 65u
+  statement line: "UPDATE stock SET qty = 7" 24 chars 173u
+  reply line: "serialize access due to" 23 chars 166u
+  database: "table stock, row lamp" 21 chars 152u
+three columns on a phone: 129 units each, 16.1 characters; "UPDATE stock SET qty = 7" has 24
+longest statement SELECT qty FROM stock WHERE item = 'lamp' FOR UPDATE 52 
+longest reply ERROR:  could not serialize access due to concurrent update 59
+transcript at 360: 42 characters; statement 2 lines, error 2
+transcript at 375: 44 characters; statement 2 lines, error 2
+transcript at 390: 46 characters; statement 2 lines, error 2
