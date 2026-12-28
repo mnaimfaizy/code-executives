@@ -4,7 +4,7 @@
 - Story id: `the-box-is-empty`
 - Question: The search box is empty. Why does an answer still come?
 - Sources: `docs/RESEARCH/RxJS_ A Comprehensive Guide.md` › Chapter 3 (`map`, `filter`), Chapter 4 (`switchMap`) and Case Study 1 (the search bar). Two of its sentences contradict the story and are corrected first, see "Prerequisites". Runs of the story's code with RxJS 7.8.2, RxJS's documentation and its source supply the rest, see "Claim sources". Quiz: supports `rxjs-q01`, `rxjs-q20` and `rxjs-q31`; two new questions, `rxjs-q32` and `rxjs-q33`.
-- Status: draft, waiting for the owner's approval
+- Status: approved by the owner on 2026-12-29
 - Ticket: #283
 
 ## Decided by the owner
@@ -15,11 +15,11 @@
 4. **2D only.**
 5. The story **replaces `Operators2D`**. The tool's file goes. It has no tests. The page links to the marble diagram tool in the Visualization Tool section. Lost are the only animations of `scan`, `delay`, `tap`, `distinct` and `pluck`, and the SVG export on this page. The text cards, `MarbleDiagram2D` and the marble diagram tool stay.
 6. **Two quiz questions**: q32 on the cleared box, q33 on the old fetch request that keeps running.
-7. **One RxJS corrections pull request comes first**, with all 81 corrections. These are the 88 of the research without C1 to C7, which are in the tool that goes.
+7. **One RxJS corrections pull request comes first**, with all 81 corrections. These are the 88 of the research without C1 to C7, which are in the tool that goes. With this spec, the owner added X1 to X3, see approved decision 2.
 
 The owner also approved the outline: the 11 beats below, in this order. Each search takes 300 ms and is a timer, and the page says so. The line with `tap({ unsubscribe })` stays, because it proves the stop. Below the story, the page also says that a plain `fetch` runs on after the stop and that `fromFetch` cancels it, and it links to the marble diagram tool.
 
-**The takeaway**, shown under the story (to be approved with this spec, open question 1): "`switchMap` stops the old search only when a new value reaches it. A value that `filter` stops never gets there. So let the empty text through, and answer it inside `switchMap`."
+**The takeaway**, shown under the story (approved with this spec, approved decision 1): "`switchMap` stops the old search only when a new value reaches it. A value that `filter` stops never gets there. So let the empty text through, and answer it inside `switchMap`."
 
 ## Prerequisites
 
@@ -31,7 +31,7 @@ The corrections pull request (decision 7) is merged before the story is built. A
 - **Doc**: RxJS's documentation or source, or another document that is named.
 - **Read**: it follows from reading the code. It wasn't run.
 
-X1 to X3 aren't in the research. I found them while checking (open question 2).
+X1 to X3 aren't in the research. I found them while checking, and they go into the same pull request (approved decision 2).
 
 ### `S/AdvancedOperators.tsx`
 
@@ -1141,8 +1141,10 @@ Two questions for `quiz-banks/rxjs.quiz.json`. The bank has 31 questions and end
 - Until the corrections pull request adds the proposed text, beats 3, 7, 9 and 11 are outside the report. They rest on the runs and the sources above.
 - How common the wrong ideas under "Aha beats" are. They aren't measured.
 
-## Open questions
+## Approved decisions
 
-1. **The takeaway.** Is this sentence right? "`switchMap` stops the old search only when a new value reaches it. A value that `filter` stops never gets there. So let the empty text through, and answer it inside `switchMap`." *Recommendation: yes. It names the rule, the reason and the way out.*
-2. **What I found while checking.** Should X1 to X3 go into the same corrections pull request? X1 is a third sample with the story's own mistake. X2 is seven import lines, and X3 is one line. *Recommendation: yes. The same files change anyway, and the story would contradict X1.*
-3. **The sidebar.** Should "Advanced Operators" and "Real-World Examples" head their groups, instead of "Advanced Concepts" and "Real-World Applications"? *Recommendation: yes. Every other group in the sidebar is headed by a page, and today the two names open the Introduction.*
+The owner approved these with the spec on 2026-12-29:
+
+1. **The takeaway** is: "`switchMap` stops the old search only when a new value reaches it. A value that `filter` stops never gets there. So let the empty text through, and answer it inside `switchMap`."
+2. **X1 to X3 go into the same corrections pull request.** X1 is a third sample with the story's own mistake. X2 is seven import lines, and X3 is one line. The same files change anyway, and the story would contradict X1.
+3. **"Advanced Operators" and "Real-World Examples" head their sidebar groups**, instead of "Advanced Concepts" and "Real-World Applications" (G20). Every other group in the sidebar is headed by a page, and today the two names open the Introduction.
