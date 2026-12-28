@@ -25,20 +25,20 @@ const Reconciliation: React.FC = () => {
         </div>
         <div className="space-y-4 text-gray-700 leading-relaxed">
           <p>
-            Reconciliation is the name React gives to the entire process of syncing the Virtual DOM
-            with the real DOM. When a component's state or props change, React triggers a re-render,
-            creating a new Virtual DOM tree. This new tree is then compared to the previous one, and
-            based on the differences, React creates a minimal "list of updates" that must be applied
-            to the real DOM.
+            When a component's state or props change, React calls the component again and gets new
+            elements. Reconciliation is the step that compares these elements with the fibers React
+            kept from the last render. A fiber holds a component's state and a link to its DOM
+            nodes. React marks what to insert, move, update or delete, and then changes the DOM in
+            the commit.
           </p>
           <p>
-            This process allows React to update the user interface with a minimum number of
-            operations, a significant performance gain over direct DOM manipulation.
+            React changes the DOM only where the results differ. This avoids rebuilding the whole
+            page. It is not always the smallest possible number of operations.
           </p>
           <div className="bg-purple-50 border-l-4 border-purple-400 p-4 rounded-r-lg">
             <p className="text-purple-800">
-              <strong>Core Goal:</strong> Transform declarative UI descriptions into efficient,
-              minimal DOM operations that maintain optimal performance.
+              <strong>Core Goal:</strong> Turn a description of the UI into DOM operations, and
+              leave the parts that did not change alone.
             </p>
           </div>
         </div>
@@ -47,13 +47,13 @@ const Reconciliation: React.FC = () => {
       {/* The Diffing Algorithm */}
       <ThemeCard>
         <h3 className="text-xl font-bold text-gray-900 mb-4">
-          The Diffing Algorithm: Finding Minimal Changes
+          The Diffing Algorithm: Finding What Changed
         </h3>
         <div className="space-y-4">
           <p className="text-gray-700">
-            The core of reconciliation is the "diffing algorithm". This algorithm is a heuristic,
-            meaning it uses a set of efficient rules to find the differences between the two Virtual
-            DOM trees. It operates on two key assumptions:
+            The core of reconciliation is the "diffing algorithm". It is a heuristic: it uses simple
+            rules instead of searching for the fewest possible changes. It rests on two assumptions,
+            about types (1 and 2) and about keys (3):
           </p>
 
           <div className="space-y-3">
@@ -93,7 +93,9 @@ const Reconciliation: React.FC = () => {
                 <p className="font-medium text-gray-900">Keys for list reconciliation</p>
                 <p className="text-gray-600 text-sm">
                   For lists of elements, React uses keys to identify which items have been added,
-                  removed, or moved, preventing unnecessary re-creation of DOM nodes.
+                  removed, or moved. Without keys, React uses the position, so a row can get the
+                  state of another item. A key that changes on every render makes React create every
+                  row again.
                 </p>
               </div>
             </div>
@@ -115,9 +117,10 @@ const Reconciliation: React.FC = () => {
 
           <div className="bg-indigo-50 border-l-4 border-indigo-400 p-4 rounded-r-lg">
             <p className="text-indigo-800">
-              <strong>Fiber's Innovation:</strong> Enables "incremental rendering" by breaking work
-              into smaller chunks that can be paused and resumed, allowing the browser to handle
-              other tasks like user input or animations.
+              <strong>Fiber's Innovation:</strong> Enables "incremental rendering". For work that is
+              not urgent, such as a transition, React can pause rendering and resume it later, so
+              the browser can handle user input in between. The DOM changes in the commit are not
+              split up.
             </p>
           </div>
 
@@ -135,7 +138,7 @@ const Reconciliation: React.FC = () => {
               <h4 className="font-semibold text-green-800 mb-2">✅ With Fiber</h4>
               <ul className="text-sm text-green-700 space-y-1">
                 <li>• Incremental rendering</li>
-                <li>• Pause/resume capability</li>
+                <li>• Can pause non-urgent rendering</li>
                 <li>• Smooth user interactions</li>
                 <li>• Intelligent prioritization</li>
               </ul>
@@ -148,14 +151,9 @@ const Reconciliation: React.FC = () => {
       <ThemeCard>
         <h3 className="text-xl font-bold text-gray-900 mb-4">Fiber Reconciliation in Action</h3>
         <p className="text-gray-700 mb-4">
-          Experience React's concurrent rendering engine. Watch how Fiber processes updates
-          incrementally, marking effects and maintaining smooth user interactions.
+          This picture shows a small fiber tree before an update. It has no controls.
         </p>
         <ReconciliationVisualization className="mb-4" />
-        <div className="text-sm text-gray-600">
-          <strong>Demo:</strong> When counter state changes from 0 to 1, Fiber marks the affected
-          components and efficiently updates only the changed parts of the UI.
-        </div>
       </ThemeCard>
 
       {/* Performance Implications */}
@@ -172,8 +170,8 @@ const Reconciliation: React.FC = () => {
             <div className="flex items-center space-x-3">
               <div className="w-3 h-3 bg-green-400 rounded-full flex-shrink-0"></div>
               <span className="text-gray-700">
-                <strong>Predictable Performance:</strong> Consistent update patterns regardless of
-                UI complexity
+                <strong>Predictable Rules:</strong> The same rules for types and keys apply
+                everywhere
               </span>
             </div>
             <div className="flex items-center space-x-3">
@@ -217,7 +215,7 @@ const Reconciliation: React.FC = () => {
           <div className="w-2 h-2 bg-purple-400 rounded-full mt-2 flex-shrink-0"></div>
           <div>
             <p className="font-medium text-gray-900 text-sm">Virtual DOM Diffing</p>
-            <p className="text-xs text-gray-600">Compare old vs new tree structures</p>
+            <p className="text-xs text-gray-600">Compare new elements with the current fibers</p>
           </div>
         </div>
         <div className="flex items-start space-x-3">
@@ -230,8 +228,8 @@ const Reconciliation: React.FC = () => {
         <div className="flex items-start space-x-3">
           <div className="w-2 h-2 bg-green-400 rounded-full mt-2 flex-shrink-0"></div>
           <div>
-            <p className="font-medium text-gray-900 text-sm">Minimal Updates</p>
-            <p className="text-xs text-gray-600">Only changed DOM elements updated</p>
+            <p className="font-medium text-gray-900 text-sm">Targeted Updates</p>
+            <p className="text-xs text-gray-600">The DOM changes only where results differ</p>
           </div>
         </div>
         <div className="flex items-start space-x-3">

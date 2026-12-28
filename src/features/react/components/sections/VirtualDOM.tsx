@@ -32,7 +32,8 @@ const VirtualDOM: React.FC = () => {
           <p>
             It is a "lightweight and in-memory representation" of the actual DOM, structured as a
             tree of JavaScript objects. The individual nodes in this virtual tree are called React
-            Elements, which are simple JavaScript objects that represent a DOM element.
+            Elements, which are simple JavaScript objects that describe a DOM element or a
+            component.
           </p>
           <div className="bg-indigo-50 border-l-4 border-indigo-400 p-4 rounded-r-lg">
             <p className="text-indigo-800">
@@ -73,10 +74,10 @@ const VirtualDOM: React.FC = () => {
               <tr className="bg-gray-50">
                 <td className="border border-gray-300 p-3 font-medium">Update Cost</td>
                 <td className="border border-gray-300 p-3 text-red-700">
-                  Expensive - triggers layout recalculation
+                  Can make the browser recalculate the layout
                 </td>
                 <td className="border border-gray-300 p-3 text-green-700">
-                  Cheap - in-memory object manipulation
+                  Creates objects in memory. React must still update the DOM afterwards
                 </td>
               </tr>
               <tr>
@@ -91,10 +92,10 @@ const VirtualDOM: React.FC = () => {
               <tr className="bg-gray-50">
                 <td className="border border-gray-300 p-3 font-medium">Performance</td>
                 <td className="border border-gray-300 p-3 text-red-700">
-                  Slow for frequent updates
+                  Depends on how much changes
                 </td>
                 <td className="border border-gray-300 p-3 text-green-700">
-                  Fast diffing and minimal updates
+                  Adds a comparison, and avoids DOM changes where nothing differs
                 </td>
               </tr>
             </tbody>
@@ -131,8 +132,8 @@ const VirtualDOM: React.FC = () => {
               <div>
                 <h4 className="font-semibold text-gray-900">Diffing Algorithm</h4>
                 <p className="text-gray-600 text-sm">
-                  React compares the new Virtual DOM with the previous version, identifying the
-                  minimal set of changes needed.
+                  React compares the new elements with the tree it kept from the last render, and
+                  marks what has to change. This is reconciliation.
                 </p>
               </div>
             </div>
@@ -142,10 +143,9 @@ const VirtualDOM: React.FC = () => {
                 <span className="text-purple-600 font-bold">3</span>
               </div>
               <div>
-                <h4 className="font-semibold text-gray-900">Reconciliation</h4>
+                <h4 className="font-semibold text-gray-900">Commit</h4>
                 <p className="text-gray-600 text-sm">
-                  React updates only the changed parts of the real DOM, minimizing expensive browser
-                  operations.
+                  React applies the marked changes to the real DOM.
                 </p>
               </div>
             </div>
@@ -166,7 +166,7 @@ const VirtualDOM: React.FC = () => {
         <h3 className="text-xl font-bold text-gray-900 mb-4">Virtual DOM Diffing in Action</h3>
         <p className="text-gray-700 mb-4">
           See how React's diffing algorithm compares Virtual DOM trees. Switch between "Before",
-          "After", and "Diff" views to understand how React identifies minimal changes.
+          "After", and "Diff" views to understand how React finds what changed.
         </p>
         <VirtualDOMDiffing className="mb-4" />
         <div className="text-sm text-gray-600">
@@ -232,14 +232,14 @@ const VirtualDOM: React.FC = () => {
           <div className="w-2 h-2 bg-blue-400 rounded-full mt-2 flex-shrink-0"></div>
           <div>
             <p className="font-medium text-gray-900 text-sm">In-Memory Operations</p>
-            <p className="text-xs text-gray-600">Fast object manipulation vs slow DOM updates</p>
+            <p className="text-xs text-gray-600">The comparison works on objects in memory</p>
           </div>
         </div>
         <div className="flex items-start space-x-3">
           <div className="w-2 h-2 bg-green-400 rounded-full mt-2 flex-shrink-0"></div>
           <div>
             <p className="font-medium text-gray-900 text-sm">Intelligent Diffing</p>
-            <p className="text-xs text-gray-600">Minimal changes calculation</p>
+            <p className="text-xs text-gray-600">Finds where the results differ</p>
           </div>
         </div>
         <div className="flex items-start space-x-3">
