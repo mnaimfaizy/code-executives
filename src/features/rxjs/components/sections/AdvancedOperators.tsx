@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ACTIVE_TAB } from '../../utils/activeTab';
 
 const AdvancedOperators: React.FC = () => {
   const [activeOperator, setActiveOperator] = useState('switchmap');
@@ -81,7 +82,7 @@ const searches$ = searchTerm$.pipe(
   map(term => http.get(\`/api/search?q=\${term}\`))
 );
 
-// You can't directly subscribe to nested Observables
+// You would have to subscribe inside a subscription
 searches$.subscribe(innerObservable => {
   // innerObservable is still an Observable!
   innerObservable.subscribe(response => {
@@ -126,42 +127,44 @@ searches$.subscribe(response => {
           <div className="bg-white rounded-xl p-8 border border-gray-200 shadow-sm">
             {/* Operator Navigation */}
             <div className="flex flex-wrap justify-center mb-8 border-b border-gray-200">
-              {[
-                {
-                  id: 'switchmap',
-                  label: 'switchMap',
-                  icon: '🔄',
-                  color: 'purple',
-                  description: 'Cancel previous',
-                },
-                {
-                  id: 'mergemap',
-                  label: 'mergeMap',
-                  icon: '🌊',
-                  color: 'blue',
-                  description: 'Run concurrent',
-                },
-                {
-                  id: 'concatmap',
-                  label: 'concatMap',
-                  icon: '⏭️',
-                  color: 'green',
-                  description: 'Queue sequential',
-                },
-                {
-                  id: 'exhaustmap',
-                  label: 'exhaustMap',
-                  icon: '🚫',
-                  color: 'orange',
-                  description: 'Ignore while busy',
-                },
-              ].map((operator) => (
+              {(
+                [
+                  {
+                    id: 'switchmap',
+                    label: 'switchMap',
+                    icon: '🔄',
+                    color: 'purple',
+                    description: 'Cancel previous',
+                  },
+                  {
+                    id: 'mergemap',
+                    label: 'mergeMap',
+                    icon: '🌊',
+                    color: 'blue',
+                    description: 'Run concurrent',
+                  },
+                  {
+                    id: 'concatmap',
+                    label: 'concatMap',
+                    icon: '⏭️',
+                    color: 'green',
+                    description: 'Queue sequential',
+                  },
+                  {
+                    id: 'exhaustmap',
+                    label: 'exhaustMap',
+                    icon: '🚫',
+                    color: 'orange',
+                    description: 'Ignore while busy',
+                  },
+                ] as const
+              ).map((operator) => (
                 <button
                   key={operator.id}
                   onClick={() => setActiveOperator(operator.id)}
                   className={`px-6 py-4 font-medium text-sm border-b-2 transition-colors flex flex-col items-center space-y-1 ${
                     activeOperator === operator.id
-                      ? `border-${operator.color}-500 text-${operator.color}-600`
+                      ? ACTIVE_TAB[operator.color]
                       : 'border-transparent text-gray-500 hover:text-gray-700'
                   }`}
                 >
@@ -192,7 +195,7 @@ searches$.subscribe(response => {
                       <div>
                         <div className="bg-gray-900 rounded-lg p-4">
                           <pre className="text-sm text-white overflow-x-auto">
-                            {`import { switchMap, fromEvent } from 'rxjs';
+                            {`import { debounceTime, fromEvent, map, switchMap } from 'rxjs';
 import { ajax } from 'rxjs/ajax';
 
 const searchInput = document.getElementById('search');
@@ -209,7 +212,7 @@ fromEvent(searchInput, 'input').pipe(
     ajax.get(\`/api/search?q=\${searchTerm}\`)
   )
 ).subscribe(response => {
-  displaySearchResults(response.data);
+  displaySearchResults(response.response);
 });`}
                           </pre>
                         </div>
@@ -219,7 +222,10 @@ fromEvent(searchInput, 'input').pipe(
                           <h5 className="font-semibold text-purple-800 mb-2">Behavior:</h5>
                           <ul className="space-y-1 text-sm text-purple-700">
                             <li>• Only latest inner Observable emits</li>
-                            <li>• Previous requests are cancelled</li>
+                            <li>
+                              • The previous inner Observable is unsubscribed. ajax and fromFetch
+                              then abort the request, a plain fetch() doesn't
+                            </li>
                             <li>• Perfect for search-as-you-type</li>
                             <li>• Prevents race conditions</li>
                           </ul>
@@ -245,8 +251,8 @@ fromEvent(searchInput, 'input').pipe(
                         <div className="text-gray-600">Source: --a-----b-----c-----|</div>
                         <div className="text-purple-600">Inner a: --1--2--3--4--5--|</div>
                         <div className="text-purple-600">Inner b: --6--7--8--9--|</div>
-                        <div className="text-purple-600">Inner c: --10-11-12--|</div>
-                        <div className="text-green-600">Output: -----1--6-----10-11-12--|</div>
+                        <div className="text-purple-600">Inner c: --A-B-C--|</div>
+                        <div className="text-green-600">Output: ----1--2--6--7--A-B-C--|</div>
                       </div>
                       <p className="text-sm text-gray-600 mt-4">
                         Notice how inner 'a' is cancelled when 'b' starts, and inner 'b' is
@@ -266,7 +272,7 @@ fromEvent(searchInput, 'input').pipe(
 class SearchService {
   search(query: string): Observable<SearchResult[]> {
     return ajax.get(\`/api/search?q=\${encodeURIComponent(query)}\`).pipe(
-      map(response => response.data),
+      map(response => response.response),
       catchError(() => of([])) // Graceful error handling
     );
   }
@@ -281,18 +287,17 @@ class AutoCompleteComponent {
     // Wait for user to stop typing
     debounceTime(300),
     
-    // Don't search for empty queries
-    filter(query => query.length > 2),
-    
-    // Cancel previous search when new query comes
+    // Short queries go to switchMap too, so that they stop the old search
     switchMap(query => 
-      this.searchService.search(query).pipe(
-        // Start with loading state
-        startWith({ loading: true }),
-        
-        // Add query context
-        map(results => ({ query, results, loading: false }))
-      )
+      query.length > 2
+        ? this.searchService.search(query).pipe(
+            // Add query context
+            map(results => ({ query, results, loading: false })),
+            
+            // Start with loading state
+            startWith({ query, results: [], loading: true })
+          )
+        : of({ query, results: [], loading: false })
     )
   );
   
@@ -332,7 +337,8 @@ this.suggestions$.subscribe(state => {
                       <div>
                         <div className="bg-gray-900 rounded-lg p-4">
                           <pre className="text-sm text-white overflow-x-auto">
-                            {`import { mergeMap, fromEvent } from 'rxjs';
+                            {`import { from, fromEvent, map, mergeMap, switchMap } from 'rxjs';
+import { ajax } from 'rxjs/ajax';
 
 // Handle multiple file uploads concurrently
 const fileInput = document.getElementById('files');
@@ -430,9 +436,10 @@ source$.pipe(
                         <div className="text-gray-600">Source: --a-----b-----c-----|</div>
                         <div className="text-blue-600">Inner a: --1--2--3--4--5--|</div>
                         <div className="text-blue-600">Inner b: --6--7--8--9--|</div>
-                        <div className="text-blue-600">Inner c: --10-11-12--|</div>
+                        <div className="text-blue-600">Inner c: --A-B-C--|</div>
                         <div className="text-green-600">
-                          Output: -----1--2-6-3-7-4-8-5-9-10-11-12--|
+                          Output: 1 at 4, 2 at 7, 3 and 6 at 10, 4 and 7 at 13, 5, 8 and A at 16, B
+                          at 18, 9 at 19, C at 20, end at 23
                         </div>
                       </div>
                       <p className="text-sm text-gray-600 mt-4">
@@ -483,7 +490,7 @@ class BatchProcessor {
   
   private processBatch(batch: any[]): Observable<any> {
     return ajax.post('/api/process-batch', { items: batch }).pipe(
-      map(response => response.data),
+      map(response => response.response),
       retry(2), // Retry failed batches
       catchError(error => {
         console.error('Batch processing failed:', error);
@@ -523,7 +530,7 @@ processor.processData(largeDataset, 100, 3).subscribe(result => {
                       <div>
                         <div className="bg-gray-900 rounded-lg p-4">
                           <pre className="text-sm text-white overflow-x-auto">
-                            {`import { concatMap, fromEvent } from 'rxjs';
+                            {`import { Subject, catchError, concatMap, of, tap } from 'rxjs';
 
 // Sequential API calls that depend on order
 const actionQueue$ = new Subject<Action>();
@@ -586,9 +593,9 @@ actionQueue$.next({ id: 'action-3', type: 'UPDATE_DATABASE' });`}
                         <div className="text-gray-600">Source: --a-----b-----c-----|</div>
                         <div className="text-green-600">Inner a: --1--2--3--4--5--|</div>
                         <div className="text-green-600">Inner b: --6--7--8--9--|</div>
-                        <div className="text-green-600">Inner c: --10-11-12--|</div>
+                        <div className="text-green-600">Inner c: --A-B-C--|</div>
                         <div className="text-green-600">
-                          Output: -----1--2--3--4--5----6--7--8--9----10-11-12--|
+                          Output: ----1--2--3--4--5----6--7--8--9----A-B-C--|
                         </div>
                       </div>
                       <p className="text-sm text-gray-600 mt-4">
@@ -608,13 +615,19 @@ actionQueue$.next({ id: 'action-3', type: 'UPDATE_DATABASE' });`}
                         {`// Multi-step user onboarding process
 class OnboardingService {
   processNewUser(userData: UserData): Observable<OnboardingResult> {
+    let user: User; // set by the second step, used by the later ones
     const steps = [
       { name: 'validation', fn: () => this.validateUser(userData) },
-      { name: 'creation', fn: (user) => this.createUser(user) },
-      { name: 'profile', fn: (user) => this.setupProfile(user) },
-      { name: 'permissions', fn: (user) => this.assignPermissions(user) },
-      { name: 'notification', fn: (user) => this.sendWelcomeEmail(user) },
-      { name: 'analytics', fn: (user) => this.trackUserCreation(user) }
+      {
+        name: 'creation',
+        fn: () => this.createUser(userData).pipe(
+          tap(created => { user = created; })
+        )
+      },
+      { name: 'profile', fn: () => this.setupProfile(user) },
+      { name: 'permissions', fn: () => this.assignPermissions(user) },
+      { name: 'notification', fn: () => this.sendWelcomeEmail(user) },
+      { name: 'analytics', fn: () => this.trackUserCreation(user) }
     ];
     
     return from(steps).pipe(
@@ -622,7 +635,7 @@ class OnboardingService {
       concatMap((step, index) => 
         defer(() => {
           console.log(\`Step \${index + 1}: \${step.name}\`);
-          return step.fn(userData);
+          return step.fn();
         }).pipe(
           // Add step metadata
           map(result => ({
@@ -647,7 +660,7 @@ class OnboardingService {
       // Final result
       map(stepResults => ({
         success: true,
-        user: userData,
+        user,
         steps: stepResults,
         completedAt: new Date(),
         duration: stepResults[stepResults.length - 1].timestamp.getTime() - 
@@ -669,20 +682,20 @@ class OnboardingService {
   
   private createUser(userData: UserData): Observable<User> {
     return ajax.post('/api/users', userData).pipe(
-      map(response => response.data)
+      map(response => response.response)
     );
   }
   
   private setupProfile(user: User): Observable<Profile> {
     return ajax.post('/api/profiles', { userId: user.id }).pipe(
-      map(response => response.data)
+      map(response => response.response)
     );
   }
   
   // ... other step methods
 }
 
-// Usage with progress tracking
+// Usage
 const onboarding = new OnboardingService();
 
 onboarding.processNewUser({
@@ -690,9 +703,8 @@ onboarding.processNewUser({
   password: 'secure123',
   name: 'John Doe'
 }).subscribe({
-  next: (stepResult) => {
-    updateProgressBar(stepResult.stepNumber, stepResult.totalSteps);
-    console.log(\`Completed: \${stepResult.step}\`);
+  next: (result) => {
+    console.log(\`Finished \${result.steps.length} steps\`);
   },
   error: (error) => {
     showErrorMessage(error.message);
@@ -725,7 +737,8 @@ onboarding.processNewUser({
                       <div>
                         <div className="bg-gray-900 rounded-lg p-4">
                           <pre className="text-sm text-white overflow-x-auto">
-                            {`import { exhaustMap, fromEvent } from 'rxjs';
+                            {`import { catchError, exhaustMap, fromEvent, map, of, startWith } from 'rxjs';
+import { ajax } from 'rxjs/ajax';
 
 // Prevent double-clicking on submit button
 const submitButton = document.getElementById('submit');
@@ -733,20 +746,15 @@ const submitButton = document.getElementById('submit');
 fromEvent(submitButton, 'click').pipe(
   // Ignore clicks while form is submitting
   exhaustMap(() => 
-    this.submitForm().pipe(
+    ajax.post('/api/form', this.formData).pipe(
+      map(response => ({ 
+        submitting: false, 
+        success: true, 
+        data: response.response 
+      })),
+      
       // Show submission state
       startWith({ submitting: true }),
-      
-      // Handle the actual submission
-      switchMap(() => 
-        ajax.post('/api/form', this.formData).pipe(
-          map(response => ({ 
-            submitting: false, 
-            success: true, 
-            data: response.data 
-          }))
-        )
-      ),
       
       // Handle errors
       catchError(error => of({ 
@@ -805,14 +813,12 @@ fromEvent(submitButton, 'click').pipe(
                         <div className="text-gray-600">Source: --a-----b-----c-----|</div>
                         <div className="text-orange-600">Inner a: --1--2--3--4--5--|</div>
                         <div className="text-gray-400">Inner b: (ignored)</div>
-                        <div className="text-orange-600">Inner c: --10-11-12--|</div>
-                        <div className="text-green-600">
-                          Output: -----1--2--3--4--5----10-11-12--|
-                        </div>
+                        <div className="text-gray-400">Inner c: (ignored)</div>
+                        <div className="text-green-600">Output: ----1--2--3--4--5---|</div>
                       </div>
                       <p className="text-sm text-gray-600 mt-4">
-                        Source value 'b' is ignored because inner 'a' is still active. 'c' is
-                        processed after 'a' completes.
+                        'b' and 'c' are both ignored, because inner 'a' is still active. exhaustMap
+                        doesn't keep them for later.
                       </p>
                     </div>
                   </div>
@@ -836,8 +842,8 @@ class AuthService {
         
         map(response => ({
           success: true,
-          user: response.data.user,
-          token: response.data.token,
+          user: response.response.user,
+          token: response.response.token,
           timestamp: new Date()
         })),
         
@@ -847,7 +853,7 @@ class AuthService {
           timestamp: new Date()
         })),
         
-        // Always complete to allow next attempt
+        // Runs when the attempt ends. It doesn't complete anything itself
         finalize(() => {
           console.log('Login attempt completed');
         })
@@ -1029,33 +1035,13 @@ class LoginComponent {
                   <div className="text-center">
                     <div className="text-lg font-semibold text-red-600 mb-2">No</div>
                     <div className="bg-gray-100 rounded-lg px-4 py-3 font-medium text-gray-700">
-                      Can operations run concurrently?
+                      Should new ones be ignored when busy?
                     </div>
                   </div>
                 </div>
 
                 {/* Second Branch */}
                 <div className="flex justify-end mr-12">
-                  <div className="flex space-x-12">
-                    <div className="text-center">
-                      <div className="text-lg font-semibold text-green-600 mb-2">Yes</div>
-                      <div className="bg-gray-100 rounded-lg px-4 py-3 font-medium text-gray-700">
-                        Should new ones be ignored when busy?
-                      </div>
-                    </div>
-
-                    <div className="text-center">
-                      <div className="text-lg font-semibold text-red-600 mb-2">No</div>
-                      <div className="bg-green-100 rounded-lg px-4 py-2 border border-green-300">
-                        <div className="font-semibold text-green-800">concatMap</div>
-                        <div className="text-xs text-green-600">Sequential order</div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Third Branch */}
-                <div className="flex justify-end mr-48">
                   <div className="flex space-x-12">
                     <div className="text-center">
                       <div className="text-lg font-semibold text-green-600 mb-2">Yes</div>
@@ -1067,9 +1053,29 @@ class LoginComponent {
 
                     <div className="text-center">
                       <div className="text-lg font-semibold text-red-600 mb-2">No</div>
+                      <div className="bg-gray-100 rounded-lg px-4 py-3 font-medium text-gray-700">
+                        Can operations run concurrently?
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Third Branch */}
+                <div className="flex justify-end mr-4">
+                  <div className="flex space-x-12">
+                    <div className="text-center">
+                      <div className="text-lg font-semibold text-green-600 mb-2">Yes</div>
                       <div className="bg-blue-100 rounded-lg px-4 py-2 border border-blue-300">
                         <div className="font-semibold text-blue-800">mergeMap</div>
                         <div className="text-xs text-blue-600">Run concurrent</div>
+                      </div>
+                    </div>
+
+                    <div className="text-center">
+                      <div className="text-lg font-semibold text-red-600 mb-2">No</div>
+                      <div className="bg-green-100 rounded-lg px-4 py-2 border border-green-300">
+                        <div className="font-semibold text-green-800">concatMap</div>
+                        <div className="text-xs text-green-600">Sequential order</div>
                       </div>
                     </div>
                   </div>
@@ -1151,15 +1157,15 @@ source$.pipe(
 const action$ = trigger$.pipe(
   switchMap(() => 
     asyncOperation().pipe(
-      // Start with loading
-      startWith({ loading: true }),
-      
       // Transform result
       map(data => ({ 
         loading: false, 
         data, 
         error: null 
       })),
+      
+      // Start with loading
+      startWith({ loading: true, data: null, error: null }),
       
       // Handle errors
       catchError(error => of({ 
@@ -1200,21 +1206,11 @@ source$.pipe(
   switchMap(value => 
     unreliableOperation(value).pipe(
       // Retry with increasing delay
-      retryWhen(errors => 
-        errors.pipe(
-          scan((retryCount, error) => {
-            if (retryCount >= 3) {
-              throw error; // Give up after 3 tries
-            }
-            return retryCount + 1;
-          }, 0),
-          
-          // Exponential backoff
-          delayWhen(retryCount => 
-            timer(Math.pow(2, retryCount) * 1000)
-          )
-        )
-      )
+      // Give up after 3 tries
+      retry({
+        count: 3,
+        delay: (error, retryCount) => timer(Math.pow(2, retryCount) * 1000)
+      })
     )
   )
 )`}
@@ -1247,10 +1243,10 @@ source$.pipe(
       // Cancel when destroy signal
       takeUntil(destroy$),
       
-      // Cleanup on cancellation
+      // Cleanup when it ends: completed, failed or cancelled
       finalize(() => {
         cleanup();
-        console.log('Operation cancelled');
+        console.log('Operation ended');
       })
     )
   ),

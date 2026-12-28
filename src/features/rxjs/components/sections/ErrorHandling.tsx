@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ACTIVE_TAB } from '../../utils/activeTab';
 
 const ErrorHandling: React.FC = () => {
   const [activeStrategy, setActiveStrategy] = useState('basics');
@@ -88,10 +89,10 @@ const source$ = new Observable(subscriber => {
                       {`// From async operations
 const apiCall$ = ajax.get('/api/data').pipe(
   map(response => {
-    if (!response.data) {
+    if (!response.response) {
       throw new Error('No data received');
     }
-    return response.data;
+    return response.response;
   })
 );`}
                     </pre>
@@ -106,9 +107,9 @@ const httpRequest$ = ajax.get('/api/users').pipe(
   timeout(5000), // TimeoutError after 5s
   catchError(error => {
     if (error.name === 'TimeoutError') {
-      return throwError('Request timed out');
+      return throwError(() => 'Request timed out');
     }
-    return throwError(error);
+    return throwError(() => error);
   })
 );`}
                     </pre>
@@ -128,19 +129,21 @@ const httpRequest$ = ajax.get('/api/users').pipe(
           <div className="bg-white rounded-xl p-8 border border-gray-200 shadow-sm">
             {/* Strategy Navigation */}
             <div className="flex flex-wrap justify-center mb-8 border-b border-gray-200">
-              {[
-                { id: 'basics', label: 'Error Basics', icon: '🔍', color: 'red' },
-                { id: 'catch', label: 'Catch & Replace', icon: '🛡️', color: 'blue' },
-                { id: 'retry', label: 'Retry Patterns', icon: '🔄', color: 'green' },
-                { id: 'advanced', label: 'Advanced Strategies', icon: '⚡', color: 'purple' },
-                { id: 'testing', label: 'Testing Errors', icon: '🧪', color: 'orange' },
-              ].map((strategy) => (
+              {(
+                [
+                  { id: 'basics', label: 'Error Basics', icon: '🔍', color: 'red' },
+                  { id: 'catch', label: 'Catch & Replace', icon: '🛡️', color: 'blue' },
+                  { id: 'retry', label: 'Retry Patterns', icon: '🔄', color: 'green' },
+                  { id: 'advanced', label: 'Advanced Strategies', icon: '⚡', color: 'purple' },
+                  { id: 'testing', label: 'Testing Errors', icon: '🧪', color: 'orange' },
+                ] as const
+              ).map((strategy) => (
                 <button
                   key={strategy.id}
                   onClick={() => setActiveStrategy(strategy.id)}
                   className={`px-6 py-3 font-medium text-sm border-b-2 transition-colors flex items-center space-x-2 ${
                     activeStrategy === strategy.id
-                      ? `border-${strategy.color}-500 text-${strategy.color}-600`
+                      ? ACTIVE_TAB[strategy.color]
                       : 'border-transparent text-gray-500 hover:text-gray-700'
                   }`}
                 >
@@ -185,14 +188,7 @@ source$.subscribe({
     console.log('Stream completed successfully');
     hideLoadingSpinner();
   }
-});
-
-// Alternative syntax
-source$.subscribe(
-  value => console.log(value),    // next
-  error => console.error(error),  // error
-  () => console.log('complete')   // complete
-);`}
+});`}
                           </pre>
                         </div>
                       </div>
@@ -209,7 +205,7 @@ source$.subscribe(
                         <div className="bg-yellow-50 rounded-lg p-4 border border-yellow-200">
                           <h5 className="font-semibold text-yellow-800 mb-2">Marble Diagram:</h5>
                           <div className="font-mono text-sm bg-white rounded p-3 border">
-                            <div className="text-gray-600">Source: --1--2--3--X</div>
+                            <div className="text-gray-600">Source: --1--2--3--#</div>
                             <div className="text-red-600">Error: Stream terminated</div>
                           </div>
                         </div>
@@ -258,7 +254,7 @@ source$.pipe(
 source$.pipe(
   switchMap(userId => {
     if (!userId) {
-      return throwError(new Error('User ID is required'));
+      return throwError(() => new Error('User ID is required'));
     }
     return ajax.get(\`/api/users/\${userId}\`);
   })
@@ -350,7 +346,8 @@ source$.subscribe({
                       <div>
                         <div className="bg-gray-900 rounded-lg p-4">
                           <pre className="text-sm text-white overflow-x-auto">
-                            {`import { catchError, of, EMPTY } from 'rxjs';
+                            {`import { catchError, of, throwError, EMPTY } from 'rxjs';
+import { ajax } from 'rxjs/ajax';
 
 // 1. Return fallback value
 source$.pipe(
@@ -381,7 +378,7 @@ source$.pipe(
       return ajax.get('/api/fallback-data');
     }
     // Re-throw other errors
-    return throwError(error);
+    return throwError(() => error);
   })
 ).subscribe(data => displayData(data));`}
                           </pre>
@@ -411,9 +408,11 @@ source$.pipe(
                         <div className="bg-yellow-50 rounded-lg p-4 border border-yellow-200">
                           <h5 className="font-semibold text-yellow-800 mb-2">Marble Diagram:</h5>
                           <div className="font-mono text-sm bg-white rounded p-3 border">
-                            <div className="text-gray-600">Source: --1--2--X</div>
+                            <div className="text-gray-600">Source: --1--2--#</div>
                             <div className="text-blue-600">catchError: of('fallback')</div>
-                            <div className="text-green-600">Output: --1--2--fallback|</div>
+                            <div className="text-green-600">
+                              Output: --1--2--(f|)&nbsp;&nbsp;&nbsp;f = 'fallback'
+                            </div>
                           </div>
                         </div>
                       </div>
@@ -432,7 +431,7 @@ source$.pipe(
   catchError(error => {
     // Network errors - retry with exponential backoff
     if (error.name === 'HttpErrorResponse' && error.status >= 500) {
-      return throwError(error); // Let retry handler deal with it
+      return throwError(() => error); // Let retry handler deal with it
     }
     
     // Authentication errors - redirect to login
@@ -503,7 +502,7 @@ const fetchUserData = (userId: string) => {
     catchError(error => {
       console.log('Cache failed, trying alternative API...');
       return ajax.get(\`/api/v1/users/\${userId}\`).pipe(
-        map(response => ({ ...response.data, fromLegacyAPI: true }))
+        map(response => ({ ...response.response, fromLegacyAPI: true }))
       );
     }),
     
@@ -554,7 +553,7 @@ fetchUserData('123').subscribe(user => {
                       <div>
                         <div className="bg-gray-900 rounded-lg p-4">
                           <pre className="text-sm text-white overflow-x-auto">
-                            {`import { retry, delay } from 'rxjs/operators';
+                            {`import { retry, throwError, timer } from 'rxjs';
 
 // Retry up to 3 times
 source$.pipe(
@@ -569,23 +568,22 @@ source$.pipe(
 
 // Retry with delay between attempts
 source$.pipe(
-  retryWhen(errors => errors.pipe(
-    delay(1000), // Wait 1 second between retries
-    take(3)      // Max 3 retries
-  ))
+  retry({ count: 3, delay: 1000 }) // Max 3 retries, 1 second apart
 ).subscribe({
   next: value => handleSuccess(value),
   error: error => handleFinalFailure(error)
 });
 
-// Immediate retry for specific errors only
+// Retry server errors only
 source$.pipe(
-  retryWhen(errors => errors.pipe(
-    filter(error => error.status >= 500), // Only server errors
-    delay(500),
-    take(2)
-  ))
-).subscribe(handleResult);`}
+  retry({
+    count: 2,
+    delay: error => error.status >= 500 ? timer(500) : throwError(() => error)
+  })
+).subscribe({
+  next: handleResult,
+  error: handleFinalFailure
+});`}
                           </pre>
                         </div>
                       </div>
@@ -597,7 +595,7 @@ source$.pipe(
                               • <strong>retry(n):</strong> Immediate retry up to n times
                             </li>
                             <li>
-                              • <strong>retryWhen:</strong> Custom retry logic
+                              • <strong>retry({'{ delay }'}):</strong> Custom retry logic
                             </li>
                             <li>
                               • <strong>Conditional:</strong> Retry only specific errors
@@ -610,7 +608,7 @@ source$.pipe(
                         <div className="bg-yellow-50 rounded-lg p-4 border border-yellow-200">
                           <h5 className="font-semibold text-yellow-800 mb-2">Marble Diagram:</h5>
                           <div className="font-mono text-sm bg-white rounded p-3 border">
-                            <div className="text-gray-600">Attempt 1: --1--X</div>
+                            <div className="text-gray-600">Attempt 1: --1--#</div>
                             <div className="text-gray-600">Attempt 2: --1--2--3|</div>
                             <div className="text-green-600">Output: --1----1--2--3|</div>
                           </div>
@@ -627,24 +625,19 @@ source$.pipe(
                         {`// Exponential backoff with jitter
 const exponentialBackoffRetry = (maxRetries: number = 3, baseDelay: number = 1000) => {
   return (source: Observable<any>) => source.pipe(
-    retryWhen(errors => errors.pipe(
-      scan((retryCount, error) => {
-        if (retryCount >= maxRetries) {
-          throw error; // Give up after max retries
-        }
-        return retryCount + 1;
-      }, 0),
+    retry({
+      count: maxRetries, // Give up after max retries
       
       // Calculate delay with exponential backoff + jitter
-      delayWhen(retryCount => {
+      delay: (error, retryCount) => {
         const exponentialDelay = baseDelay * Math.pow(2, retryCount - 1);
         const jitter = Math.random() * 1000; // Add randomness
         const totalDelay = exponentialDelay + jitter;
         
         console.log(\`Retry \${retryCount} in \${totalDelay}ms\`);
         return timer(totalDelay);
-      })
-    ))
+      }
+    })
   );
 };
 
@@ -674,34 +667,22 @@ class CircuitBreakerRetry {
   
   retryWithCircuitBreaker<T>() {
     return (source: Observable<T>) => source.pipe(
-      retryWhen(errors => errors.pipe(
-        tap(() => {
-          this.failureCount++;
+      retry({
+        delay: () => {
+          // After a quiet time, start counting again
+          const quietTime = Date.now() - this.lastFailureTime;
+          this.failureCount = quietTime > this.recoveryTimeout ? 1 : this.failureCount + 1;
           this.lastFailureTime = Date.now();
-        }),
-        
-        switchMap(error => {
-          // Circuit is open (too many failures)
+          
+          // Too many failures: stop retrying
           if (this.failureCount >= this.failureThreshold) {
-            const timeSinceLastFailure = Date.now() - this.lastFailureTime;
-            
-            if (timeSinceLastFailure < this.recoveryTimeout) {
-              // Still in timeout period
-              return throwError('Circuit breaker is open');
-            } else {
-              // Try to close circuit (half-open state)
-              this.failureCount = 0;
-              return timer(1000); // Short delay for half-open retry
-            }
+            return throwError(() => new Error('Circuit breaker is open'));
           }
           
           // Normal retry with exponential backoff
-          const delay = Math.min(1000 * Math.pow(2, this.failureCount - 1), 10000);
-          return timer(delay);
-        }),
-        
-        take(this.failureThreshold)
-      ))
+          return timer(Math.min(1000 * Math.pow(2, this.failureCount - 1), 10000));
+        }
+      })
     );
   }
 }`}
@@ -725,10 +706,9 @@ const smartRetry = <T>(config: RetryConfig = {}) => {
   } = config;
   
   return (source: Observable<T>) => source.pipe(
-    retryWhen(errors => errors.pipe(
-      scan((acc, error) => {
-        const { retryCount, error: lastError } = acc;
-        
+    retry({
+      count: maxRetries,
+      delay: (error, retryCount) => {
         // Check if error is retryable
         const isRetryable = retryableErrors.some(retryableError => {
           if (typeof retryableError === 'number') {
@@ -738,14 +718,10 @@ const smartRetry = <T>(config: RetryConfig = {}) => {
                  error.message?.toLowerCase().includes(retryableError);
         });
         
-        if (!isRetryable || retryCount >= maxRetries) {
-          throw error;
+        if (!isRetryable) {
+          return throwError(() => error);
         }
         
-        return { retryCount: retryCount + 1, error };
-      }, { retryCount: 0, error: null }),
-      
-      delayWhen(({ retryCount, error }) => {
         // Calculate delay with exponential backoff and jitter
         const exponentialDelay = Math.min(
           baseDelay * Math.pow(2, retryCount - 1),
@@ -758,8 +734,8 @@ const smartRetry = <T>(config: RetryConfig = {}) => {
         onRetry({ retryCount, error, delay: totalDelay });
         
         return timer(totalDelay);
-      })
-    ))
+      }
+    })
   );
 };
 
@@ -975,31 +951,23 @@ class SelfHealingStream<T> {
       }),
       
       // Handle errors with progressive recovery
-      retryWhen(errors => errors.pipe(
-        scan((retryCount, error) => {
+      retry({
+        count: 10, // Limit total retry attempts
+        delay: (error, retryCount) => {
           this.isHealthy = false;
           
-          // Progressive recovery strategy
-          if (retryCount < 2) {
-            // Quick retries for transient errors
-            return { count: retryCount + 1, delay: 1000 };
-          } else if (retryCount < 5) {
-            // Medium retries with exponential backoff
-            return { count: retryCount + 1, delay: 2000 * Math.pow(2, retryCount - 2) };
-          } else {
-            // Long recovery attempts
-            return { count: retryCount + 1, delay: 60000 }; // 1 minute
-          }
-        }, { count: 0, delay: 0 }),
-        
-        delayWhen(({ delay }) => timer(delay)),
-        
-        // Health check before retry
-        switchMap(() => this.performHealthCheck()),
-        
-        // Limit total retry attempts
-        take(10)
-      )),
+          // Progressive recovery: quick, then backoff, then 1 minute
+          const wait =
+            retryCount <= 2 ? 1000 :
+            retryCount <= 5 ? 2000 * Math.pow(2, retryCount - 3) :
+            60000;
+          
+          // Health check before retry
+          return timer(wait).pipe(
+            switchMap(() => this.performHealthCheck())
+          );
+        }
+      }),
       
       // Final fallback
       catchError(error => {
@@ -1045,7 +1013,7 @@ const selfHealing = new SelfHealingStream<UserData>();
 
 const userData$ = selfHealing.create(() => 
   ajax.get('/api/user/current').pipe(
-    map(response => response.data)
+    map(response => response.response)
   )
 );
 
@@ -1077,8 +1045,8 @@ userData$.subscribe(user => {
                     <h4 className="text-xl font-bold text-gray-900 mb-4">Testing Error Handling</h4>
                     <div className="bg-gray-900 rounded-lg p-4">
                       <pre className="text-sm text-white overflow-x-auto">
-                        {`import { TestScheduler } from 'rxjs/testing';
-import { cold, hot } from 'jasmine-marbles';
+                        {`import { catchError, of, retry, timer } from 'rxjs';
+import { TestScheduler } from 'rxjs/testing';
 
 describe('Error Handling', () => {
   let testScheduler: TestScheduler;
@@ -1092,7 +1060,7 @@ describe('Error Handling', () => {
   it('should handle errors with catchError', () => {
     testScheduler.run(({ cold, expectObservable }) => {
       const source$ = cold('--a--b--#', { a: 1, b: 2 });
-      const expected = '    --a--b--c|';
+      const expected = '    --a--b--(c|)';
       const expectedValues = { a: 1, b: 2, c: 'error handled' };
       
       const result$ = source$.pipe(
@@ -1106,7 +1074,7 @@ describe('Error Handling', () => {
   it('should retry specified number of times', () => {
     testScheduler.run(({ cold, expectObservable }) => {
       const source$ = cold('--#', {}, new Error('test error'));
-      const expected = '    --------#'; // 3 attempts: --# --# --#
+      const expected = '    ------#'; // 3 attempts of 2 frames
       
       const result$ = source$.pipe(retry(2));
       
@@ -1117,16 +1085,13 @@ describe('Error Handling', () => {
   it('should implement exponential backoff retry', () => {
     testScheduler.run(({ cold, expectObservable, expectSubscriptions }) => {
       const source$ = cold('--#');
-      const expected = '    --    ----    --------#'; // 1s, 2s, 4s delays
+      const expected = '    6006ms #'; // waits 2 s and 4 s, plus 3 x 2 ms
       
       const result$ = source$.pipe(
-        retryWhen(errors => errors.pipe(
-          scan((retryCount, error) => {
-            if (retryCount >= 2) throw error;
-            return retryCount + 1;
-          }, 0),
-          delayWhen(retryCount => timer(1000 * Math.pow(2, retryCount)))
-        ))
+        retry({
+          count: 2,
+          delay: (error, retryCount) => timer(1000 * Math.pow(2, retryCount))
+        })
       );
       
       expectObservable(result$).toBe(expected);
@@ -1146,30 +1111,30 @@ describe('Error Handling', () => {
 class ErrorSimulator {
   static networkError(delay = 0): Observable<never> {
     return timer(delay).pipe(
-      switchMap(() => throwError({
+      switchMap(() => throwError(() => ({
         name: 'HttpErrorResponse',
         status: 0,
         message: 'Network error'
-      }))
+      })))
     );
   }
   
   static serverError(status = 500, delay = 0): Observable<never> {
     return timer(delay).pipe(
-      switchMap(() => throwError({
+      switchMap(() => throwError(() => ({
         name: 'HttpErrorResponse',
         status,
         message: \`Server error: \${status}\`
-      }))
+      })))
     );
   }
   
   static timeoutError(delay = 5000): Observable<never> {
     return timer(delay).pipe(
-      switchMap(() => throwError({
+      switchMap(() => throwError(() => ({
         name: 'TimeoutError',
         message: 'Request timed out'
-      }))
+      })))
     );
   }
   
@@ -1179,7 +1144,7 @@ class ErrorSimulator {
   ): Observable<T> {
     return defer(() => {
       if (Math.random() < failureRate) {
-        return throwError(new Error('Intermittent failure'));
+        return throwError(() => new Error('Intermittent failure'));
       }
       return of(successValue);
     });
@@ -1441,7 +1406,7 @@ window.addEventListener('error', event => {
                     <li>• Don't use infinite retry without limits</li>
                     <li>• Don't swallow errors without logging</li>
                     <li>• Don't expose technical errors to users</li>
-                    <li>• Don't forget to unsubscribe on errors</li>
+                    <li>• Don't forget to unsubscribe from streams that never end</li>
                     <li>• Don't let errors crash the entire app</li>
                     <li>• Don't retry immediately without delays</li>
                     <li>• Don't assume all errors are recoverable</li>
