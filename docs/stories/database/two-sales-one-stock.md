@@ -6,7 +6,7 @@
 - Concepts touched: Transactions & ACID, Storage Engine
 - Sources: `docs/RESEARCH/Database and DBMS Explained for All.md` › "Ensuring Data Integrity: Transactions, ACID, and Normalization" (transactions roll back as a whole, line 213) and "The Perils of Concurrency: Isolation Levels" (Read Committed is PostgreSQL's default, line 231). The report says nothing about lost updates, `FOR UPDATE` or repeating a transaction, see "Prerequisites". A run in PostgreSQL 18.1 and its documentation supply the rest, see "Claim sources".
 - Quiz ids it supports: database-q23 (a second read at both levels) and database-q24 (an uncommitted change is hidden), plus two new questions, `database-q38` and `database-q39`
-- Status: draft, waiting for the owner's approval. Checked on 2026-12-28 against the recorded PostgreSQL output (`276/postgres-run/tx1.log` on the branch `grilling-notes`): every statement, reply and stored number agrees
+- Status: approved by the owner on 2026-12-28. Checked on 2026-12-28 against the recorded PostgreSQL output (`276/postgres-run/tx1.log` on the branch `grilling-notes`): every statement, reply and stored number agrees
 - Ticket: #276
 
 ## Decided by the owner
@@ -54,6 +54,11 @@ Line 133 is in the crash run. The research named only the other three.
 
 - `S/StorageEngine.tsx`, lines 355-356. New: "Builds a wait-for graph; aborts one of the transactions. Which one is difficult to predict (deadlock_timeout = 1s default)."
 - **Quiz q13, explanation** (`quiz-banks/database.quiz.json`, line 235). New: "This circular wait is a deadlock. PostgreSQL builds a wait-for graph after the deadlock timeout (one second by default) and aborts one of the transactions to break the cycle. Which one is difficult to predict. Oracle instead rolls back the statement and raises ORA-00060." The options and the answer stay.
+
+It also corrects two texts that say the opposite of this scenario (approved decision 3):
+
+- **Quiz q14** (`quiz-banks/database.quiz.json`), third option, new: "Each statement or transaction works from a consistent snapshot of the data". First sentence of the explanation (line 253), new: "MVCC keeps several versions of a row so that each statement or transaction sees a consistent snapshot, which is why readers and writers do not block each other." The answer stays.
+- **Backend module**, `src/features/backend/components/sections/DatabaseTheory.tsx`, line 302, new: "Isolation limits how much transactions affect each other — if two people buy the last ticket, the right level or a lock lets only one succeed."
 
 **Text the report needs.** The reference numbers at the end of the changed sentences stay.
 
@@ -418,11 +423,11 @@ Requirements:
 
 - **several entries for one beat** in the transcript, all marked as current. The first new one is scrolled to the top. Today, a beat has one entry, and its id is the key.
 - **no `$`** before a statement. It stands for a shell, and these are SQL statements.
-- a second choice point. The logic in the file already handles more than one. "Try the other path" goes back to the last choice, see open question 1.
+- a second choice point. The logic in the file already handles more than one. "Try the other path" goes back to the last choice. The endings of `whole-sale` and `last-statement` also have the button "Go back to the first choice" (approved decision 1).
 
 Its intro line: "A scenario with two choice points. Each worker is a process of the shop's application. The replies are from a real run of PostgreSQL 18.1."
 
-**The text below the scenario**, on endings (see open question 2):
+**The text below the scenario** shows only on an ending (approved decision 2):
 
 - The takeaway.
 - "There is a third way: let the database calculate. `UPDATE stock SET qty = qty - 2 WHERE item = 'lamp'` also has to wait, but then it subtracts 2 from the stock that it finds, 7. In our run at the default level, the stock ended at 5. This works when the statement itself can calculate the new value."
@@ -460,11 +465,11 @@ The old tool stays above it. It shows a crash and recovery, which this scenario 
 
 - **Tests.** The Database module has no tests today, and no test in `src` names its pages or the old tool. `ScenarioGallery.test.tsx` uses its own entries. `StoriesOnPhones.test.tsx` covers the JavaScript module only, so the phone check goes into this scenario's own section test.
 - **q13**: the explanation is wrong about "the youngest", see "Prerequisites".
-- **q14**: a correct option says "Each transaction works from a consistent snapshot of the data", and the explanation (line 253) says the same. At PostgreSQL's default level, each *statement* has its own snapshot. The scenario shows this: a waiting `UPDATE` works on the new row. See open question 3.
+- **q14**: a correct option says "Each transaction works from a consistent snapshot of the data", and the explanation (line 253) says the same. At PostgreSQL's default level, each *statement* has its own snapshot. The scenario shows this: a waiting `UPDATE` works on the new row. Corrected first, see "Prerequisites".
 - **q15** (two shared locks) and **q25** (dead tuples): not affected.
 - **q22** (crash) and **q23** (second read) refer to the Visualization section. The "ACID Transactions" tab stays, so both references stay right. The answer to q23 agrees with the documentation.
 - **q24**: "another still read the old balance" is Isolation. Beat `first-write` shows the same.
-- **Another module says the opposite.** `src/features/backend/components/sections/DatabaseTheory.tsx`, line 302: "Transactions don't interfere — if two people buy the last ticket, one wins cleanly." With a read and a later write at the default level, that is not true, and this scenario shows why. backend-q16 is about the same idea ("only one buyer should win"), as a goal. Its answer stays right. See open question 3.
+- **Another module says the opposite.** `src/features/backend/components/sections/DatabaseTheory.tsx`, line 302: "Transactions don't interfere — if two people buy the last ticket, one wins cleanly." With a read and a later write at the default level, that is not true, and this scenario shows why. backend-q16 is about the same idea ("only one buyer should win"), as a goal. Its answer stays right. Corrected first, see "Prerequisites".
 - **`S/Introduction.tsx`**, line 27, says "7+" visualizations. That stays true.
 - **Home** (`src/pages/Home.tsx`, lines 319, 343 and 376) says "96+". One scenario is added. The total was not counted.
 - **Bundle.** 2D only, so no three.js. `S/Visualization.tsx` is already loaded only when it is opened.
@@ -548,8 +553,10 @@ Two questions for `quiz-banks/database.quiz.json`. The bank ends at `database-q3
 - The clock times, the shop and its workers are made up.
 - How common these mistakes are in real applications was not measured.
 
-## Open questions
+## Approved decisions
 
-1. **What does an ending offer after two choices?** "Try the other path" goes back to the last choice. After `whole-sale` or `last-statement`, that is the second choice, so a learner could miss `FOR UPDATE`. **Recommendation:** on these two endings, add a second button, "Go back to the first choice".
-2. **When does the text below the scenario show?** The takeaway names both fixes and says what to repeat, so it would give away both choices. **Recommendation:** show it only on an ending.
-3. **Should the corrections pull request also fix two texts that nobody has listed yet?** The first is Database quiz q14: "Each transaction works from a consistent snapshot of the data" would become "Each statement or transaction works from a consistent snapshot of the data", and its explanation the same. The second is line 302 in the Backend module: "Isolation limits how much transactions affect each other — if two people buy the last ticket, the right level or a lock lets only one succeed." **Recommendation:** yes, both.
+The owner approved these with the spec on 2026-12-28:
+
+1. **Two endings get a second button, "Go back to the first choice"**: `whole-sale` and `last-statement`. "Try the other path" goes back only to the last choice, so a learner could miss `FOR UPDATE`.
+2. **The text below the scenario shows only on an ending.** The takeaway names both fixes and says what to repeat, so it would give away both choices.
+3. **The corrections pull request also fixes Database quiz q14 and line 302 in the Backend module.** The new texts are in "Prerequisites".
