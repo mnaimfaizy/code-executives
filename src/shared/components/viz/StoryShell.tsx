@@ -1,10 +1,16 @@
 import React, { useRef } from 'react';
-import { usePhoneScreen, useStoryViewer } from '../../hooks';
+import { usePhoneScreen, useReducedMotion, useStoryViewer } from '../../hooks';
+import { useViewChoice, type ViewChoice } from '../../hooks/useViewChoice';
 import StoryCodePanel from './StoryCodePanel';
 import StoryControls from './StoryControls';
 import { useStoryPlayback } from './useStoryPlayback';
 import { STORY_PHONE_BLEED, STORY_SPLIT } from './storyLayout';
 import StoryCaption from './StoryCaption';
+import View3DBoundary from './View3DBoundary';
+import ViewToggle from './ViewToggle';
+import Viewer3DToolbar from './Viewer3DToolbar';
+import { Viewer3DHint, WheelZoomHint } from './ViewerHints';
+import type { CameraState } from './viewerCamera';
 
 /** What the shell needs of a beat; the drawing gets the whole one. */
 interface ShellBeat {
@@ -36,15 +42,22 @@ export interface StoryShellProps<Beat extends ShellBeat> {
     noCall: string;
   };
   draw: (beat: Beat, orientation: 'landscape' | 'portrait') => React.ReactNode;
+  /** The same beats in 3D, for a story that has it. 2D stays the default. */
+  view3D?: {
+    /** Where the learner's choice of view is remembered. */
+    storageKey: string;
+    /** The renderer, loaded with `React.lazy`. `instant` is reduced motion. */
+    draw: (beat: Beat, camera: CameraState, instant: boolean) => React.ReactNode;
+    /** Stands over the scene on the left: at the top, or above the hint at the bottom. */
+    overlay?: (beat: Beat) => React.ReactNode;
+    overlayAt?: 'top' | 'bottom';
+  };
   /** Below the drawing: the takeaway, notes and links. */
   children: React.ReactNode;
 }
 
-/**
- * The frame of a 2D story: its title, the running part of its program, the narration, the drawing
- * and the controls. The story passes in its beats and its drawing.
- */
-function StoryShell<Beat extends ShellBeat>({
+/** Without a `choice` the story has no 3D view, and no switch. */
+function Shell<Beat extends ShellBeat>({
   name,
   title,
   intro,
@@ -53,13 +66,17 @@ function StoryShell<Beat extends ShellBeat>({
   codeLabel,
   excerpt,
   draw,
+  view3D,
   children,
-}: StoryShellProps<Beat>) {
+  choice,
+}: StoryShellProps<Beat> & { choice?: ViewChoice }) {
   const playback = useStoryPlayback(beats.length);
   const { index, go } = playback;
   const rootRef = useRef<HTMLDivElement>(null);
   const phone = usePhoneScreen();
-  const viewer = useStoryViewer({ rootRef, is3D: false, step: go });
+  const reducedMotion = useReducedMotion();
+  const is3D = view3D !== undefined && choice?.view === '3d';
+  const viewer = useStoryViewer({ rootRef, is3D, step: go });
   const fullscreen = viewer.fullscreen.isFullscreen;
 
   const beat = beats[index];
@@ -77,6 +94,8 @@ function StoryShell<Beat extends ShellBeat>({
   // The beat strip's tooltips are plain text
   const strip = beats.map((b) => ({ id: b.id, title: b.title.replaceAll('`', '') }));
 
+  const view2D = draw(beat, phone ? 'portrait' : 'landscape');
+
   return (
     <div
       ref={rootRef}
@@ -91,13 +110,18 @@ function StoryShell<Beat extends ShellBeat>({
     >
       <div className="pointer-events-none absolute inset-x-0 top-0 h-1 rounded-t-2xl max-sm:rounded-none bg-gradient-to-r from-indigo-500 via-violet-500 to-indigo-500" />
 
-      <div className="mb-4">
-        <h3 className="bg-gradient-to-tr from-indigo-500 to-violet-500 bg-clip-text text-2xl font-bold tracking-tight text-transparent">
-          {title}
-        </h3>
-        <p className="mt-1 text-xs text-slate-600">
-          <StoryCaption text={intro} />
-        </p>
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div className="max-w-full">
+          <h3 className="bg-gradient-to-tr from-indigo-500 to-violet-500 bg-clip-text text-2xl font-bold tracking-tight text-transparent">
+            {title}
+          </h3>
+          <p className="mt-1 text-xs text-slate-600">
+            <StoryCaption text={intro} />
+          </p>
+        </div>
+        {choice && (
+          <ViewToggle view={choice.view} onChange={choice.chooseView} webgl={choice.webgl} />
+        )}
       </div>
 
       <div className={STORY_SPLIT.row}>
@@ -149,24 +173,80 @@ function StoryShell<Beat extends ShellBeat>({
           </div>
         </div>
 
-        {/* Viewer: no fixed height, so the drawing is as large as the width allows. */}
+        {/* Viewer: 2D has no fixed height, so the drawing is as large as the width allows. */}
         <div className={STORY_SPLIT.viewer}>
           <div
             data-viz-viewer
-            data-view="2d"
+            data-view={is3D ? '3d' : '2d'}
+            onWheel={viewer.onViewerWheel}
             className={`relative overflow-hidden rounded-xl border border-slate-300 bg-white shadow-lg ${
-              fullscreen && !phone ? 'h-[75vh]' : ''
+              fullscreen && (is3D || !phone) ? 'h-[75vh]' : is3D ? 'h-[420px] sm:h-[500px]' : ''
             }`}
           >
-            {draw(beat, phone ? 'portrait' : 'landscape')}
+            {is3D ? (
+              <>
+                <View3DBoundary view2D={view2D}>
+                  {view3D.draw(beat, viewer.camera, reducedMotion)}
+                </View3DBoundary>
+                {view3D.overlay && (
+                  <div
+                    className={`pointer-events-none absolute left-2 z-10 ${
+                      view3D.overlayAt === 'bottom' ? 'bottom-7' : 'top-2'
+                    }`}
+                  >
+                    {view3D.overlay(beat)}
+                  </div>
+                )}
+                <Viewer3DHint />
+                <WheelZoomHint visible={viewer.wheelHint} />
+                <Viewer3DToolbar
+                  is3D
+                  preset={viewer.camera.preset}
+                  hold={viewer.camera.hold}
+                  pan={viewer.camera.pan}
+                  command={viewer.command}
+                  setPreset={viewer.setPreset}
+                  toggleHold={viewer.toggleHold}
+                  togglePan={viewer.togglePan}
+                  reset={viewer.reset}
+                  fullscreen={viewer.fullscreen}
+                />
+              </>
+            ) : (
+              view2D
+            )}
           </div>
 
-          <StoryControls beats={strip} playback={playback} fullscreen={viewer.fullscreen} />
+          <StoryControls
+            beats={strip}
+            playback={playback}
+            fullscreen={is3D ? undefined : viewer.fullscreen}
+          />
         </div>
       </div>
 
       <div className="mt-4 space-y-3 text-sm leading-relaxed text-slate-700">{children}</div>
     </div>
+  );
+}
+
+function ShellWithViews<Beat extends ShellBeat>({
+  storageKey,
+  ...props
+}: StoryShellProps<Beat> & { storageKey: string }) {
+  return <Shell {...props} choice={useViewChoice(storageKey)} />;
+}
+
+/**
+ * The frame of a story: its title, its program or the running part of it, the narration, the
+ * drawing and the controls. The story passes in its beats and its drawing, and with `view3D` a
+ * second view of the same beats.
+ */
+function StoryShell<Beat extends ShellBeat>(props: StoryShellProps<Beat>) {
+  return props.view3D ? (
+    <ShellWithViews {...props} storageKey={props.view3D.storageKey} />
+  ) : (
+    <Shell {...props} />
   );
 }
 

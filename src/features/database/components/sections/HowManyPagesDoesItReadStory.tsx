@@ -1,8 +1,14 @@
-import React from 'react';
+import React, { lazy } from 'react';
 import StoryShell from '../../../../shared/components/viz/StoryShell';
 import HowManyPagesDoesItRead2D from '../visualizations/2d/HowManyPagesDoesItRead2D';
-import { STORY_BEATS, STORY_CODE } from '../../utils/howManyPagesDoesItReadStory';
+import { STORY_BEATS, STORY_CODE, counterText } from '../../utils/howManyPagesDoesItReadStory';
 
+// three.js + R3F only download when the learner switches to 3D.
+const HowManyPagesDoesItRead3D = lazy(
+  () => import('../visualizations/3d/HowManyPagesDoesItRead3D')
+);
+
+const VIEW_KEY = 'code-executives.how-many-pages-does-it-read-story.view';
 const LINK = 'font-semibold text-indigo-700 underline underline-offset-2 hover:text-indigo-900';
 
 /** The How Many Pages Does It Read? story: a full scan, a lookup and a range. */
@@ -14,6 +20,23 @@ const HowManyPagesDoesItReadStory: React.FC = () => (
     beats={STORY_BEATS}
     code={STORY_CODE}
     draw={(beat, orientation) => <HowManyPagesDoesItRead2D beat={beat} orientation={orientation} />}
+    view3D={{
+      storageKey: VIEW_KEY,
+      draw: (beat, camera, instant) => (
+        <HowManyPagesDoesItRead3D beat={beat} camera={camera} instant={instant} />
+      ),
+      // The same two lines as in 2D. The last beat has no pages to count.
+      overlay: (beat) =>
+        beat.growth ? null : (
+          <div
+            data-testid="page-counter"
+            className="rounded-md border border-slate-200 bg-white/95 px-2 py-1 font-mono text-xs leading-4 text-slate-600 shadow-sm"
+          >
+            <div className="font-bold text-amber-800">{counterText(beat)[0]}</div>
+            <div>{counterText(beat)[1]}</div>
+          </div>
+        ),
+    }}
   >
     <p className="rounded-lg border-l-4 border-indigo-500 bg-white p-3 text-slate-900">
       An index leads to a row’s location in a few pages, and each row still has to be fetched from

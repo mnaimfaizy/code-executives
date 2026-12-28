@@ -94,6 +94,7 @@ Every 3D story uses the shared toolbar and camera (`src/shared/components/viz/Vi
 | JavaScript › Garbage Collection | [Generational Collection](stories/javascript/generational-collection.md) | `StackHeapView3D` |
 | Git › Branching & Merging | [Branch Pointers](stories/git/branch-pointers.md) | `BranchPointers3D.tsx` |
 | Git › Visualization (scenario) | [Ship a feature](stories/git/ship-a-feature.md) | `ShipAFeature3D.tsx` |
+| Database › Indexing & Optimization | [How Many Pages Does It Read?](stories/database/how-many-pages-does-it-read.md) | `HowManyPagesDoesItRead3D.tsx` |
 | Backend › Request Lifecycle | [Does Every Request Reach the Database?](stories/backend/does-every-request-reach-the-database.md) | `DoesEveryRequestReachTheDatabase3D.tsx` |
 | System Design › Visualization (scenario) | [The newsletter at noon](stories/systemdesign/the-newsletter-at-noon.md) | `TheNewsletterAtNoon3D.tsx` |
 
@@ -101,7 +102,7 @@ Every 3D story uses the shared toolbar and camera (`src/shared/components/viz/Vi
 
 ### Commit graph kit
 
-The two Git views are separate scenes built from one kit, `src/shared/viz3d/commitgraph/`. The Backend view uses its canvas, arrows, cards and focus pad. A new Git story starts from it and never copies a renderer:
+The two Git views are separate scenes built from one kit, `src/shared/viz3d/commitgraph/`. The views of some other modules use its canvas, arrows and focus pad. A new Git story starts from it and never copies a renderer:
 
 | File | Holds |
 |---|---|
