@@ -4,7 +4,7 @@
 - Story id: `which-row-is-which`
 - Question: When a list changes its order, how does React know which row is which?
 - Sources: `docs/RESEARCH/React.js Deep Dive and Ecosystem.md` › 6.1 "The Reconciliation Process", 6.2 "The Diffing Algorithm" (keys identify children and preserve state), 7.2 "State". The report says nothing about fibers that hold state, index keys or which rows move, see "Prerequisites". A run of the story's code, React's documentation and React's source supply the rest, see "Claim sources". Quiz: supports `react-q06` and `react-q19`; two new questions, `react-q32` and `react-q33`.
-- Status: draft, waiting for the owner's approval
+- Status: approved by the owner on 2026-12-28
 - Ticket: #277
 
 ## Decided by the owner
@@ -106,7 +106,7 @@ Lines 149 to 158 then go with the story's pull request. The new text covers the 
 
 ### Found while checking, not in the research
 
-These lines make the same mistakes. See open question 3.
+These lines make the same mistakes, and the same pull request corrects them (approved decision 3).
 
 | Where | Current text | New text |
 |---|---|---|
@@ -520,8 +520,10 @@ Two questions for `quiz-banks/react.quiz.json`. The bank has 31 questions and en
 - Firefox and Safari were not run. Speed was not measured.
 - How common the wrong ideas under "Aha beats" are. They are not measured.
 
-## Open questions
+## Approved decisions
 
-1. **May rows on the page change place, with a gap at the top?** This departs from the beat model's rule. *Recommendation: yes.* Five places let C stay still while A and B move, and that is what React does. The intro says that a real page closes the gap.
-2. **May the code panel change one line between the parts?** The beat model expects one snippet. *Recommendation: yes.* Both versions are real code with 20 lines, and only the key in line 15 differs.
-3. **Should the corrections pull request include the three lines found while checking?** *Recommendation: yes.* They make the same claim as the others, and decision 8 asks for all mistakes.
+The owner approved these with the spec on 2026-12-28:
+
+1. **Rows on the page change place, with a gap at the top.** This departs from the beat model's rule. Five places let C stay still while A and B move, and that is what React does. The intro says that a real page closes the gap.
+2. **The code panel changes one line between the parts.** The beat model expects one snippet. Both versions are real code with 20 lines, and only the key in line 15 differs.
+3. **The corrections pull request includes the three lines found while checking.** They make the same claim as the others.
