@@ -4,7 +4,7 @@
 - Story id: `the-timer-is-already-due`
 - Question: The timer is already due. Why does `setImmediate` still run first?
 - Sources: `docs/RESEARCH/Node.js Ecosystem Research Report.md` › "The Strict Phases of the Event Loop" (the phases, the wait in poll, microtasks). Part of it is wrong today, and it doesn't answer the question, see "Prerequisites". Runs of the story's code, Node's and libuv's documentation and their source supply the rest, see "Claim sources". Quiz: supports `nodejs-q03`, `nodejs-q04` and `nodejs-q12`; two new questions, `nodejs-q32` and `nodejs-q33`.
-- Status: draft, waiting for the owner's approval
+- Status: approved by the owner on 2026-12-28
 - Ticket: #278
 
 ## Decided by the owner
@@ -30,7 +30,7 @@ The corrections pull request (decision 8) is merged before the story is built. N
 
 | Line | Current text | New text |
 |---|---|---|
-| 26-48 | The card "The Restaurant Analogy", with "The waiter never stands idle waiting for food" and "a kitchen team (the libuv thread pool)" | Replace the card with "What the loop does while work is running", see below the table. Open question 1 |
+| 26-48 | The card "The Restaurant Analogy", with "The waiter never stands idle waiting for food" and "a kitchen team (the libuv thread pool)" | Replace the card with "What the loop does while work is running", see below the table (approved decision 1) |
 | 56-57 | "Watch the event loop cycle through its 6 phases. Click play to see how callbacks are processed, microtasks get VIP priority, and the libuv thread pool handles I/O operations." | "A simplified animation with 5 of the 6 phases. It doesn't run a real program, and its order isn't exact." (Until the story replaces the tool) |
 | 64 | Heading "The 6 Phases of the Event Loop", nothing below it | Keep the heading. Add: "Before the first round, Node runs the timers that are already due, once. Then every round goes through the phases in this order." |
 | 68, 75, 82, 89, 96, 103 | "1. Timers", "2. Pending Callbacks", "3. Idle / Prepare", "4. Poll", "5. Check", "6. Close Callbacks" | "1. Pending Callbacks", "2. Idle / Prepare", "3. Poll", "4. Check", "5. Close Callbacks", "6. Timers". The Timers card moves to the end |
@@ -120,7 +120,7 @@ Lines from `origin/fix/javascript-event-loop-text`. `J/` is `src/features/javasc
 
 ### Found while checking, not in the research
 
-They make the same mistakes. I recommend them for the same pull request.
+They make the same mistakes, so the same pull request corrects them.
 
 | Where | Current text | New text |
 |---|---|---|
@@ -189,7 +189,7 @@ Node v26.12.1, Windows 11, one machine. The scripts and logs are in the session'
 
 ### Where things are drawn
 
-- **The callback of the hash waits in its job**, not in the poll column. In Node, the job object keeps the function (Source, `internal/crypto/pbkdf2.js`), and nothing is ready for poll until the thread is done. So the card in the pool says `pbkdf2` and `then onHash`, and the poll column has no card on any beat. Open question 2.
+- **The callback of the hash waits in its job**, not in the poll column. In Node, the job object keeps the function (Source, `internal/crypto/pbkdf2.js`), and nothing is ready for poll until the thread is done. So the card in the pool says `pbkdf2` and `then onHash`, and the poll column has no card on any beat (approved decision 2).
 - **Each callback has one place** until it runs. Its cell is always the first of its column, because no place ever holds two.
 - **From a waiting place to the stack**, the story follows the convention of the Event Loop story: the callback keeps its id, its card leaves the column, and a frame with the same id appears on the stack. A small tag on the frame says where it came from: `POLL`, `MICROTASK`, `CHECK` or `TIMERS`. The card doesn't fly to the stack.
 - **The timer doesn't move when it is due.** Its card stays in the timers column. The dashed outline becomes solid, and it gets the tag `DUE`. This is the difference from the JavaScript story, where a timer that fires moves into the task queue.
@@ -251,7 +251,7 @@ export interface StoryBeat {
 | `src/features/nodejs/components/sections/EventLoop.tsx` | Changed, see "What changes on the page" |
 | `src/shared/components/viz/stackheap/StackFrames2D.tsx`, `stackGeometry.ts` | Reused as they are: `StackFrames`, `RegionPanel`, `stackBoxes`, `STACK_CSS` |
 | `StoryCodePanel`, `StoryControls`, `useStoryPlayback`, `useStoryViewer`, `usePhoneScreen`, `useReducedMotion`, `storyLayout.ts` | Reused as they are |
-| `src/shared/components/viz/eventloop/eventLoopParts.tsx` | New: `EdgeTag`, `RegionEmphasis` and the callback card, moved out of `EventLoopView2D.tsx`, where they are private. Open question 3 |
+| `src/shared/components/viz/eventloop/eventLoopParts.tsx` | New: `EdgeTag`, `RegionEmphasis` and the callback card, moved out of `EventLoopView2D.tsx`, where they are private (approved decision 3) |
 | `src/shared/components/viz/eventloop/EventLoopView2D.tsx` | Imports these parts. What it draws stays the same |
 | `src/shared/components/viz/StoryConsole.tsx` | The console panel. #268 creates it in the JavaScript sections, and this story moves it here. If this story is built first, it creates it here |
 | `src/shared/viz/palette.ts` and its test | Two new colour roles, see below |
@@ -525,8 +525,10 @@ Two questions for `quiz-banks/nodejs.quiz.json`. The bank has 31 questions and e
 - How common the wrong ideas under "Aha beats" are. They aren't measured.
 - How browsers other than Chrome behave. The table rests on the HTML Standard.
 
-## Open questions
+## Approved decisions
 
-1. **Should the restaurant card on the Event Loop page go?** It says that the waiter never stands idle, and the story shows the loop asleep. **Recommendation: replace it with the literal text above.** The Introduction keeps its waiter, corrected. If the card should stay, its sentence becomes: "The waiter doesn't stand beside one dish. When no dish is ready and no table needs anything, the waiter rests until the next bell."
-2. **Is it right that the poll column never holds a card?** The outline gives each phase its waiting callbacks. But `onHash` waits in its job until the hash is ready, and then it runs at once. **Recommendation: yes.** The marker stands in poll on beats 3 to 7, so the column still has its part.
-3. **May the story move three drawing parts and the console panel into shared files?** The parts are private in `EventLoopView2D.tsx`, which the Playground also uses. **Recommendation: yes, after #268 is merged**, because #268 changes the same file. What the Playground and the JavaScript views draw doesn't change, and their tests stay as they are. The alternative is a second copy of the card in the Node module.
+The owner approved these with the spec on 2026-12-28:
+
+1. **The restaurant card on the Event Loop page goes.** The literal text under "Prerequisites" replaces it. The card says that the waiter never stands idle, and the story shows the loop asleep. The Introduction keeps its waiter, corrected.
+2. **The poll column never holds a card.** `onHash` waits in its job until the hash is ready, and then it runs at once. The marker stands in poll on beats 3 to 7, so the column still has its part.
+3. **Three drawing parts and the console panel move into shared files, after #268 is merged**, because #268 changes the same file. This edits `EventLoopView2D.tsx`, which the Playground also uses. What the Playground and the JavaScript views draw doesn't change, and their tests must pass unchanged.
