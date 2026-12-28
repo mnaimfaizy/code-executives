@@ -65,6 +65,10 @@ export interface VizPalette {
   task: EntityColors;
   /** A timer that is still counting down. */
   timer: EntityColors;
+  /** Node.js: a `setImmediate` callback, waiting for the check phase. */
+  immediate: EntityColors;
+  /** Node.js: a job of the thread pool. */
+  poolJob: EntityColors;
   /** A reference arrow: `stroke` in 2D, `solid` in 3D. */
   reference: { stroke: string; solid: string };
   /** What the current beat is about. */
@@ -125,6 +129,11 @@ export const QUEUE_ROLES = [
 
 export type QueueRole = (typeof QUEUE_ROLES)[number];
 
+/** What only the drawing of Node's event loop has. Not queue roles: those are the browser's. */
+export const NODE_ROLES = ['immediate', 'poolJob'] as const satisfies readonly (keyof VizPalette)[];
+
+export type NodeRole = (typeof NODE_ROLES)[number];
+
 export const vizPalette: Record<VizTheme, VizPalette> = {
   light: {
     surface: '#f8fafc',
@@ -148,6 +157,8 @@ export const vizPalette: Record<VizTheme, VizPalette> = {
     microtask: { fill: '#fae8ff', stroke: '#c026d3', solid: '#e879f9' },
     task: { fill: '#ccfbf1', stroke: '#0d9488', solid: '#2dd4bf' },
     timer: { fill: '#ecfccb', stroke: '#4d7c0f', solid: '#a3e635' },
+    immediate: { fill: '#dbeafe', stroke: '#2563eb', solid: '#60a5fa' },
+    poolJob: { fill: '#e7e5e4', stroke: '#57534e', solid: '#a8a29e' },
     reference: { stroke: '#64748b', solid: '#475569' },
     focus: '#b45309',
     root: '#b45309',
@@ -193,6 +204,8 @@ export const vizPalette: Record<VizTheme, VizPalette> = {
     microtask: { fill: '#4a044e', stroke: '#e879f9', solid: '#c026d3' },
     task: { fill: '#042f2e', stroke: '#2dd4bf', solid: '#0d9488' },
     timer: { fill: '#1a2e05', stroke: '#a3e635', solid: '#65a30d' },
+    immediate: { fill: '#172554', stroke: '#60a5fa', solid: '#2563eb' },
+    poolJob: { fill: '#292524', stroke: '#a8a29e', solid: '#78716c' },
     reference: { stroke: '#94a3b8', solid: '#94a3b8' },
     focus: '#fbbf24',
     root: '#fbbf24',

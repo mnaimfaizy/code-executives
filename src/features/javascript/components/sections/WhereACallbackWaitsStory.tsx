@@ -4,7 +4,7 @@ import StoryCodePanel from '../../../../shared/components/viz/StoryCodePanel';
 import StoryControls from '../../../../shared/components/viz/StoryControls';
 import { useStoryPlayback } from '../../../../shared/components/viz/useStoryPlayback';
 import { STORY_PHONE_BLEED } from '../../../../shared/components/viz/storyLayout';
-import StoryConsole from './StoryConsole';
+import StoryConsole from '../../../../shared/components/viz/StoryConsole';
 import WhereACallbackWaits2D from '../visualizations/2d/WhereACallbackWaits2D';
 import { STORY_BEATS, STORY_CODE, consoleAt, idleNote } from '../../utils/whereACallbackWaitsStory';
 

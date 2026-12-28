@@ -859,6 +859,54 @@
         "Memory Management",
         "Scaling"
       ]
+    },
+    {
+      "id": "nodejs-q32",
+      "type": "single-choice",
+      "difficulty": "expert",
+      "scenario": "A script reads a small file with fs.readFile. Inside the callback, it calls setTimeout(onTimeout, 0) first and setImmediate(onImmediate) second.",
+      "prompt": "Which of the two callbacks runs first?",
+      "options": [
+        "onTimeout, because it was set first",
+        "onTimeout, but only if its delay is already over when the callback ends",
+        "onImmediate, always",
+        "It can change from run to run"
+      ],
+      "correctAnswer": 2,
+      "explanation": "The callback of fs.readFile runs in the poll phase. After poll comes check, where immediates run, and only then timers. So onImmediate always runs first, even if the timer is already due. In the main script the order isn't guaranteed, but here it is.",
+      "tags": [
+        "event-loop-phases",
+        "setimmediate",
+        "timers",
+        "poll"
+      ],
+      "references": [
+        "Event Loop"
+      ]
+    },
+    {
+      "id": "nodejs-q33",
+      "type": "single-choice",
+      "difficulty": "expert",
+      "scenario": "A server uses the default thread pool. It starts eight crypto.pbkdf2 calls at the same moment. Right after that, it calls fs.stat, and a short message arrives on a TCP socket that is already open. The main thread has nothing else to do.",
+      "prompt": "What happens to the two callbacks?",
+      "options": [
+        "Both wait until all eight hashes are done",
+        "The socket callback runs soon, but fs.stat waits for a free pool thread",
+        "The fs.stat callback runs soon, but the socket waits for a free pool thread",
+        "Both run soon, because pbkdf2 and fs.stat are asynchronous"
+      ],
+      "correctAnswer": 1,
+      "explanation": "The pool has four threads by default. The eight hashes fill all four, and four more hashes wait in line. fs.stat needs a pool thread too, so it waits behind them. Sockets don't use the pool. The operating system watches them, and the loop, which isn't blocked, runs the socket callback in the poll phase.",
+      "tags": [
+        "libuv",
+        "threadpool",
+        "sockets",
+        "latency"
+      ],
+      "references": [
+        "Event Loop"
+      ]
     }
   ]
 }

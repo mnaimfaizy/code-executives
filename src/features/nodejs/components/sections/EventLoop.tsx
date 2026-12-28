@@ -1,8 +1,9 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import SectionLayout from '../../../../components/shared/SectionLayout';
 import ThemeCard from '../../../../components/shared/ThemeCard';
 import CTASection from '../../../../components/shared/CTASection';
-import EventLoopViz from '../visualizations/2d/EventLoopViz';
+import TheTimerIsAlreadyDueStory from './TheTimerIsAlreadyDueStory';
 import { Lightbulb } from 'lucide-react';
 
 /** Written out whole: Tailwind cannot see built class names. */
@@ -22,6 +23,25 @@ interface Phase {
   color: keyof typeof PHASE_CLASSES;
 }
 
+const BROWSER_STORY = `/javascript?section=${encodeURIComponent('Event Loop & Coordination')}`;
+
+/** What differs between the two loops: the question, a browser's answer, Node's. */
+const TWO_LOOPS = [
+  ['After each callback', 'All microtasks run', 'All microtasks run'],
+  [
+    'What comes next',
+    'One task. The browser chooses between its task queues',
+    'The next phase, in a fixed order',
+  ],
+  ['In one round', 'One task', 'All due timers, all waiting immediates, and I/O that is ready'],
+  [<code key="name">setImmediate</code>, "Doesn't exist", 'Has its own phase, check'],
+  [
+    'When nothing is ready',
+    'The loop waits',
+    'The loop sleeps in poll. If nothing is left to wait for, the program exits',
+  ],
+] as const;
+
 const EventLoop: React.FC = () => {
   const navigateToSection = (sectionName: string): void => {
     window.location.href = '/nodejs?section=' + encodeURIComponent(sectionName);
@@ -40,6 +60,63 @@ const EventLoop: React.FC = () => {
 
   const mainContent = (
     <>
+      {/* Directly in the main content: a card's padding would make the drawing too narrow. */}
+      <div className="mb-6">
+        <TheTimerIsAlreadyDueStory />
+      </div>
+
+      <div className="mb-8 space-y-4">
+        <p className="rounded-xl border border-green-200 bg-green-50 p-5 text-lg font-semibold leading-relaxed text-green-900">
+          Being due doesn&apos;t make a timer run. Its phase has to come. After an I/O callback,
+          check comes before timers, so <code>setImmediate</code> runs first.
+        </p>
+        <p className="rounded-xl border border-amber-200 bg-amber-50 p-5 leading-relaxed text-gray-800">
+          Inside an I/O callback, as here, this order is certain. In the main script, the order of{' '}
+          <code>setTimeout(f, 0)</code> and <code>setImmediate(g)</code> isn&apos;t guaranteed. The
+          timer needs at least 1 ms. If that time is over when the loop starts, the timer runs
+          first. If not, the immediate runs first.
+        </p>
+      </div>
+
+      {/* The browser's loop beside Node's */}
+      <ThemeCard>
+        <h2 id="two-loops" className="text-2xl font-bold text-gray-900 mb-4">
+          The event loop in a browser and in Node.js
+        </h2>
+        {/* The page never scrolls sideways; on a narrow screen the table does, in its own box. */}
+        <div className="overflow-x-auto">
+          <table aria-labelledby="two-loops" className="w-full min-w-[34rem] text-left text-sm">
+            <thead>
+              <tr className="border-b border-gray-300 text-gray-900">
+                <td className="py-2 pr-4" />
+                <th scope="col" className="py-2 pr-4 font-semibold">
+                  Browser
+                </th>
+                <th scope="col" className="py-2 font-semibold">
+                  Node.js
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {TWO_LOOPS.map(([question, browser, node], i) => (
+                <tr key={i} className="border-b border-gray-200 align-top text-gray-700">
+                  <th scope="row" className="py-2 pr-4 font-semibold text-gray-900">
+                    {question}
+                  </th>
+                  <td className="py-2 pr-4">{browser}</td>
+                  <td className="py-2">{node}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-4 text-gray-700">
+          <Link to={BROWSER_STORY} className="font-semibold text-green-700 underline">
+            See the browser&apos;s side in the JavaScript Event Loop story
+          </Link>
+        </p>
+      </ThemeCard>
+
       {/* Where slow work happens */}
       <div className="bg-gradient-to-r from-amber-50 to-yellow-50 rounded-2xl p-6 border border-amber-200 mb-8">
         <div className="flex items-start gap-4">
@@ -63,18 +140,6 @@ const EventLoop: React.FC = () => {
           </div>
         </div>
       </div>
-
-      {/* Interactive Visualization */}
-      <ThemeCard>
-        <h2 className="text-2xl font-bold text-gray-900 mb-4">
-          Interactive Event Loop Visualization
-        </h2>
-        <p className="text-gray-700 mb-6 leading-relaxed">
-          A simplified animation with 5 of the 6 phases. It doesn&apos;t run a real program, and its
-          order isn&apos;t exact.
-        </p>
-        <EventLoopViz />
-      </ThemeCard>
 
       {/* 6 Phases Explained */}
       <ThemeCard>
