@@ -317,7 +317,7 @@ Requirements:
 3. On a phone, the whole tree shows without scrolling inside the drawing. The page does not scroll sideways. Below `sm`: `usePhoneScreen` and `STORY_PHONE_BLEED`.
 4. The code may scroll sideways in its own panel.
 
-**Known exception:** between 640px and about 745px, the desktop drawing is used without the sidebar, and labels are below 10px (about 9.2px at 640). This comes from the shared breakpoint, as in the Git stories.
+**Known exception:** between 640px and about 681px, the desktop drawing is used without the sidebar, and labels are below 10px (about 9.2px at 640). This comes from the shared breakpoint, as in the Git stories.
 
 **Not measured:** text widths in a browser, and whether the drawing and its caption fit on one phone screen. Check both when the view is built, `right` in the phone's slots first.
 
