@@ -2,6 +2,11 @@ import React from 'react';
 import SectionLayout from '../../../../components/shared/SectionLayout';
 import ThemeCard from '../../../../components/shared/ThemeCard';
 import CTASection from '../../../../components/shared/CTASection';
+import ScenarioGallery, {
+  type ScenarioEntry,
+} from '../../../../shared/components/viz/ScenarioGallery';
+import { SCENARIO, SCENARIO_PATHS } from '../../utils/theNewsletterAtNoonScenario';
+import TheNewsletterAtNoonScenario from './TheNewsletterAtNoonScenario';
 import C4ModelBuilder2D from '../visualizations/2d/C4ModelBuilder2D';
 import {
   Eye,
@@ -14,6 +19,14 @@ import {
   Target,
   CheckCircle,
 } from 'lucide-react';
+
+const SYSTEM_DESIGN_SCENARIOS: ScenarioEntry[] = [
+  {
+    ...SCENARIO,
+    choicePoints: SCENARIO_PATHS.filter((p) => p.beats[p.beats.length - 1].choice).length,
+    component: TheNewsletterAtNoonScenario,
+  },
+];
 
 const Visualization: React.FC = () => {
   const navigateToSection = (sectionName: string) => {
@@ -605,6 +618,7 @@ const Visualization: React.FC = () => {
 
   return (
     <>
+      <ScenarioGallery scenarios={SYSTEM_DESIGN_SCENARIOS} />
       <SectionLayout
         section="systemdesign"
         hero={heroContent}
