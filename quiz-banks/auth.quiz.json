@@ -856,6 +856,56 @@
         "PKCE Authorization Flow",
         "AI Agent Authentication"
       ]
+    },
+    {
+      "id": "auth-q32",
+      "type": "single-choice",
+      "difficulty": "advanced",
+      "scenario": "A single-page app for booking rooms stores its PKCE code_verifier in localStorage, always under the same key. A user starts a login in tab 1 and then another login in tab 2. The user then finishes both logins, tab 1 first.",
+      "prompt": "What happens?",
+      "options": [
+        "Both logins work, because each tab has its own localStorage",
+        "Tab 1 works, and tab 2 fails because the verifier has already been used",
+        "Tab 1 fails with invalid_grant because it sends tab 2's verifier, and tab 2 works",
+        "Both logins fail, because an authorization server allows only one open login"
+      ],
+      "correctAnswer": 2,
+      "explanation": "All tabs of an app share localStorage, so the login in tab 2 overwrites the verifier of tab 1. Tab 1 then sends its own code with the wrong verifier. The server hashes it, and the result does not match the challenge stored with that code, so it answers invalid_grant. The verifier of tab 2 is still there, so tab 2 works. Storing each verifier under its login's state prevents this.",
+      "tags": [
+        "pkce",
+        "code-verifier",
+        "localstorage",
+        "invalid-grant"
+      ],
+      "references": [
+        "PKCE Authorization Flow",
+        "Visualization"
+      ]
+    },
+    {
+      "id": "auth-q33",
+      "type": "single-choice",
+      "difficulty": "advanced",
+      "scenario": "To get rid of a login error, a team builds one code_verifier into the JavaScript of its single-page app. Every login now uses this verifier with S256, and every login works.",
+      "prompt": "Why is this unsafe?",
+      "options": [
+        "Anyone can read the verifier in the app, so someone else can redeem a leaked code that is unused and has not expired",
+        "The server can calculate the user's password from a challenge that never changes",
+        "S256 works only once for each verifier, so later logins run without PKCE",
+        "The verifier now appears in the address bar of every login"
+      ],
+      "correctAnswer": 0,
+      "explanation": "PKCE makes a leaked code useless only if nobody else has the verifier. Everyone who opens the app receives its JavaScript, and the verifier with it. The hashes still match, so the server cannot see a difference between the app and someone else. RFC 9700 requires a challenge that is specific to each transaction. Servers are encouraged to detect constant values, but an app cannot rely on that.",
+      "tags": [
+        "pkce",
+        "code-verifier",
+        "public-clients",
+        "code-interception"
+      ],
+      "references": [
+        "PKCE Authorization Flow",
+        "Visualization"
+      ]
     }
   ]
 }

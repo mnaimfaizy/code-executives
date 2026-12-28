@@ -67,7 +67,7 @@ const ScenarioGallery: React.FC<ScenarioGalleryProps> = ({ scenarios }) => {
         Scenarios
       </h3>
       <p className="mb-4 text-sm text-gray-600">
-        Follow a whole workflow with a team, step by step, and choose what happens next.
+        Follow a whole workflow step by step, and choose what happens next.
       </p>
       <div className="grid gap-4 md:grid-cols-2">
         {scenarios.map((s) => (
