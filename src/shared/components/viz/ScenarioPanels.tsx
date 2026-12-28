@@ -122,6 +122,7 @@ const Transcript: React.FC<{
 const BEAT_TEXT: Record<Accent, string> = {
   indigo: 'text-indigo-600',
   orange: 'text-orange-600',
+  purple: 'text-purple-600',
 };
 
 export interface ScenarioPanelsProps {

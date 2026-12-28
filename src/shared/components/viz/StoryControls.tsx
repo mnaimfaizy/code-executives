@@ -24,7 +24,7 @@ export interface StoryControlsProps {
   accent?: Accent;
 }
 
-export type Accent = 'indigo' | 'orange';
+export type Accent = 'indigo' | 'orange' | 'purple';
 
 /** Written out whole: Tailwind cannot see built class names. */
 const ACCENT: Record<Accent, { primary: string; current: string; done: string }> = {
@@ -37,6 +37,11 @@ const ACCENT: Record<Accent, { primary: string; current: string; done: string }>
     primary: 'bg-orange-600 text-white hover:bg-orange-700',
     current: 'bg-orange-600',
     done: 'bg-orange-300',
+  },
+  purple: {
+    primary: 'bg-purple-600 text-white hover:bg-purple-700',
+    current: 'bg-purple-600',
+    done: 'bg-purple-300',
   },
 };
 
