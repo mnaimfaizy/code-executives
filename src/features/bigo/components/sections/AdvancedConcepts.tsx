@@ -189,7 +189,7 @@ const AdvancedConcepts: React.FC = () => {
               {activeCaseStudy === 'database' && (
                 <div>
                   <h3 className="text-lg font-semibold text-blue-600 mb-3">
-                    Database Indexing: B-Trees vs Hash Tables
+                    Database Indexing: Table Scan vs B-Tree Index
                   </h3>
                   <DatabaseIndexingVisualization className="w-full" />
                 </div>

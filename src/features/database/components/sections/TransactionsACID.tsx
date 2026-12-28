@@ -81,16 +81,20 @@ const TransactionsACID: React.FC = () => {
               <h3 className="text-lg font-bold text-purple-800">Isolation</h3>
             </div>
             <p className="text-sm text-gray-700 mb-2">
-              <strong>Transactions Don&apos;t Interfere.</strong> Concurrent transactions execute as
-              if they were the only one running. The isolation level (Read Committed, Repeatable
-              Read, Serializable) determines how strictly this is enforced.
+              <strong>Limited Interference.</strong> The isolation level (Read Committed, Repeatable
+              Read, Serializable) sets how much concurrent transactions can affect each other. Only
+              Serializable promises the same result as running them one after another.
             </p>
             <div className="bg-white/80 rounded-lg p-2 text-xs font-mono text-purple-700">
               Tx1: reads balance=$500
               <br />
-              Tx2: updates balance=$400 (hidden from Tx1)
+              Tx2: updates balance=$400, not committed
               <br />
-              Tx1: still sees $500 until it commits
+              Tx1: still reads $500
+              <br />
+              Tx2: commits
+              <br />
+              Tx1: reads $400 at Read Committed, $500 at Repeatable Read
             </div>
           </div>
 
@@ -136,8 +140,9 @@ const TransactionsACID: React.FC = () => {
         </h2>
         <p className="text-gray-700 mb-4 leading-relaxed">
           MVCC is the key technology that allows <strong>readers to never block writers</strong> and
-          vice versa. Instead of locking rows, the database keeps multiple versions of each row,
-          allowing different transactions to see different snapshots.
+          vice versa. The database keeps multiple versions of each row, so different transactions
+          can see different snapshots. Two transactions that change the same row still have to wait
+          for each other.
         </p>
 
         <div className="grid md:grid-cols-2 gap-6">

@@ -36,9 +36,9 @@ const StorageEngine: React.FC = () => {
           <span>Data Page Format</span>
         </h2>
         <p className="text-gray-700 mb-4 leading-relaxed">
-          Databases read and write data in fixed-size <strong>pages</strong> (typically 8 KB).
-          Understanding the page layout explains why some operations are fast and others cause
-          expensive page splits.
+          Databases read and write data in fixed-size <strong>pages</strong> (by default 8 KB in
+          PostgreSQL, 16 KB in InnoDB, 4 KB in SQLite). Understanding the page layout explains why
+          some operations are fast and others cause expensive page splits.
         </p>
 
         <div className="bg-gradient-to-b from-gray-50 to-white rounded-xl p-5 border border-gray-200">
@@ -130,7 +130,7 @@ const StorageEngine: React.FC = () => {
               <span>Heap Files</span>
             </h3>
             <p className="text-xs text-gray-700 mb-2">
-              Rows stored in insertion order across 8 KB pages. No inherent ordering.
+              A row can be stored in any page of its table. No inherent ordering.
             </p>
             <ul className="text-xs text-gray-600 space-y-1">
               <li>
@@ -231,8 +231,10 @@ const StorageEngine: React.FC = () => {
               MVCC (Multi-Version Concurrency Control)
             </h3>
             <p className="text-sm text-gray-700 mb-3">
-              <strong>Readers never block writers; writers never block readers.</strong> Each
-              transaction sees a consistent snapshot of the database as of its start time.
+              <strong>Readers never block writers; writers never block readers.</strong> In
+              PostgreSQL, each statement gets its own snapshot at Read Committed. At Repeatable
+              Read, the whole transaction uses the snapshot of its first query. A{' '}
+              <code>SELECT ... FOR UPDATE</code> locks rows, so it can wait.
             </p>
             <div className="grid md:grid-cols-2 gap-4">
               <div className="bg-white rounded-lg p-3 text-xs">
@@ -352,8 +354,8 @@ const StorageEngine: React.FC = () => {
                 <div className="text-red-600 mt-1">→ Circular wait = DEADLOCK</div>
               </div>
               <p className="text-xs text-gray-600 mt-2">
-                <strong>PostgreSQL:</strong> Builds a wait-for graph; aborts the youngest
-                transaction (deadlock_timeout = 1s default).
+                <strong>PostgreSQL:</strong> Builds a wait-for graph; aborts one of the
+                transactions. Which one is difficult to predict (deadlock_timeout = 1s default).
                 <br />
                 <strong>Oracle:</strong> Detects immediately; rolls back the statement (not the
                 transaction) and raises ORA-00060.
