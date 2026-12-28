@@ -1,14 +1,25 @@
-import React, { useRef } from 'react';
-import { usePhoneScreen, useStoryViewer } from '../../../../shared/hooks';
+import React, { lazy, useRef } from 'react';
+import { usePhoneScreen, useReducedMotion, useStoryViewer } from '../../../../shared/hooks';
+import { useViewChoice } from '../../../../shared/hooks/useViewChoice';
 import StoryCaption from '../../../../shared/components/viz/StoryCaption';
 import StoryCodePanel from '../../../../shared/components/viz/StoryCodePanel';
 import StoryControls from '../../../../shared/components/viz/StoryControls';
+import View3DBoundary from '../../../../shared/components/viz/View3DBoundary';
+import ViewToggle from '../../../../shared/components/viz/ViewToggle';
+import Viewer3DToolbar from '../../../../shared/components/viz/Viewer3DToolbar';
+import { Viewer3DHint, WheelZoomHint } from '../../../../shared/components/viz/ViewerHints';
 import { useStoryPlayback } from '../../../../shared/components/viz/useStoryPlayback';
 import { STORY_PHONE_BLEED } from '../../../../shared/components/viz/storyLayout';
 import DoesEveryRequestReachTheDatabase2D from '../visualizations/2d/DoesEveryRequestReachTheDatabase2D';
 import { STORY_BEATS, STORY_CODE } from '../../utils/doesEveryRequestReachTheDatabaseStory';
 import { DRAWING_MAX, SPLIT } from './doesEveryRequestReachTheDatabaseSplit';
 
+// three.js + R3F only download when the learner switches to 3D.
+const DoesEveryRequestReachTheDatabase3D = lazy(
+  () => import('../visualizations/3d/DoesEveryRequestReachTheDatabase3D')
+);
+
+const VIEW_KEY = 'code-executives.does-every-request-reach-the-database-story.view';
 const CODE_LINES = STORY_CODE.split('\n');
 
 /** The Does Every Request Reach the Database? story: a miss, a hit and a price change. */
@@ -17,9 +28,18 @@ const DoesEveryRequestReachTheDatabaseStory: React.FC = () => {
   const { index, go } = playback;
   const rootRef = useRef<HTMLDivElement>(null);
   const phone = usePhoneScreen();
-  const viewer = useStoryViewer({ rootRef, is3D: false, step: go });
+  const reducedMotion = useReducedMotion();
+  const { view, webgl, chooseView } = useViewChoice(VIEW_KEY);
+  const is3D = view === '3d';
+  const viewer = useStoryViewer({ rootRef, is3D, step: go });
   const fullscreen = viewer.fullscreen.isFullscreen;
   const beat = STORY_BEATS[index];
+  const view2D = (
+    <DoesEveryRequestReachTheDatabase2D
+      beat={beat}
+      orientation={phone ? 'portrait' : 'landscape'}
+    />
+  );
 
   return (
     <div
@@ -35,14 +55,17 @@ const DoesEveryRequestReachTheDatabaseStory: React.FC = () => {
     >
       <div className="pointer-events-none absolute inset-x-0 top-0 h-1 rounded-t-2xl max-sm:rounded-none bg-gradient-to-r from-slate-500 via-zinc-500 to-slate-500" />
 
-      <div className="mb-4">
-        <h2 className="text-2xl font-bold tracking-tight text-slate-800">
-          Does Every Request Reach the Database?
-        </h2>
-        <p className="mt-1 text-sm text-slate-600">
-          Two servers share one cache and one database. Watch which requests need the database, and
-          what happens to the copy in the cache when the price changes.
-        </p>
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="text-2xl font-bold tracking-tight text-slate-800">
+            Does Every Request Reach the Database?
+          </h2>
+          <p className="mt-1 text-sm text-slate-600">
+            Two servers share one cache and one database. Watch which requests need the database,
+            and what happens to the copy in the cache when the price changes.
+          </p>
+        </div>
+        <ViewToggle view={view} onChange={chooseView} webgl={webgl} />
       </div>
 
       {/* The drawing comes first; from 2xl the code stands to the left of it. */}
@@ -50,23 +73,45 @@ const DoesEveryRequestReachTheDatabaseStory: React.FC = () => {
         <div className={SPLIT.viewer}>
           <div
             data-viz-viewer
-            data-view="2d"
+            data-view={is3D ? '3d' : '2d'}
+            onWheel={viewer.onViewerWheel}
             className={`relative overflow-hidden rounded-xl border border-slate-300 bg-white shadow-lg ${
-              fullscreen && !phone ? 'h-[75vh]' : ''
+              fullscreen && (is3D || !phone) ? 'h-[75vh]' : is3D ? 'h-[420px] sm:h-[500px]' : ''
             }`}
           >
-            <div className={fullscreen ? 'h-full' : DRAWING_MAX}>
-              <DoesEveryRequestReachTheDatabase2D
-                beat={beat}
-                orientation={phone ? 'portrait' : 'landscape'}
-              />
-            </div>
+            {is3D ? (
+              <>
+                <View3DBoundary view2D={view2D}>
+                  <DoesEveryRequestReachTheDatabase3D
+                    beat={beat}
+                    camera={viewer.camera}
+                    instant={reducedMotion}
+                  />
+                </View3DBoundary>
+                <Viewer3DHint />
+                <WheelZoomHint visible={viewer.wheelHint} />
+                <Viewer3DToolbar
+                  is3D
+                  preset={viewer.camera.preset}
+                  hold={viewer.camera.hold}
+                  pan={viewer.camera.pan}
+                  command={viewer.command}
+                  setPreset={viewer.setPreset}
+                  toggleHold={viewer.toggleHold}
+                  togglePan={viewer.togglePan}
+                  reset={viewer.reset}
+                  fullscreen={viewer.fullscreen}
+                />
+              </>
+            ) : (
+              <div className={fullscreen ? 'h-full' : DRAWING_MAX}>{view2D}</div>
+            )}
           </div>
 
           <StoryControls
             beats={STORY_BEATS}
             playback={playback}
-            fullscreen={viewer.fullscreen}
+            fullscreen={is3D ? undefined : viewer.fullscreen}
             accent="slate"
           />
 

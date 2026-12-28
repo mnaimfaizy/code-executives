@@ -1,7 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
+import type { DoesEveryRequestReachTheDatabase3DProps } from '../visualizations/3d/DoesEveryRequestReachTheDatabase3D';
 
 const motion = vi.hoisted(() => ({ reduced: false }));
+const webgl = vi.hoisted(() => ({ available: true }));
+vi.mock('../../../../shared/utils/webgl', () => ({ canUseWebGL: () => webgl.available }));
+vi.mock('../visualizations/3d/DoesEveryRequestReachTheDatabase3D', () => ({
+  default: ({ beat, instant }: DoesEveryRequestReachTheDatabase3DProps) => (
+    <div data-testid="scene-3d" data-beat={beat.id} data-instant={String(Boolean(instant))} />
+  ),
+}));
 vi.mock('../../../../shared/hooks/useReducedMotion', () => ({
   useReducedMotion: () => motion.reduced,
   default: () => motion.reduced,
@@ -38,6 +46,8 @@ const hops = () =>
 
 beforeEach(() => {
   motion.reduced = true;
+  webgl.available = true;
+  window.localStorage.clear();
 });
 
 describe('DoesEveryRequestReachTheDatabaseStory', () => {
@@ -133,6 +143,37 @@ describe('DoesEveryRequestReachTheDatabaseStory', () => {
       expect.stringMatching(/^Letting the entry expire,/),
       expect.stringMatching(/^This way of using a cache is called cache-aside\./),
     ]);
+  });
+});
+
+describe('the 3D view', () => {
+  const choose = (name: string) => fireEvent.click(screen.getByRole('radio', { name }));
+
+  it('keeps the beat when the view changes', async () => {
+    render(<DoesEveryRequestReachTheDatabaseStory />);
+    expect(drawing()).toBeInTheDocument();
+    stepTo('hit');
+    choose('3D');
+    const scene = await screen.findByTestId('scene-3d');
+    expect(scene).toHaveAttribute('data-beat', 'hit');
+    expect(scene).toHaveAttribute('data-instant', 'true');
+    expect(screen.getByRole('toolbar', { name: 'Viewer controls' })).toBeInTheDocument();
+    next();
+    expect(scene).toHaveAttribute('data-beat', 'price-change');
+    choose('2D');
+    expect(screen.getByText(`Beat 9 / ${COUNT}`)).toBeInTheDocument();
+    expect(drawing()).toBeInTheDocument();
+  });
+
+  it('is off without WebGL, and 2D shows', () => {
+    webgl.available = false;
+    window.localStorage.setItem(
+      'code-executives.does-every-request-reach-the-database-story.view',
+      '3d'
+    );
+    render(<DoesEveryRequestReachTheDatabaseStory />);
+    expect(screen.getByRole('radio', { name: '3D' })).toBeDisabled();
+    expect(drawing()).toBeInTheDocument();
   });
 });
 
