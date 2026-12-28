@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import ThemeCard from '../../../../components/shared/ThemeCard';
+import DoesEveryRequestReachTheDatabaseStory from './DoesEveryRequestReachTheDatabaseStory';
 import {
   Globe,
   Shield,
@@ -238,6 +239,8 @@ const RequestLifecycle: React.FC = () => {
           <p className="text-gray-700 leading-relaxed">{step.detail}</p>
         </div>
       </ThemeCard>
+
+      <DoesEveryRequestReachTheDatabaseStory />
 
       {/* Key Takeaways */}
       <ThemeCard>
