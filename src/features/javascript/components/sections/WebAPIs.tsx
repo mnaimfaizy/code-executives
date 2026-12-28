@@ -620,7 +620,8 @@ const WebAPIs: React.FC = () => {
             </button>
           ))}
         </div>
-        <div className="grid md:grid-cols-2 gap-6">
+        {/* One named column on a phone: without it, the longest line of code sets the page's width. */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <div className="flex items-center gap-2 mb-1">
               <BookOpen className="w-4 h-4 text-emerald-600" />
