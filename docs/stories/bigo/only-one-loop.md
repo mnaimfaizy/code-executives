@@ -4,7 +4,7 @@
 - Story id: `only-one-loop`
 - Question: Only one loop. Why does it get so slow?
 - Sources: `docs/RESEARCH/Big-O Notation_ Visualization and Optimization.md` › 1.3 (the rules), 2.5 (quadratic time), 3.1 (how to analyze a function) and 3.2 (hash tables). Four of its sentences contradict the story and are corrected first, see "Prerequisites". Runs of the story's code, the ECMAScript standard and NIST's definitions supply the rest, see "Claim sources". Quiz: supports `bigo-q02`, `bigo-q15` and `bigo-q20`; two new questions, `bigo-q32` and `bigo-q33`.
-- Status: draft, waiting for the owner's approval
+- Status: approved by the owner on 2026-12-29
 - Ticket: #284
 
 ## Decided by the owner
@@ -15,11 +15,11 @@
 4. **2D only.**
 5. The story **stands above the class buttons** on Common Complexities. It replaces the cards "Visualization" and "Interactive Demo" of all six classes. The six buttons, each class's comparison and real example, the slider, the comparison of all six classes and the tables stay. The unused file `TurtleMetaphor.tsx` goes too.
 6. **Two quiz questions**: `bigo-q32` on copying a list in a loop, and `bigo-q33` on the best case of a search.
-7. **One Big-O corrections pull request comes first**, with all 76 corrections that remain. These are the 80 of the research without C1, C2, C6 and C7, which are in the cards that go.
+7. **One Big-O corrections pull request comes first**, with all 76 corrections that remain. These are the 80 of the research without C1, C2, C6 and C7, which are in the cards that go. With this spec, the owner added X1 to X3 and the deletion of the hidden page, see approved decisions 2 and 3.
 
 The owner also approved the outline: the 11 beats below, in this order. The page also says that a comparison and a lookup are different kinds of work, that a lookup in a Set is fast on average and not always, and that it counts and gives no times. Below the story stand a Playground link with the written-out loop and a link to the exercise "Contains Duplicate". The owner knows that the story shows that exercise's solution.
 
-**The takeaway**, shown under the story (to be approved with this spec, open question 1): "Count the work, not the `for` loops. `includes` goes through the list, so one loop with `includes` inside is O(n²) in the worst case. The same loop with a Set is O(n) on average."
+**The takeaway**, shown under the story (approved with this spec, approved decision 1): "Count the work, not the `for` loops. `includes` goes through the list, so one loop with `includes` inside is O(n²) in the worst case. The same loop with a Set is O(n) on average."
 
 ## Prerequisites
 
@@ -31,7 +31,7 @@ The corrections pull request (decision 7) is merged before the story is built. A
 - **Doc**: a named source says it.
 - **Read**: it follows from reading the code. It wasn't run.
 
-X1 to X3 aren't in the research. I found them while checking, and I propose them for the same pull request (open question 3).
+X1 to X3 aren't in the research. I found them while checking, and they go into the same pull request (approved decision 3).
 
 ### New shared code
 
@@ -418,7 +418,7 @@ I agree with the other corrections as they are.
 
 ### Size, and my advice
 
-About 25 files: 7 pages, 9 tools, the quiz bank, the exercises, the report, and 6 new files (two helpers and four tests). I estimate 650 added and 900 removed lines, mostly from the two tools. If `AdvancedTopics.tsx` goes too (open question 2), 980 removed lines come on top.
+About 25 files: 7 pages, 9 tools, the quiz bank, the exercises, the report, and 6 new files (two helpers and four tests). I estimate 650 added and 900 removed lines, mostly from the two tools. `AdvancedTopics.tsx` goes too (approved decision 2), so 980 removed lines come on top.
 
 **I would keep one pull request.** The marked texts stand in all groups, also in the two tools, so a split wouldn't let the story start earlier. But I would make three commits, so that each can be reviewed alone: texts, quiz and report; the tools; the buttons. The changes on seven pages need before and after screenshots.
 
@@ -912,8 +912,10 @@ Two questions for `quiz-banks/bigo.quiz.json`. The bank has 31 questions and end
 - Corrections marked **Read** weren't run. The new samples in React components were run as plain functions, not in a browser.
 - Until the corrections pull request adds the proposed text, beats 5, 9 and 11 are outside the report. They rest on the runs and the sources above.
 
-## Open questions
+## Approved decisions
 
-1. **The takeaway**, to be approved with this spec: "Count the work, not the `for` loops. `includes` goes through the list, so one loop with `includes` inside is O(n²) in the worst case. The same loop with a Set is O(n) on average." I recommend it as it is.
-2. **What happens to the hidden page `advanced-topics`?** `S/AdvancedTopics.tsx` (980 lines) opens only at `/bigo?section=advanced-topics`. No menu entry leads there, and it has several errors. I recommend deleting it in the corrections pull request, with lines 12 and 46-47 of `BigOPage.tsx`. The old address then opens the Introduction.
-3. **Do X1 to X3 go into the same corrections pull request?** X1 is the formula of C7 in two other places, X2 is invented "ms" in two more tools, and X3 is a missing "on average". I recommend yes: the same files change anyway.
+The owner approved these with the spec on 2026-12-29:
+
+1. **The takeaway** is: "Count the work, not the `for` loops. `includes` goes through the list, so one loop with `includes` inside is O(n²) in the worst case. The same loop with a Set is O(n) on average."
+2. **The hidden page `advanced-topics` is deleted** in the corrections pull request: `S/AdvancedTopics.tsx` (980 lines), with lines 12 and 46-47 of `BigOPage.tsx`. No menu entry leads to it, and it has several errors. The old address `/bigo?section=advanced-topics` then opens the Introduction.
+3. **X1 to X3 go into the same corrections pull request.** X1 is the formula of C7 in two other places, X2 is invented "ms" in two more tools, and X3 is a missing "on average". The same files change anyway.
