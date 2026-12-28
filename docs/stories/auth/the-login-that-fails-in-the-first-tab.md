@@ -6,7 +6,7 @@
 - Concepts touched: PKCE Authorization Flow, OAuth 2.0 & OpenID Connect
 - Sources: `docs/RESEARCH/Modern Authentication and Authorization Report.md` › "The Authorization Code Flow with PKCE" (lines 153 to 164). The report does not mention two tabs, a fixed verifier or `invalid_grant`, see "Prerequisites". The RFCs and simulations supply the rest, see "Claim sources".
 - Quiz ids it supports: auth-q12 (the order of the flow), auth-q13 (an intercepted code) and auth-q30 (the comparison on the server), plus two new questions, `auth-q32` and `auth-q33`
-- Status: draft, waiting for the owner's approval
+- Status: approved by the owner on 2026-12-28
 - Ticket: #280
 
 ## Decided by the owner
@@ -21,7 +21,7 @@
 
 The owner also approved the outline: the 20 beats below.
 
-**The takeaway** (proposed here): "PKCE does not stop a code from leaking. It makes a leaked code useless, as long as every login has a new verifier that stays in the browser where the login started."
+**The takeaway** (approved with this spec): "PKCE does not stop a code from leaking. It makes a leaked code useless, as long as every login has a new verifier that stays in the browser where the login started."
 
 ### Departure from the scenario rules
 
@@ -87,7 +87,7 @@ The corrections pull request (decision 7) is merged before the scenario is built
 - **The two corrections that the research marked "Inferred"** now have a primary source, [NIST SP 800-63B, revision 4](https://pages.nist.gov/800-63-4/sp800-63b.html). It names a "SIM change" only for codes sent over the telephone network (§3.1.3.3). It describes "authentication fatigue" as repeated requests that the user approves (§3.1.3, §5.1), and a TOTP code is typed in, not approved. It says that codes which are typed in "SHALL NOT be considered phishing-resistant" (§3.2.5).
 - **"MFA fatigue" is removed, not replaced.** The research proposed "Real-time phishing of the code", but "AiTM proxy attacks" in the same list already says that.
 - **The quiz needs no correction.** No question has a wrong answer or explanation.
-- **Seen, and left as it is:** `S/BFFPattern.tsx`, line 139, "neutralizing XSS token theft by design". RFC 10017 §6.1.4.2 agrees: "there are simply no tokens to be stolen". Three other sentences are in open question 3.
+- **Seen, and left as it is:** `S/BFFPattern.tsx`, line 139, "neutralizing XSS token theft by design". RFC 10017 §6.1.4.2 agrees: "there are simply no tokens to be stolen". Three other sentences are in approved decision 3.
 
 ## Checked on 2026-12-28
 
@@ -590,7 +590,7 @@ Its intro line: "A scenario with one choice point. Each box shows what one party
 
 1. **#354**, the shared shell. The scenarios for #264, #272 and #276 need it too.
 2. **The Auth corrections.** They do not need #354. No open branch changes the Auth pages, this report, the Auth quiz or `RequestLifecycle.tsx`.
-3. **This spec**, after the owner's approval.
+3. **This spec**, approved on 2026-12-28.
 4. **The scenario**, after 1, 2 and 3. It includes the page changes, the deletion and both quiz questions.
 
 This scenario does not depend on #264, #272 or #276. Only two things are shared with them: the shell, which nobody changes here, and one sentence in the gallery.
@@ -615,7 +615,7 @@ Deep link: `/auth?section=Visualization&scenario=the-login-that-fails-in-the-fir
 
 ### Text below the scenario
 
-Only on an ending (open question 1):
+Only on an ending (approved decision 1):
 
 - The takeaway.
 - "The verifier can also be kept in `sessionStorage`, which is separate for each tab, so two tabs that you open yourself do not overwrite each other's verifier."
@@ -736,8 +736,10 @@ Two questions for `quiz-banks/auth.quiz.json`. The bank ends at `auth-q31`. Both
 - Whether a failed attempt uses up a code, and how many servers detect a constant challenge.
 - The shop, Sam, the crash, the error log and the clock times are made up.
 
-## Open questions
+## Approved decisions
 
-1. **Should the text below the scenario show only on an ending?** Recommended: yes. The takeaway says that every login needs a new verifier, which would give away the choice. #276 does the same.
-2. **Is it enough that the caption on `server-was-right` says that tab 2 would work, without showing it?** Recommended: yes. Showing it needs a tenth beat in `main`, just before the choice, and quiz question q32 asks about it.
-3. **Should three doubtful sentences stay as they are for now?** Recommended: yes, because no primary source was found that decides them: "mathematically impossible to forge" (`S/Introduction.tsx`, line 83), "Vulnerable to XSS, token theft, CSRF" (`V/BFFPattern2D.tsx`, line 258) and "unphishable factors" (Report, line 58).
+The owner approved these with the spec on 2026-12-28:
+
+1. **The text below the scenario shows only on an ending.** The takeaway says that every login needs a new verifier, which would give away the choice. #276 does the same.
+2. **The caption on `server-was-right` says that tab 2 would work, and no beat shows it.** Showing it would need a tenth beat in `main`, just before the choice, and quiz question q32 asks about it.
+3. **Three doubtful sentences stay as they are for now**, because no primary source was found that decides them: "mathematically impossible to forge" (`S/Introduction.tsx`, line 83), "Vulnerable to XSS, token theft, CSRF" (`V/BFFPattern2D.tsx`, line 258) and "unphishable factors" (Report, line 58).
