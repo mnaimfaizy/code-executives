@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import SectionLayout from '../../../../components/shared/SectionLayout';
 import ThemeCard from '../../../../components/shared/ThemeCard';
 import StatsGrid from '../../../../components/shared/StatsGrid';
-import MemoryModel2D from '../visualizations/2d/MemoryModel2D';
+import WhichTwoToFreeStory from './WhichTwoToFreeStory';
 import PythonCodeBlock from '../shared/PythonCodeBlock';
 
 const codeExamples: Record<string, { code: string; title: string; output?: string }> = {
@@ -132,38 +133,6 @@ tracemalloc.stop()`,
 
 const MemoryManagement: React.FC = () => {
   const [activeTab, setActiveTab] = useState<string>('refcount');
-  const [refCount, setRefCount] = useState<number>(3);
-  const [objects, setObjects] = useState<
-    Array<{ id: number; refs: number; color: string; label: string }>
-  >([
-    { id: 1, refs: 2, color: 'bg-blue-500', label: 'list obj' },
-    { id: 2, refs: 1, color: 'bg-green-500', label: 'dict obj' },
-    { id: 3, refs: 0, color: 'bg-amber-500', label: 'str obj' },
-    { id: 4, refs: 3, color: 'bg-purple-500', label: 'class obj' },
-    { id: 5, refs: 0, color: 'bg-red-500', label: 'temp obj' },
-  ]);
-  const [gcPhase, setGcPhase] = useState<'idle' | 'marking' | 'sweeping' | 'collecting'>('idle');
-
-  const runGarbageCollection = (): void => {
-    setGcPhase('marking');
-    setTimeout(() => setGcPhase('sweeping'), 1200);
-    setTimeout(() => setGcPhase('collecting'), 2400);
-    setTimeout(() => {
-      setObjects((prev) => prev.filter((obj) => obj.refs > 0));
-      setGcPhase('idle');
-    }, 3600);
-  };
-
-  const resetGC = (): void => {
-    setObjects([
-      { id: 1, refs: 2, color: 'bg-blue-500', label: 'list obj' },
-      { id: 2, refs: 1, color: 'bg-green-500', label: 'dict obj' },
-      { id: 3, refs: 0, color: 'bg-amber-500', label: 'str obj' },
-      { id: 4, refs: 3, color: 'bg-purple-500', label: 'class obj' },
-      { id: 5, refs: 0, color: 'bg-red-500', label: 'temp obj' },
-    ]);
-    setGcPhase('idle');
-  };
 
   const tabs = [
     { key: 'refcount', label: 'sys.getrefcount()' },
@@ -191,201 +160,37 @@ const MemoryManagement: React.FC = () => {
     </div>
   );
 
+  const story = (
+    <>
+      <WhichTwoToFreeStory />
+      <div className="mt-6 space-y-4 leading-relaxed text-gray-800">
+        <p className="rounded-xl border border-blue-200 bg-blue-50 p-5 text-lg font-semibold text-blue-900">
+          Python frees an object at once when its count reaches 0. Objects that only link to each
+          other never get there. For them, the collector subtracts the links between objects and
+          keeps everything that can still be reached from outside. It frees the rest.
+        </p>
+        <p>
+          Here, <code>gc.collect()</code> starts the collector. It also runs by itself, at moments
+          that depend on the Python version. The story shows CPython&apos;s default build.
+        </p>
+        <p>
+          JavaScript&apos;s collector works the other way round. It starts from the roots, for
+          example the running functions, and marks what it can reach. Python frees most objects by
+          their count and needs the collector only for cycles. In both languages, an unused cycle is
+          freed.{' '}
+          <Link
+            to="/javascript?section=Garbage%20Collection"
+            className="font-semibold text-blue-700 underline"
+          >
+            See the JavaScript Garbage Collection story
+          </Link>
+        </p>
+      </div>
+    </>
+  );
+
   const mainContent = (
     <>
-      {/* Memory Model Visualization */}
-      <ThemeCard>
-        <h2 className="text-2xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-          <span className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white text-sm">
-            🧠
-          </span>
-          Interactive Memory Model
-        </h2>
-        <p className="text-gray-600 mb-4 text-sm">
-          Step through Python&apos;s memory management: from object creation and reference counting,
-          through circular reference detection, to generational garbage collection and the pymalloc
-          allocator.
-        </p>
-        <MemoryModel2D />
-      </ThemeCard>
-
-      {/* Interactive Reference Counting Demo */}
-      <ThemeCard>
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-            <span className="text-blue-500">🔢</span>
-            Reference Counting Demo
-          </h3>
-          <div className="flex gap-2">
-            <button
-              onClick={() => setRefCount(Math.max(0, refCount - 1))}
-              className="px-3 py-1.5 bg-red-500 text-white rounded-lg text-sm font-medium hover:bg-red-600 transition-colors"
-            >
-              − del ref
-            </button>
-            <button
-              onClick={() => setRefCount(refCount + 1)}
-              className="px-3 py-1.5 bg-green-500 text-white rounded-lg text-sm font-medium hover:bg-green-600 transition-colors"
-            >
-              + new ref
-            </button>
-          </div>
-        </div>
-
-        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-5 rounded-xl border border-blue-100">
-          {/* Object display */}
-          <div className="flex items-center gap-6 mb-5">
-            <div
-              className={`w-20 h-20 rounded-xl flex flex-col items-center justify-center text-white font-bold transition-all duration-300 shadow-lg ${refCount > 0 ? 'bg-gradient-to-br from-blue-500 to-indigo-600 scale-100' : 'bg-gradient-to-br from-red-500 to-red-700 scale-90 opacity-60'}`}
-            >
-              <span className="text-2xl">📦</span>
-              <span className="text-xs mt-0.5">Object</span>
-            </div>
-            <div>
-              <div className="text-sm text-gray-600 mb-1">Reference Count</div>
-              <div
-                className={`text-4xl font-bold transition-colors ${refCount > 0 ? 'text-blue-700' : 'text-red-600'}`}
-              >
-                {refCount}
-              </div>
-              <div className="text-xs text-gray-500 mt-1">
-                {refCount > 2
-                  ? 'Multiple references — shared object'
-                  : refCount > 0
-                    ? 'Active — object in use'
-                    : 'Zero — deallocated immediately!'}
-              </div>
-            </div>
-          </div>
-
-          {/* Reference arrows */}
-          <div className="flex flex-wrap gap-2 mb-3">
-            {Array.from({ length: refCount }, (_, i) => (
-              <div
-                key={i}
-                className="flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-lg border border-blue-200 shadow-sm"
-              >
-                <div className="w-2.5 h-2.5 bg-blue-500 rounded-full"></div>
-                <span className="text-sm text-gray-700 font-medium">
-                  {i === 0
-                    ? 'variable_a'
-                    : i === 1
-                      ? 'variable_b'
-                      : i === 2
-                        ? 'list_item'
-                        : `ref_${i + 1}`}
-                </span>
-                <span className="text-blue-400">→</span>
-              </div>
-            ))}
-          </div>
-
-          {refCount === 0 && (
-            <div className="mt-3 p-3 bg-red-100 border border-red-300 rounded-lg animate-pulse">
-              <p className="text-red-800 text-sm font-medium">
-                💀 Object deallocated! Memory returned to pymalloc pool.
-              </p>
-            </div>
-          )}
-        </div>
-      </ThemeCard>
-
-      {/* Garbage Collection Demo */}
-      <ThemeCard>
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-            <span className="text-purple-500">♻️</span>
-            Garbage Collection Simulation
-          </h3>
-          <div className="flex gap-2">
-            <button
-              onClick={resetGC}
-              disabled={gcPhase !== 'idle'}
-              className="px-3 py-1.5 bg-gray-200 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-300 disabled:opacity-50 transition-colors"
-            >
-              ↻ Reset
-            </button>
-            <button
-              onClick={runGarbageCollection}
-              disabled={gcPhase !== 'idle'}
-              className="px-4 py-1.5 bg-purple-600 text-white rounded-lg text-sm font-medium hover:bg-purple-700 disabled:bg-gray-400 transition-colors"
-            >
-              {gcPhase === 'idle' ? '🗑️ Run gc.collect()' : `⏳ ${gcPhase}...`}
-            </button>
-          </div>
-        </div>
-
-        {/* Phase indicator */}
-        <div className="flex gap-1 mb-4">
-          {(['idle', 'marking', 'sweeping', 'collecting'] as const).map((phase) => (
-            <div
-              key={phase}
-              className={`flex-1 h-2 rounded-full transition-all duration-500 ${
-                phase === gcPhase
-                  ? phase === 'marking'
-                    ? 'bg-yellow-400'
-                    : phase === 'sweeping'
-                      ? 'bg-orange-400'
-                      : phase === 'collecting'
-                        ? 'bg-red-400'
-                        : 'bg-gray-200'
-                  : (['idle', 'marking', 'sweeping', 'collecting'] as const).indexOf(phase) <
-                      (['idle', 'marking', 'sweeping', 'collecting'] as const).indexOf(gcPhase)
-                    ? 'bg-green-300'
-                    : 'bg-gray-200'
-              }`}
-            />
-          ))}
-        </div>
-
-        <div className="bg-gradient-to-r from-purple-50 to-indigo-50 p-5 rounded-xl border border-purple-100">
-          <div className="grid grid-cols-5 gap-3 mb-4">
-            {objects.map((obj) => (
-              <div
-                key={obj.id}
-                className={`p-3 rounded-xl border-2 transition-all duration-500 text-center ${
-                  obj.refs === 0 && gcPhase === 'collecting'
-                    ? 'border-red-400 bg-red-100 scale-75 opacity-30'
-                    : obj.refs === 0 && gcPhase === 'sweeping'
-                      ? 'border-red-400 bg-red-50 scale-95'
-                      : gcPhase === 'marking'
-                        ? obj.refs > 0
-                          ? 'border-green-400 bg-green-50'
-                          : 'border-yellow-400 bg-yellow-50'
-                        : 'border-gray-200 bg-white'
-                }`}
-              >
-                <div
-                  className={`w-10 h-10 rounded-lg mx-auto mb-2 ${obj.color} flex items-center justify-center text-white text-xs font-bold`}
-                >
-                  {obj.refs === 0 && gcPhase !== 'idle' ? '✕' : obj.refs}
-                </div>
-                <div className="text-xs font-medium text-gray-800">{obj.label}</div>
-                <div className="text-xs text-gray-500">refs: {obj.refs}</div>
-              </div>
-            ))}
-          </div>
-
-          <div
-            className={`text-center text-sm font-medium p-2 rounded-lg ${
-              gcPhase === 'idle'
-                ? 'text-gray-600 bg-gray-50'
-                : gcPhase === 'marking'
-                  ? 'text-yellow-800 bg-yellow-100'
-                  : gcPhase === 'sweeping'
-                    ? 'text-orange-800 bg-orange-100'
-                    : 'text-red-800 bg-red-100'
-            }`}
-          >
-            {gcPhase === 'idle' && '💤 GC idle — objects with refs=0 will be collected'}
-            {gcPhase === 'marking' &&
-              '🔍 Phase 1: Marking reachable objects (green) and unreachable (yellow)...'}
-            {gcPhase === 'sweeping' && '🧹 Phase 2: Sweeping — identifying objects to free...'}
-            {gcPhase === 'collecting' && '♻️ Phase 3: Collecting — freeing unreachable objects!'}
-          </div>
-        </div>
-      </ThemeCard>
-
       {/* Code Examples */}
       <ThemeCard>
         <h3 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
@@ -784,6 +589,7 @@ const MemoryManagement: React.FC = () => {
     <SectionLayout
       section="python"
       hero={heroContent}
+      fullWidth={story}
       mainContent={mainContent}
       sidebar={sidebarContent}
     />

@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import SectionLayout from '../../../../components/shared/SectionLayout';
 import ThemeCard from '../../../../components/shared/ThemeCard';
 import StatsGrid from '../../../../components/shared/StatsGrid';
@@ -6,15 +7,14 @@ import CTASection from '../../../../components/shared/CTASection';
 
 // Import 2D visualizations (lighter weight)
 import ExecutionFlow2D from '../visualizations/2d/ExecutionFlow2D';
-import MemoryModel2D from '../visualizations/2d/MemoryModel2D';
 import GILVisualization from '../visualizations/2d/GILVisualization';
 import GeneratorVisualization from '../visualizations/2d/GeneratorVisualization';
 import DecoratorVisualization from '../visualizations/2d/DecoratorVisualization';
 
 const AdvancedConcepts: React.FC = () => {
   const stats = [
-    { label: '2D Visualizations', value: '5', description: 'Interactive SVG models' },
-    { label: 'Educational Steps', value: '25+', description: 'Step-by-step learning' },
+    { label: '2D Visualizations', value: '4', description: 'Interactive SVG models' },
+    { label: 'Educational Steps', value: '24', description: 'Step-by-step learning' },
     { label: 'Concepts Covered', value: '8', description: 'Advanced Python topics' },
   ];
 
@@ -57,10 +57,15 @@ const AdvancedConcepts: React.FC = () => {
             <div className="mb-4">
               <h3 className="text-2xl font-bold text-gray-800 mb-2">🧠 Memory Model & Heap</h3>
               <p className="text-gray-600">
-                Understand Python's memory management, reference counting, and garbage collection
+                Four objects have the same reference count. How does Python know which two to free?
               </p>
             </div>
-            <MemoryModel2D />
+            <Link
+              to="/python?section=Memory%20Management"
+              className="font-semibold text-blue-700 underline"
+            >
+              See the story on the Memory Management page
+            </Link>
           </ThemeCard>
 
           {/* Global Interpreter Lock */}

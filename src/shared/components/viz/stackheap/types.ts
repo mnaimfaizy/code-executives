@@ -10,6 +10,15 @@ export type StackHeapShot = 'overview' | 'stack' | 'bridge' | 'heap' | 'gc';
 /** `scavenge` = a copying (young-generation) collection; story only. */
 export type GcPhase = 'mark' | 'sweep' | 'scavenge';
 
+/** Story only: what a story writes on an object, on the right of its box. */
+export interface ObjectBadge {
+  /** How many references lead to the object. */
+  count: number;
+  /** A second number, while a collector works with one. */
+  working?: number;
+  tag?: 'kept' | 'unreachable' | 'freed';
+}
+
 /**
  * What both stack-and-heap views draw. The views do not know whether the snapshot came
  * from a story beat or a Playground trace step (ADR 0004).
