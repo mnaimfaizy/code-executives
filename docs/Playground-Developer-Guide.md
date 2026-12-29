@@ -148,6 +148,7 @@ src/features/playground/
 ├── PlaygroundEntry.tsx            # Lazy-loaded entry for the /playground route
 ├── PlaygroundApp.tsx              # Root orchestrator
 ├── PlaygroundApp.test.tsx
+├── PlaygroundApp.narrow.test.tsx  # The panes as tabs, below 768px
 ├── PlaygroundApp.exercises.test.tsx # Links, exercises and the Task tab, on the real sandbox script
 ├── types/
 │   ├── index.ts                   # Re-exports
@@ -165,7 +166,8 @@ src/features/playground/
 │   ├── useSandbox.ts              # JS/TS sandbox execution; maps a trace's lines
 │   ├── usePyodide.ts              # Python execution: checks, Console entries, the trace
 │   ├── useTrace.ts                # The trace held, the current step, auto-play
-│   └── usePaneLayout.ts           # Resizable 3-pane layout; widens the lens pane for 3D
+│   ├── usePaneLayout.ts           # Resizable 3-pane layout; widens the lens pane for 3D
+│   └── usePaneTabs.ts             # The pane in front in a narrow window; the right pane's tab
 ├── instrumentation/
 │   └── PythonInstrumenter.ts      # Python sys.monitoring wrapper → Step[]
 ├── services/
@@ -214,7 +216,7 @@ src/features/playground/
 │   ├── visualizations/
 │   │   ├── VisualizationCanvas.tsx
 │   │   ├── LensSelector.tsx
-│   │   ├── lensViewer.ts          # The least width of a lens's 3D viewer
+│   │   ├── lensViewer.ts          # The least width of a lens's 3D viewer, the note without it
 │   │   └── lenses/
 │   │       ├── StackHeapLens.tsx        # The stack and heap regions of the current step
 │   │       ├── stackHeapLensModel.ts    # What that lens draws: limits, placement, words
@@ -224,6 +226,7 @@ src/features/playground/
 │   │   ├── PlaygroundLayout.tsx
 │   │   ├── PlaygroundToolbar.tsx
 │   │   ├── PaneResizer.tsx
+│   │   ├── PaneTabList.tsx        # A row of tabs over panes
 │   │   ├── RightPaneTabs.tsx      # The right pane's two tabs: Task and Console
 │   │   ├── SettingsPanel.tsx      # Font size and word wrap
 │   │   ├── playgroundSettings.ts  # The settings, their defaults, load and save
@@ -266,6 +269,16 @@ The Stack & Queues lens has its own limit, six entries per region (`MAX_DRAWN_EN
 ### The pane and the 3D view
 
 A lens's 3D viewer is at least 760 × 520 px (`VIEWER_3D_MIN_WIDTH` in `lensViewer.ts`, and the `min-w-[760px]` class in each lens), because its labels are DOM cards of a fixed size. The lens pane is narrower than that by default at common window sizes. When the learner picks 3D with the toggle, the lens calls `onViewChange`, and `PlaygroundApp` measures the pane and calls `widenMiddle` (`hooks/usePaneLayout.ts`): the pane grows to fit the viewer, taking room from the editor and from the Task and Console pane in proportion to what each can spare above its minimum (320 px and 240 px, and the 15% a drag is held to). When the two together cannot spare enough, nothing moves and the pane scrolls as before. This happens only at the moment of switching; afterwards the dividers are the learner's, and a double-click on a divider restores the defaults.
+
+### A window below 768 px
+
+Below Tailwind's `md` there is no room for three panes, so they become tabs: **Editor**, **Trace**, **Task** and **Console**, in one row under the toolbar (`usePaneTabs.ts`, `PaneTabList.tsx`). The right pane's own two tabs join that row.
+
+- **The panes stay mounted and keep their size.** They lie one over the other, and the ones that are not in front have `visibility: hidden`. Monaco keeps its undo history, a lens its scroll position, and turning a tablet changes only where the panes are. Don't use `display: none` here: Monaco and the lenses measure themselves.
+- **A run brings its result in front.** A traced run opens the Trace; a run with Trace off, or one that ended without steps, opens the Console, which says why. A learner who is reading the Console stays there. Opening an exercise shows the Task, loading an example shows the Editor, and Watch shows the Trace.
+- **3D is disabled**, with a line in the lens's notes (`NARROW_3D_NOTE`). The learner's stored choice is not changed, so a wider window is back in 3D.
+- **The toolbar** has two rows. The lenses are chosen in the Trace tab.
+- **Touch.** `.pg-touch-targets` in `playground-theme.css` makes the controls inside it at least 40 px high below 768 px; put it on parts the Playground draws, not on Monaco or a drawing. A menu closes on `pointerdown` outside it, because iOS sends no `mousedown` for a tap on something that is not a control. Monaco does not take the focus on a touch screen when it loads, so the keyboard stays closed until the learner taps the code. Monaco itself does not officially support mobile browsers.
 
 ---
 
@@ -621,7 +634,7 @@ npm run test:coverage                 # Coverage report
 | Python limits     | `PythonInstrumenter.test.ts` (the step limit stops endless loops on a real `python3`, whatever catches it), `pythonRuntime.test.ts` (Stop and the time limit terminate the worker, the next run gets a new one), `usePyodide.test.ts`, `pythonRunner.test.ts`                                                                |
 | Python heap       | `PythonInstrumenter.test.ts` (aliasing, ids, what is drawn, that the program is not changed), `lenses/StackHeapLens.python.test.tsx` (the aliasing example in 2D and 3D)                                                                                                                                                     |
 | Lenses            | `lenses/*.test.ts(x)`: limits per view, placement, the 2D fallback of a 3D step, arrows of lists and trees (`stackHeapLensArrows.test.ts`); the shared geometry in `src/shared/components/viz/stackheap/heapGeometry.test.ts` and `src/shared/viz3d/stackheap/`                                                              |
-| Layout, settings  | `hooks/usePaneLayout.test.ts` (widening for 3D), `components/layout/playgroundSettings.test.ts` (old stored settings load)                                                                                                                                                                                                   |
+| Layout, settings  | `hooks/usePaneLayout.test.ts` (widening for 3D), `hooks/usePaneTabs.test.ts` and `PlaygroundApp.narrow.test.tsx` (tabs below 768 px), `components/layout/playgroundSettings.test.ts` (old stored settings load)                                                                                                              |
 | Exercises         | `exercises/exercises.test.ts` (every solution passes and has an explanation, every starter fails), `components/exercises/TaskPanel.test.tsx` (the panel and the solution's reveal flow), `runChecks.test.ts` (verdicts, endless loops, what cannot fool a check), `exerciseProgress.test.ts`, all on the real sandbox script |
 | Links             | `utils/playgroundLink.test.ts`, `utils/playgroundStart.test.ts`, `PlaygroundApp.exercises.test.tsx`                                                                                                                                                                                                                          |
 | Unit tests        | `PythonInstrumenter.test.ts`, `useSandbox.test.ts`, `sanitize.test.ts`, `codeTemplates.test.ts`, `sourceMapLines.test.ts`                                                                                                                                                                                                    |

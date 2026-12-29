@@ -3,6 +3,7 @@ export { usePerformanceMarks } from './usePerformanceMarks';
 export { useDebounce, useDebouncedCallback } from './useDebounce';
 export { useThrottle, useThrottledCallback } from './useThrottle';
 export { useReducedMotion } from './useReducedMotion';
+export { useMediaQuery } from './useMediaQuery';
 export { usePhoneScreen } from './usePhoneScreen';
 export { useKeyboardNavigation } from './useKeyboardNavigation';
 export { useFullscreen } from './useFullscreen';

@@ -50,7 +50,7 @@ const NoLensPlaceholder: React.FC = () => (
         Select a visualization lens
       </p>
       <p className="text-xs max-w-48">
-        Choose a lens from the toolbar to see what each step of your code did.
+        Choose a lens above to see what each step of your code did.
       </p>
     </div>
   </div>

@@ -37,7 +37,7 @@ const LanguagePicker: React.FC<LanguagePickerProps> = ({ language, onLanguageCha
             aria-checked={isActive}
             aria-label={label}
             title={label}
-            className="flex items-center gap-1.5 px-2 py-1.5 text-xs font-medium rounded-md transition-colors lg:px-3"
+            className="flex items-center gap-1.5 px-2.5 md:px-2 py-1.5 text-xs font-medium rounded-md transition-colors lg:px-3"
             style={{
               color: isActive ? 'var(--pg-accent-blue)' : 'var(--pg-text-secondary)',
               background: isActive ? 'rgba(0, 212, 255, 0.1)' : 'transparent',
@@ -45,7 +45,7 @@ const LanguagePicker: React.FC<LanguagePickerProps> = ({ language, onLanguageCha
             }}
             onClick={() => onLanguageChange(id)}
           >
-            <Icon className="w-3.5 h-3.5" />
+            <Icon className="w-3.5 h-3.5 max-md:hidden" />
             <span className="hidden lg:inline">{label}</span>
             <span className="lg:hidden">{shortLabel}</span>
           </button>

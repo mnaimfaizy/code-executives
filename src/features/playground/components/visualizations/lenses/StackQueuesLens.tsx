@@ -10,6 +10,8 @@ import Viewer3DToolbar from '../../../../../shared/components/viz/Viewer3DToolba
 import { Viewer3DHint, WheelZoomHint } from '../../../../../shared/components/viz/ViewerHints';
 import { vizPalette } from '../../../../../shared/viz/palette';
 import type { Step } from '../../../tracer';
+import { useTabbedLayout } from '../../../hooks/usePaneTabs';
+import { NARROW_3D_NOTE } from '../lensViewer';
 import {
   APPROXIMATE_NOTE,
   MIN_2D_SCALE,
@@ -119,7 +121,10 @@ const StackQueuesLens: React.FC<StackQueuesLensProps> = ({
   onViewChange,
 }) => {
   const reducedMotion = useReducedMotion();
-  const { view, webgl, chooseView } = useViewChoice(VIEW_KEY);
+  // 3D has no room in a narrow window. The choice is kept for a wider one, such as a turned tablet.
+  const narrow = useTabbedLayout();
+  const { view: chosenView, webgl, chooseView } = useViewChoice(VIEW_KEY);
+  const view: VizView = narrow ? '2d' : chosenView;
   const rootRef = useRef<HTMLDivElement>(null);
   const is3D = view === '3d' && steps.length > 0;
   const viewer = useStoryViewer({ rootRef, is3D, step: noStep });
@@ -144,6 +149,7 @@ const StackQueuesLens: React.FC<StackQueuesLensProps> = ({
   const lens = trace.steps[at];
   const options = { queuesRecorded };
   const notes = queueNotesFor(lens, trace, options);
+  if (narrow) notes.push(NARROW_3D_NOTE);
   const label = `Stack and queues. ${describeQueueStep(step, lens, { index: at, total: steps.length }, trace, options)}`;
 
   const drawing = {
@@ -203,6 +209,7 @@ const StackQueuesLens: React.FC<StackQueuesLensProps> = ({
             }}
             webgl={webgl}
             theme="dark"
+            disabledReason={narrow ? NARROW_3D_NOTE : undefined}
           />
         </div>
       </div>
@@ -212,7 +219,7 @@ const StackQueuesLens: React.FC<StackQueuesLensProps> = ({
         data-view={is3D ? '3d' : '2d'}
         onWheel={viewer.onViewerWheel}
         className={`relative flex-1 overflow-hidden rounded-lg border border-[#2a2a4e] ${
-          is3D ? VIEWER_3D : 'min-h-[320px]'
+          is3D ? VIEWER_3D : 'min-h-[200px] md:min-h-[320px]'
         }`}
         style={{ background: P.surface }}
       >

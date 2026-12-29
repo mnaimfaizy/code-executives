@@ -11,7 +11,9 @@ import PythonRunner from './components/execution/PythonRunner';
 import StepControls from './components/instrumentation/StepControls';
 import VisualizationCanvas from './components/visualizations/VisualizationCanvas';
 import { VIEWER_3D_MIN_WIDTH } from './components/visualizations/lensViewer';
-import RightPaneTabs, { type RightPaneTab } from './components/layout/RightPaneTabs';
+import RightPaneTabs, { type SidePaneTab } from './components/layout/RightPaneTabs';
+import PaneTabList, { type PaneTabItem } from './components/layout/PaneTabList';
+import LensSelector from './components/visualizations/LensSelector';
 import TaskPanel from './components/exercises/TaskPanel';
 import ConfirmBar, { type ConfirmRequest } from './components/exercises/ConfirmBar';
 import { SolutionSeenContext } from './components/exercises/solutionSeenContext';
@@ -20,6 +22,7 @@ import { useSandbox } from './hooks/useSandbox';
 import { usePyodide } from './hooks/usePyodide';
 import { useTrace } from './hooks/useTrace';
 import { usePaneLayout } from './hooks/usePaneLayout';
+import { usePaneTabs, type PaneTab } from './hooks/usePaneTabs';
 import { guardLoops, instrument, resolveTraceLimits } from './tracer';
 import { transpileTypeScript } from './services/transpileTypeScript';
 import { examples, type Example } from './utils/examples';
@@ -50,6 +53,12 @@ import {
 import './components/theme/playground-theme.css';
 
 const EXERCISE_GROUPS = exercisesByLevel();
+
+const PANE_STYLE: React.CSSProperties = {
+  background: 'var(--pg-bg-surface-translucent)',
+  backdropFilter: 'blur(8px)',
+  border: '1px solid var(--pg-border)',
+};
 
 /** What the address bar asks for, read once when the Playground opens */
 function readStart(): PlaygroundStart {
@@ -90,8 +99,11 @@ const PlaygroundApp: React.FC = () => {
   // The example in the editor, for the link back to its story or section
   const [loadedExample, setLoadedExample] = useState<Example | null>(start.example);
 
-  // The right pane shows the Task or the Console
-  const [rightTab, setRightTab] = useState<RightPaneTab>(start.exercise ? 'task' : 'console');
+  // The right pane shows the Task or the Console. In a narrow window every pane is a tab.
+  const paneTabs = usePaneTabs(
+    start.exercise ? { front: 'task', side: 'task' } : { front: 'editor', side: 'console' }
+  );
+  const { tabbed, show: showPane, showRun, showNoSteps } = paneTabs;
 
   // A question asked in the page before the learner's code is replaced
   const [confirmRequest, setConfirmRequest] = useState<ConfirmRequest | null>(null);
@@ -124,10 +136,11 @@ const PlaygroundApp: React.FC = () => {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const settingsContainerRef = useRef<HTMLDivElement>(null);
 
-  // Close settings on outside click
+  // Close settings on a press outside. A pointer event, because a tap on something that is not
+  // a control sends no mouse event on iOS.
   useEffect(() => {
     if (!settingsOpen) return;
-    const handler = (e: MouseEvent): void => {
+    const handler = (e: PointerEvent): void => {
       if (
         settingsContainerRef.current &&
         !settingsContainerRef.current.contains(e.target as Node)
@@ -135,8 +148,8 @@ const PlaygroundApp: React.FC = () => {
         setSettingsOpen(false);
       }
     };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
+    document.addEventListener('pointerdown', handler);
+    return () => document.removeEventListener('pointerdown', handler);
   }, [settingsOpen]);
 
   // Determine which console entries to show based on language
@@ -168,6 +181,7 @@ const PlaygroundApp: React.FC = () => {
             sandbox.reportError(`SyntaxError: ${message}`, mapLine ? mapLine(line) : line);
           }
           setExecutionState('error');
+          showNoSteps();
           return;
         }
         sandbox
@@ -177,6 +191,8 @@ const PlaygroundApp: React.FC = () => {
             // A run that stopped at the step limit or on an error keeps its steps
             if (result.trace && result.trace.steps.length > 0) {
               trace.loadTrace(result.trace, openAt);
+            } else {
+              showNoSteps();
             }
           });
       } else {
@@ -195,7 +211,7 @@ const PlaygroundApp: React.FC = () => {
           });
       }
     },
-    [sandbox, setExecutionState, trace]
+    [sandbox, setExecutionState, trace, showNoSteps]
   );
 
   // runEditor sets the execution state itself. An effect that copied `isRunning`
@@ -206,6 +222,7 @@ const PlaygroundApp: React.FC = () => {
       setExecutionState('running');
       trace.clear();
       setWatched(null);
+      showRun(instrumentedMode);
 
       if (language === 'python') {
         const runFn = instrumentedMode ? pyodide.runPythonInstrumented : pyodide.runPython;
@@ -213,6 +230,8 @@ const PlaygroundApp: React.FC = () => {
           setExecutionState(result.error ? 'error' : 'completed');
           if (result.trace && result.trace.steps.length > 0) {
             trace.loadTrace(result.trace, options.openAt);
+          } else {
+            showNoSteps();
           }
         });
         return;
@@ -225,6 +244,7 @@ const PlaygroundApp: React.FC = () => {
           if (!transpiled.ok) {
             sandbox.reportError(transpiled.message, transpiled.line);
             setExecutionState('error');
+            showNoSteps();
             return;
           }
           runJavaScript(transpiled.code, instrumentedMode, {
@@ -236,7 +256,18 @@ const PlaygroundApp: React.FC = () => {
         runJavaScript(code, instrumentedMode, options);
       }
     },
-    [language, code, sandbox, pyodide, setExecutionState, instrumentedMode, trace, runJavaScript]
+    [
+      language,
+      code,
+      sandbox,
+      pyodide,
+      setExecutionState,
+      instrumentedMode,
+      trace,
+      runJavaScript,
+      showRun,
+      showNoSteps,
+    ]
   );
 
   const handleRun = useCallback((): void => runEditor(), [runEditor]);
@@ -326,17 +357,17 @@ const PlaygroundApp: React.FC = () => {
       setHintsShown(0);
       setChecking(false);
       clearRun();
-      setRightTab('task');
+      showPane('task');
       replacePlaygroundUrl({ exercise: next.id });
     },
-    [setLanguage, setCode, progress, clearRun]
+    [setLanguage, setCode, progress, clearRun, showPane]
   );
 
   /** Open an exercise, asking first when the editor holds code nothing else keeps */
   const handleOpenExercise = useCallback(
     (next: Exercise): void => {
       if (exercise?.id === next.id) {
-        setRightTab('task');
+        showPane('task');
         return;
       }
       if (!codeAtRisk) {
@@ -354,7 +385,7 @@ const PlaygroundApp: React.FC = () => {
         },
       });
     },
-    [exercise, codeAtRisk, openExercise]
+    [exercise, codeAtRisk, openExercise, showPane]
   );
 
   /** Back to free play. The learner's code for the exercise stays remembered. */
@@ -365,9 +396,10 @@ const PlaygroundApp: React.FC = () => {
     setHintsShown(0);
     setChecking(false);
     clearRun();
-    setRightTab('console');
+    showPane('console');
+    showPane('editor');
     replacePlaygroundUrl({});
-  }, [language, setCode, clearRun]);
+  }, [language, setCode, clearRun, showPane]);
 
   /** Put the starter code back, asking first when the learner has written something */
   const handleStartOver = useCallback((): void => {
@@ -399,7 +431,7 @@ const PlaygroundApp: React.FC = () => {
     const checkedExercise = exercise;
     const checked = code;
     setChecking(true);
-    setRightTab('task');
+    showPane('task');
     trace.clear();
     setWatched(null);
     runChecks(checkedExercise, checked, (instrumentedCode, check) =>
@@ -428,7 +460,7 @@ const PlaygroundApp: React.FC = () => {
         }
       }
     });
-  }, [exercise, language, checking, code, trace, sandbox, markPassed, notePassed]);
+  }, [exercise, language, checking, code, trace, sandbox, markPassed, notePassed, showPane]);
 
   /** Run `source` plus the one call of `check`, traced, into the lens. The editor is not touched. */
   const watchCall = useCallback(
@@ -437,11 +469,12 @@ const PlaygroundApp: React.FC = () => {
       setExecutionState('running');
       trace.clear();
       setWatched(mark);
+      showRun(true);
       // The steps need a lens to be drawn in
       if (activeLens === 'none') setActiveLens(exercise.suggestedLens);
       runJavaScript(buildWatchCode(source, exercise, check), true, { rateLimit: false });
     },
-    [exercise, activeLens, trace, setExecutionState, runJavaScript]
+    [exercise, activeLens, trace, setExecutionState, runJavaScript, showRun]
   );
 
   /** Watch one check: run the learner's code plus that one call, traced, into the lens */
@@ -510,10 +543,12 @@ const PlaygroundApp: React.FC = () => {
       setHintsShown(0);
       setChecking(false);
       clearRun();
-      setRightTab('console');
+      // The right pane goes back to the Console; in a narrow window the code is in front
+      showPane('console');
+      showPane('editor');
       replacePlaygroundUrl({ example: example.id });
     },
-    [setLanguage, setCode, clearRun]
+    [setLanguage, setCode, clearRun, showPane]
   );
 
   // Keyboard shortcuts
@@ -626,16 +661,41 @@ const PlaygroundApp: React.FC = () => {
   const consoleErrors = consoleEntries.filter((entry) => entry.type === 'error').length;
   const inExercise = exercise !== null && language === 'javascript';
 
+  const sideTabs: PaneTabItem<SidePaneTab>[] = [
+    { id: 'task', label: 'Task', mark: exercise ? 'exercise open' : undefined },
+    { id: 'console', label: 'Console', errors: consoleErrors },
+  ];
+  const allTabs: PaneTabItem<PaneTab>[] = [
+    { id: 'editor', label: 'Editor' },
+    { id: 'trace', label: 'Trace' },
+    ...sideTabs,
+  ];
+
+  /**
+   * A pane's place: a share of the row, or in a narrow window the whole area, one over the
+   * other. A pane that is not in front is hidden, not unmounted and not taken out of the
+   * layout: the editor keeps its undo history, and every pane its size and scroll position.
+   */
+  const placePane = (share: number, inFront: boolean): React.CSSProperties =>
+    tabbed
+      ? { ...PANE_STYLE, visibility: inFront ? 'visible' : 'hidden' }
+      : { ...PANE_STYLE, width: `${share * 100}%` };
+  const paneClass = `flex flex-col rounded-lg overflow-hidden ${tabbed ? 'absolute inset-1' : ''}`;
+  /** The right pane's own panels carry these for the Task and the Console */
+  const panelProps = (id: 'editor' | 'trace'): React.HTMLAttributes<HTMLDivElement> =>
+    tabbed ? { role: 'tabpanel', id: `pg-tabpanel-${id}`, 'aria-labelledby': `pg-tab-${id}` } : {};
+
   return (
     <PlaygroundLayout>
       {/* Top toolbar */}
-      <div className="relative shrink-0 z-20" ref={settingsContainerRef}>
+      <div className="pg-touch-targets relative shrink-0 z-20" ref={settingsContainerRef}>
         <SolutionSeenContext.Provider value={solutionSeenIds}>
           <PlaygroundToolbar
             language={language}
             onLanguageChange={setLanguage}
             activeLens={activeLens}
             onLensChange={setActiveLens}
+            showLens={!tabbed}
             instrumentedMode={instrumentedMode}
             onInstrumentedModeChange={setInstrumentedMode}
             executionState={executionState}
@@ -669,17 +729,33 @@ const PlaygroundApp: React.FC = () => {
       {/* Python loading indicator */}
       {language === 'python' && <PythonRunner loadingState={pyodide.loadingState} />}
 
-      {/* Three-pane content area */}
-      <div className="flex-1 flex min-h-0 p-1 gap-0">
+      {/* A narrow window shows one pane at a time */}
+      {tabbed && (
+        <div
+          className="pg-touch-targets shrink-0"
+          style={{
+            borderBottom: '1px solid var(--pg-border)',
+            background: 'var(--pg-bg-surface)',
+          }}
+        >
+          <PaneTabList
+            label="Playground panes"
+            tabs={allTabs}
+            active={paneTabs.front}
+            onChange={showPane}
+            fill
+          />
+        </div>
+      )}
+
+      {/* Content area: three panes side by side, or one over the other behind the tabs */}
+      <div className="relative flex-1 flex min-h-0 p-1 gap-0">
         {/* Editor Pane */}
         <div
-          className="flex flex-col rounded-lg overflow-hidden"
-          style={{
-            width: `${paneLayout.dividers[0] * 100}%`,
-            background: 'var(--pg-bg-surface-translucent)',
-            backdropFilter: 'blur(8px)',
-            border: '1px solid var(--pg-border)',
-          }}
+          {...panelProps('editor')}
+          data-testid="editor-pane"
+          className={paneClass}
+          style={placePane(paneLayout.dividers[0], paneTabs.front === 'editor')}
         >
           <EditorTabs
             language={language}
@@ -701,25 +777,35 @@ const PlaygroundApp: React.FC = () => {
           </div>
         </div>
 
-        <PaneResizer
-          position={paneLayout.dividers[0]}
-          onResize={(f) => paneLayout.setDivider(0, f)}
-          onReset={paneLayout.resetDividers}
-          aria-label="Resize editor and visualization panes"
-        />
+        {!tabbed && (
+          <PaneResizer
+            position={paneLayout.dividers[0]}
+            onResize={(f) => paneLayout.setDivider(0, f)}
+            onReset={paneLayout.resetDividers}
+            aria-label="Resize editor and visualization panes"
+          />
+        )}
 
         {/* Visualization / Steps Pane */}
         <div
           ref={lensPaneRef}
+          {...panelProps('trace')}
           data-testid="lens-pane"
-          className="flex flex-col rounded-lg overflow-hidden"
-          style={{
-            width: `${(paneLayout.dividers[1] - paneLayout.dividers[0]) * 100}%`,
-            background: 'var(--pg-bg-surface-translucent)',
-            backdropFilter: 'blur(8px)',
-            border: '1px solid var(--pg-border)',
-          }}
+          className={paneClass}
+          style={placePane(
+            paneLayout.dividers[1] - paneLayout.dividers[0],
+            paneTabs.front === 'trace'
+          )}
         >
+          {/* The toolbar has no room for the lenses in a narrow window */}
+          {tabbed && (
+            <div
+              className="pg-touch-targets px-1 py-1 shrink-0"
+              style={{ borderBottom: '1px solid var(--pg-border)' }}
+            >
+              <LensSelector activeLens={activeLens} onLensChange={setActiveLens} />
+            </div>
+          )}
           {/* Visualization canvas (top portion) */}
           <div className="flex-1 min-h-0">
             <VisualizationCanvas
@@ -733,6 +819,7 @@ const PlaygroundApp: React.FC = () => {
           </div>
           {/* Step controls (bottom) */}
           <div
+            className="pg-touch-targets max-md:min-h-0 max-md:overflow-y-auto"
             style={{
               borderTop: '1px solid var(--pg-border)',
             }}
@@ -756,28 +843,29 @@ const PlaygroundApp: React.FC = () => {
           </div>
         </div>
 
-        <PaneResizer
-          position={paneLayout.dividers[1]}
-          onResize={(f) => paneLayout.setDivider(1, f)}
-          onReset={paneLayout.resetDividers}
-          aria-label="Resize visualization and console panes"
-        />
+        {!tabbed && (
+          <PaneResizer
+            position={paneLayout.dividers[1]}
+            onResize={(f) => paneLayout.setDivider(1, f)}
+            onReset={paneLayout.resetDividers}
+            aria-label="Resize visualization and console panes"
+          />
+        )}
 
         {/* Task and Console pane */}
         <div
-          className="flex flex-col rounded-lg overflow-hidden"
-          style={{
-            width: `${(1 - paneLayout.dividers[1]) * 100}%`,
-            background: 'var(--pg-bg-surface-translucent)',
-            backdropFilter: 'blur(8px)',
-            border: '1px solid var(--pg-border)',
-          }}
+          data-testid="side-pane"
+          className={`pg-touch-targets ${paneClass}`}
+          style={placePane(
+            1 - paneLayout.dividers[1],
+            paneTabs.front === 'task' || paneTabs.front === 'console'
+          )}
         >
           <RightPaneTabs
-            active={rightTab}
-            onChange={setRightTab}
-            taskOpen={exercise !== null}
-            consoleErrors={consoleErrors}
+            active={paneTabs.side}
+            onChange={showPane}
+            tabs={sideTabs}
+            showTabs={!tabbed}
             onClearConsole={handleClearConsole}
             task={
               <TaskPanel
@@ -820,7 +908,7 @@ const PlaygroundApp: React.FC = () => {
               <ConsoleOutput
                 entries={consoleEntries}
                 onClear={handleClearConsole}
-                showHeader={false}
+                showHeader={tabbed}
               />
             }
           />

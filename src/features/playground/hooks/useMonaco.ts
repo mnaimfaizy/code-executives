@@ -185,8 +185,9 @@ export function useMonaco(onExecute?: () => void): UseMonacoReturn {
       );
       editor.onDidDispose(() => markers.dispose());
 
-      // Focus editor on mount
-      editor.focus();
+      // Focus editor on mount, but not on a touch screen: there the focus can open the
+      // on-screen keyboard over half of the page
+      if (!window.matchMedia('(pointer: coarse)').matches) editor.focus();
     },
     [onExecute]
   );

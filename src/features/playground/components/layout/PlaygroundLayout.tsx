@@ -9,8 +9,9 @@ const PlaygroundLayout: React.FC<PlaygroundLayoutProps> = ({ children }) => {
   return (
     <div
       data-theme="playground"
+      // Sized by `inset-0` alone: on a phone 100vh is the height without the browser's bars, so
+      // it would push the step controls under them
       className="fixed inset-0 overflow-hidden"
-      style={{ width: '100vw', height: '100vh' }}
     >
       {/* Nebula gradient overlay */}
       <div

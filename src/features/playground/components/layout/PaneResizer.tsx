@@ -83,9 +83,11 @@ const PaneResizer: React.FC<PaneResizerProps> = ({
 
     el.addEventListener('pointerdown', onDown);
     window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
     return () => {
       el.removeEventListener('pointerdown', onDown);
       window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
       onUp();
     };
   }, []);
@@ -100,6 +102,7 @@ const PaneResizer: React.FC<PaneResizerProps> = ({
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerUp}
       onDoubleClick={onReset}
       onKeyDown={handleKeyDown}
       className="shrink-0 w-1.5 cursor-col-resize group relative z-10 focus-visible:outline-none"
