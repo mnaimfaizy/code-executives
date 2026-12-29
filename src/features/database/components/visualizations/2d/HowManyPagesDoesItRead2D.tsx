@@ -214,6 +214,8 @@ const HowManyPagesDoesItRead2D: React.FC<HowManyPagesDoesItRead2DProps> = ({
   const fresh = before.every((id, i) => beat.read[i] === id)
     ? beat.read.slice(before.length)
     : beat.read;
+  // A new query starts with no marks: the key gives each page a new mark, so none stays from the last
+  const queryKey = beat.query ? `${beat.query.kind}-${beat.query.from}-${beat.query.to}` : 'none';
   const links = [...at.arrows].sort((a, b) => Number(a.link.followed) - Number(b.link.followed));
 
   return (
@@ -252,7 +254,7 @@ const HowManyPagesDoesItRead2D: React.FC<HowManyPagesDoesItRead2DProps> = ({
 
       {at.pages.map((page) => (
         <Page
-          key={page.id}
+          key={`${queryKey}.${page.id}`}
           page={page}
           beat={beat}
           delay={reducedMotion ? undefined : Math.max(0, fresh.indexOf(page.id)) * STEP_MS}

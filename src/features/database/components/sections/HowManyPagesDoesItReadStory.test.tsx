@@ -144,6 +144,29 @@ describe('the motion', () => {
     ms.slice(2).forEach((delay, i) => expect(delay).toBeGreaterThan(ms[i + 1]));
   });
 
+  it('starts a new query with new marks, so no page stays marked from the last one', () => {
+    motion.reduced = false;
+    render(<HowManyPagesDoesItReadStory />);
+    const marks = () =>
+      new Map(
+        all('[data-page]').map((page) => [page.dataset.page!, page.querySelector('g.hmp-mark')])
+      );
+    stepTo('fetch-row');
+    const lookup = marks();
+    next();
+    const range = marks();
+    // Both queries read these pages. A mark that stays in the document would not appear again
+    for (const id of ['top', 'bottom.5']) {
+      expect(lookup.get(id), id).not.toBeNull();
+      expect(range.get(id), id).not.toBeNull();
+      expect(range.get(id), id).not.toBe(lookup.get(id));
+    }
+    next();
+    // The same query goes on: what it has read stays marked
+    for (const id of ['top', 'middle.1', 'bottom.3', 'bottom.4', 'bottom.5'])
+      expect(marks().get(id), id).toBe(range.get(id));
+  });
+
   it('is not there with reduced motion', () => {
     render(<HowManyPagesDoesItReadStory />);
     stepTo('scan-wins');
