@@ -6,6 +6,10 @@
  * picture gets 62% of the section; that is only wide enough once the page content has reached
  * its full width, so the code stays above the picture below Tailwind's `2xl`.
  *
+ * In full screen there is no sidebar and no page margin, so the picture's column is wide enough
+ * from `xl`. The code has to be beside it there: the picture is 75% of the screen high, and with
+ * the code above it the controls would be below the screen.
+ *
  * Pure: no React. The numbers model the page chrome from `lg` up (sidebar visible) and on a phone, and
  * `storyLayout.test.ts` holds each split story to the 10px rule with them.
  */
@@ -16,15 +20,18 @@ const SM = 640;
 /** Tailwind `2xl`: the first breakpoint where the page content is at its full width. */
 export const SPLIT_FROM = 1536;
 
+/** Tailwind `xl`: where a story in full screen splits. */
+export const FULLSCREEN_SPLIT_FROM = 1280;
+
 /** The classes of a split story. Written out whole: Tailwind cannot see built class names. */
 export const STORY_SPLIT = {
   /** Wraps the code column and the viewer column. */
-  row: 'flex min-w-0 flex-col gap-3 2xl:flex-row',
+  row: 'flex min-w-0 flex-col gap-3 2xl:flex-row xl:in-[:fullscreen]:flex-row',
   /** Code and narration: side by side above the picture, a column beside it. */
   aside:
-    'grid min-w-0 gap-3 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] 2xl:flex 2xl:w-[38%] 2xl:flex-col',
+    'grid min-w-0 gap-3 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] 2xl:flex 2xl:w-[38%] 2xl:flex-col xl:in-[:fullscreen]:flex xl:in-[:fullscreen]:w-[38%] xl:in-[:fullscreen]:flex-col',
   /** The viewer and its controls. */
-  viewer: 'flex min-w-0 flex-col gap-2 2xl:w-[62%]',
+  viewer: 'flex min-w-0 flex-col gap-2 2xl:w-[62%] xl:in-[:fullscreen]:w-[62%]',
 } as const;
 
 /**
@@ -65,6 +72,11 @@ export function viewerColumnWidth(page: number): number {
   const content = storyContentWidth(page);
   // Two flex items of 38% and 62% and a gap: each gives up its share of the gap.
   return page >= SPLIT_FROM ? VIEWER_SHARE * (content - SPLIT_GAP) : content;
+}
+
+/** The same column in full screen beside the code: only the section's padding and border are lost. */
+export function fullscreenViewerColumnWidth(screen: number): number {
+  return VIEWER_SHARE * (screen - 2 * (24 + 1) - SPLIT_GAP);
 }
 
 export interface ViewerBox {
