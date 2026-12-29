@@ -108,6 +108,18 @@ describe.each(cases)('the 3D labels of %s', (_, beat, width, height) => {
     }
   });
 
+  it('leave room for every arrow', () => {
+    for (const { link, start, mid, end } of linksOf(beat)) {
+      const low = start.map((v, i) => (v + 2 * mid[i] + end[i]) / 4) as V3;
+      for (const { x, y } of [start, low, end].map(project)) {
+        expect(x, link.id).toBeGreaterThanOrEqual(2);
+        expect(x, link.id).toBeLessThanOrEqual(width - TOOLBAR);
+        expect(y, link.id).toBeGreaterThanOrEqual(2);
+        expect(y, link.id).toBeLessThanOrEqual(height - 4);
+      }
+    }
+  });
+
   it('do not cover the head of an arrow', () => {
     for (const { link, start, mid, end } of linksOf(beat)) {
       const head = link.followed ? HEAD : SMALL_HEAD;

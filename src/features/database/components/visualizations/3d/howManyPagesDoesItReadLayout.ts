@@ -224,6 +224,8 @@ export interface SceneLink {
 const LABEL_UP = 0.08;
 /** and the arrows under the pages stay this far below them, so that it covers no arrowhead. */
 const UNDER_LABEL = 0.32;
+/** How far below its two ends an arrow between bottom pages hangs. */
+const HANG = 0.5;
 
 const middle = (a: V3, b: V3): V3 => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
 
@@ -238,7 +240,8 @@ export function linksOf(beat: StoryBeat): SceneLink[] {
       const start: V3 = [from[0] + w * 0.3, from[1] - UNDER_LABEL, 0.2];
       const end: V3 = [to[0] - w * 0.3, to[1] - UNDER_LABEL, 0.2];
       const [x, y, z] = middle(start, end);
-      return { link, start, mid: [x, y - 1, z], end };
+      // The curve goes half of the way to its middle point
+      return { link, start, mid: [x, y - 2 * HANG, z], end };
     }
     if (link.kind === 'row') {
       // To the back edge of the table page, clear of its label and of the page beside it
@@ -273,6 +276,11 @@ const INDEX_BOXES = [
   'middle.2',
   ...Array.from({ length: 6 }, (_, i) => `bottom.${i + 1}`),
 ].map(pageBox);
+/** The room for the arrows between the bottom pages, which hang below the index. */
+const NEXT_ARROWS: Box3 = [
+  [columnX(0), pagePos('bottom.1')[1] - UNDER_LABEL - HANG, 0.2],
+  [columnX(5), pagePos('bottom.1')[1], 0.2],
+];
 
 const SIDES = { left: 14, right: 10 };
 
@@ -286,7 +294,7 @@ export const SHOTS: Record<
     pad: { ...SIDES, top: COUNTER_ROOM, bottom: 24 },
   },
   table: { boxes: TABLE_BOXES, pad: { ...SIDES, top: COUNTER_ROOM, bottom: 28 } },
-  index: { boxes: INDEX_BOXES, pad: { ...SIDES, top: COUNTER_ROOM, bottom: 24 } },
+  index: { boxes: [...INDEX_BOXES, NEXT_ARROWS], pad: { ...SIDES, top: COUNTER_ROOM, bottom: 24 } },
   growth: {
     boxes: [
       [

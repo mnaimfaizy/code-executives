@@ -110,7 +110,12 @@ function Shell<Beat extends ShellBeat>({
     >
       <div className="pointer-events-none absolute inset-x-0 top-0 h-1 rounded-t-2xl max-sm:rounded-none bg-gradient-to-r from-indigo-500 via-violet-500 to-indigo-500" />
 
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+      {/* In full screen the switch gets no row of its own: the controls would end below the screen */}
+      <div
+        className={`mb-4 flex items-end justify-between gap-3 ${
+          fullscreen ? 'max-sm:flex-wrap' : 'flex-wrap'
+        }`}
+      >
         <div className="max-w-full">
           <h3 className="bg-gradient-to-tr from-indigo-500 to-violet-500 bg-clip-text text-2xl font-bold tracking-tight text-transparent">
             {title}
