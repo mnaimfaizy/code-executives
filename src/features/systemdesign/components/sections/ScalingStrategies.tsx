@@ -3,7 +3,7 @@ import SectionLayout from '../../../../components/shared/SectionLayout';
 import ThemeCard from '../../../../components/shared/ThemeCard';
 import NavigationCard from '../../../../components/shared/NavigationCard';
 import CTASection from '../../../../components/shared/CTASection';
-import ScalingVisualization2D from '../visualizations/2d/ScalingVisualization2D';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   TrendingUp,
   Server,
@@ -16,7 +16,10 @@ import {
   CheckCircle,
 } from 'lucide-react';
 
+const SCENARIO_LINK = '/systemdesign?section=Visualization&scenario=the-newsletter-at-noon';
+
 const ScalingStrategies: React.FC = () => {
+  const navigate = useNavigate();
   const navigateToSection = (sectionName: string) => {
     const baseUrl = '/systemdesign?section=';
     const encodedSection = encodeURIComponent(sectionName);
@@ -131,6 +134,11 @@ const ScalingStrategies: React.FC = () => {
           </div>
         </div>
 
+        <p className="text-gray-700 mb-6 leading-relaxed">
+          Autoscaling adds servers by itself when the load rises, but it reacts with a delay, and it
+          does not help if another part, such as the database, is the bottleneck.
+        </p>
+
         <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-6 rounded-lg">
           <h3 className="text-lg font-semibold text-gray-800 mb-4">Scaling Decision Framework</h3>
           <div className="grid md:grid-cols-3 gap-4 text-sm">
@@ -162,15 +170,20 @@ const ScalingStrategies: React.FC = () => {
         </div>
       </ThemeCard>
 
-      {/* Interactive Scaling Visualization */}
+      {/* Link to the traffic spike scenario */}
       <ThemeCard>
-        <h2 className="text-3xl font-bold text-gray-900 mb-6">Interactive Scaling Demonstration</h2>
+        <h2 className="text-3xl font-bold text-gray-900 mb-6">When More Servers Do Not Help</h2>
         <p className="text-gray-700 mb-6 leading-relaxed">
-          Experience the difference between vertical and horizontal scaling. Adjust the load slider
-          to see how each strategy handles increasing demand, and observe the impact on performance,
-          cost, and architecture.
+          Follow a shop through a traffic spike, find out which machine is full, and choose how to
+          scale.
         </p>
-        <ScalingVisualization2D />
+        <Link
+          to={SCENARIO_LINK}
+          className="inline-flex items-center gap-1.5 font-semibold text-indigo-700 underline hover:text-indigo-800"
+        >
+          Open the scenario: The newsletter at noon
+          <ArrowRight className="w-4 h-4" aria-hidden />
+        </Link>
       </ThemeCard>
 
       {/* Load Balancing */}
@@ -567,10 +580,10 @@ const ScalingStrategies: React.FC = () => {
             onClick={() => navigateToSection('Distributed Systems')}
           />
           <NavigationCard
-            title="Interactive Scaling Demo"
-            description="Visualize scaling strategies in action"
+            title="The newsletter at noon"
+            description="A traffic spike, step by step"
             colorScheme="blue"
-            onClick={() => navigateToSection('Interactive Scaling Demo')}
+            onClick={() => navigate(SCENARIO_LINK)}
           />
           <NavigationCard
             title="Design Principles"
