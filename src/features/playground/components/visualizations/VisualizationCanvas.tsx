@@ -11,7 +11,7 @@ interface VisualizationCanvasProps {
   steps: readonly Step[];
   /** Index into `steps` of the step to draw */
   index: number;
-  /** The language of the run: Python records values only, so its steps have no heap */
+  /** The language of the run: Python's steps have no queues */
   language: PlaygroundLanguage;
   /** True when the tracer's queue model could not follow the engine for this run */
   queuesApproximate?: boolean;
@@ -99,17 +99,12 @@ const VisualizationCanvas: React.FC<VisualizationCanvasProps> = ({
           <StackQueuesLens
             steps={steps}
             index={index}
-            heapRecorded={language !== 'python'}
+            queuesRecorded={language !== 'python'}
             approximate={queuesApproximate}
             onViewChange={onViewChange}
           />
         ) : (
-          <StackHeapLens
-            steps={steps}
-            index={index}
-            heapRecorded={language !== 'python'}
-            onViewChange={onViewChange}
-          />
+          <StackHeapLens steps={steps} index={index} onViewChange={onViewChange} />
         )}
       </Suspense>
     </div>

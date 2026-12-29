@@ -146,7 +146,7 @@ const SocialFeedVisualization: React.FC<SocialFeedVisualizationProps> = ({ class
 
       switch (algorithm) {
         case 'chronological':
-          // O(1) - just sort by timestamp
+          // The score is the timestamp
           score = post.timestamp;
           break;
 
@@ -179,25 +179,25 @@ const SocialFeedVisualization: React.FC<SocialFeedVisualizationProps> = ({ class
       {
         name: 'Chronological',
         key: 'chronological',
-        complexity: 'O(1)',
+        complexity: 'O(n log n)',
         desc: 'Simple time-based ordering',
       },
       {
         name: 'Engagement Only',
         key: 'engagement-only',
-        complexity: 'O(n)',
+        complexity: 'O(n log n)',
         desc: 'Rank by likes, comments, shares',
       },
       {
         name: 'Facebook Style',
         key: 'facebook-style',
-        complexity: 'O(n)',
+        complexity: 'O(n log n)',
         desc: 'Balance engagement, recency, relevance',
       },
       {
         name: 'Twitter Trending',
         key: 'twitter-trending',
-        complexity: 'O(n)',
+        complexity: 'O(n log n)',
         desc: 'Prioritize recent, engaging content',
       },
     ];
@@ -330,20 +330,12 @@ const SocialFeedVisualization: React.FC<SocialFeedVisualizationProps> = ({ class
       {/* Performance Insights */}
       <div className="grid grid-cols-2 gap-4 text-xs text-gray-600">
         <div>
-          <strong className="text-green-600">O(1) Chronological:</strong> Simple and fast, but may
-          show stale content. Used by some forums.
+          <strong className="text-green-600">Chronological:</strong> Simple and fast, but may show
+          stale content. Used by some forums.
         </div>
         <div>
-          <strong className="text-blue-600">O(n) Engagement:</strong> Shows popular content, but may
-          bury recent important posts. Used by Reddit-style sites.
-        </div>
-      </div>
-
-      {/* Real-World Impact */}
-      <div className="mt-4 p-3 bg-purple-50 rounded-lg">
-        <div className="text-xs text-purple-800">
-          <strong>Real-World Impact:</strong> Facebook processes 100+ billion feed ranking decisions
-          daily. A 10ms improvement in ranking algorithm = 1 million CPU hours saved per day!
+          <strong className="text-blue-600">Engagement:</strong> Shows popular content, but may bury
+          recent important posts. Used by Reddit-style sites.
         </div>
       </div>
     </div>

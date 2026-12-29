@@ -60,8 +60,9 @@ const Introduction: React.FC = () => {
           </p>
           <div className="bg-blue-50 border-l-4 border-blue-400 p-4 rounded-r-lg">
             <p className="text-blue-800">
-              <strong>Core Innovation:</strong> React's Virtual DOM and reconciliation algorithm
-              enable lightning-fast UI updates by minimizing expensive real DOM manipulations.
+              <strong>Core Innovation:</strong> You describe the UI for each state. React compares
+              it with what it kept from the last render, and changes the DOM only where the results
+              differ.
             </p>
           </div>
         </div>
@@ -73,8 +74,8 @@ const Introduction: React.FC = () => {
           Virtual DOM: The Performance Breakthrough
         </h3>
         <p className="text-gray-700 mb-4">
-          React's Virtual DOM is a lightweight, in-memory representation of the actual DOM that
-          enables efficient UI updates through intelligent diffing and minimal DOM manipulation.
+          React's Virtual DOM is a lightweight, in-memory representation of the actual DOM that lets
+          React compare two renders and change the DOM only where they differ.
         </p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="bg-red-50 border border-red-200 rounded-lg p-4">
@@ -91,7 +92,7 @@ const Introduction: React.FC = () => {
             <ul className="text-sm text-green-700 space-y-1">
               <li>• Declarative UI descriptions</li>
               <li>• Intelligent diffing algorithm</li>
-              <li>• Minimal DOM updates</li>
+              <li>• DOM updates only where results differ</li>
               <li>• Automatic optimization</li>
             </ul>
           </div>

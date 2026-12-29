@@ -34,6 +34,8 @@ import sys
 
 # Block network-related modules
 class _BlockedModule:
+    # Not '__main__', or a trace would draw it as an object of the learner's own class
+    __module__ = 'playground'
     def __getattr__(self, name):
         raise ImportError("Network access is blocked in the sandbox for security")
 

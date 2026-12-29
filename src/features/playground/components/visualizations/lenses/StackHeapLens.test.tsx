@@ -236,17 +236,6 @@ describe('StackHeapLens', () => {
     expect(screen.getByText(/more than a trace records/)).toBeInTheDocument();
   });
 
-  it('draws frames only, with a note, when the heap was not recorded', () => {
-    const { container } = render(<StackHeapLens steps={STORY} index={3} heapRecorded={false} />);
-    expect(screen.getByTestId('stack-heap-lens-notes')).toHaveTextContent(
-      'Heap objects are not recorded for Python yet'
-    );
-    expect(container.querySelectorAll('[data-viz-entity="frame"]')).toHaveLength(3);
-    expect(container.querySelectorAll('[data-viz-entity="object"]')).toHaveLength(0);
-    expect(container.querySelectorAll('[data-viz-ref]')).toHaveLength(0);
-    expect(drawing()).toHaveAccessibleName(/Heap objects are not recorded for Python yet\./);
-  });
-
   it('clamps an index outside the trace', () => {
     render(<StackHeapLens steps={STORY} index={999} />);
     expect(drawing()).toHaveAccessibleName(new RegExp(`Step ${STORY.length} of ${STORY.length}`));

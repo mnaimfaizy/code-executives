@@ -437,8 +437,14 @@ const RealWorldApplications: React.FC = () => {
             <div className="mt-8 bg-blue-50 rounded-lg p-6 border border-blue-200">
               <h4 className="font-semibold text-blue-900 mb-2">Key Insights from Benchmarks:</h4>
               <ul className="text-sm text-blue-800 space-y-1">
-                <li>• Hash tables maintain O(1) performance regardless of dataset size</li>
-                <li>• Binary search trees scale logarithmically - ideal for sorted data</li>
+                <li>
+                  • Hash tables keep O(1) performance on average, because the table grows with the
+                  data
+                </li>
+                <li>
+                  • Binary search trees scale logarithmically only while they have few levels -
+                  inserting sorted data into a plain one is the worst case
+                </li>
                 <li>• Array access is unbeatable for indexed operations</li>
                 <li>• Linear search becomes impractical for large datasets</li>
               </ul>

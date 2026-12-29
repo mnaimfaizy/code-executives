@@ -7,7 +7,12 @@
  */
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
+
+/** Hands the mocked editor over when the test says that Monaco has loaded */
+const monaco = vi.hoisted(() => ({
+  onMount: undefined as ((e: unknown, m: unknown) => void) | undefined,
+}));
 
 // Mock the @monaco-editor/react module before importing the component
 vi.mock('@monaco-editor/react', () => ({
@@ -18,6 +23,7 @@ vi.mock('@monaco-editor/react', () => ({
     onChange,
     loading,
     options,
+    onMount,
   }: {
     value: string;
     language: string;
@@ -26,18 +32,21 @@ vi.mock('@monaco-editor/react', () => ({
     options?: Record<string, unknown>;
     beforeMount?: (m: unknown) => void;
     onMount?: (e: unknown, m: unknown) => void;
-  }) => (
-    <div data-testid="mock-monaco">
-      <textarea
-        data-testid="mock-editor-textarea"
-        value={value}
-        onChange={(e) => onChange?.(e.target.value)}
-        data-language={language}
-        data-options={JSON.stringify(options)}
-      />
-      {loading && <div data-testid="mock-loading">{loading}</div>}
-    </div>
-  ),
+  }) => {
+    monaco.onMount = onMount;
+    return (
+      <div data-testid="mock-monaco">
+        <textarea
+          data-testid="mock-editor-textarea"
+          value={value}
+          onChange={(e) => onChange?.(e.target.value)}
+          data-language={language}
+          data-options={JSON.stringify(options)}
+        />
+        {loading && <div data-testid="mock-loading">{loading}</div>}
+      </div>
+    );
+  },
 }));
 
 // Mock useMonaco hook
@@ -107,6 +116,19 @@ describe('MonacoEditor', () => {
     // The loading prop is rendered within the mock
     expect(screen.getByTestId('mock-loading')).toBeInTheDocument();
     expect(screen.getByText('Loading editor...')).toBeInTheDocument();
+  });
+
+  it('highlights a line it was given before Monaco had loaded', () => {
+    render(<MonacoEditor {...defaultProps} highlightLine={3} />);
+    const editor = {
+      createDecorationsCollection: vi.fn(() => ({ set: vi.fn(), clear: vi.fn() })),
+      revealLineInCenterIfOutsideViewport: vi.fn(),
+    };
+    act(() => monaco.onMount?.(editor, {}));
+    expect(editor.createDecorationsCollection).toHaveBeenCalledWith([
+      expect.objectContaining({ range: expect.objectContaining({ startLineNumber: 3 }) }),
+    ]);
+    expect(editor.revealLineInCenterIfOutsideViewport).toHaveBeenCalledWith(3);
   });
 
   it('has an accessible label', () => {

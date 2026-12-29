@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ACTIVE_TAB } from '../../utils/activeTab';
 import SubjectTypes2D from '../visualizations/2d/SubjectTypes2D';
 // TODO: Fix TypeScript errors in SubjectTypes2D component
 // import SubjectTypes2D from '../../../components/models2d/rxjs/SubjectTypes2D';
@@ -132,18 +133,20 @@ subject.next(3); // Both A and B receive this
           <div className="bg-white rounded-xl p-8 border border-gray-200 shadow-sm">
             {/* Subject Type Navigation */}
             <div className="flex flex-wrap justify-center mb-8 border-b border-gray-200">
-              {[
-                { id: 'subject', label: 'Subject', icon: '🎯', color: 'green' },
-                { id: 'behavior', label: 'BehaviorSubject', icon: '💾', color: 'blue' },
-                { id: 'replay', label: 'ReplaySubject', icon: '📼', color: 'purple' },
-                { id: 'async', label: 'AsyncSubject', icon: '⏰', color: 'orange' },
-              ].map((type) => (
+              {(
+                [
+                  { id: 'subject', label: 'Subject', icon: '🎯', color: 'green' },
+                  { id: 'behavior', label: 'BehaviorSubject', icon: '💾', color: 'blue' },
+                  { id: 'replay', label: 'ReplaySubject', icon: '📼', color: 'purple' },
+                  { id: 'async', label: 'AsyncSubject', icon: '⏰', color: 'orange' },
+                ] as const
+              ).map((type) => (
                 <button
                   key={type.id}
                   onClick={() => setActiveSubjectType(type.id)}
                   className={`px-6 py-3 font-medium text-sm border-b-2 transition-colors flex items-center space-x-2 ${
                     activeSubjectType === type.id
-                      ? `border-${type.color}-500 text-${type.color}-600`
+                      ? ACTIVE_TAB[type.color]
                       : 'border-transparent text-gray-500 hover:text-gray-700'
                   }`}
                 >

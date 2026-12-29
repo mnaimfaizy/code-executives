@@ -7,6 +7,7 @@ import ThemeCard from '../../../../components/shared/ThemeCard';
 import NavigationCard from '../../../../components/shared/NavigationCard';
 import StatsGrid from '../../../../components/shared/StatsGrid';
 import CTASection from '../../../../components/shared/CTASection';
+import { isSameBigO } from '../../utils/bigONotation';
 import { openBigOSection } from '../../utils/sectionNavigation';
 
 interface Challenge {
@@ -323,12 +324,14 @@ function merge(left, right) {
   const checkAnswer = () => {
     if (!currentChallenge) return;
 
-    const timeCorrect =
-      userAnswer.timeComplexity.toLowerCase().replace(/\s/g, '') ===
-      currentChallenge.correctTimeComplexity.toLowerCase().replace(/\s/g, '');
-    const spaceCorrect =
-      userAnswer.spaceComplexity.toLowerCase().replace(/\s/g, '') ===
-      currentChallenge.correctSpaceComplexity.toLowerCase().replace(/\s/g, '');
+    const timeCorrect = isSameBigO(
+      userAnswer.timeComplexity,
+      currentChallenge.correctTimeComplexity
+    );
+    const spaceCorrect = isSameBigO(
+      userAnswer.spaceComplexity,
+      currentChallenge.correctSpaceComplexity
+    );
 
     const points = (timeCorrect ? 10 : 0) + (spaceCorrect ? 10 : 0) - hintsUsed * 2;
     const newScore = Math.max(0, points);
@@ -397,7 +400,7 @@ function merge(left, right) {
         stats={[
           { label: 'Total Challenges', value: challenges.length.toString(), icon: '🎯' },
           { label: 'Current Score', value: score.toString(), icon: '⭐' },
-          { label: 'Best Streak', value: streak.toString(), icon: '🔥' },
+          { label: 'Current Streak', value: streak.toString(), icon: '🔥' },
           { label: 'Hints Used', value: hintsUsed.toString(), icon: '💡' },
         ]}
         colorScheme="blue"
@@ -547,8 +550,10 @@ function merge(left, right) {
                 <div className="grid grid-cols-2 gap-4 text-sm">
                   <div>
                     <span className="font-medium">Time:</span> {userAnswer.timeComplexity}
-                    {userAnswer.timeComplexity.toLowerCase().replace(/\s/g, '') ===
-                    currentChallenge.correctTimeComplexity.toLowerCase().replace(/\s/g, '') ? (
+                    {isSameBigO(
+                      userAnswer.timeComplexity,
+                      currentChallenge.correctTimeComplexity
+                    ) ? (
                       <span className="text-green-600 ml-2">✓</span>
                     ) : (
                       <span className="text-red-600 ml-2">✗</span>
@@ -556,8 +561,10 @@ function merge(left, right) {
                   </div>
                   <div>
                     <span className="font-medium">Space:</span> {userAnswer.spaceComplexity}
-                    {userAnswer.spaceComplexity.toLowerCase().replace(/\s/g, '') ===
-                    currentChallenge.correctSpaceComplexity.toLowerCase().replace(/\s/g, '') ? (
+                    {isSameBigO(
+                      userAnswer.spaceComplexity,
+                      currentChallenge.correctSpaceComplexity
+                    ) ? (
                       <span className="text-green-600 ml-2">✓</span>
                     ) : (
                       <span className="text-red-600 ml-2">✗</span>
@@ -600,7 +607,7 @@ function merge(left, right) {
       )}
 
       {/* Progress Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <ThemeCard>
           <div className="p-6 text-center">
             <div className="text-3xl font-bold text-blue-600 mb-2">{score}</div>
@@ -614,16 +621,6 @@ function merge(left, right) {
             <div className="text-3xl font-bold text-green-600 mb-2">{streak}</div>
             <div className="text-gray-600">Current Streak</div>
             <div className="text-sm text-gray-500 mt-1">Consecutive correct answers</div>
-          </div>
-        </ThemeCard>
-
-        <ThemeCard>
-          <div className="p-6 text-center">
-            <div className="text-3xl font-bold text-purple-600 mb-2">
-              {Math.round((score / Math.max(1, challenges.length * 20)) * 100)}%
-            </div>
-            <div className="text-gray-600">Accuracy</div>
-            <div className="text-sm text-gray-500 mt-1">Correct answers ratio</div>
           </div>
         </ThemeCard>
       </div>
@@ -641,7 +638,7 @@ function merge(left, right) {
 
         <ThemeCard>
           <NavigationCard
-            title="Advanced Topics"
+            title="Advanced Concepts"
             description="Explore amortized analysis and NP-completeness."
             colorScheme="emerald"
             onClick={() => openBigOSection('Advanced Concepts')}
@@ -719,9 +716,6 @@ function merge(left, right) {
           </p>
           <p>
             <strong className="text-red-600">-2 points:</strong> Per hint used
-          </p>
-          <p>
-            <strong className="text-blue-600">Streak bonus:</strong> Consecutive correct answers
           </p>
         </div>
       </ThemeCard>

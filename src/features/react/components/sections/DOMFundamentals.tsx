@@ -147,9 +147,8 @@ const DOMFundamentals: React.FC = () => {
           </div>
 
           <p className="text-gray-700">
-            This architectural limitation drove the creation of React - a library designed to solve
-            the fundamental inefficiency of direct DOM manipulation through declarative programming
-            and intelligent diffing algorithms.
+            This architectural limitation drove the creation of React - a library that lets you
+            describe the UI for each state, and that updates the DOM for you.
           </p>
         </div>
       </ThemeCard>

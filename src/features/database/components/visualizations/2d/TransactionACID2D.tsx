@@ -51,7 +51,6 @@ const TransactionACID2D: React.FC<TransactionACID2DProps> = React.memo(({ classN
         description: 'T1 reads Account A balance: $1000',
         accountA: 1000,
         accountB: 500,
-        walEntry: 'T1: READ accounts WHERE id=A → $1000',
         status: 'pending',
       },
       {
@@ -60,7 +59,6 @@ const TransactionACID2D: React.FC<TransactionACID2DProps> = React.memo(({ classN
         description: 'T2 starts and reads A. Isolation: T2 sees $1000 (T1 uncommitted)',
         accountA: 1000,
         accountB: 500,
-        walEntry: 'T2: READ accounts WHERE id=A → $1000',
         status: 'pending',
       },
       {
@@ -98,7 +96,6 @@ const TransactionACID2D: React.FC<TransactionACID2DProps> = React.memo(({ classN
           'T2 reads A again. In Read Committed: sees $800. In Repeatable Read: still sees $1000.',
         accountA: 800,
         accountB: 700,
-        walEntry: 'T2: READ accounts WHERE id=A → depends on isolation level',
         status: 'pending',
       },
       {
@@ -130,7 +127,6 @@ const TransactionACID2D: React.FC<TransactionACID2DProps> = React.memo(({ classN
         description: 'T1 reads Account A balance: $1000',
         accountA: 1000,
         accountB: 500,
-        walEntry: 'T1: READ accounts WHERE id=A → $1000',
         status: 'pending',
       },
       {
@@ -178,6 +174,10 @@ const TransactionACID2D: React.FC<TransactionACID2DProps> = React.memo(({ classN
 
   const steps = scenario === 'success' ? successSteps : crashSteps;
   const step = steps[currentStep];
+  /** T1 has written, and has neither committed nor been rolled back. */
+  const isTransferOpen =
+    (step.accountA !== steps[0].accountA || step.accountB !== steps[0].accountB) &&
+    !steps.slice(0, currentStep + 1).some((s) => s.tx === 'T1' && s.action === 'COMMIT');
 
   useEffect(() => {
     if (!isPlaying) return;
@@ -294,14 +294,7 @@ const TransactionACID2D: React.FC<TransactionACID2DProps> = React.memo(({ classN
             <text x="350" y="42" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#065f46">
               Total
             </text>
-            <text
-              x="350"
-              y="68"
-              textAnchor="middle"
-              fontSize="22"
-              fontWeight="bold"
-              fill={step.accountA + step.accountB === 1500 ? '#065f46' : '#dc2626'}
-            >
+            <text x="350" y="68" textAnchor="middle" fontSize="22" fontWeight="bold" fill="#065f46">
               ${step.accountA + step.accountB}
             </text>
           </g>
@@ -312,9 +305,11 @@ const TransactionACID2D: React.FC<TransactionACID2DProps> = React.memo(({ classN
             y="106"
             textAnchor="middle"
             fontSize="9"
-            fill={step.accountA + step.accountB === 1500 ? '#10b981' : '#ef4444'}
+            fill={isTransferOpen ? '#475569' : '#10b981'}
           >
-            {step.accountA + step.accountB === 1500 ? '✓ Consistent' : '✗ Inconsistent!'}
+            {isTransferOpen
+              ? 'Not committed: other transactions still see the old balances'
+              : '✓ Consistent'}
           </text>
 
           {/* WAL (Write-Ahead Log) */}

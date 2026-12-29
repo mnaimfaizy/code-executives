@@ -116,10 +116,10 @@ const GILVisualization: React.FC<GILVisualizationProps> = ({
         ],
       },
       {
-        title: '3. GIL Context Switch (every 5ms)',
+        title: '3. GIL Context Switch (after 5 ms)',
         description:
-          'CPython forces a GIL release every 5ms (sys.getswitchinterval). The OS scheduler picks which waiting thread gets it next.',
-        code: 'import sys\nprint(sys.getswitchinterval())  # 0.005 (5ms)\n\n# Every ~5ms CPython:\n# 1. Suspends current thread\n# 2. Releases GIL\n# 3. OS picks next thread\n# 4. New thread acquires GIL',
+          'A thread that has waited 5 ms for the GIL asks the running thread to release it (sys.getswitchinterval). The OS scheduler picks which waiting thread gets it next.',
+        code: 'import sys\nprint(sys.getswitchinterval())  # 0.005 (5ms)\n\n# When a thread has waited 5 ms:\n# 1. It asks for the GIL\n# 2. The running thread releases it\n# 3. OS picks next thread\n# 4. New thread acquires GIL',
         threads: [
           {
             id: 'main',
@@ -335,8 +335,8 @@ const GILVisualization: React.FC<GILVisualizationProps> = ({
       {
         title: '8. Python 3.13+ Free-Threaded Mode',
         description:
-          'PEP 703: Python 3.13 introduces experimental free-threaded (no-GIL) builds. True thread parallelism is coming!',
-        code: '# Python 3.13+ (experimental)\n# Build with: --disable-gil\n# Or: PYTHON_GIL=0 python3.13t\n\nimport sys\nprint(sys._is_gil_enabled())  # False!\n\n# Threads now run truly parallel\n# on multiple CPU cores',
+          'PEP 703: Python 3.13 added a free-threaded (no-GIL) build as an experiment. Since 3.14 it is officially supported, but still optional.',
+        code: '# Python 3.13+ (optional build)\n# Build with: --disable-gil\n# Run with: python3.13t\n\nimport sys\nprint(sys._is_gil_enabled())  # False!\n\n# Threads now run truly parallel\n# on multiple CPU cores',
         threads: [
           {
             id: 't1',

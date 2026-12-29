@@ -299,7 +299,7 @@ const DatabaseTheory: React.FC = () => {
                   {
                     letter: 'I',
                     name: 'Isolation',
-                    desc: "Transactions don't interfere — if two people buy the last ticket, one wins cleanly.",
+                    desc: 'Isolation limits how much transactions affect each other — if two people buy the last ticket, the right level or a lock lets only one succeed.',
                   },
                   {
                     letter: 'D',

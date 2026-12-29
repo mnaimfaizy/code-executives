@@ -30,7 +30,7 @@ const AuthenticationTypes: React.FC = () => {
       name: 'SMS / TOTP MFA',
       security: 'Moderate',
       phishing: 'Very Low',
-      mechanism: 'One-time codes, vulnerable to SIM-swapping and AiTM proxy tools',
+      mechanism: 'One-time codes, vulnerable to AiTM proxy tools; SMS codes also to SIM-swapping',
       icon: <Smartphone className="w-6 h-6" />,
       color: 'orange',
       barWidth: 'w-2/6',
@@ -150,8 +150,8 @@ const AuthenticationTypes: React.FC = () => {
                     2
                   </span>
                   <span>
-                    <strong>Private key</strong> never leaves device's secure hardware (TPM, Secure
-                    Enclave)
+                    <strong>Private key</strong> is never sent to the server. A device-bound key
+                    stays on the device; a synced passkey is synced between the user's devices
                   </span>
                 </li>
                 <li className="flex items-start space-x-2">

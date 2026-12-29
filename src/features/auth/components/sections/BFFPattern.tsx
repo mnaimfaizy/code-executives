@@ -87,7 +87,7 @@ const BFFPattern: React.FC = () => {
       from: 'api',
       to: 'spa',
       detail:
-        'The microservice returns data to the BFF, which forwards it to the SPA. The access token was never exposed to the browser—completely neutralizing XSS token theft.',
+        'The microservice returns data to the BFF, which forwards it to the SPA. The access token was never exposed to the browser, so a script cannot steal it. A malicious script can still send requests through the BFF while the page is open.',
     },
   ];
 
@@ -354,10 +354,11 @@ const BFFPattern: React.FC = () => {
         </h2>
         <div className="grid md:grid-cols-2 gap-4">
           <div className="bg-red-50 rounded-xl p-5 border border-red-200">
-            <h3 className="font-bold text-red-800 mb-2">❌ Without BFF (Insecure)</h3>
+            <h3 className="font-bold text-red-800 mb-2">❌ Without BFF (tokens in the browser)</h3>
             <ul className="text-sm text-gray-700 space-y-2">
               <li>
-                • Tokens stored in <code className="bg-red-100 px-1 rounded">localStorage</code>
+                • Tokens stored where JavaScript can use them, for example in{' '}
+                <code className="bg-red-100 px-1 rounded">localStorage</code>
               </li>
               <li>• JavaScript can read tokens → XSS can steal them</li>
               <li>• Attacker injects script → harvests token → impersonates user</li>
@@ -374,7 +375,9 @@ const BFFPattern: React.FC = () => {
               </li>
               <li>• XSS cannot read or exfiltrate HttpOnly cookies</li>
               <li>
-                • <code className="bg-green-100 px-1 rounded">SameSite=Strict</code> prevents CSRF
+                • <code className="bg-green-100 px-1 rounded">SameSite=Strict</code> keeps the
+                cookie out of cross-site requests, but not out of requests from other subdomains of
+                the same site
               </li>
             </ul>
           </div>

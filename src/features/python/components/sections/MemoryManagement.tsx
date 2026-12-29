@@ -11,7 +11,7 @@ const codeExamples: Record<string, { code: string; title: string; output?: strin
     code: `import sys
 
 a = [1, 2, 3]
-print(sys.getrefcount(a))  # 2 (a + getrefcount arg)
+print(sys.getrefcount(a))  # 2: a and the argument (in a function, 3.14 shows 1)
 
 b = a                       # another reference
 print(sys.getrefcount(a))  # 3
@@ -27,11 +27,11 @@ print(sys.getrefcount(a))  # 2 (back to a + arg)`,
     output: `2\n3\n4\n3\n2`,
   },
   gc_module: {
-    title: 'Controlling the Garbage Collector',
+    title: 'Controlling the Garbage Collector (example output from Python 3.13)',
     code: `import gc
 
 # Check current thresholds
-print(gc.get_threshold())  # (700, 10, 10)
+print(gc.get_threshold())  # depends on the version
 
 # Get GC statistics per generation
 for i, stats in enumerate(gc.get_stats()):
@@ -47,11 +47,13 @@ gc.disable()
 # ... performance-critical section ...
 gc.enable()
 
-# Find objects with circular references
+# See what the collector finds: SAVEALL keeps it instead of freeing it
 gc.set_debug(gc.DEBUG_SAVEALL)
 gc.collect()
-print(f"Uncollectable: {gc.garbage}")`,
-    output: `(700, 10, 10)\nGen 0: 85 collections, 1204 collected\nGen 1: 7 collections, 34 collected\nGen 2: 1 collections, 0 collected\nCollected 0 objects\nUncollectable: []`,
+print(f"Unreachable: {gc.garbage}")
+gc.set_debug(0)       # turn it off again
+gc.garbage.clear()    # let go of the kept objects`,
+    output: `(2000, 10, 10)\nGen 0: 3 collections, 24 collected\nGen 1: 0 collections, 0 collected\nGen 2: 0 collections, 0 collected\nCollected 0 objects\nUnreachable: []`,
   },
   weakref: {
     title: 'Weak References — Avoiding Memory Leaks',
@@ -181,7 +183,7 @@ const MemoryManagement: React.FC = () => {
       <StatsGrid
         stats={[
           { value: 'Reference', label: 'Counting (Primary)' },
-          { value: 'Generational', label: 'Cyclic GC (3 gens)' },
+          { value: 'Generational', label: 'Cyclic GC' },
           { value: 'pymalloc', label: 'Arena → Pool → Block' },
         ]}
         colorScheme="blue"
@@ -425,8 +427,10 @@ const MemoryManagement: React.FC = () => {
               <h4 className="font-semibold text-blue-900 mb-1">How It Works</h4>
               <p>
                 Every PyObject has a <code className="bg-blue-100 px-1 rounded">ob_refcnt</code>{' '}
-                field. Incremented on assignment, decremented on{' '}
-                <code className="bg-blue-100 px-1 rounded">del</code> or scope exit.
+                field. It goes up with every new reference: a name, an attribute, a list item, an
+                argument. It goes down when a reference goes away: with{' '}
+                <code className="bg-blue-100 px-1 rounded">del</code>, when a name or attribute gets
+                another value, or when a function ends.
               </p>
             </div>
             <div className="bg-blue-50 p-3 rounded-lg border-l-4 border-blue-400">
@@ -448,8 +452,8 @@ const MemoryManagement: React.FC = () => {
               <h4 className="font-semibold text-amber-900 mb-1">⚠️ Limitation</h4>
               <p>
                 Cannot detect circular references:{' '}
-                <code className="bg-amber-100 px-1 rounded">a.ref = b; b.ref = a</code> — both stay
-                at refcount=1 forever.
+                <code className="bg-amber-100 px-1 rounded">a.ref = b; b.ref = a</code> — without
+                their names, both stay at refcount=1 until the cyclic GC frees them.
               </p>
             </div>
           </div>
@@ -462,24 +466,27 @@ const MemoryManagement: React.FC = () => {
           </h3>
           <div className="space-y-3 text-sm text-gray-700">
             <div className="bg-purple-50 p-3 rounded-lg border-l-4 border-purple-400">
-              <h4 className="font-semibold text-purple-900 mb-1">3 Generations</h4>
+              <h4 className="font-semibold text-purple-900 mb-1">Generations</h4>
               <p>
-                Gen 0 (young, frequent), Gen 1 (middle), Gen 2 (old, rare). New objects start in Gen
-                0.
+                Most versions have three: Gen 0 (young, frequent), Gen 1 (middle), Gen 2 (old,
+                rare). New objects start in Gen 0. Python 3.14.0 to 3.14.4 have two, and the
+                free-threaded build has none.
               </p>
             </div>
             <div className="bg-purple-50 p-3 rounded-lg border-l-4 border-purple-400">
-              <h4 className="font-semibold text-purple-900 mb-1">Thresholds: (700, 10, 10)</h4>
+              <h4 className="font-semibold text-purple-900 mb-1">Thresholds</h4>
               <p>
-                Gen 0 runs after 700 alloc−dealloc. Gen 1 after 10 Gen-0 runs. Gen 2 after 10 Gen-1
-                runs.
+                Gen 0 is due when allocations minus deallocations go above a limit: 700 up to Python
+                3.12, 2000 since 3.13. With three generations, Gen 1 is due after more than 10 Gen-0
+                runs. Gen 2 also needs enough new objects.
               </p>
             </div>
             <div className="bg-purple-50 p-3 rounded-lg border-l-4 border-purple-400">
-              <h4 className="font-semibold text-purple-900 mb-1">Mark & Sweep</h4>
+              <h4 className="font-semibold text-purple-900 mb-1">How It Finds Unused Cycles</h4>
               <p>
-                Traces from root set, identifies unreachable cycles, decrements internal refcounts
-                to detect garbage.
+                In the default build, it copies each count and subtracts the references between the
+                objects. It keeps every object with a number above 0, and everything these objects
+                lead to. It frees the rest.
               </p>
             </div>
             <div className="bg-green-50 p-3 rounded-lg border-l-4 border-green-400">
@@ -503,7 +510,7 @@ const MemoryManagement: React.FC = () => {
           <div className="p-4 bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl border border-blue-200 text-center">
             <div className="text-3xl mb-2">🏟️</div>
             <h4 className="font-bold text-blue-900 mb-1">Arena</h4>
-            <p className="text-sm text-blue-800 font-medium">256 KB</p>
+            <p className="text-sm text-blue-800 font-medium">1 MiB (64-bit)</p>
             <p className="text-xs text-blue-700 mt-1">
               Allocated from OS via mmap/VirtualAlloc. Contains multiple pools.
             </p>
@@ -511,7 +518,7 @@ const MemoryManagement: React.FC = () => {
           <div className="p-4 bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl border border-purple-200 text-center">
             <div className="text-3xl mb-2">🏊</div>
             <h4 className="font-bold text-purple-900 mb-1">Pool</h4>
-            <p className="text-sm text-purple-800 font-medium">4 KB (one page)</p>
+            <p className="text-sm text-purple-800 font-medium">16 KiB (64-bit)</p>
             <p className="text-xs text-purple-700 mt-1">
               Each pool serves one block size class. Pools are reused efficiently.
             </p>
@@ -519,9 +526,9 @@ const MemoryManagement: React.FC = () => {
           <div className="p-4 bg-gradient-to-br from-green-50 to-green-100 rounded-xl border border-green-200 text-center">
             <div className="text-3xl mb-2">🧱</div>
             <h4 className="font-bold text-green-900 mb-1">Block</h4>
-            <p className="text-sm text-green-800 font-medium">8–512 bytes</p>
+            <p className="text-sm text-green-800 font-medium">16–512 bytes (64-bit)</p>
             <p className="text-xs text-green-700 mt-1">
-              Fixed-size chunks. 64 size classes (8, 16, 24, ..., 512). Objects &gt;512 use malloc.
+              Fixed-size chunks. 32 size classes (16, 32, 48, ..., 512). Objects &gt;512 use malloc.
             </p>
           </div>
         </div>
@@ -532,7 +539,8 @@ const MemoryManagement: React.FC = () => {
             <div className="flex items-start gap-2">
               <span className="text-green-500 mt-0.5">✓</span>
               <p>
-                <strong>No system calls</strong> for small objects — uses pre-allocated pools
+                <strong>Few system calls</strong> for small objects — most blocks come from pools
+                that Python already has
               </p>
             </div>
             <div className="flex items-start gap-2">
@@ -550,7 +558,7 @@ const MemoryManagement: React.FC = () => {
             <div className="flex items-start gap-2">
               <span className="text-green-500 mt-0.5">✓</span>
               <p>
-                <strong>Cache-friendly</strong> — pools fit in CPU cache lines
+                <strong>One size per pool</strong> — a freed block fits the next object of that size
               </p>
             </div>
           </div>
@@ -570,12 +578,14 @@ const MemoryManagement: React.FC = () => {
                 <span>🔴</span> Memory Leaks
               </h4>
               <p className="text-sm text-red-800 mb-2">
-                Circular references, global caches that grow unbounded, or forgotten event
-                listeners.
+                Objects that something still references: global caches that grow without a limit, or
+                forgotten event listeners. An unused cycle isn&apos;t a leak. The collector frees
+                it.
               </p>
               <div className="text-xs bg-red-100 p-2 rounded-lg">
-                <strong>Fix:</strong> Use <code>weakref</code>, implement <code>__del__</code>, use
-                context managers, profile with <code>tracemalloc</code>
+                <strong>Fix:</strong> Remove references that you no longer need, use{' '}
+                <code>weakref</code> for caches, use context managers, profile with{' '}
+                <code>tracemalloc</code>
               </div>
             </div>
 
@@ -637,7 +647,8 @@ const MemoryManagement: React.FC = () => {
                 <div>
                   <h5 className="font-medium text-green-900">Use __slots__ on Classes</h5>
                   <p className="text-green-800 text-xs">
-                    Reduces per-instance memory by ~40% — no __dict__ overhead
+                    Less memory per instance, because there is no __dict__. With 3 attributes, about
+                    40% less on Python 3.11 to 3.14
                   </p>
                 </div>
               </div>
@@ -679,7 +690,7 @@ const MemoryManagement: React.FC = () => {
           <div className="bg-purple-50 p-2.5 rounded-lg">
             <h4 className="font-medium text-purple-900 mb-0.5">Cyclic GC</h4>
             <p className="text-xs">
-              Handles circular refs. 3 generations with configurable thresholds.
+              Handles circular refs. When it runs depends on thresholds and on the Python version.
             </p>
           </div>
           <div className="bg-cyan-50 p-2.5 rounded-lg">
@@ -690,31 +701,31 @@ const MemoryManagement: React.FC = () => {
       </ThemeCard>
 
       <ThemeCard>
-        <h3 className="text-lg font-bold text-gray-900 mb-4">Key Numbers</h3>
+        <h3 className="text-lg font-bold text-gray-900 mb-4">Key Numbers (64-bit)</h3>
         <div className="space-y-2 text-sm">
           <div className="flex justify-between items-center py-1.5 border-b border-gray-100">
             <span className="text-gray-600">GC Generations</span>
-            <span className="font-bold text-blue-700">3</span>
+            <span className="font-bold text-blue-700">3 (2 in 3.14.0–3.14.4)</span>
           </div>
           <div className="flex justify-between items-center py-1.5 border-b border-gray-100">
             <span className="text-gray-600">Gen 0 Threshold</span>
-            <span className="font-bold text-green-700">700</span>
+            <span className="font-bold text-green-700">700, since 3.13: 2000</span>
           </div>
           <div className="flex justify-between items-center py-1.5 border-b border-gray-100">
             <span className="text-gray-600">Arena Size</span>
-            <span className="font-bold text-purple-700">256 KB</span>
+            <span className="font-bold text-purple-700">1 MiB</span>
           </div>
           <div className="flex justify-between items-center py-1.5 border-b border-gray-100">
             <span className="text-gray-600">Pool Size</span>
-            <span className="font-bold text-indigo-700">4 KB</span>
+            <span className="font-bold text-indigo-700">16 KiB</span>
           </div>
           <div className="flex justify-between items-center py-1.5 border-b border-gray-100">
             <span className="text-gray-600">Block Sizes</span>
-            <span className="font-bold text-cyan-700">8–512 B</span>
+            <span className="font-bold text-cyan-700">16–512 B</span>
           </div>
           <div className="flex justify-between items-center py-1.5">
             <span className="text-gray-600">Size Classes</span>
-            <span className="font-bold text-amber-700">64</span>
+            <span className="font-bold text-amber-700">32</span>
           </div>
         </div>
       </ThemeCard>
