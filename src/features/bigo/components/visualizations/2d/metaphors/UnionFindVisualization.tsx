@@ -160,11 +160,8 @@ const UnionFindVisualization: React.FC<UnionFindVisualizationProps> = ({ classNa
     setOperationLog(['Reset: All nodes are now disjoint sets']);
   };
 
-  const getRootNodes = () => {
-    const roots = new Set<number>();
-    nodes.forEach((node) => roots.add(find(node.id)));
-    return Array.from(roots);
-  };
+  // Each set has one root. This runs while drawing, so it must not call find(), which sets state.
+  const setCount = nodes.filter((node) => node.parent === node.id).length;
 
   return (
     <div
@@ -183,7 +180,7 @@ const UnionFindVisualization: React.FC<UnionFindVisualizationProps> = ({ classNa
       {/* Stats */}
       <div className="grid grid-cols-3 gap-4 mb-4 text-sm">
         <div className="text-center">
-          <div className="font-semibold text-blue-600">{getRootNodes().length}</div>
+          <div className="font-semibold text-blue-600">{setCount}</div>
           <div className="text-gray-600">Sets</div>
         </div>
         <div className="text-center">
