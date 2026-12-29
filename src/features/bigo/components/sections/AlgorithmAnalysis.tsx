@@ -7,6 +7,7 @@ import ThemeCard from '../../../../components/shared/ThemeCard';
 import NavigationCard from '../../../../components/shared/NavigationCard';
 import StatsGrid from '../../../../components/shared/StatsGrid';
 import CTASection from '../../../../components/shared/CTASection';
+import { openBigOSection } from '../../utils/sectionNavigation';
 
 interface AnalysisStep {
   title: string;
@@ -561,7 +562,7 @@ const AlgorithmAnalysis: React.FC = () => {
             title="Real-World Applications"
             description="See Big-O analysis applied to real algorithms and optimization problems."
             colorScheme="blue"
-            onClick={() => console.log('Navigate to Real-World Applications')}
+            onClick={() => openBigOSection('Real-World Applications')}
           />
         </ThemeCard>
 
@@ -698,7 +699,7 @@ const AlgorithmAnalysis: React.FC = () => {
         title="Ready for Real-World Applications?"
         description="See Big-O analysis applied to sorting algorithms, data structures, and optimization problems."
         buttonText="Explore Applications"
-        onButtonClick={() => console.log('Navigate to Real-World Applications')}
+        onButtonClick={() => openBigOSection('Real-World Applications')}
         colorScheme="emerald"
       />
     </>

@@ -8,6 +8,7 @@ import NavigationCard from '../../../../components/shared/NavigationCard';
 import StatsGrid from '../../../../components/shared/StatsGrid';
 import CTASection from '../../../../components/shared/CTASection';
 import { binarySearchLooks, powerOfTwoText } from '../../utils/operationCounts';
+import { openBigOSection } from '../../utils/sectionNavigation';
 
 interface ComplexityExample {
   name: string;
@@ -700,7 +701,7 @@ const CoreConcepts: React.FC = () => {
             title="Common Complexities"
             description="Interactive exploration of O(1), O(log n), O(n), O(n²) with metaphors and examples."
             colorScheme="emerald"
-            onClick={() => console.log('Navigate to Common Complexities')}
+            onClick={() => openBigOSection('Common Complexities')}
           />
         </ThemeCard>
 
@@ -709,7 +710,7 @@ const CoreConcepts: React.FC = () => {
             title="Algorithm Analysis"
             description="Learn to analyze code complexity with step-by-step examples and practice exercises."
             colorScheme="blue"
-            onClick={() => console.log('Navigate to Algorithm Analysis')}
+            onClick={() => openBigOSection('Algorithm Analysis')}
           />
         </ThemeCard>
 
@@ -830,7 +831,7 @@ const CoreConcepts: React.FC = () => {
         title="Ready to Explore Common Complexities?"
         description="Dive deeper into O(1), O(log n), O(n), O(n²) with interactive metaphors and real examples."
         buttonText="Explore Complexities"
-        onButtonClick={() => console.log('Navigate to Common Complexities')}
+        onButtonClick={() => openBigOSection('Common Complexities')}
         colorScheme="emerald"
       />
     </>
