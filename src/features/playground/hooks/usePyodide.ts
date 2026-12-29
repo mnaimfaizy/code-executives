@@ -8,6 +8,7 @@ import type { ConsoleEntry, ConsoleEntryType } from '../types';
 import { DEFAULT_EXECUTION_TIMEOUT_MS } from '../types';
 import { DEFAULT_MAX_STEPS, type Trace } from '../tracer';
 import { wrapPythonCodeWithTrace, parsePythonSteps } from '../instrumentation/PythonInstrumenter';
+import type { PythonCheckReport } from '../exercises/types';
 import { isTextContent, enforceEntryLimit } from '../utils/sanitize';
 
 /** Maximum allowed code length (50 KB) */
@@ -30,7 +31,18 @@ interface UsePyodideReturn {
   /** Execute Python code and return console entries */
   runPython: (code: string) => Promise<PyodideExecuteResult>;
   /** Execute Python code with instrumentation (sys.monitoring) */
-  runPythonInstrumented: (code: string) => Promise<PyodideExecuteResult>;
+  runPythonInstrumented: (
+    code: string,
+    /** `rateLimit: false` is for a run a control in the page starts on its own */
+    options?: { rateLimit?: boolean }
+  ) => Promise<PyodideExecuteResult>;
+  /**
+   * Run one check of an exercise. `code` is the wrapper `runPythonChecks` made. What the code
+   * prints is dropped, as it is for a JavaScript check.
+   */
+  runCheck: (code: string, timeout: number) => Promise<PythonCheckReport>;
+  /** Write an error to the Console that did not come from a run */
+  reportError: (message: string, line?: number) => void;
   /** Stop the run in progress by terminating the worker it runs in */
   terminate: () => void;
   /** Current loading state */
@@ -74,14 +86,24 @@ export function usePyodide(): UsePyodideReturn {
     setError(null);
   }, []);
 
-  const addEntry = useCallback((type: ConsoleEntryType, text: string): void => {
+  const addEntry = useCallback((type: ConsoleEntryType, text: string, line?: number): void => {
     const timestamp = Date.now();
     const id = `${timestamp}-${type}-${++entryCountRef.current}`;
-    setEntries((prev) => enforceEntryLimit([...prev, { id, type, args: [text], timestamp }]));
+    setEntries((prev) =>
+      enforceEntryLimit([
+        ...prev,
+        { id, type, args: [text], timestamp, ...(line === undefined ? {} : { line }) },
+      ])
+    );
   }, []);
 
+  const reportError = useCallback(
+    (message: string, line?: number): void => addEntry('error', message, line),
+    [addEntry]
+  );
+
   const execute = useCallback(
-    async (code: string, traced: boolean): Promise<PyodideExecuteResult> => {
+    async (code: string, traced: boolean, rateLimit = true): Promise<PyodideExecuteResult> => {
       const refuse = (msg: string): PyodideExecuteResult => {
         setError(msg);
         return { error: msg, trace: null };
@@ -101,7 +123,7 @@ export function usePyodide(): UsePyodideReturn {
 
       // Rate limiting: max 1 execution per second
       const now = Date.now();
-      if (now - lastExecutionRef.current < MIN_EXECUTION_INTERVAL_MS) {
+      if (rateLimit && now - lastExecutionRef.current < MIN_EXECUTION_INTERVAL_MS) {
         return refuse('Please wait before running again');
       }
       lastExecutionRef.current = now;
@@ -132,11 +154,30 @@ export function usePyodide(): UsePyodideReturn {
   );
 
   const runPython = useCallback((code: string) => execute(code, false), [execute]);
-  const runPythonInstrumented = useCallback((code: string) => execute(code, true), [execute]);
+  const runPythonInstrumented = useCallback(
+    (code: string, options?: { rateLimit?: boolean }) => execute(code, true, options?.rateLimit),
+    [execute]
+  );
+
+  const runCheck = useCallback(
+    async (code: string, timeout: number): Promise<PythonCheckReport> => {
+      const run = ++runRef.current;
+      setIsRunning(true);
+      const result = await runtime.run(code, { traced: false, check: true, timeout });
+      if (run === runRef.current) setIsRunning(false);
+      if (result.error === undefined && result.check !== undefined) {
+        return JSON.parse(result.check) as PythonCheckReport;
+      }
+      return { status: 'unavailable', message: result.error ?? 'Python did not answer' };
+    },
+    [runtime]
+  );
 
   return {
     runPython,
     runPythonInstrumented,
+    runCheck,
+    reportError,
     terminate: runtime.terminate,
     loadingState,
     isReady: loadingState.status === 'ready',

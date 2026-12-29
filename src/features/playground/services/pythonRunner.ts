@@ -72,7 +72,7 @@ export async function servePython(
     return;
   }
 
-  const run = async ({ runId, code, traced }: PythonRunMessage): Promise<void> => {
+  const run = async ({ runId, code, traced, check }: PythonRunMessage): Promise<void> => {
     // Printing in an endless loop must not flood the page: past the Console's limit, lines
     // are dropped here
     let printed = 0;
@@ -106,6 +106,7 @@ export async function servePython(
             },
           }
         : {}),
+      ...(check ? { check: String(pyodide.globals.get('_check_report')) } : {}),
     });
   };
 

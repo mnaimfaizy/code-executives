@@ -33,7 +33,7 @@ const PracticeProblems: React.FC = () => {
         <p className="text-lg text-gray-700 max-w-3xl mx-auto">
           These exercises open in the Playground, where your code really runs. Each exercise has
           checks: a check calls your function and either passes or fails. You can watch a run step
-          by step to see what your code does. Exercises are in JavaScript.
+          by step to see what your code does. Each exercise is in JavaScript or in Python.
         </p>
       </div>
 

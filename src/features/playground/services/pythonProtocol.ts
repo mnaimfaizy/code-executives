@@ -15,6 +15,8 @@ export interface PythonRunMessage {
   code: string;
   /** True when `code` is the tracing wrapper, so the worker sends back what it recorded */
   traced: boolean;
+  /** True when `code` is the wrapper of an exercise's check, so the worker sends back its report */
+  check?: boolean;
 }
 
 /** What the tracing wrapper recorded, still as the JSON it wrote */
@@ -24,11 +26,11 @@ export interface PythonRecording {
   outcome: TraceOutcome;
 }
 
-/** Worker → page */
+/** Worker → page. `check` is a `PythonCheckReport`, still as the JSON the wrapper wrote. */
 export type PythonWorkerMessage =
   /** Pyodide is loaded: the worker can take a run */
   | { type: 'ready' }
   | { type: 'load-error'; message: string }
   /** One printed line, sent as it is printed so that it survives a run that is stopped */
   | { type: 'output'; runId: number; stream: 'stdout' | 'stderr'; text: string }
-  | { type: 'done'; runId: number; error?: string; recording?: PythonRecording };
+  | { type: 'done'; runId: number; error?: string; recording?: PythonRecording; check?: string };

@@ -2,6 +2,7 @@ import React from 'react';
 import SectionLayout from '../../../../components/shared/SectionLayout';
 import ThemeCard from '../../../../components/shared/ThemeCard';
 import StatsGrid from '../../../../components/shared/StatsGrid';
+import SectionPractice from '../../../../shared/components/practice/SectionPractice';
 import PythonCodeBlock from '../shared/PythonCodeBlock';
 import DataStructures2D from '../visualizations/2d/DataStructures2D';
 
@@ -272,12 +273,15 @@ const CoreDataStructures: React.FC = () => {
   );
 
   return (
-    <SectionLayout
-      section="python"
-      hero={heroContent}
-      mainContent={mainContent}
-      sidebar={sidebarContent}
-    />
+    <>
+      <SectionLayout
+        section="python"
+        hero={heroContent}
+        mainContent={mainContent}
+        sidebar={sidebarContent}
+      />
+      <SectionPractice moduleId="python" section="Core Data Structures" />
+    </>
   );
 };
 

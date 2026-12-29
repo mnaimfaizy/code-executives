@@ -26,6 +26,11 @@ const LEVELS: Record<ExerciseCard['level'], { label: string; className: string }
   hard: { label: 'Hard', className: 'border-rose-200 bg-rose-50 text-rose-800' },
 };
 
+const LANGUAGES: Record<ExerciseCard['language'], string> = {
+  javascript: 'JavaScript',
+  python: 'Python',
+};
+
 /**
  * What this viewer has passed, as the Playground recorded it in this browser. Empty on the
  * first render and when storage is unavailable; it follows a pass made in another tab, which
@@ -45,8 +50,9 @@ function useExerciseProgress(): ExerciseProgress {
 }
 
 /**
- * Exercises of the Playground as rows on a module page: what each asks for, its level, whether
- * this viewer has passed it, and the link that opens it. Renders nothing for an empty list.
+ * Exercises of the Playground as rows on a module page: what each asks for, its level and
+ * language, whether this viewer has passed it, and the link that opens it. Renders nothing for
+ * an empty list.
  */
 const ExerciseList: React.FC<ExerciseListProps> = ({
   exercises,
@@ -74,6 +80,9 @@ const ExerciseList: React.FC<ExerciseListProps> = ({
                   className={`rounded-full border px-2 py-0.5 text-xs font-medium ${level.className}`}
                 >
                   {level.label}
+                </span>
+                <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-700">
+                  {LANGUAGES[exercise.language]}
                 </span>
                 {progress[exercise.id]?.passed && (
                   <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-600">

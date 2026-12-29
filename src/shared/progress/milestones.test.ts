@@ -7,6 +7,7 @@ import {
   type ProgressExercise,
   type ProgressSources,
 } from './milestones';
+import { exerciseCards } from '../../features/playground/exercises/catalog';
 import { modulesWithQuiz } from '../../utils/quiz';
 
 const exercise = (id: string, ...lessonHrefs: string[]): ProgressExercise => ({
@@ -38,7 +39,20 @@ describe('milestones', () => {
     const ids = milestones()
       .filter((milestone) => milestone.kind === 'exercises')
       .map((milestone) => milestone.id);
-    expect(ids).toEqual(['exercises:datastructures', 'exercises:all']);
+    expect(ids).toEqual(['exercises:datastructures', 'exercises:python', 'exercises:all']);
+  });
+
+  it('counts the Python exercises: a milestone of their own, and in the one for every exercise', () => {
+    const python = exerciseCards()
+      .filter((card) => card.language === 'python')
+      .map((card) => card.id);
+    const byId = new Map(milestones().map((milestone) => [milestone.id, milestone]));
+    expect(python.length).toBeGreaterThanOrEqual(MILESTONE_MIN_EXERCISES);
+    expect(byId.get('exercises:python')).toMatchObject({
+      title: 'Passed every Python exercise',
+      exerciseIds: python,
+    });
+    expect(byId.get('exercises:all')?.exerciseIds).toEqual(expect.arrayContaining(python));
   });
 
   it('has one quiz milestone per module with a quiz bank, in module order', () => {

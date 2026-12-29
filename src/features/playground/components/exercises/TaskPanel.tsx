@@ -2,7 +2,7 @@ import React from 'react';
 import { Check, Circle, ExternalLink, Eye, Lightbulb, X } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { CheckResult, ChecksRun, Exercise, ExerciseLesson } from '../../exercises/types';
-import type { ExerciseGroup } from '../../exercises/exercises';
+import { LANGUAGE_LABELS, LEVEL_LABELS, type ExerciseGroup } from '../../exercises/exercises';
 import { describeResult, formatCall, formatValue } from '../../exercises/runChecks';
 import PassedMark from './PassedMark';
 import Prose from './Prose';
@@ -11,7 +11,7 @@ import SolutionSection from './SolutionSection';
 interface TaskPanelProps {
   /** The open exercise, or null in free play. */
   exercise: Exercise | null;
-  /** Every exercise, grouped by level: shown when none is open. */
+  /** Every exercise, grouped by language and level: shown when none is open. */
   groups: ExerciseGroup[];
   /** Ids of the exercises this viewer has passed. */
   passedIds: ReadonlySet<string>;
@@ -51,12 +51,6 @@ interface TaskPanelProps {
   /** The editor holds the solution's code. */
   solutionInEditor: boolean;
 }
-
-const LEVEL_LABELS: Record<Exercise['level'], string> = {
-  easy: 'Easy',
-  medium: 'Medium',
-  hard: 'Hard',
-};
 
 const mono: React.CSSProperties = { fontFamily: 'var(--pg-font-mono)' };
 
@@ -153,7 +147,7 @@ const TaskPanel: React.FC<TaskPanelProps> = ({
           Your own code stays in free play until you do.
         </p>
         {groups.map((group) => (
-          <section key={group.level} className="mb-3" aria-label={`${group.label} exercises`}>
+          <section key={group.id} className="mb-3" aria-label={group.name}>
             <h3
               className="text-[10px] uppercase tracking-wider mb-1"
               style={{ color: 'var(--pg-text-muted)' }}
@@ -204,12 +198,15 @@ const TaskPanel: React.FC<TaskPanelProps> = ({
         <h2 className="text-sm font-semibold" style={{ color: 'var(--pg-text-primary)' }}>
           {exercise.title}
         </h2>
-        <span
-          className="px-1.5 py-0.5 rounded text-[10px]"
-          style={{ background: 'var(--pg-bg-tertiary)', color: 'var(--pg-text-secondary)' }}
-        >
-          {LEVEL_LABELS[exercise.level]}
-        </span>
+        {[LANGUAGE_LABELS[exercise.language], LEVEL_LABELS[exercise.level]].map((label) => (
+          <span
+            key={label}
+            className="px-1.5 py-0.5 rounded text-[10px]"
+            style={{ background: 'var(--pg-bg-tertiary)', color: 'var(--pg-text-secondary)' }}
+          >
+            {label}
+          </span>
+        ))}
         {/* Announced when a pass or a seen solution is first recorded */}
         <span aria-live="polite">
           {passedIds.has(exercise.id) && (
@@ -361,11 +358,12 @@ const TaskPanel: React.FC<TaskPanelProps> = ({
               style={{ border: '1px solid var(--pg-border)' }}
             >
               <div className="flex items-start justify-between gap-2">
+                {/* Spaces inside a string count, so none of them may collapse */}
                 <code
-                  className="[overflow-wrap:anywhere] text-[11px]"
+                  className="whitespace-pre-wrap [overflow-wrap:anywhere] text-[11px]"
                   style={{ ...mono, color: 'var(--pg-text-primary)' }}
                 >
-                  {formatCall(exercise.entry, check)}
+                  {formatCall(exercise, check)}
                 </code>
                 <span
                   className="inline-flex items-center gap-1 shrink-0 font-medium"
@@ -377,8 +375,8 @@ const TaskPanel: React.FC<TaskPanelProps> = ({
               </div>
               <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 text-[11px]">
                 <dt style={{ color: 'var(--pg-text-muted)' }}>Expected</dt>
-                <dd className="[overflow-wrap:anywhere]" style={mono}>
-                  {formatValue(check.expected)}
+                <dd className="whitespace-pre-wrap [overflow-wrap:anywhere]" style={mono}>
+                  {formatValue(check.expected, exercise.language)}
                   {exercise.compare === 'any-order' && (
                     <span
                       style={{ fontFamily: 'var(--pg-font-sans)', color: 'var(--pg-text-muted)' }}
@@ -392,7 +390,7 @@ const TaskPanel: React.FC<TaskPanelProps> = ({
                   <>
                     <dt style={{ color: 'var(--pg-text-muted)' }}>Returned</dt>
                     <dd
-                      className="[overflow-wrap:anywhere]"
+                      className="whitespace-pre-wrap [overflow-wrap:anywhere]"
                       style={{ ...mono, color: 'var(--pg-accent-red)' }}
                     >
                       {result.actual}
@@ -405,7 +403,7 @@ const TaskPanel: React.FC<TaskPanelProps> = ({
                   className="mt-1 text-[11px] break-words"
                   style={{ color: failed ? 'var(--pg-accent-red)' : 'var(--pg-accent-amber)' }}
                 >
-                  {describeResult(result, exercise.entry)}
+                  {describeResult(result, exercise)}
                 </p>
               )}
               {failed && check.explanation && (
@@ -418,7 +416,7 @@ const TaskPanel: React.FC<TaskPanelProps> = ({
                   type="button"
                   onClick={() => onWatch(index)}
                   disabled={blockedReason !== undefined}
-                  aria-label={`Watch check ${index + 1}: ${formatCall(exercise.entry, check)}`}
+                  aria-label={`Watch check ${index + 1}: ${formatCall(exercise, check)}`}
                   aria-pressed={watched}
                   className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed"
                   style={{

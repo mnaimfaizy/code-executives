@@ -13,6 +13,7 @@ import { examples } from './utils/examples';
 import { getDefaultTemplate } from './utils/codeTemplates';
 import { sourceOf } from './utils/playgroundStart';
 import { loadProgress, PROGRESS_STORAGE_KEY } from './exercises/exerciseProgress';
+import { pythonSupported, runCheckInPython, runPython } from './instrumentation/pythonForTests';
 import { traceSync } from './tracer';
 import { milestones, readStoredProgressRecord } from '../../shared/progress';
 
@@ -20,6 +21,9 @@ const mocks = vi.hoisted(() => ({
   execute: vi.fn(),
   runCheck: vi.fn(),
   reportError: vi.fn(),
+  runPythonInstrumented: vi.fn(),
+  runPythonCheck: vi.fn(),
+  reportPythonError: vi.fn(),
   /** What the mock editor's buttons type */
   typed: { solution: '', own: 'let mine = 1;', broken: 'function twoSum( {', throwing: '' },
 }));
@@ -73,7 +77,9 @@ vi.mock('./components/theme/playground-theme.css', () => ({}));
 vi.mock('./hooks/usePyodide', () => ({
   usePyodide: () => ({
     runPython: vi.fn().mockResolvedValue({ error: null, trace: null }),
-    runPythonInstrumented: vi.fn().mockResolvedValue({ error: null, trace: null }),
+    runPythonInstrumented: mocks.runPythonInstrumented,
+    runCheck: mocks.runPythonCheck,
+    reportError: mocks.reportPythonError,
     terminate: vi.fn(),
     loadingState: { status: 'idle' },
     isReady: false,
@@ -156,6 +162,8 @@ describe('PlaygroundApp exercises and links', () => {
     mocks.typed.solution = TWO_SUM_SOLUTION;
     mocks.typed.throwing = 'function twoSum(nums) { return nums.missing.length; }';
     mocks.execute.mockResolvedValue({ error: null, trace: null });
+    mocks.runPythonInstrumented.mockResolvedValue({ error: null, trace: null });
+    mocks.runPythonCheck.mockImplementation(runCheckInPython);
     mocks.runCheck.mockImplementation((code, sandboxCheck) =>
       runCheckInSandbox(code, sandboxCheck)
     );
@@ -572,7 +580,7 @@ describe('PlaygroundApp exercises and links', () => {
 
       // The Exercises menu says the same
       fireEvent.click(screen.getByRole('button', { name: /^Exercises/ }));
-      const list = screen.getByRole('region', { name: 'Easy exercises' });
+      const list = screen.getByRole('region', { name: 'Easy JavaScript exercises' });
       expect(
         within(list).getByRole('button', { name: /^Two Sum.*Passed.*solution seen/ })
       ).toBeInTheDocument();
@@ -591,9 +599,12 @@ describe('PlaygroundApp exercises and links', () => {
       reveal();
       fireEvent.click(screen.getByRole('button', { name: /^Exercises/ }));
       fireEvent.click(
-        within(screen.getByRole('region', { name: 'Easy exercises' })).getByRole('button', {
-          name: /^Valid Parentheses/,
-        })
+        within(screen.getByRole('region', { name: 'Easy JavaScript exercises' })).getByRole(
+          'button',
+          {
+            name: /^Valid Parentheses/,
+          }
+        )
       );
       expect(screen.queryByRole('group', { name: 'Solution code, read-only' })).toBeNull();
       expect(screen.getByRole('button', { name: 'Show solution' })).toBeInTheDocument();
@@ -615,7 +626,7 @@ describe('PlaygroundApp exercises and links', () => {
   describe('opening and leaving', () => {
     const openFromMenu = (title: string): void => {
       fireEvent.click(screen.getByRole('button', { name: /^Exercises/ }));
-      const list = screen.getByRole('region', { name: 'Easy exercises' });
+      const list = screen.getByRole('region', { name: 'Easy JavaScript exercises' });
       fireEvent.click(within(list).getByRole('button', { name: new RegExp(`^${title}`) }));
     };
 
@@ -713,6 +724,140 @@ describe('PlaygroundApp exercises and links', () => {
       expect(screen.queryByText('Exercise: Two Sum')).toBeNull();
       expect(tab('Console')).toHaveAttribute('aria-selected', 'true');
       expect(window.location.search).toMatch(/^\?example=/);
+    });
+  });
+
+  describe('a Python exercise', () => {
+    const python = exercises.find((exercise) => exercise.id === 'python-count-words')!;
+    const language = (name: string): HTMLElement => screen.getByRole('radio', { name });
+
+    beforeEach(() => {
+      mocks.typed.solution = python.solution.code;
+      mocks.typed.throwing = 'def count_words(text):\n    return text["words"]';
+      mocks.typed.broken = 'def count_words(text):\n    return (';
+    });
+
+    it('opens in Python from a link, and from the menu', () => {
+      open('?exercise=python-count-words');
+      expect(editorCode()).toBe(python.starterCode);
+      expect(language('Python')).toHaveAttribute('aria-checked', 'true');
+      expect(tab('Task')).toHaveAttribute('aria-selected', 'true');
+      expect(screen.getByText("count_words('the cat and the dog')")).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Check' })).toBeEnabled();
+
+      const pick = (group: string, title: string): void => {
+        fireEvent.click(screen.getByRole('button', { name: /^Exercises/ }));
+        const list = screen.getByRole('region', { name: group });
+        fireEvent.click(within(list).getByRole('button', { name: new RegExp(`^${title}`) }));
+      };
+      fireEvent.click(screen.getByText('type the solution'));
+      pick('Easy JavaScript exercises', 'Two Sum');
+      expect(editorCode()).toBe(twoSum.starterCode);
+      expect(language('JavaScript')).toHaveAttribute('aria-checked', 'true');
+
+      // Each keeps its own code, so neither way asks
+      pick('Easy Python exercises', 'Count the Words');
+      expect(screen.queryByRole('alertdialog')).toBeNull();
+      expect(editorCode()).toBe(python.solution.code);
+      expect(language('Python')).toHaveAttribute('aria-checked', 'true');
+    });
+
+    it.skipIf(!pythonSupported)('is checked in Python, and the pass is recorded', async () => {
+      open('?exercise=python-count-words');
+      expect(await check()).toHaveTextContent('0 of 5 checks passed, 5 failed.');
+      expect(loadProgress()[python.id]?.passed).toBeUndefined();
+
+      fireEvent.click(screen.getByText('type the solution'));
+      expect(await check()).toHaveTextContent('All 5 checks passed.');
+      expect(loadProgress()[python.id]).toEqual({ passed: true, code: python.solution.code });
+      expect(mocks.runCheck).not.toHaveBeenCalled();
+    });
+
+    it.skipIf(!pythonSupported)('sends errors to the Python Console', async () => {
+      open('?exercise=python-count-words');
+      fireEvent.click(screen.getByText('type throwing code'));
+      await check();
+      expect(mocks.reportPythonError.mock.calls[0][0]).toMatch(
+        /^Check 1, count_words\('the cat and the dog'\): TypeError: /
+      );
+
+      mocks.reportPythonError.mockClear();
+      fireEvent.click(screen.getByText('type broken code'));
+      expect(await check()).toHaveTextContent(
+        /No check ran: the code has a syntax error on line 2/
+      );
+      expect(mocks.reportPythonError).toHaveBeenCalledWith("SyntaxError: '(' was never closed", 2);
+      expect(mocks.reportError).not.toHaveBeenCalled();
+    });
+
+    it.skipIf(!pythonSupported)('earns the Python milestone with the last one passed', async () => {
+      const milestone = milestones().find((item) => item.id === 'exercises:python')!;
+      const others = milestone.exerciseIds!.filter((id) => id !== python.id);
+      localStorage.setItem(
+        PROGRESS_STORAGE_KEY,
+        JSON.stringify(Object.fromEntries(others.map((id) => [id, { passed: true }])))
+      );
+      open('?exercise=python-count-words');
+      fireEvent.click(screen.getByText('type the solution'));
+      await check();
+      await waitFor(() =>
+        expect(screen.getByTestId('milestones-reached')).toHaveTextContent(
+          'Milestone reached: Passed every Python exercise'
+        )
+      );
+      expect(readStoredProgressRecord()?.milestones['exercises:python']).toBeDefined();
+    });
+
+    it.skipIf(!pythonSupported)('is watched in Python: a check, and the solution', async () => {
+      mocks.runPythonInstrumented.mockImplementation(async (code: string) => {
+        const { steps } = runPython(code);
+        return { error: null, trace: { steps, outcome: 'completed' } };
+      });
+      open('?exercise=python-count-words&lens=none');
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: /^Watch check 2/ }));
+      });
+      expect(mocks.runPythonInstrumented).toHaveBeenLastCalledWith(
+        `${python.starterCode}\ncount_words('to be  or not to be')`,
+        { rateLimit: false }
+      );
+      expect(lens()).toBe('stack-heap');
+
+      fireEvent.click(screen.getByRole('button', { name: 'Show solution' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Show' }));
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Watch it run' }));
+      });
+      expect(mocks.runPythonInstrumented.mock.lastCall?.[0]).toContain('counts.get(word, 0)');
+      expect(
+        Number(screen.getByTestId('mock-visualization').getAttribute('data-steps'))
+      ).toBeGreaterThan(5);
+      expect(editorCode()).toBe(python.starterCode);
+      expect(mocks.execute).not.toHaveBeenCalled();
+    });
+
+    it('cannot be checked while the editor is in another language, and says which one it needs', () => {
+      open('?exercise=python-count-words');
+      fireEvent.click(screen.getByText('type the solution'));
+      fireEvent.click(language('JavaScript'));
+      expect(
+        screen.getByText(/This exercise is in Python\. Switch the language back to Python/)
+      ).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Check' })).toBeDisabled();
+      // What is typed meanwhile is not the exercise's code
+      fireEvent.click(screen.getByText('type my own code'));
+      expect(loadProgress()[python.id]?.code).toBe(python.solution.code);
+
+      fireEvent.click(language('Python'));
+      expect(editorCode()).toBe(python.solution.code);
+      expect(screen.getByRole('button', { name: 'Check' })).toBeEnabled();
+    });
+
+    it('leaves to the Python template', () => {
+      open('?exercise=python-count-words');
+      fireEvent.click(screen.getByRole('button', { name: 'Leave exercise' }));
+      expect(editorCode()).toBe(getDefaultTemplate('python'));
+      expect(window.location.search).toBe('');
     });
   });
 

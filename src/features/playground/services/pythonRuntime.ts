@@ -25,6 +25,8 @@ export interface PythonRunResult {
   error?: string;
   /** What a traced run recorded; missing when the run failed or was stopped */
   recording?: PythonRecording;
+  /** What a check run reported, as JSON; missing when the run failed or was stopped */
+  check?: string;
 }
 
 export interface PythonRuntime {
@@ -34,7 +36,10 @@ export interface PythonRuntime {
    * Run Python. The time limit starts when the code does, not while Pyodide loads.
    * A run that is still going is stopped first. Never rejects.
    */
-  run: (code: string, options: { traced: boolean; timeout: number }) => Promise<PythonRunResult>;
+  run: (
+    code: string,
+    options: { traced: boolean; timeout: number; check?: boolean }
+  ) => Promise<PythonRunResult>;
   /** Stop: ends the run in progress, whatever it is doing, and replaces the worker */
   terminate: () => void;
   /** Drop the worker and any run. The runtime can still be used: the next run loads it again. */
@@ -150,7 +155,7 @@ export function createPythonRuntime(
         return;
       case 'done':
         if (pending?.message.runId !== message.runId) return;
-        settle({ error: message.error, recording: message.recording });
+        settle({ error: message.error, recording: message.recording, check: message.check });
     }
   };
 
@@ -168,10 +173,16 @@ export function createPythonRuntime(
 
   return {
     load,
-    run: (code, { traced, timeout }) => {
+    run: (code, { traced, timeout, check }) => {
       terminate();
       return new Promise((resolve) => {
-        const message: PythonRunMessage = { type: 'run', runId: ++runCount, code, traced };
+        const message: PythonRunMessage = {
+          type: 'run',
+          runId: ++runCount,
+          code,
+          traced,
+          ...(check ? { check } : {}),
+        };
         pending = { message, timeout, entries: [], resolve };
         if (ready) sendPending();
         else load();
