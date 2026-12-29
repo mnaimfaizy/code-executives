@@ -7,6 +7,8 @@ import ThemeCard from '../../../../components/shared/ThemeCard';
 import NavigationCard from '../../../../components/shared/NavigationCard';
 import StatsGrid from '../../../../components/shared/StatsGrid';
 import CTASection from '../../../../components/shared/CTASection';
+import { binarySearchLooks, powerOfTwoText } from '../../utils/operationCounts';
+import { openBigOSection } from '../../utils/sectionNavigation';
 
 interface ComplexityExample {
   name: string;
@@ -100,7 +102,7 @@ const CoreConcepts: React.FC = () => {
       name: 'Exponential Time',
       bigO: 'O(2^n)',
       description: 'Operations that try all possible combinations',
-      example: 'Solving the traveling salesman problem with brute force',
+      example: 'Trying every subset of n items',
       visualization: (
         <div className="flex items-center justify-center h-32">
           <div className="text-center">
@@ -160,9 +162,9 @@ const CoreConcepts: React.FC = () => {
               Big-O Notation (Upper Bound)
             </h3>
             <p className="text-gray-700 mb-4">
-              Big-O notation describes the <strong>worst-case</strong> asymptotic behavior of a
-              function. It provides an upper bound on the growth rate of an algorithm's running time
-              or space usage.
+              Big-O notation gives an <strong>upper bound</strong> on how a function grows. The
+              function can be the worst case, the best case or the average case of an algorithm's
+              time or space.
             </p>
             <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-4 mb-4">
               <h4 className="font-semibold text-emerald-800 mb-2">Mathematical Definition:</h4>
@@ -176,7 +178,7 @@ const CoreConcepts: React.FC = () => {
                 🔹 <strong>Asymptotic upper bound</strong>
               </p>
               <p>
-                🔹 <strong>Worst-case analysis</strong>
+                🔹 <strong>Not the same as the worst case</strong>
               </p>
               <p>
                 🔹 <strong>Most commonly used</strong>
@@ -202,9 +204,9 @@ const CoreConcepts: React.FC = () => {
               Big-Omega Notation (Lower Bound)
             </h3>
             <p className="text-gray-700 mb-4">
-              Big-Omega notation describes the <strong>best-case</strong> asymptotic behavior of a
-              function. It provides a lower bound on the growth rate of an algorithm's running time
-              or space usage.
+              Big-Omega notation gives a <strong>lower bound</strong> on how a function grows. The
+              function can be the worst case, the best case or the average case of an algorithm's
+              time or space.
             </p>
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
               <h4 className="font-semibold text-blue-800 mb-2">Mathematical Definition:</h4>
@@ -218,7 +220,7 @@ const CoreConcepts: React.FC = () => {
                 🔹 <strong>Asymptotic lower bound</strong>
               </p>
               <p>
-                🔹 <strong>Best-case analysis</strong>
+                🔹 <strong>Not the same as the best case</strong>
               </p>
               <p>
                 🔹 <strong>Less commonly used</strong>
@@ -308,7 +310,7 @@ const CoreConcepts: React.FC = () => {
         <div className="mt-6 text-center">
           <div className="bg-gray-100 rounded-lg p-4 inline-block">
             <p className="text-sm text-gray-700">
-              <strong>Θ(g(n))</strong> ⊆ <strong>O(g(n))</strong> ∩ <strong>Ω(g(n))</strong>
+              <strong>Θ(g(n))</strong> = <strong>O(g(n))</strong> ∩ <strong>Ω(g(n))</strong>
             </p>
           </div>
         </div>
@@ -330,9 +332,6 @@ const CoreConcepts: React.FC = () => {
             <p className="text-sm text-gray-600 mb-4">
               The maximum time/space an algorithm takes for any input of size n
             </p>
-            <div className="bg-red-50 border border-red-200 rounded p-3">
-              <p className="text-red-700 font-mono text-sm">O(notation)</p>
-            </div>
           </div>
           <div className="text-center">
             <div className="bg-yellow-100 rounded-lg p-6 mb-4">
@@ -342,9 +341,6 @@ const CoreConcepts: React.FC = () => {
             <p className="text-sm text-gray-600 mb-4">
               The minimum time/space an algorithm takes for any input of size n
             </p>
-            <div className="bg-yellow-50 border border-yellow-200 rounded p-3">
-              <p className="text-yellow-700 font-mono text-sm">Ω(notation)</p>
-            </div>
           </div>
           <div className="text-center">
             <div className="bg-green-100 rounded-lg p-6 mb-4">
@@ -352,13 +348,15 @@ const CoreConcepts: React.FC = () => {
               <h4 className="font-bold text-green-800">Average Case</h4>
             </div>
             <p className="text-sm text-gray-600 mb-4">
-              The expected time/space an algorithm takes over all possible inputs
+              The expected time/space an algorithm takes over all possible inputs. It depends on how
+              likely each input is
             </p>
-            <div className="bg-green-50 border border-green-200 rounded p-3">
-              <p className="text-green-700 font-mono text-sm">Often Θ(notation)</p>
-            </div>
           </div>
         </div>
+        <p className="text-center text-gray-700">
+          A case picks the inputs. O, Ω and Θ then bound how its cost grows. So each case can be
+          described with each of the three.
+        </p>
       </ThemeCard>
 
       {/* How to Analyze Code */}
@@ -453,8 +451,7 @@ const CoreConcepts: React.FC = () => {
           <div className="bg-red-50 border border-red-200 rounded-lg p-4">
             <h4 className="font-semibold text-red-800 mb-2">❌ Forgetting Recursion</h4>
             <p className="text-red-700 text-sm">
-              Recursive algorithms create call trees. Each level multiplies the work of the previous
-              level.
+              Recursive algorithms create call trees. Add up the work of all calls.
             </p>
           </div>
           <div className="bg-red-50 border border-red-200 rounded-lg p-4">
@@ -597,8 +594,7 @@ const CoreConcepts: React.FC = () => {
                             <span className="mr-2">🚫</span> Tries all possible combinations
                           </div>
                           <div className="flex items-center text-purple-600">
-                            <span className="mr-2">🚫</span> Subset sum, traveling salesman (brute
-                            force)
+                            <span className="mr-2">🚫</span> Subset sum, power set (brute force)
                           </div>
                         </>
                       )}
@@ -638,19 +634,19 @@ const CoreConcepts: React.FC = () => {
                     1
                   </td>
                   <td className="border border-gray-300 p-3 text-center text-blue-600 font-mono">
-                    {Math.round(Math.log2(n))}
+                    {binarySearchLooks(n)}
                   </td>
                   <td className="border border-gray-300 p-3 text-center text-yellow-600 font-mono">
                     {n}
                   </td>
                   <td className="border border-gray-300 p-3 text-center text-orange-600 font-mono">
-                    {n * Math.round(Math.log2(n))}
+                    {n * binarySearchLooks(n)}
                   </td>
                   <td className="border border-gray-300 p-3 text-center text-red-600 font-mono">
                     {n * n}
                   </td>
                   <td className="border border-gray-300 p-3 text-center text-purple-600 font-mono">
-                    {Math.pow(2, Math.min(n, 20))} {/* Cap at 2^20 for display */}
+                    {powerOfTwoText(n)}
                   </td>
                 </tr>
               ))}
@@ -658,7 +654,8 @@ const CoreConcepts: React.FC = () => {
           </table>
         </div>
         <div className="mt-4 text-center text-sm text-gray-600">
-          Operations required for different input sizes and complexity classes
+          Example counts for each class. O(log n) is the most looks of a binary search, and O(n log
+          n) is n times that
         </div>
       </ThemeCard>
     </div>
@@ -704,7 +701,7 @@ const CoreConcepts: React.FC = () => {
             title="Common Complexities"
             description="Interactive exploration of O(1), O(log n), O(n), O(n²) with metaphors and examples."
             colorScheme="emerald"
-            onClick={() => console.log('Navigate to Common Complexities')}
+            onClick={() => openBigOSection('Common Complexities')}
           />
         </ThemeCard>
 
@@ -713,7 +710,7 @@ const CoreConcepts: React.FC = () => {
             title="Algorithm Analysis"
             description="Learn to analyze code complexity with step-by-step examples and practice exercises."
             colorScheme="blue"
-            onClick={() => console.log('Navigate to Algorithm Analysis')}
+            onClick={() => openBigOSection('Algorithm Analysis')}
           />
         </ThemeCard>
 
@@ -735,10 +732,10 @@ const CoreConcepts: React.FC = () => {
         <h3 className="text-lg font-bold text-gray-900 mb-3">Big-O Notation Summary</h3>
         <div className="space-y-3 text-sm text-gray-700">
           <div>
-            <strong className="text-emerald-600">O(f(n)):</strong> Upper bound (worst case)
+            <strong className="text-emerald-600">O(f(n)):</strong> Upper bound
           </div>
           <div>
-            <strong className="text-blue-600">Ω(f(n)):</strong> Lower bound (best case)
+            <strong className="text-blue-600">Ω(f(n)):</strong> Lower bound
           </div>
           <div>
             <strong className="text-purple-600">Θ(f(n)):</strong> Tight bound (exact)
@@ -834,7 +831,7 @@ const CoreConcepts: React.FC = () => {
         title="Ready to Explore Common Complexities?"
         description="Dive deeper into O(1), O(log n), O(n), O(n²) with interactive metaphors and real examples."
         buttonText="Explore Complexities"
-        onButtonClick={() => console.log('Navigate to Common Complexities')}
+        onButtonClick={() => openBigOSection('Common Complexities')}
         colorScheme="emerald"
       />
     </>

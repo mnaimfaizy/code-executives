@@ -25,6 +25,8 @@ const DynamicArrayVisualization: React.FC<DynamicArrayVisualizationProps> = ({
   const [isResizing, setIsResizing] = useState(false);
   const [totalCost, setTotalCost] = useState(0);
   const [amortizedCost, setAmortizedCost] = useState(0);
+  // The real cost of each append, in order
+  const [costs, setCosts] = useState<number[]>([]);
 
   // Initialize with some elements
   useEffect(() => {
@@ -36,6 +38,7 @@ const DynamicArrayVisualization: React.FC<DynamicArrayVisualizationProps> = ({
     setSize(3);
     setTotalCost(3); // Cost of initial insertions
     setAmortizedCost(3 / 3); // 1.0
+    setCosts([1, 1, 1]);
   }, []);
 
   const addElement = () => {
@@ -58,6 +61,7 @@ const DynamicArrayVisualization: React.FC<DynamicArrayVisualizationProps> = ({
         setSize(size + 1);
         setTotalCost(totalCost + capacity + 1); // Copy cost + insertion cost
         setAmortizedCost((totalCost + capacity + 1) / (size + 1));
+        setCosts([...costs, capacity + 1]);
         setIsResizing(false);
       }, 1000);
     } else {
@@ -67,6 +71,7 @@ const DynamicArrayVisualization: React.FC<DynamicArrayVisualizationProps> = ({
       setSize(size + 1);
       setTotalCost(totalCost + 1);
       setAmortizedCost((totalCost + 1) / (size + 1));
+      setCosts([...costs, 1]);
     }
   };
 
@@ -77,6 +82,7 @@ const DynamicArrayVisualization: React.FC<DynamicArrayVisualizationProps> = ({
     setIsResizing(false);
     setTotalCost(0);
     setAmortizedCost(0);
+    setCosts([]);
   };
 
   return (
@@ -149,8 +155,7 @@ const DynamicArrayVisualization: React.FC<DynamicArrayVisualizationProps> = ({
       <div className="mb-4">
         <div className="text-sm font-medium text-gray-700 mb-2">Operation Costs:</div>
         <div className="flex space-x-1">
-          {Array.from({ length: Math.min(size, 20) }, (_, i) => {
-            const cost = i + 1 <= capacity / 2 ? 1 : capacity / 2;
+          {costs.slice(0, 20).map((cost, i) => {
             return (
               <div
                 key={i}
@@ -159,7 +164,7 @@ const DynamicArrayVisualization: React.FC<DynamicArrayVisualizationProps> = ({
               >
                 <div
                   className={`w-3 ${cost > 1 ? 'bg-red-400' : 'bg-green-400'} rounded-t`}
-                  style={{ height: `${Math.min(cost * 10, 40)}px` }}
+                  style={{ height: `${cost * 2.5}px` }}
                 ></div>
                 <div className="text-xs text-gray-500 mt-1">{i + 1}</div>
               </div>

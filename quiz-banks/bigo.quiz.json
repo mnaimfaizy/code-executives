@@ -35,7 +35,7 @@
       "type": "multi-select",
       "difficulty": "expert",
       "scenario": "A fraud-detection pipeline currently compares every incoming record against every other record to detect duplicates.",
-      "prompt": "Which proposed changes can reduce the asymptotic time complexity of duplicate detection?",
+      "prompt": "Which proposed changes reduce the asymptotic time complexity and still find every duplicate?",
       "options": [
         "Sort the records once by key and then scan adjacent records",
         "Keep the nested comparison loops but stop after the first 50 pair checks",
@@ -47,7 +47,7 @@
         0,
         2
       ],
-      "explanation": "Sorting followed by one pass changes the work to O(n log n), and a hash-set pass can make it O(n) average. Early stopping, batching, or fixed parallelism do not fundamentally repair quadratic worst-case growth.",
+      "explanation": "Sorting followed by one pass changes the work to O(n log n), and a hash-set pass can make it O(n) average. Stopping after 50 checks can miss duplicates, so it no longer solves the task. Batches and a fixed number of threads change only the constant factor.",
       "tags": [
         "hashing",
         "sorting",
@@ -176,7 +176,7 @@
       "type": "multi-select",
       "difficulty": "expert",
       "scenario": "A data engineering team is reviewing several candidate cost formulas from prototype ETL jobs.",
-      "prompt": "Which candidate runtimes all simplify to O(n^2)?",
+      "prompt": "Which candidate runtimes are Theta(n^2)?",
       "options": [
         "n^2 + 200n",
         "7n log n + n",
@@ -189,7 +189,7 @@
         2,
         4
       ],
-      "explanation": "Only expressions with a dominant quadratic term simplify to O(n^2). n(n - 1)(n - 2) is cubic, and 7n log n + n is O(n log n).",
+      "explanation": "Only expressions with a dominant quadratic term are Theta(n^2). n(n - 1)(n - 2) is cubic, and 7n log n + n is Theta(n log n).",
       "tags": [
         "dominant-term",
         "simplification",
@@ -242,8 +242,7 @@
         "analysis"
       ],
       "references": [
-        "Introduction",
-        "Core Concepts"
+        "Algorithm Analysis"
       ]
     },
     {
@@ -492,7 +491,7 @@
       "type": "single-choice",
       "difficulty": "expert",
       "scenario": "A ranking pipeline first deduplicates n items with a hash set in O(n) average time, then sorts the surviving k items, where k can be as large as n.",
-      "prompt": "What is the tightest worst-case upper bound in terms of n for the whole pipeline?",
+      "prompt": "If the hash set keeps its O(n) average time, what is the tightest upper bound in terms of n for the whole pipeline?",
       "options": [
         "O(n)",
         "O(log n)",

@@ -7,6 +7,7 @@ import ThemeCard from '../../../../components/shared/ThemeCard';
 import NavigationCard from '../../../../components/shared/NavigationCard';
 import StatsGrid from '../../../../components/shared/StatsGrid';
 import CTASection from '../../../../components/shared/CTASection';
+import { openBigOSection } from '../../utils/sectionNavigation';
 import {
   DynamicArrayVisualization,
   UnionFindVisualization,
@@ -268,7 +269,7 @@ const AdvancedConcepts: React.FC = () => {
                 <strong>• NP-Complete:</strong> Hardest problems in NP
               </p>
               <p>
-                <strong>• NP-Hard:</strong> At least as hard as NP-complete
+                <strong>• NP-Hard:</strong> At least as hard as every problem in NP
               </p>
             </div>
           </div>
@@ -317,7 +318,7 @@ const AdvancedConcepts: React.FC = () => {
             title="Core Big-O"
             description="Master the fundamental complexity classes and their applications."
             colorScheme="emerald"
-            onClick={() => console.log('Navigate to Core Concepts')}
+            onClick={() => openBigOSection('Core Concepts')}
           />
         </ThemeCard>
 
@@ -326,7 +327,7 @@ const AdvancedConcepts: React.FC = () => {
             title="Algorithm Analysis"
             description="Learn systematic techniques for analyzing code complexity."
             colorScheme="blue"
-            onClick={() => console.log('Navigate to Algorithm Analysis')}
+            onClick={() => openBigOSection('Algorithm Analysis')}
           />
         </ThemeCard>
 
@@ -335,7 +336,7 @@ const AdvancedConcepts: React.FC = () => {
             title="Practice Challenges"
             description="Apply your knowledge with interactive coding challenges."
             colorScheme="purple"
-            onClick={() => console.log('Navigate to Practice Challenges')}
+            onClick={() => openBigOSection('Practice Challenges')}
           />
         </ThemeCard>
       </div>
@@ -421,9 +422,9 @@ const AdvancedConcepts: React.FC = () => {
       />
       <CTASection
         title="Master Advanced Algorithmic Complexity"
-        description="Continue your journey into the depths of computational complexity theory."
-        buttonText="Explore More"
-        onButtonClick={() => console.log('Continue advanced learning')}
+        description="Find the time and space complexity of eight short programs."
+        buttonText="Open Practice Challenges"
+        onButtonClick={() => openBigOSection('Practice Challenges')}
         colorScheme="emerald"
       />
     </>
