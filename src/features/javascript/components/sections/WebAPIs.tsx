@@ -963,23 +963,23 @@ const WebAPIs: React.FC = () => {
           <div>
             <h3 className="text-xl font-semibold text-gray-800 mb-4">Runtime Architecture</h3>
             <div className="bg-linear-to-r from-emerald-50 to-teal-50 rounded-xl p-5 border border-emerald-200">
-              {/* Architecture mini-diagram */}
-              <div className="flex items-stretch gap-2 text-xs">
+              {/* Architecture mini-diagram: side by side, the three boxes are wider than a phone. */}
+              <div className="flex flex-col sm:flex-row items-stretch gap-2 text-xs">
                 <div className="flex-1 bg-indigo-100 border border-indigo-300 rounded-lg p-3 text-center">
                   <div className="font-bold text-indigo-800 mb-1">JS Engine</div>
                   <div className="text-indigo-700">V8 / SpiderMonkey</div>
                   <div className="text-indigo-600 mt-1">Call Stack + Heap</div>
                 </div>
-                <div className="flex items-center text-gray-400">
-                  <ArrowRight className="w-4 h-4" />
+                <div className="flex items-center justify-center text-gray-400">
+                  <ArrowRight className="w-4 h-4 rotate-90 sm:rotate-0" />
                 </div>
                 <div className="flex-1 bg-emerald-100 border border-emerald-300 rounded-lg p-3 text-center">
                   <div className="font-bold text-emerald-800 mb-1">Web APIs</div>
                   <div className="text-emerald-700">Runtime layer</div>
                   <div className="text-emerald-600 mt-1">DOM · Fetch · Timers</div>
                 </div>
-                <div className="flex items-center text-gray-400">
-                  <ArrowRight className="w-4 h-4" />
+                <div className="flex items-center justify-center text-gray-400">
+                  <ArrowRight className="w-4 h-4 rotate-90 sm:rotate-0" />
                 </div>
                 <div className="flex-1 bg-amber-100 border border-amber-300 rounded-lg p-3 text-center">
                   <div className="font-bold text-amber-800 mb-1">Event Loop</div>
