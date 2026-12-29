@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
 import { usePhoneScreen, useStoryViewer } from '../../../../shared/hooks';
+import StoryCaption from '../../../../shared/components/viz/StoryCaption';
 import StoryCodePanel from '../../../../shared/components/viz/StoryCodePanel';
 import StoryControls from '../../../../shared/components/viz/StoryControls';
 import { useStoryPlayback } from '../../../../shared/components/viz/useStoryPlayback';
@@ -10,24 +11,6 @@ import { STORY_BEATS, STORY_CODE, plainText } from '../../utils/tokensToTreeStor
 const CODE_LINES = STORY_CODE.split('\n');
 /** The beat strip's tooltips are plain text. */
 const BEAT_STRIP = STORY_BEATS.map(({ id, title }) => ({ id, title: plainText(title) }));
-
-/**
- * A title or caption with its `code` set in monospace: in this story a bare `*`, `)` or `2` in a
- * sentence would read as punctuation.
- */
-const WithCode: React.FC<{ text: string }> = ({ text }) => (
-  <>
-    {text.split('`').map((part, i) =>
-      i % 2 ? (
-        <code key={i} className="rounded bg-slate-100 px-1 font-mono text-[0.92em] text-slate-900">
-          {part}
-        </code>
-      ) : (
-        part
-      )
-    )}
-  </>
-);
 
 /** The From Tokens to a Tree story: one beat model and a 2D view. The spec asks for no 3D. */
 const TokensToTreeStory: React.FC = () => {
@@ -76,10 +59,10 @@ const TokensToTreeStory: React.FC = () => {
               Beat {index + 1} / {STORY_BEATS.length}
             </div>
             <h4 className="mb-2 text-base font-bold text-slate-900">
-              <WithCode text={beat.title} />
+              <StoryCaption text={beat.title} />
             </h4>
             <p className="text-sm leading-relaxed text-slate-700" data-testid="story-caption">
-              <WithCode text={beat.caption} />
+              <StoryCaption text={beat.caption} />
             </p>
           </div>
         </div>

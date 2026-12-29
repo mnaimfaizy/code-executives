@@ -11,14 +11,34 @@ import {
 import type { StoryPlayback, StorySpeed } from './useStoryPlayback';
 
 export interface StoryControlsProps {
-  /** The story's beats, for the beat strip. */
-  beats: readonly { id: string; title: string }[];
+  /** The story's beats, for the beat strip. A beat with a choice ahead is drawn amber. */
+  beats: readonly { id: string; title: string; choice?: unknown }[];
   playback: StoryPlayback;
   /** Called instead of `playback.restart` when the section has more to clear. */
   onRestart?: () => void;
   /** The 2D full-screen button; in 3D it lives in the viewer's toolbar, so pass nothing. */
   fullscreen?: { supported: boolean; isFullscreen: boolean; toggle: () => void };
+  /** On a scenario's open choice there is nothing to play on to. */
+  playDisabled?: boolean;
+  /** The module's colour. */
+  accent?: Accent;
 }
+
+export type Accent = 'indigo' | 'orange';
+
+/** Written out whole: Tailwind cannot see built class names. */
+const ACCENT: Record<Accent, { primary: string; current: string; done: string }> = {
+  indigo: {
+    primary: 'bg-indigo-600 text-white hover:bg-indigo-700',
+    current: 'bg-indigo-600',
+    done: 'bg-indigo-300',
+  },
+  orange: {
+    primary: 'bg-orange-600 text-white hover:bg-orange-700',
+    current: 'bg-orange-600',
+    done: 'bg-orange-300',
+  },
+};
 
 /** A story's control row: restart, previous, play/pause, next, the beat strip and the speed. */
 const StoryControls: React.FC<StoryControlsProps> = ({
@@ -26,8 +46,11 @@ const StoryControls: React.FC<StoryControlsProps> = ({
   playback,
   onRestart,
   fullscreen,
+  playDisabled,
+  accent = 'indigo',
 }) => {
   const { index, last, playing, speed } = playback;
+  const colors = ACCENT[accent];
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-sm">
       <ControlButton label="Restart" onClick={onRestart ?? playback.restart}>
@@ -36,14 +59,19 @@ const StoryControls: React.FC<StoryControlsProps> = ({
       <ControlButton label="Previous beat" onClick={() => playback.go(-1)} disabled={index === 0}>
         <ChevronLeft className="h-4 w-4" />
       </ControlButton>
-      <ControlButton label={playing ? 'Pause' : 'Play'} onClick={playback.togglePlay} primary>
+      <ControlButton
+        label={playing ? 'Pause' : 'Play'}
+        onClick={playback.togglePlay}
+        disabled={!playing && playDisabled}
+        primary={colors.primary}
+      >
         {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
       </ControlButton>
       <ControlButton label="Next beat" onClick={() => playback.go(1)} disabled={index === last}>
         <ChevronRight className="h-4 w-4" />
       </ControlButton>
 
-      <div className="mx-1 flex gap-1" aria-hidden>
+      <div className="mx-1 flex flex-wrap gap-1" aria-hidden data-testid="route-strip">
         {beats.map((s, i) => (
           <button
             key={s.id}
@@ -52,7 +80,13 @@ const StoryControls: React.FC<StoryControlsProps> = ({
             title={s.title}
             onClick={() => playback.select(i)}
             className={`h-2 w-2 rounded-full transition-colors sm:w-4 ${
-              i === index ? 'bg-indigo-600' : i < index ? 'bg-indigo-300' : 'bg-slate-300'
+              i === index
+                ? colors.current
+                : i < index
+                  ? colors.done
+                  : s.choice
+                    ? 'bg-amber-300'
+                    : 'bg-slate-300'
             }`}
           />
         ))}
@@ -90,7 +124,8 @@ const ControlButton: React.FC<{
   label: string;
   onClick: () => void;
   disabled?: boolean;
-  primary?: boolean;
+  /** Colour classes of the main button. */
+  primary?: string;
   children: React.ReactNode;
 }> = ({ label, onClick, disabled, primary, children }) => (
   <button
@@ -100,7 +135,7 @@ const ControlButton: React.FC<{
     onClick={onClick}
     disabled={disabled}
     className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
-      primary ? 'bg-indigo-600 text-white hover:bg-indigo-700' : 'text-slate-700 hover:bg-slate-100'
+      primary ?? 'text-slate-700 hover:bg-slate-100'
     }`}
   >
     {children}

@@ -98,7 +98,7 @@ switch statement is a core part of the language and is handled by the engine, wh
 
 ### **3.2 The Browser Runtime Environment and Web APIs**
 
-In a web browser, the runtime environment is comprised of the JavaScript engine, **Web APIs**, a **Callback Queue** (or Macrotask Queue), a **Microtask Queue**, and the **Event Loop**.9 Web APIs are "facade functions" provided by the browser itself, which look like JavaScript functions but are not part of the core language.11 They handle time-consuming or asynchronous operations off the main thread, such as manipulating the Document Object Model (DOM), fetching data from a network (
+In a web browser, the runtime environment is comprised of the JavaScript engine, **Web APIs**, a **Callback Queue** (or Macrotask Queue), a **Microtask Queue**, and the **Event Loop**.9 Web APIs are "facade functions" provided by the browser itself, which look like JavaScript functions but are not part of the core language.11 Changing the Document Object Model (DOM) through them happens at once, on the main thread. Time-consuming work is done outside it, such as fetching data from a network (
 
 fetch), and handling timers (setTimeout).9 This allows the main thread to continue executing other tasks without being blocked while these operations are being performed in the background.9
 
@@ -112,7 +112,7 @@ libuv to manage asynchronous I/O operations.14 This demonstrates that the runtim
 
 ### **4.1 The Myth and Reality of "Single-Threaded"**
 
-JavaScript is widely described as a single-threaded language, a statement that is fundamentally true but can be misleading without proper context.8 The term "single-threaded" refers to the fact that it has only one Call Stack and can execute only one piece of code at a time in the main thread of execution.8 This synchronous nature is the reason that if a task takes a long time to complete on the Call Stack, the entire application will "freeze" or become unresponsive.17
+JavaScript is widely described as a single-threaded language, a statement that is fundamentally true but can be misleading without proper context.8 The term "single-threaded" refers to the fact that it has only one Call Stack and can execute only one piece of code at a time in the main thread of execution.8 This synchronous nature is the reason that if a task takes a long time to complete on the Call Stack, the page becomes unresponsive.17 Clicks wait, and the page is not redrawn from JavaScript's changes until the task ends.52 Not everything has to stop, though: a browser can scroll the page and run some CSS animations outside the main thread, as Firefox does.59,60
 
 However, the language is not a bottleneck because its surrounding ecosystem allows for a form of concurrency. This is where the seeming paradox arises: how can a single-threaded language handle multiple operations simultaneously without blocking? The solution lies not in true parallelism (running multiple tasks at the exact same time) but in a clever orchestration of concurrent operations.
 
@@ -124,19 +124,21 @@ console.log() statements, the first one will be executed and popped off the stac
 
 ### **4.3 The Asynchronous Model: Web APIs and Queues**
 
-The non-blocking nature of JavaScript, particularly in a browser, is a direct result of its asynchronous model.9 When the Call Stack encounters a time-consuming, asynchronous operation—such as a network request or a timer—it does not block to wait for the result.17 Instead, it passes the task off to the browser's Web APIs to be handled in the background.9 Once the asynchronous operation (e.g., a timer or a data fetch) is completed, its associated callback function is not immediately pushed back onto the Call Stack.9 Instead, it is placed into a queue, where it waits for its turn to be executed.9 This "fire and forget" mechanism ensures that the main thread remains free and responsive to user input.18
+The non-blocking nature of JavaScript, particularly in a browser, is a direct result of its asynchronous model.9 When the Call Stack encounters a time-consuming, asynchronous operation—such as a network request or a timer—it does not block to wait for the result.17 Instead, it passes the task off to the browser's Web APIs to be handled in the background.9 Once the asynchronous operation (e.g., a timer or a data fetch) is completed, its associated callback function is not immediately pushed back onto the Call Stack.9 Instead, work that leads to the callback is placed into a queue, where it waits for its turn.9 This "fire and forget" mechanism ensures that the main thread remains free and responsive to user input.18
+
+Until it is ready to run, a callback is not in any queue. Where it waits depends on the API. The browser keeps a timer together with its callback, and when the time is over it queues a task that calls the callback.52 With `fetch()`, the browser keeps the request, but the callback given to `.then()` is stored on the pending promise.53 When the response headers have arrived, the browser queues a task that fulfils the promise, and only then does the callback join the microtask queue.53,54 An event listener is stored in its element's own list of event listeners. A user's click queues a task that delivers the event. That task finds the listener and calls it, but the listener itself is never queued and stays in the list for the next click, unless it is removed or was added with `once`.52,55
 
 ## **5. The Event Loop: The Master Orchestrator of Asynchronous Behavior**
 
 ### **5.1 What is the Event Loop?**
 
-The Event Loop is the central mechanism that allows JavaScript to manage its asynchronous tasks and provides the illusion of concurrency in a single-threaded environment.16 Operating like a manager or a control tower, the Event Loop continuously monitors the state of the Call Stack and the task queues.16 Its sole purpose is to transfer completed asynchronous callback functions from the queues to the Call Stack for execution, but only when the Call Stack is empty.9 This cyclical process ensures that tasks are handled in a non-blocking manner and that the user interface remains responsive.18
+The Event Loop is the central mechanism that allows JavaScript to manage its asynchronous tasks and provides the illusion of concurrency in a single-threaded environment.16 Operating like a manager or a control tower, the Event Loop continuously monitors the state of the Call Stack and the task queues.16 It takes work from the queues only when the Call Stack is empty.9 That work is either a task, whose steps may call a callback, or a microtask.52 This cyclical process ensures that tasks are handled in a non-blocking manner and that the user interface remains responsive.18
 
-### **5.2 The Macrotask Queue (Callback Queue): A First-In, First-Out System**
+### **5.2 The Macrotask Queue (Callback Queue)**
 
-The Macrotask Queue, also referred to as the Callback Queue, is where callbacks from lower-priority asynchronous operations are placed after they complete.16 This queue is a simple data structure that operates on a First-In, First-Out (FIFO) basis.9 Examples of tasks that are sent to this queue include timer functions (
+The Macrotask Queue, also referred to as the Callback Queue, holds tasks that wait for their turn after an asynchronous operation completes.16 The HTML Standard calls it a task queue, and what waits there is a task, not the callback itself.52 It is usually explained as one queue that works on a First-In, First-Out (FIFO) basis.9 A browser may in fact have several, for example one for user input and one for timers. Tasks from the same source keep their order, but which queue the browser takes the next task from is its own choice, so no fixed order between a timer, a response and a click is promised.52 Examples of tasks are the end of a timer (
 
-setTimeout, setInterval), I/O events, and DOM events like a mouse click or a page load.16
+setTimeout, setInterval), whose task calls the callback, I/O such as the arrival of a response, and a mouse click, whose task delivers the event to the listeners.16,52
 
 ### **5.3 The Microtask Queue: High-Priority Tasks and Their Execution**
 
@@ -144,15 +146,17 @@ The **Microtask Queue** is a separate, higher-priority queue that holds callback
 
 1. All synchronous code in the Call Stack is executed completely.16
 2. Once the Call Stack is empty, the Event Loop processes **all** tasks in the Microtask Queue.16 If a microtask adds new microtasks to the queue, they are executed immediately within the same cycle before moving on.21
-3. Only after the Microtask Queue is completely empty does the Event Loop move on to the Macrotask Queue to process the **first** task in it.16
+3. Only after the Microtask Queue is completely empty does the Event Loop move on to the Macrotask Queue to process **one** task from it.16
 4. The loop then repeats, with the Call Stack checking again for synchronous tasks, and then proceeding to process microtasks before moving to the next macrotask.16
 
-This precise priority system ensures that promise-based operations are resolved before a browser repaint or a lower-priority timer callback is processed, which is crucial for building responsive and predictable applications.16
+The microtasks that are already waiting therefore run before the browser repaints and before the next timer callback.16 This makes their order predictable, but it does not make a page more responsive. Between two tasks the browser **may** repaint, but it does not have to, and `requestAnimationFrame()` callbacks run only when it does.52
+
+A page can only react to a click, or draw a change, when the event loop gets to that work. While one task runs, a click waits in a task queue and the page is not redrawn.52 A task that takes more than 50 milliseconds, counted together with the microtasks that follow it, is called a **long task**.56 Splitting long work into pieces helps only if the pieces are separate tasks. With `await null` between them, each next piece is a microtask, and the event loop empties the microtask queue before it takes another task, so a click still waits for all of them.52 With a timer between them, the browser can take the click first and may redraw the page, but the standard promises neither.52 `scheduler.yield()` is made for this purpose and continues in a new task, but it is not available in every browser.57 A Web Worker moves the calculation to another thread.58
 
 | Task Type              | Macrotask                                                                                     | Microtask                                                                                                       |
 | :--------------------- | :-------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------- |
 | **Priority**           | Lower                                                                                         | Higher                                                                                                          |
-| **Primary Trigger**    | Timers (setTimeout, setInterval), DOM Events, I/O Operations.                                 | Promises (.then(), async/await), MutationObserver, queueMicrotask().                                            |
+| **Primary Trigger**    | The end of a timer (setTimeout, setInterval), a user's click or key press, I/O operations.    | Promises (.then(), async/await), MutationObserver, queueMicrotask().                                            |
 | **Execution Behavior** | The Event Loop processes only **one** macrotask per cycle after the microtask queue is clear. | The Event Loop processes **all** microtasks in the queue until it is empty before moving to the next macrotask. |
 
 ### **5.4 A Step-by-Step Visualization of the Event Loop Cycle**
@@ -161,12 +165,12 @@ The central narrative of the proposed visual platform will be a dynamic represen
 
 1. **Code Input:** A block labeled Source Code contains the user's script.
 2. **Synchronous Execution:** A line of code animates from the Source Code block into the Call Stack. The stack visually grows and shrinks as functions are added and removed.
-3. **Asynchronous Call:** When an asynchronous function like setTimeout() is encountered, it moves from the Call Stack to a Web APIs block.
-4. **Background Processing:** A timer animates within the Web APIs block, simulating the background work. The Call Stack remains empty and the program continues executing any remaining synchronous code.
-5. **Queueing the Callback:** Once the Web API's task is complete, its callback function is moved to the appropriate queue—for example, a Macrotask Queue block.
+3. **Asynchronous Call:** When an asynchronous function like setTimeout() is called, it hands its work and the callback to a Web APIs block and returns at once.
+4. **Background Processing:** A timer animates within the Web APIs block, simulating the background work. Meanwhile the program continues executing any remaining synchronous code.
+5. **Queueing the Callback:** Once the timer ends, a task that will call its callback is placed in a Macrotask Queue block.
 6. **The Event Loop's Role:** A stylized Event Loop component, represented by a cyclical arrow, constantly checks if the Call Stack is empty.
 7. **Transferring the Callback:** When the Call Stack is clear, the Event Loop takes the callback from the front of the queue and pushes it onto the Call Stack, where it is finally executed.
-8. **Priority-Based Animation:** The visualization would demonstrate the priority of microtasks by showing that any new promise-based callbacks are moved from the Web APIs to a separate Microtask Queue and are then cleared and executed by the Event Loop **before** the Macrotask Queue is processed.
+8. **Priority-Based Animation:** The visualization would demonstrate the priority of microtasks by showing that promise-based callbacks wait on their promise, move to a separate Microtask Queue once it is settled, and are then cleared and executed by the Event Loop **before** the Macrotask Queue is processed.
 
 ## **6. Automatic Memory Management: The V8 Garbage Collector**
 
@@ -236,7 +240,7 @@ For the LLM agent tasked with developing this platform, the following recommenda
 
 ## **Conclusion**
 
-The power and ubiquity of the JavaScript programming language stem from a sophisticated and carefully orchestrated ecosystem. While the language's main thread of execution is single-threaded, its performance and non-blocking nature are a result of a symbiotic relationship with a highly optimized, multi-threaded engine and a feature-rich runtime environment. The Event Loop is not a mysterious component but a logical and precise mechanism that manages asynchronous behavior by carefully prioritizing and scheduling tasks, ensuring that long-running operations do not obstruct the main thread.
+The power and ubiquity of the JavaScript programming language stem from a sophisticated and carefully orchestrated ecosystem. While the language's main thread of execution is single-threaded, its performance and non-blocking nature are a result of a symbiotic relationship with a highly optimized, multi-threaded engine and a feature-rich runtime environment. The Event Loop is not a mysterious component but a logical and precise mechanism that manages asynchronous behavior by carefully prioritizing and scheduling tasks, so that waiting for a slow operation does not block the main thread.
 
 The proposed visual platform, built on these nuanced and precise technical insights, would serve as a groundbreaking educational tool. By translating the complex, abstract processes of parsing, JIT compilation, asynchronous queuing, and garbage collection into a clear, animated block diagram, the platform would demystify JavaScript's inner workings and empower developers with a deeper, more intuitive understanding of the language. This would move beyond simple code-writing and enable a more profound comprehension of how the language works under the hood.
 
@@ -293,3 +297,12 @@ The proposed visual platform, built on these nuanced and precise technical insig
 49. ECMAScript Language Specification (ECMA-262), "Additive Operators", "Multiplicative Operators", "The Grouping Operator" and "EvaluateStringOrNumericBinaryExpression", accessed December 27, 2026, https://tc39.es/ecma262/
 50. The ESTree Spec, "ES5", accessed December 27, 2026, https://github.com/estree/estree/blob/master/es5.md
 51. V8 source code, "src/parsing/scanner.h", accessed December 27, 2026, https://github.com/v8/v8/blob/main/src/parsing/scanner.h
+52. HTML Standard, "Timers", "Event loops", "Generic task sources" and "HostEnqueuePromiseJob", accessed December 27, 2026, https://html.spec.whatwg.org/multipage/
+53. ECMAScript Language Specification (ECMA-262), "PerformPromiseThen" and "TriggerPromiseReactions", accessed December 27, 2026, https://tc39.es/ecma262/
+54. Fetch Standard, "Fetching" and "Fetch method", accessed December 27, 2026, https://fetch.spec.whatwg.org/
+55. DOM Standard, "Interface EventTarget" and "Dispatching events", accessed December 27, 2026, https://dom.spec.whatwg.org/
+56. Long Tasks API, "Terminology", accessed December 27, 2026, https://wicg.github.io/longtasks/
+57. Scheduler: yield() method - Web APIs | MDN, accessed December 27, 2026, https://developer.mozilla.org/en-US/docs/Web/API/Scheduler/yield
+58. Using Web Workers - Web APIs | MDN, accessed December 27, 2026, https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers
+59. Smoother scrolling in Firefox 46 with APZ - Mozilla Hacks, accessed December 27, 2026, https://hacks.mozilla.org/2016/02/smoother-scrolling-in-firefox-46-with-apz/
+60. CSS and JavaScript animation performance | MDN, accessed December 27, 2026, https://developer.mozilla.org/en-US/docs/Web/Performance/CSS_JavaScript_animation_performance

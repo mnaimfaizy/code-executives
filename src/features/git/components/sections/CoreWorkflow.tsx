@@ -42,7 +42,7 @@ const CoreWorkflow: React.FC = () => {
       color: 'bg-blue-500',
       lightColor: 'bg-blue-50',
       borderColor: 'border-blue-300',
-      description: 'Moves changes from working directory to staging area',
+      description: 'Copies the current version of files from working directory to staging area',
       usage: 'git add <file>',
       example: 'git add index.html',
       whatHappens: [
@@ -60,11 +60,11 @@ const CoreWorkflow: React.FC = () => {
       color: 'bg-green-500',
       lightColor: 'bg-green-50',
       borderColor: 'border-green-300',
-      description: 'Saves staged changes to the repository permanently',
+      description: 'Records the whole staging area as a new commit in the repository',
       usage: 'git commit -m "message"',
       example: 'git commit -m "Add homepage"',
       whatHappens: [
-        'Creates a commit object with staged changes',
+        'Creates a commit object that points to a complete snapshot, taken from the staging area',
         'Generates unique SHA-1 hash for the commit',
         'Links to parent commit (if any)',
         'Stores commit metadata (author, date, message)',

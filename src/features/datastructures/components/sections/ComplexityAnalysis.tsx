@@ -71,8 +71,8 @@ const ComplexityAnalysis: React.FC = () => {
       color: '#F59E0B',
     },
     {
-      name: 'Hash Table',
-      access: 'O(1)',
+      name: 'Hash Table (average)',
+      access: 'None',
       search: 'O(1)',
       insertion: 'O(1)',
       deletion: 'O(1)',
@@ -80,7 +80,7 @@ const ComplexityAnalysis: React.FC = () => {
       color: '#EF4444',
     },
     {
-      name: 'Binary Search Tree',
+      name: 'Binary Search Tree (average)',
       access: 'O(log n)',
       search: 'O(log n)',
       insertion: 'O(log n)',
@@ -821,6 +821,14 @@ const ComplexityAnalysis: React.FC = () => {
             </tbody>
           </table>
         </div>
+
+        {activeComparison === 'time' && (
+          <p className="mt-4 text-sm text-gray-600">
+            Average means that one operation can take longer: up to O(n) in a hash table, and in a
+            binary search tree that is not balanced. A hash table has no access by position. For the
+            two search trees, access means finding a key.
+          </p>
+        )}
       </div>
 
       {/* Key Insights */}
@@ -839,7 +847,7 @@ const ComplexityAnalysis: React.FC = () => {
               The holy grail of performance - execution time doesn't change with input size.
             </p>
             <div className="text-xs text-gray-500">
-              <strong>Examples:</strong> Array access, Hash table operations
+              <strong>Examples:</strong> Array access, Hash table operations on average
             </div>
           </div>
 

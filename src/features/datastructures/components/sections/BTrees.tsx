@@ -288,8 +288,8 @@ const BTrees: React.FC = () => {
               </div>
               <div className="mt-4 p-3 bg-teal-50 rounded-lg">
                 <p className="text-teal-800 text-sm">
-                  <strong>🏗️ Foundation Technology:</strong> B-Trees are so fundamental that they're
-                  often implemented in hardware for SSD controllers.
+                  <strong>🏗️ Foundation Technology:</strong> Many file systems and most relational
+                  databases are built on B-Trees.
                 </p>
               </div>
             </div>
