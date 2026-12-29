@@ -10,6 +10,7 @@ import StoryControls from '../../../../shared/components/viz/StoryControls';
 import TryInPlaygroundLink from '../../../../shared/components/viz/TryInPlaygroundLink';
 import { useStoryPlayback } from '../../../../shared/components/viz/useStoryPlayback';
 import { STORY_PHONE_BLEED } from '../../../../shared/components/viz/storyLayout';
+import StoryConsole from './StoryConsole';
 import EventLoopStory2D from '../visualizations/2d/EventLoopStory2D';
 import { STORY_BEATS, STORY_CODE, running } from '../../utils/eventLoopStory';
 import { consoleAt } from '../../utils/eventLoopStoryConsole';
@@ -48,7 +49,6 @@ const EventLoopStory: React.FC = () => {
   const viewer = useStoryViewer({ rootRef, is3D, step: go });
   const fullscreen = viewer.fullscreen.isFullscreen;
 
-  const printed = consoleAt(beat);
   const guessed = PREDICT_OPTIONS.find((o) => o.id === guess);
   const view2D = <EventLoopStory2D beat={beat} orientation={phone ? 'portrait' : 'landscape'} />;
 
@@ -193,34 +193,7 @@ const EventLoopStory: React.FC = () => {
           </div>
 
           <div className="min-w-0 xl:order-3 xl:col-span-3">
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-              <h4 className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-600">
-                Console so far
-              </h4>
-              {printed.lines.length === 0 ? (
-                <p className="font-mono text-xs text-slate-500">Nothing printed yet.</p>
-              ) : (
-                <ol className="space-y-1 font-mono text-xs" aria-label="Console output so far">
-                  {printed.lines.map((line, i) => {
-                    const fresh = i >= printed.lines.length - printed.fresh;
-                    return (
-                      <li
-                        key={line}
-                        data-fresh={fresh || undefined}
-                        className={`rounded border-l-2 px-2 py-0.5 ${
-                          fresh
-                            ? 'border-amber-500 bg-amber-100 font-semibold text-slate-900'
-                            : 'border-transparent text-slate-700'
-                        }`}
-                      >
-                        {line}
-                        {fresh && <span className="sr-only"> (printed on this beat)</span>}
-                      </li>
-                    );
-                  })}
-                </ol>
-              )}
-            </div>
+            <StoryConsole {...consoleAt(beat)} />
           </div>
 
           <div className="min-w-0 xl:order-1 xl:col-span-5">
