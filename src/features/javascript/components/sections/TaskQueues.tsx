@@ -89,7 +89,7 @@ setTimeout(() => {
 // setImmediate() exists in Node.js only
 if (typeof setImmediate !== 'undefined') {
   setImmediate(() => {
-    console.log('Later. Macrotask: setImmediate()');
+    console.log('Later. Node.js check phase: setImmediate()');
   });
 }
 
@@ -206,12 +206,11 @@ const queueCards = [
       'Processed one task at a time. After each macrotask, the microtask queue is fully drained again before the next macrotask begins. A browser may keep several of these queues, and it chooses which one goes next.',
     sources: [
       'setTimeout / setInterval',
-      'setImmediate (Node.js)',
       'User events (the task calls the listeners)',
       'I/O, such as a fetch response arriving',
       'MessageChannel',
     ],
-    rule: 'ONE macrotask per event loop tick, then drain microtasks again.',
+    rule: 'In a browser: ONE macrotask per event loop tick, then drain microtasks again. Node.js has phases instead.',
   },
   {
     type: 'animation',
@@ -377,7 +376,7 @@ const gotchas = [
     title: 'Node.js process.nextTick vs Promise',
     severity: 'medium',
     description:
-      'In Node.js, process.nextTick() callbacks run before Promise microtasks, at the end of the current operation — even before the regular microtask queue. This is a Node-specific priority above standard microtasks.',
+      'In Node.js, process.nextTick() has a queue of its own. In CommonJS code and inside callbacks, Node.js empties it before the Promise microtasks. At the top level of an ES module, the Promise callbacks run first.',
     fix: 'Prefer Promise.resolve().then() for portable code. Reserve process.nextTick() only when you specifically need it to run before Promise callbacks.',
   },
 ];
