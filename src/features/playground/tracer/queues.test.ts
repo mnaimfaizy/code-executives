@@ -560,6 +560,31 @@ describe('the Event Loop story program', () => {
     }
   });
 
+  it('has, at the step each beat links to, that beat’s line, frames and queues', async () => {
+    const { trace } = await both(STORY_CODE);
+    let from = 1;
+    for (const beat of STORY_BEATS) {
+      expect(beat.playgroundStep, `beat ${beat.id}`).toBeGreaterThanOrEqual(from);
+      from = beat.playgroundStep!;
+      const { line, snapshot } = trace.steps[from - 1];
+      expect(
+        {
+          line,
+          frames: snapshot.frames.map((frame) => frame.name),
+          micro: labels(snapshot.microtasks),
+          // `timer-set` has its 0 ms timer still in `timers`; in a run it has already fired
+          fired: [...labels(snapshot.timers), ...labels(snapshot.tasks)],
+        },
+        `beat ${beat.id}`
+      ).toEqual({
+        line: beat.line,
+        frames: beat.frames.map((frame) => frame.name),
+        micro: labels(beat.microtasks),
+        fired: [...labels(beat.timers), ...labels(beat.tasks)],
+      });
+    }
+  });
+
   it('gives each entry the source and delay the story gives it', async () => {
     const { trace } = await both(STORY_CODE);
     const seen = new Map<string, QueueEntry>();

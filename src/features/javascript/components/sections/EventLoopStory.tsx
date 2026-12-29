@@ -228,9 +228,14 @@ const EventLoopStory: React.FC = () => {
           </div>
         </div>
 
-        <TryInPlaygroundLink example="event-loop-story" lens="stack-queues">
-          this program opens there with the Stack &amp; Queues lens chosen. Run it, then swap lines
-          8 and 9 or raise the timer&apos;s delay, and see what moves.
+        <TryInPlaygroundLink
+          example="event-loop-story"
+          lens="stack-queues"
+          step={beat.playgroundStep}
+        >
+          this program opens there with the Stack &amp; Queues lens, already run, at the step that
+          matches this beat. Step on from there, or swap lines 8 and 9 or raise the timer&apos;s
+          delay, run it again, and see what moves.
         </TryInPlaygroundLink>
       </div>
     </div>

@@ -90,14 +90,16 @@ const UnionFindVisualization: React.FC<UnionFindVisualizationProps> = ({ classNa
       setOperationLog((prev) => [...prev, `Union: Set ${rootB} → Set ${rootA} (by rank)`]);
     } else if (nodes[rootA].rank < nodes[rootB].rank) {
       setNodes((prev) =>
-        prev.map((node) => (node.id === rootA ? { ...node, parent: rootA } : node))
+        prev.map((node) => (node.id === rootA ? { ...node, parent: rootB } : node))
       );
       setOperationLog((prev) => [...prev, `Union: Set ${rootA} → Set ${rootB} (by rank)`]);
     } else {
       setNodes((prev) =>
-        prev.map((node) =>
-          node.id === rootB ? { ...node, parent: rootA, rank: node.rank + 1 } : node
-        )
+        prev.map((node) => {
+          if (node.id === rootB) return { ...node, parent: rootA };
+          if (node.id === rootA) return { ...node, rank: node.rank + 1 };
+          return node;
+        })
       );
       setOperationLog((prev) => [...prev, `Union: Set ${rootB} → Set ${rootA} (rank increased)`]);
     }
@@ -158,11 +160,8 @@ const UnionFindVisualization: React.FC<UnionFindVisualizationProps> = ({ classNa
     setOperationLog(['Reset: All nodes are now disjoint sets']);
   };
 
-  const getRootNodes = () => {
-    const roots = new Set<number>();
-    nodes.forEach((node) => roots.add(find(node.id)));
-    return Array.from(roots);
-  };
+  // Each set has one root. This runs while drawing, so it must not call find(), which sets state.
+  const setCount = nodes.filter((node) => node.parent === node.id).length;
 
   return (
     <div
@@ -181,7 +180,7 @@ const UnionFindVisualization: React.FC<UnionFindVisualizationProps> = ({ classNa
       {/* Stats */}
       <div className="grid grid-cols-3 gap-4 mb-4 text-sm">
         <div className="text-center">
-          <div className="font-semibold text-blue-600">{getRootNodes().length}</div>
+          <div className="font-semibold text-blue-600">{setCount}</div>
           <div className="text-gray-600">Sets</div>
         </div>
         <div className="text-center">

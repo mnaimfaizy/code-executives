@@ -39,7 +39,7 @@ const AuthMethodComparison2D: React.FC = () => {
       usability: 60,
       phishResistant: false,
       factors: ['Knowledge', 'Possession'],
-      weaknesses: ['AiTM proxy attacks', 'MFA fatigue'],
+      weaknesses: ['AiTM proxy attacks'],
       color: '#eab308',
     },
     {

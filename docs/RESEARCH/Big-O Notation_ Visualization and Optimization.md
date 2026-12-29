@@ -12,7 +12,7 @@ n'.1
 
 This analytical approach is rooted in mathematics and is a member of a family of notations known as asymptotic notation, which describes the limiting behavior of a function as its argument tends towards infinity.5 The letter '
 
-O' in the notation stands for "Order of approximation," signifying that Big-O provides an upper bound on the growth rate of a function.5 For a developer or an engineer, this abstraction is invaluable because it shifts the focus from ephemeral hardware-specific performance to the inherent, long-term scalability of a solution.1 The true value of Big-O notation is not in telling you how fast a piece of code runs today, but in predicting how it will perform with exponentially larger datasets tomorrow. It allows for the proactive selection of algorithms that will remain efficient and viable as a company's data grows, making it a critical tool for long-term architectural planning.
+O' in the notation stands for "Order of approximation," signifying that Big-O provides an upper bound on the growth rate of a function.5 Two more notations belong to it: Ω gives a lower bound, and Θ gives both. For a developer or an engineer, this abstraction is invaluable because it shifts the focus from ephemeral hardware-specific performance to the inherent, long-term scalability of a solution.1 The true value of Big-O notation is not in telling you how fast a piece of code runs today, but in predicting how it will perform with exponentially larger datasets tomorrow. It allows for the proactive selection of algorithms that will remain efficient and viable as a company's data grows, making it a critical tool for long-term architectural planning.
 
 To illustrate this concept, consider the simple analogy of a cook following a recipe. A recipe might state that it takes 30 minutes to cook a meal for a single person, which can be thought of as a fixed runtime. However, a more useful measure of its scalability is its complexity. A recipe with a complexity of O(n) might require a few steps per person, where 'n' is the number of guests. In contrast, a recipe with a complexity of O(n2) might require comparing every ingredient to every other ingredient, causing the workload to explode as more people are added. Big-O notation focuses on this rate of growth, allowing developers to choose the most efficient approach for a given problem and anticipate bottlenecks before they occur. It provides an approximation of how quickly space or time complexity grows relative to the input size.1
 
@@ -34,7 +34,7 @@ To simplify complex formulas and focus on the most important aspects of an algor
 
 n' grows very large, the constant multiplier becomes insignificant in comparison to the rate of growth itself.1 For instance, the difference between
 
-10n and 5n is substantial for small values of 'n', but for an input size of a billion, their growth curves are functionally identical, both being dominated by a linear increase.5
+10n and 5n is substantial for small values of 'n', and 10n stays twice 5n at every size. Both double when 'n' doubles, and Big-O describes only that.5
 
 **Rule 2: Drop Non-Dominant Terms.** This is a critical simplification that directly embodies the purpose of Big-O notation. When an algorithm's complexity is a sum of multiple terms, such as O(n2+n), the term that grows the fastest will eventually "eclipse" all other terms as 'n' becomes very large.1 For a large value of '
 
@@ -68,7 +68,7 @@ Logarithmic time complexity, O(logn), describes an algorithm whose execution tim
 
 ### **2.3. Linear Time: The O(n) Conveyor Belt**
 
-An algorithm with linear time complexity, O(n), has a runtime that scales directly in a 1:1 relationship with the size of the input.11 If the input size doubles, the execution time will also approximately double.11
+An algorithm with linear time complexity, O(n), has a runtime that grows in proportion to the size of the input.11 If the input size doubles, the execution time will also approximately double.11
 
 * **Analogy:** The **Conveyor Belt**.12 This is like counting every sheep to fall asleep or checking every book on a shelf to see if it is borrowed.12  
 * **Code Example:** A simple for loop that iterates through every element of an array to perform an operation.1  
@@ -87,7 +87,7 @@ Linearithmic time, O(nlogn), is a complexity that combines a linear component wi
 An algorithm with a quadratic time complexity, O(n2), has a runtime that is proportional to the square of the input size.2 This complexity is often a "red flag" for performance issues with large inputs and typically arises from the use of nested loops.9
 
 * **Analogy:** The **Thorough Turtle**.12 This is like comparing every person in a room with every other person.12 For a small group, this is manageable, but in a large stadium, the task becomes impractical.12  
-* **Code Example:** The Bubble Sort algorithm is a common example of O(n2) complexity.12 Any nested loop where the inner loop depends on the outer loop is likely to be quadratic.  
+* **Code Example:** The Bubble Sort algorithm is a common example of O(n2) complexity.12 Two nested loops over the same 'n' with constant work inside are quadratic, also when the inner one gets one turn shorter each time: n(n-1)/2.  
 * **Visualization Guidance for AI:** A grid or matrix should be used to visually represent the n×n operations.18 A marker or highlight should trace the path of the inner loop for each iteration of the outer loop, filling in the grid to demonstrate the squared growth. The animation's speed will slow down dramatically as the grid size increases, reinforcing the inefficiency.
 
 ### **2.6. The Impractical Edge: A Quick Look at O(2^n) and O(n\!)**
@@ -96,7 +96,7 @@ For completeness, it is important to be aware of complexities that are so ineffi
 
 **Exponential Time (O(2n)):** The runtime doubles with each additional input element.11 These algorithms often explore every possible solution or combination, such as the brute-force recursive calculation of the Fibonacci sequence without memoization.15
 
-**Factorial Time (O(n\!)):** This is considered the worst-case scenario for runtime growth.11 The execution time grows astronomically with each new element, making it infeasible for any meaningful input size.12 Algorithms that generate all possible permutations of elements, such as the brute-force solution to the Traveling Salesperson Problem, fall into this category.15
+**Factorial Time (O(n\!)):** This is the fastest-growing class in this list.11 The execution time grows astronomically with each new element, making it infeasible for any meaningful input size.12 Algorithms that generate all possible permutations of elements, such as the brute-force solution to the Traveling Salesperson Problem, fall into this category.15
 
 ## **Part III: Practical Application and Analysis**
 
@@ -110,11 +110,19 @@ i /= 2, is a strong indicator of O(logn) complexity because the number of iterat
 
 For recursive functions, a more mathematical approach is often necessary, such as analyzing the recursion tree or using formal methods like the Master Theorem to determine the Big-O complexity.21 A professional's ability to move beyond simple loop counting to these more rigorous methods is what separates rote memorization from a deep understanding of algorithmic behavior.
 
+**Loops in calls.** A call can be a loop. `includes` compares the value with the elements of the array "in ascending order" until it finds it or reaches the end ([ECMA-262, indexed collections](https://tc39.es/ecma262/multipage/indexed-collections.html)). So `for (const name of names)` with `seen.includes(name)` inside is a loop in a loop, although the code shows one `for`. The same holds for `indexOf`, and for copying a list with `[...list, x]`.
+
+**Counting pairs.** If each of n different names is compared with all names before it, that makes 0 + 1 + … + (n − 1) = n(n − 1)/2 comparisons: 6 for 4 names, 28 for 8, 120 for 16, 496 for 32. For every n from 2 on, this lies between n²/4 and n²/2, so it is Θ(n²) ([NIST, Θ](https://xlinux.nist.gov/dads/HTML/theta.html)). If n doubles, the count grows about four times. The factor is 4.67 from 4 to 8, and it gets closer to 4.
+
+**Bounds and cases.** O gives an upper bound, Ω a lower bound, and Θ both. The worst, best and average case pick the inputs. These are two separate choices ([NIST, big-O](https://xlinux.nist.gov/dads/HTML/bigOnotation.html)). If the first two names are equal, the function above stops after one comparison. That is its best case, O(1). Its worst case is Θ(n²).
+
+**What a Set promises.** The standard asks for access times that are, on average, "sublinear on the number of elements" ([ECMA-262, Set objects](https://tc39.es/ecma262/multipage/keyed-collections.html)). It doesn't promise O(1). V8 uses a hash table ([ordered-hash-table.h](https://github.com/v8/v8/blob/main/src/objects/ordered-hash-table.h)), where a lookup takes constant time on average.
+
 ### **3.2. Complexity of Common Data Structures and Algorithms**
 
 A core principle in optimizing code is recognizing that the choice of data structure can determine an algorithm's efficiency.22 A seemingly complex
 
-O(n2) problem can often be refactored into a more efficient O(n) solution simply by changing the underlying data structure, for instance by using a hash table to take advantage of its constant-time lookups.16 The tables below serve as an essential reference for understanding these performance trade-offs.
+O(n2) problem can often be refactored into a more efficient O(n) solution simply by changing the underlying data structure, for instance by using a hash table to take advantage of its lookups, which take constant time on average.16 The tables below serve as an essential reference for understanding these performance trade-offs.
 
 #### **Table: Common Data Structure Operations**
 
@@ -124,22 +132,24 @@ O(n2) problem can often be refactored into a more efficient O(n) solution simply
 | Singly Linked List | O(n) | O(n) | O(1) | O(n) | O(n) |  |
 | Doubly Linked List | O(n) | O(n) | O(1) | O(1) | O(n) |  |
 | Hash Table | \- | O(1) Avg | O(1) Avg | O(1) Avg | O(n) |  |
-| Stack | O(1) | O(n) | O(1) | O(1) | O(n) |  |
-| Queue | O(1) | O(n) | O(1) | O(1) | O(n) |  |
+| Stack | O(n) | O(n) | O(1) | O(1) | O(n) |  |
+| Queue | O(n) | O(n) | O(1) | O(1) | O(n) |  |
 | Binary Search Tree | O(logn) Avg | O(logn) Avg | O(logn) Avg | O(logn) Avg | O(n) |  |
 | Balanced BST (e.g., AVL) | O(logn) | O(logn) | O(logn) | O(logn) | O(n) |  |
 | Data sourced from.9 |  |  |  |  |  |  |
+
+Stack and queue: O(n) is the access to any element. The element at the open end is reached in O(1).
 
 #### **Table: Common Sorting Algorithm Complexities**
 
 | Algorithm | Best-Case Time | Average-Case Time | Worst-Case Time | Worst-Case Space |  |
 | :---- | :---- | :---- | :---- | :---- | :---- |
 | Insertion Sort | O(n) | O(n2) | O(n2) | O(1) |  |
-| Bubble Sort | O(n) | O(n2) | O(n2) | O(1) |  |
+| Bubble Sort | O(n) if it stops when a pass makes no swap, else O(n2) | O(n2) | O(n2) | O(1) |  |
 | Selection Sort | O(n2) | O(n2) | O(n2) | O(1) |  |
 | Merge Sort | O(nlogn) | O(nlogn) | O(nlogn) | O(n) |  |
-| Quicksort | O(nlogn) | O(nlogn) | O(n2) | O(logn) |  |
-| Heapsort | O(n) | O(nlogn) | O(nlogn) | O(1) |  |
+| Quicksort | O(nlogn) | O(nlogn) | O(n2) | O(logn) if the smaller part is sorted first, else O(n) |  |
+| Heapsort | O(n) if all keys are equal, else O(nlogn) | O(nlogn) | O(nlogn) | O(1) |  |
 | Data sourced from.7 |  |  |  |  |  |
 
 ## **Part IV: The Design Brief \- UI/UX and 2D Visualization Recommendations**
@@ -148,11 +158,11 @@ The objective for the UI/UX and 2D modeling for this topic is to make abstract c
 
 ### **4.1. Core UI/UX Principles for a Learning Agent**
 
-The design of the platform must be rooted in user-centered design, catering to the needs of a developer on a deadline.24 A clean, uncluttered interface is paramount to prioritize the information hierarchy and facilitate intuitive navigation.25 To keep users motivated, elements of gamification such as progress bars and completion badges should be incorporated.24 The navigation should be structured logically, following the flow from theoretical concepts to practical examples and quick-reference tables, as presented in this report. Before development, a clickable prototype should be created to test and refine the user journey, catching usability issues early and ensuring a smooth experience across devices.24
+The design of the platform must be rooted in user-centered design, catering to the needs of a developer on a deadline.24 A clean, uncluttered interface is paramount to prioritize the information hierarchy and facilitate intuitive navigation.25 To keep users motivated, elements of gamification such as progress bars and completion badges should be incorporated.24 (Decided otherwise for this site: see ADR 0005.) The navigation should be structured logically, following the flow from theoretical concepts to practical examples and quick-reference tables, as presented in this report. Before development, a clickable prototype should be created to test and refine the user journey, catching usability issues early and ensuring a smooth experience across devices.24
 
 ### **4.2. Visualizing Big-O: A Guide to 2D Models and Animations**
 
-The animations should not just present data; they must tell a story using a consistent visual language built on the metaphors described in Part II. This use of metaphor is vital for forming correct mental models and bridging the gap between abstract concepts and concrete understanding.13
+The animations should not just present data; they must tell a story using a consistent visual language built on the metaphors described in Part II. This use of metaphor is vital for forming correct mental models and bridging the gap between abstract concepts and concrete understanding.13 (Decided otherwise for this site: new visualizations draw the concept itself, see AGENTS.md.)
 
 * **O(1) (The Teleporter):** The animation should show a user or a cursor instantly appearing at the requested data point. The animation's speed will be constant, regardless of the size of the array shown in the background.  
 * **O(logn) (The Efficient Librarian):** An animation should visually slice a sorted array in half with each step, with the unwanted half fading away. The number of steps will be counted and displayed, demonstrating how a handful of operations can handle a very large input.  

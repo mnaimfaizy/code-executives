@@ -226,6 +226,27 @@ describe('the program the Playground link opens', () => {
     expect(run(PLAYGROUND_CODE)).toEqual([[6]]);
   });
 
+  it('has, at the step each beat links to, that beat’s line and calls', () => {
+    let from = 1;
+    for (const b of STORY_BEATS) {
+      // The second half of the story is not in this program, so its beats link to no step
+      if (STORY_BEATS.indexOf(b) > STORY_BEATS.indexOf(beat('result'))) {
+        expect(b.playgroundStep, `beat ${b.id}`).toBeUndefined();
+        continue;
+      }
+      expect(b.playgroundStep, `beat ${b.id}`).toBeGreaterThanOrEqual(from);
+      from = b.playgroundStep!;
+      const step = trace.steps[from - 1];
+      expect(step.line, `beat ${b.id}`).toBe(b.line);
+      // This program has no `overflowed`
+      const frames = b.frames.map((f) => ({
+        ...f,
+        slots: f.slots.filter((slot) => slot.name !== 'overflowed'),
+      }));
+      expect(byShape(step.snapshot.frames), `beat ${b.id}`).toEqual(byShape(frames));
+    }
+  });
+
   it('traces to its end, without an error or the step limit', () => {
     expect(trace.error).toBeUndefined();
     expect(trace.outcome).toBe('completed');

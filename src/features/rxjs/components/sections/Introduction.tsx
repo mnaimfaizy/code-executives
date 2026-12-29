@@ -24,7 +24,7 @@ const Introduction: React.FC = () => {
       </div>
       <StatsGrid
         stats={[
-          { value: '7M+', label: 'weekly downloads on npm' },
+          { value: '100M+', label: 'weekly downloads on npm' },
           { value: '2010', label: 'First introduced as Rx.NET' },
           { value: 'Streams', label: 'Everything is a data stream' },
         ]}

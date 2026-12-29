@@ -10,7 +10,6 @@ import {
   Layers,
   Copy,
 } from 'lucide-react';
-import TryInPlaygroundLink from '../../../../shared/components/viz/TryInPlaygroundLink';
 import GarbageCollectionStory from './GarbageCollectionStory';
 import GenerationalCollectionStory from './GenerationalCollectionStory';
 
@@ -163,12 +162,12 @@ const GarbageCollection: React.FC = () => {
         </p>
       </div>
 
-      {/* From this story to the one before it, and to the Playground */}
+      {/* From the first story to the one before it */}
       <div
         className="mt-4 bg-white rounded-xl border border-gray-200 p-5 space-y-2"
         data-testid="stack-heap-bridge"
       >
-        <h3 className="text-base font-semibold text-gray-900">Before and after this story</h3>
+        <h3 className="text-base font-semibold text-gray-900">Before these stories</h3>
         <p className="text-sm text-slate-700">
           <a
             href={STACK_HEAP_STORY_HREF}
@@ -181,12 +180,6 @@ const GarbageCollection: React.FC = () => {
           nothing. The Garbage Collection story above starts where that one stops: there the
           collector has something to mark.
         </p>
-        <TryInPlaygroundLink example="garbage-collection-story" lens="stack-heap">
-          this story&apos;s program opens there with the Stack &amp; Heap lens chosen. A run in the
-          Playground marks objects that nothing can reach, but cannot show them being collected.
-          Delete line 11, or keep <code>draft.child</code> in a second variable, and see which
-          objects a root can still reach.
-        </TryInPlaygroundLink>
       </div>
     </section>
   );

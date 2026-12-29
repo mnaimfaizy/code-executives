@@ -145,14 +145,15 @@ const PlaygroundApp: React.FC = () => {
   /**
    * Run JavaScript in the sandbox, traced or not, and show the steps of a traced run.
    * `rateLimit: false` is for a run a control in the page starts on its own.
+   * `openAt` is the index of the step to show first.
    */
   const runJavaScript = useCallback(
     (
       js: string,
       traced: boolean,
-      options: { mapLine?: (line: number) => number; rateLimit?: boolean } = {}
+      options: { mapLine?: (line: number) => number; rateLimit?: boolean; openAt?: number } = {}
     ): void => {
-      const { mapLine, rateLimit } = options;
+      const { mapLine, rateLimit, openAt } = options;
       if (traced) {
         const instrumented = instrument(js);
         if (!instrumented.ok) {
@@ -175,7 +176,7 @@ const PlaygroundApp: React.FC = () => {
             setExecutionState(result.error ? 'error' : 'completed');
             // A run that stopped at the step limit or on an error keeps its steps
             if (result.trace && result.trace.steps.length > 0) {
-              trace.loadTrace(result.trace);
+              trace.loadTrace(result.trace, openAt);
             }
           });
       } else {
@@ -197,40 +198,62 @@ const PlaygroundApp: React.FC = () => {
     [sandbox, setExecutionState, trace]
   );
 
-  // handleRun sets the execution state itself. An effect that copied `isRunning`
+  // runEditor sets the execution state itself. An effect that copied `isRunning`
   // into it could run after a fast run had already completed (a TypeScript run
   // starts outside a click event) and leave the state stuck on 'running'.
-  const handleRun = useCallback((): void => {
-    setExecutionState('running');
-    trace.clear();
-    setWatched(null);
+  const runEditor = useCallback(
+    (options: { rateLimit?: boolean; openAt?: number } = {}): void => {
+      setExecutionState('running');
+      trace.clear();
+      setWatched(null);
 
-    if (language === 'python') {
-      const runFn = instrumentedMode ? pyodide.runPythonInstrumented : pyodide.runPython;
-      runFn(code).then((result) => {
-        setExecutionState(result.error ? 'error' : 'completed');
-        if (result.trace && result.trace.steps.length > 0) {
-          trace.loadTrace(result.trace);
-        }
-      });
-      return;
-    }
+      if (language === 'python') {
+        const runFn = instrumentedMode ? pyodide.runPythonInstrumented : pyodide.runPython;
+        runFn(code).then((result) => {
+          setExecutionState(result.error ? 'error' : 'completed');
+          if (result.trace && result.trace.steps.length > 0) {
+            trace.loadTrace(result.trace, options.openAt);
+          }
+        });
+        return;
+      }
 
-    if (language === 'typescript') {
-      // The sandbox and the instrumenter take JavaScript: strip the types first,
-      // and keep the way back to the lines of the TypeScript source
-      transpileTypeScript(code).then((transpiled) => {
-        if (!transpiled.ok) {
-          sandbox.reportError(transpiled.message, transpiled.line);
-          setExecutionState('error');
-          return;
-        }
-        runJavaScript(transpiled.code, instrumentedMode, { mapLine: transpiled.mapLine });
-      });
-    } else {
-      runJavaScript(code, instrumentedMode);
-    }
-  }, [language, code, sandbox, pyodide, setExecutionState, instrumentedMode, trace, runJavaScript]);
+      if (language === 'typescript') {
+        // The sandbox and the instrumenter take JavaScript: strip the types first,
+        // and keep the way back to the lines of the TypeScript source
+        transpileTypeScript(code).then((transpiled) => {
+          if (!transpiled.ok) {
+            sandbox.reportError(transpiled.message, transpiled.line);
+            setExecutionState('error');
+            return;
+          }
+          runJavaScript(transpiled.code, instrumentedMode, {
+            ...options,
+            mapLine: transpiled.mapLine,
+          });
+        });
+      } else {
+        runJavaScript(code, instrumentedMode, options);
+      }
+    },
+    [language, code, sandbox, pyodide, setExecutionState, instrumentedMode, trace, runJavaScript]
+  );
+
+  const handleRun = useCallback((): void => runEditor(), [runEditor]);
+
+  // A link that names a step opens on a run of its example, at that step. It starts from a
+  // timer, because in development StrictMode takes the sandbox's listener away and puts it back
+  // right after the first effects, and a run started before that would never be heard from.
+  const linkedStepRef = useRef(start.step);
+  useEffect(() => {
+    if (linkedStepRef.current === undefined) return;
+    const timer = setTimeout(() => {
+      const step = linkedStepRef.current;
+      linkedStepRef.current = undefined;
+      if (step !== undefined) runEditor({ openAt: step - 1, rateLimit: false });
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [runEditor]);
 
   const handleStop = useCallback((): void => {
     // Python's worker or the sandbox's iframe: either way what is running is discarded

@@ -59,6 +59,19 @@ describe('resolvePlaygroundStart', () => {
     }
   });
 
+  it('keeps the step of an example, and of nothing else', () => {
+    const { id } = examples[0];
+    expect(resolvePlaygroundStart(`?example=${id}&step=4`).step).toBe(4);
+    for (const search of [
+      `?example=${id}`,
+      '?example=no-such-example&step=4',
+      '?exercise=two-sum&step=4',
+      '?step=4',
+    ]) {
+      expect(resolvePlaygroundStart(search).step, search).toBeUndefined();
+    }
+  });
+
   it('prefers the exercise when a link names both', () => {
     const start = resolvePlaygroundStart(`?example=${examples[0].id}&exercise=two-sum`);
     expect(start.exercise).toBe(twoSum);

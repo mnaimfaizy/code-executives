@@ -43,9 +43,9 @@ const OAuthOIDC: React.FC = () => {
             <div className="flex items-start space-x-2 bg-amber-50 rounded-lg p-3 border border-amber-200">
               <AlertTriangle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
               <p className="text-xs text-amber-800">
-                <strong>OAuth 2.0 is NOT an authentication protocol.</strong> The access token
-                contains no verifiable user identity. Using it for login (pseudo-authentication) is
-                dangerous.
+                <strong>OAuth 2.0 is NOT an authentication protocol.</strong> The access token is
+                meant for the API. It does not tell the app who signed in. Using it for login
+                (pseudo-authentication) is dangerous.
               </p>
             </div>
           </div>
@@ -59,7 +59,8 @@ const OAuthOIDC: React.FC = () => {
             <p className="text-gray-700 text-sm leading-relaxed mb-3">
               OIDC (2014) is an <strong>authentication layer built on top of OAuth 2.0</strong>. It
               mandates the issuance of an <strong>ID Token</strong> — a signed JWT containing
-              verifiable claims about the user (subject ID, email, auth time).
+              verifiable claims about the user (subject ID, issuer, audience and expiry; email and
+              auth time are optional).
             </p>
             <div className="flex items-start space-x-2 bg-green-50 rounded-lg p-3 border border-green-200">
               <CheckCircle className="w-4 h-4 text-green-600 flex-shrink-0 mt-0.5" />
@@ -184,7 +185,7 @@ const OAuthOIDC: React.FC = () => {
               token: 'ID Token',
               purpose: 'Authentication — "Who is this user?"',
               format: 'JWT (signed, verifiable)',
-              contains: 'Subject ID, email, auth time, issuer',
+              contains: 'Subject ID, issuer, audience, expiry; optional: email, auth time',
               color: 'amber',
             },
             {

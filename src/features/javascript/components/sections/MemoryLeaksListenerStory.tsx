@@ -106,10 +106,17 @@ const MemoryLeaksListenerStory: React.FC = () => {
       </div>
 
       <div className="mt-3">
-        <TryInPlaygroundLink example="memory-leaks-listener-story" lens="stack-heap">
+        <TryInPlaygroundLink
+          example="memory-leaks-listener-story"
+          lens="stack-heap"
+          step={beat.playgroundStep}
+        >
           a small version of this program opens there, with a <code>Set</code> in place of the
-          window’s list, because the Playground cannot see a real one. Run it and watch the panel
-          become unreachable at the end. Then delete line 6 and see it stay.
+          window’s list, because the Playground cannot see a real one.{' '}
+          {beat.playgroundStep
+            ? 'It is already run, at the step that matches this beat, and at the last step the panel is unreachable.'
+            : 'Run it and watch the panel become unreachable at the end.'}{' '}
+          Then delete line 6{beat.playgroundStep ? ', run it again' : ''} and see it stay.
         </TryInPlaygroundLink>
       </div>
     </div>
