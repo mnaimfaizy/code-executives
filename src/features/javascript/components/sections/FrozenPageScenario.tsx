@@ -28,8 +28,13 @@ const CAST_STYLE: Record<CastId, { on: string; off: string }> = {
   },
 };
 
-/** Full screen is wide and low: the picture stays low enough to be seen with its controls. */
-const FULLSCREEN_WIDTH = 'max-w-[calc(75vh*818/496)]';
+/**
+ * Full screen is wide and low: the picture stays low enough to be seen with its controls. The
+ * title, the cast strip, "Has run" and the controls take 252px, so the picture leaves them 260px.
+ * On a screen under 720px high that would draw its labels below 10px, so there it scrolls instead.
+ */
+const FULLSCREEN_WIDTH =
+  'max-w-[calc(75vh*818/496)] [@media(min-height:720px)]:max-w-[calc(min(75vh,100vh-260px)*818/496)]';
 
 /** The version of the code this beat runs, with what the variable on its first line holds now. */
 const Code: React.FC<{ beat: ScenarioBeat }> = ({ beat }) => {
