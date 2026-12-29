@@ -33,7 +33,8 @@ const ComponentLifecycle: React.FC<ComponentLifecycleProps> = ({
       },
       {
         name: 'Updating',
-        description: 'Component is re-rendering due to props or state changes',
+        description:
+          'Component is re-rendering because its state changed or its parent rendered again',
         color: '#3B82F6', // blue
         hooks: ['useState setters', 'useEffect (with deps)', 'useLayoutEffect'],
         methods: ['shouldComponentUpdate', 'render', 'componentDidUpdate'],

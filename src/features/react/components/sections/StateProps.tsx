@@ -55,8 +55,8 @@ const StateProps: React.FC = () => {
             <code className="bg-gray-100 px-2 py-1 rounded text-sm">useState</code> hook.
           </p>
           <p>
-            When state changes, React automatically triggers a re-render of the component and its
-            children, ensuring the UI stays synchronized with the data.
+            When state changes, React renders the component again and, by default, its children too.
+            This keeps the UI synchronized with the data.
           </p>
           <div className="bg-green-50 border-l-4 border-green-400 p-4 rounded-r-lg">
             <p className="text-green-800">
