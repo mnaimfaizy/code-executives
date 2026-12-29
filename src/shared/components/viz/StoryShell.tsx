@@ -22,8 +22,10 @@ export interface StoryShellProps<Beat extends ShellBeat> {
   /** One or two sentences under the title. Code in them stands in backticks. */
   intro: string;
   beats: readonly Beat[];
-  /** The whole program. */
-  code: string;
+  /** The whole program, or the program of a beat for a story that compares two. */
+  code: string | ((beat: Beat) => string);
+  /** Stands above the code: which program this is. */
+  codeLabel?: (beat: Beat) => string;
   /** For a long program: the code panel shows one part of it at a time. */
   excerpt?: {
     /** First and last line, both 1-based and included. */
@@ -48,6 +50,7 @@ function StoryShell<Beat extends ShellBeat>({
   intro,
   beats,
   code,
+  codeLabel,
   excerpt,
   draw,
   children,
@@ -60,7 +63,7 @@ function StoryShell<Beat extends ShellBeat>({
   const fullscreen = viewer.fullscreen.isFullscreen;
 
   const beat = beats[index];
-  const lines = code.split('\n');
+  const lines = (typeof code === 'string' ? code : code(beat)).split('\n');
   const { from, to } = excerpt?.of(beat) ?? { from: 1, to: lines.length };
   // The beat strip's tooltips are plain text
   const strip = beats.map((b) => ({ id: b.id, title: b.title.replaceAll('`', '') }));
@@ -92,6 +95,11 @@ function StoryShell<Beat extends ShellBeat>({
         {/* Code + narration */}
         <div className={STORY_SPLIT.aside}>
           <div className="flex min-w-0 flex-col gap-1">
+            {codeLabel && (
+              <p className="text-xs" data-testid="code-label">
+                <code className="font-mono font-semibold text-slate-900">{codeLabel(beat)}</code>
+              </p>
+            )}
             {excerpt && (
               <p
                 className="flex justify-between gap-3 text-xs text-slate-600"

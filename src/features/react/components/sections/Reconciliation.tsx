@@ -1,7 +1,7 @@
 import React from 'react';
 import SectionLayout from '../../../../components/shared/SectionLayout';
 import ThemeCard from '../../../../components/shared/ThemeCard';
-import ReconciliationVisualization from '../visualizations/2d/ReconciliationVisualization';
+import WhichRowIsWhichStory from './WhichRowIsWhichStory';
 
 const Reconciliation: React.FC = () => {
   const heroContent = (
@@ -147,16 +147,6 @@ const Reconciliation: React.FC = () => {
         </div>
       </ThemeCard>
 
-      {/* Interactive Fiber Reconciliation */}
-      <ThemeCard>
-        <h3 className="text-xl font-bold text-gray-900 mb-4">Fiber Reconciliation in Action</h3>
-        <p className="text-gray-700 mb-4">
-          This picture shows a small fiber tree before an update. The labels at its top, Idle to
-          Commit, are not buttons. They mark the phase that the picture shows, and it stays at Idle.
-        </p>
-        <ReconciliationVisualization className="mb-4" />
-      </ThemeCard>
-
       {/* Performance Implications */}
       <ThemeCard>
         <h3 className="text-xl font-bold text-gray-900 mb-4">Performance Implications</h3>
@@ -248,6 +238,7 @@ const Reconciliation: React.FC = () => {
     <SectionLayout
       section="react"
       hero={heroContent}
+      fullWidth={<WhichRowIsWhichStory />}
       mainContent={mainContent}
       sidebar={sidebarContent}
     />
