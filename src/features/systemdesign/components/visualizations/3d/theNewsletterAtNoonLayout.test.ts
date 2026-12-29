@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import type { V3 } from '../../../../../shared/components/viz/viewerCamera';
 import { frameShot } from '../../../../../shared/viz3d/frameShot';
-import { SCENARIO_PATHS } from '../../../utils/theNewsletterAtNoonScenario';
+import { SCENARIO_PATHS, stateOf } from '../../../utils/theNewsletterAtNoonScenario';
 import {
   DIRECTIONS,
   TIERS,
@@ -12,6 +12,8 @@ import {
   tierLabels,
   tierOf,
   waitingBlock,
+  type Tier,
+  type TierLabel,
 } from './theNewsletterAtNoonLayout';
 
 const BEATS = SCENARIO_PATHS.flatMap((p) => p.beats);
@@ -58,13 +60,38 @@ const card = (
   what: string,
   lines: string[],
   at: { x: number; y: number },
-  above: boolean
+  { left, up, dx, dy }: TierLabel['hang'] = { left: 0.5, up: 0.5, dx: 0, dy: 0 }
 ): Rect => {
   const w = Math.max(...lines.map((l) => l.length)) * 6.75 + 10;
   const h = lines.length * 13 + 4;
-  const y0 = above ? at.y - h : at.y - h / 2;
-  return { what, x0: at.x - w / 2, x1: at.x + w / 2, y0, y1: y0 + h };
+  const x0 = at.x - w * left + dx;
+  const y0 = at.y - h * up + dy;
+  return { what, x0, x1: x0 + w, y0, y1: y0 + h };
 };
+
+/** Every label of a beat, as the viewer shows it. */
+const cards = (b: (typeof BEATS)[number], px: ReturnType<typeof projector>): Rect[] => [
+  ...tierLabels(b).map((l) => card(l.tier, l.lines, px(l.position), l.hang)),
+  ...links3D(b).flatMap((l) => (l.label ? [card(l.id, [l.label.text], px(l.label.position))] : [])),
+];
+
+/** The parts, 0 to 1, of the points that lie under a label. */
+const hidden = (points: V3[], labels: Rect[], px: ReturnType<typeof projector>) =>
+  points.filter((point) => {
+    const p = px(point);
+    return labels.some((l) => p.x > l.x0 && p.x < l.x1 && p.y > l.y0 && p.y < l.y1);
+  }).length / points.length;
+
+const STEPS = Array.from({ length: 21 }, (_, i) => i / 20);
+
+/** Points on the top and the front of a machine: the sides that the camera sees. */
+const faces = ({ base: [x, , z], size: [w, h, d] }: Tier): V3[] =>
+  STEPS.flatMap((u) =>
+    STEPS.flatMap((v): V3[] => [
+      [x + (u - 0.5) * w, h, z + (v - 0.5) * d],
+      [x + (u - 0.5) * w, v * h, z + d / 2],
+    ])
+  );
 
 const VIEWERS: [number, number][] = [
   [342, 420],
@@ -198,16 +225,36 @@ describe('camera and labels', () => {
     }
   });
 
+  it.each(VIEWERS)('leaves the machines and the arrows free in a viewer of %i × %i', (w, h) => {
+    for (const b of BEATS) {
+      const px = projector(b.id, w, h);
+      const labels = cards(b, px);
+      for (const tier of TIERS) {
+        if (stateOf(b, tier) === 'absent') continue;
+        // The load balancer is six units wide and carries its own label.
+        const most = tier === 'balancer' ? 0.45 : 0.03;
+        const part = hidden(faces(tierOf(b, tier)), labels, px);
+        expect(part, `${b.id}: ${tier}`).toBeLessThanOrEqual(most);
+      }
+      const row = Array.from({ length: Math.ceil(b.waiting / 10) }, (_, i) => waitingBlock(i));
+      if (row.length) expect(hidden(row, labels, px), `${b.id}: row`).toBe(0);
+      for (const { id, arc, used } of links3D(b)) {
+        if (!used) continue;
+        const along = STEPS.map((s): V3 => {
+          const [a, z] = [arc.start, arc.end];
+          return [a[0] + (z[0] - a[0]) * s, a[1], a[2] + (z[2] - a[2]) * s];
+        });
+        // Its own number may lie on it, and it passes under the load balancer's label.
+        const others = labels.filter((l) => l.what !== id);
+        expect(hidden(along, others, px), `${b.id}: ${id}`).toBeLessThanOrEqual(0.15);
+      }
+    }
+  });
+
   it.each(VIEWERS)('keeps every label whole and apart in a viewer of %i × %i', (w, h) => {
     for (const b of BEATS) {
       const px = projector(b.id, w, h);
-      const inShot = tierLabels(b);
-      const labels = [
-        ...inShot.map((l) => card(l.tier, l.lines, px(l.position), l.above)),
-        ...links3D(b)
-          .filter((l) => l.label)
-          .map((l) => card(l.id, [l.label!.text], px(l.label!.position), false)),
-      ];
+      const labels = cards(b, px);
       labels.forEach((label, i) => {
         const where = `${b.id}: ${label.what}`;
         expect(label.x0, where).toBeGreaterThanOrEqual(2);

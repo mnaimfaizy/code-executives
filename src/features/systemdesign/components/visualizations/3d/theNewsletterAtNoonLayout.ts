@@ -144,23 +144,65 @@ export const shotOf = (beat: TrafficSnapshot): Shot => ({
 // ---------------------------------------------------------------------------
 // Labels
 
+/**
+ * Where a card hangs on its world point: the part of its own width and height by which it moves
+ * left and up, and then pixels to the right and down.
+ */
+interface Hang {
+  left: number;
+  up: number;
+  dx: number;
+  dy: number;
+}
+
 export interface TierLabel {
   tier: TierId;
   lines: string[];
   position: V3;
-  /** Above the block, so that its layers stay free. The others lie on the top face. */
-  above: boolean;
+  hang: Hang;
 }
+
+/**
+ * Labels are 11px in every viewer, so on a phone a card is about as large as a small machine.
+ * Each one stands on the free floor next to its machine, clear of the used links:
+ * the visitors' to the right, all others behind. Only the wide load balancer carries its own.
+ */
+const LABEL_PLACE: Record<TierId, { at: (tier: Tier) => V3; hang: Hang }> = {
+  visitors: {
+    at: ({ base: [x, , z], size: [w, h] }) => [x + w / 2, h / 2, z],
+    hang: { left: 0, up: 0.5, dx: 5, dy: 0 },
+  },
+  balancer: {
+    at: ({ base: [x, , z], size: [, h] }) => [x, h, z],
+    hang: { left: 0.5, up: 0.5, dx: 0, dy: 0 },
+  },
+  // Left of A's link to the cache, and right of B's link to the database.
+  serverA: {
+    at: ({ size: [, h] }) => [LINKS['serverA>cache'][0], h, back('serverA')],
+    hang: { left: 1, up: 1, dx: -4, dy: -2 },
+  },
+  serverB: {
+    at: ({ size: [, h] }) => [LINKS['serverB>waiting'][0], h, back('serverB')],
+    hang: { left: 0, up: 1, dx: 8, dy: 2 },
+  },
+  cache: {
+    at: ({ base: [x], size: [, h] }) => [x, h, back('cache')],
+    hang: { left: 0.5, up: 1, dx: 0, dy: -4 },
+  },
+  database: {
+    at: ({ base: [x], size: [, h] }) => [x, h, back('database')],
+    hang: { left: 0.5, up: 1, dx: 0, dy: -4 },
+  },
+};
+
+export const hangStyle = ({ left, up, dx, dy }: Hang): string =>
+  `translate(${-left * 100}%, ${-up * 100}%) translate(${dx}px, ${dy}px)`;
 
 /** One label for each tier. */
 export const tierLabels = (beat: TrafficSnapshot): TierLabel[] =>
   TIERS.map((tier) => {
-    const {
-      base: [x, , z],
-      size: [, h],
-    } = tierOf(beat, tier);
+    const machine = tierOf(beat, tier);
     const [name, says] = placeText(beat, tier);
-    const above = tier === 'cache' || tier === 'database';
     const lines =
       tier === 'database'
         ? [name, ...says.split(', '), `${beat.waiting} waiting`]
@@ -171,7 +213,8 @@ export const tierLabels = (beat: TrafficSnapshot): TierLabel[] =>
             : tier === 'balancer'
               ? [`${name}: ${says}`]
               : [name, says];
-    // An empty place is flat, so its label lies on the floor.
-    const top = stateOf(beat, tier) === 'absent' ? 0 : h;
-    return { tier, lines, position: [x, top, z], above };
+    const { at, hang } = LABEL_PLACE[tier];
+    const [x, y, z] = at(machine);
+    // An empty place is flat, so its label starts from the floor.
+    return { tier, lines, position: [x, stateOf(beat, tier) === 'absent' ? 0 : y, z], hang };
   });

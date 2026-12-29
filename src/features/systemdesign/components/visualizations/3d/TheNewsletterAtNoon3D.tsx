@@ -26,6 +26,7 @@ import {
   WAITING_BLOCK,
   WAITING_PAD,
   coresOf,
+  hangStyle,
   links3D,
   shotOf,
   tierLabels,
@@ -199,6 +200,8 @@ const LABEL = 'px-1 text-center text-[11px] font-semibold leading-[13px]';
 const Scene: React.FC<Required<TheNewsletterAtNoon3DProps>> = ({ beat, camera, instant }) => {
   const links = links3D(beat);
   const filled = blocks(beat);
+  const isEmptyRow = (tier: TierId, line: number) =>
+    tier === 'database' && line === 3 && beat.waiting === 0 && isFocused(beat, 'waiting');
   // The database's height is part of the shot, so a new machine is framed again.
   const shot = useMemo(() => shotOf(beat), [beat]);
   const bounds = useMemo(() => boundsOf(shot.boxes, 2), [shot]);
@@ -208,7 +211,8 @@ const Scene: React.FC<Required<TheNewsletterAtNoon3DProps>> = ({ beat, camera, i
         <Machine key={id} id={id} beat={beat} instant={instant} />
       ))}
 
-      {isFocused(beat, 'waiting') && (
+      {/* With nobody in the row, the line in the database's label is marked instead. */}
+      {isFocused(beat, 'waiting') && filled > 0 && (
         <group position={[WAITING_PAD.x, 0, WAITING_PAD.z]}>
           <FocusPad w={WAITING_PAD.w} d={WAITING_PAD.d} />
         </group>
@@ -236,13 +240,13 @@ const Scene: React.FC<Required<TheNewsletterAtNoon3DProps>> = ({ beat, camera, i
         )
       )}
 
-      {tierLabels(beat).map(({ tier, lines, position, above }) => {
+      {tierLabels(beat).map(({ tier, lines, position, hang }) => {
         const state = stateOf(beat, tier);
         return (
           <Label
             key={tier}
             position={position}
-            anchor={above ? 'translate(-50%, -100%)' : 'translate(-50%, -50%)'}
+            anchor={hangStyle(hang)}
             instant={instant}
             className={`border bg-white/95 ${LABEL} ${
               state === 'away' ? 'border-rose-700' : 'border-slate-300'
@@ -253,14 +257,17 @@ const Scene: React.FC<Required<TheNewsletterAtNoon3DProps>> = ({ beat, camera, i
             {lines.map((line, i) => (
               <div
                 key={line}
+                data-marked={isEmptyRow(tier, i) || undefined}
                 className={
-                  state === 'absent'
-                    ? 'text-slate-500'
-                    : i === 0
-                      ? 'font-bold text-slate-800'
-                      : state === 'away' && i === 1
-                        ? 'text-rose-700'
-                        : 'text-slate-600'
+                  isEmptyRow(tier, i)
+                    ? '-mx-1 rounded-b-md bg-amber-200 px-1 font-bold text-slate-800'
+                    : state === 'absent'
+                      ? 'text-slate-500'
+                      : i === 0
+                        ? 'font-bold text-slate-800'
+                        : state === 'away' && i === 1
+                          ? 'text-rose-700'
+                          : 'text-slate-600'
                 }
               >
                 {line}

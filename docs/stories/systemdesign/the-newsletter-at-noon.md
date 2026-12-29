@@ -577,12 +577,14 @@ So the two options look like what they are called: one path grows up, the other 
 
 **Labels** are DOM elements on the kit's `Label`, 11px in the code font, with 13px per line. 11px is the smallest size that the 3D standard allows:
 
-- Visitors, load balancer and app servers have their label in the middle of the top face, as in #281.
-- **The labels of the cache and the database stand above their block**, so that the front with its layers stays free. #281 puts them on the top face, but there nothing has to be counted.
+- **Every label except the load balancer's stands on the free floor next to its machine.** On a phone a card is about as large as a small machine, and on the top face it hid most of it. The visitors' label stands to the right, server A's behind it and left of its link to the cache, server B's behind it and right of its link to the database.
+- The load balancer is wide enough to carry its label in the middle of its top face, as in #281.
+- **The labels of the cache and the database stand above their block, from its back edge**, so that the top and the front with its layers stay free. #281 puts them on the top face, but there nothing has to be counted.
 - The database's label has four lines: `database, 2 cores`, `100% busy`, `50 queries`, `200 waiting`. The cache's has three: `cache`, `80 of 100`, `found`.
 - The links from the visitors and the load balancer have the same labels as in 2D.
 - This second's numbers are two DOM lines at the top left of the viewer: `in 100 · answered 50` and `errors 50 · 2.0 s per answer`.
 - Every machine has its label on every beat.
+- When a beat has its focus on the row and nobody waits, there is no pad on the floor. The line `0 waiting` in the database's label is marked instead.
 
 **Checked by script** (`lay3d.mjs`), before every beat showed the whole shop, with the site's own `frameShot`, all 19 beats, in viewers of 342, 357 and 372 × 420 (a phone), and 492, 597, 604, 638, 860 and 1117 × 500: 171 pictures. No label overlaps another label, the numbers, the toolbar's 44px or the hint at the bottom. No label leaves the frame or covers the row or the front of the database. Of every used link, at least 19px stay free on a phone and 35px on a desktop. The thinnest layer is 7.7px high. **Not checked:** the look, thin unused links behind labels, the front and top presets, and real text widths. The script takes 6.75px per character.
 

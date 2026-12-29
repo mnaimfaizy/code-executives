@@ -35,6 +35,10 @@ describe('TheNewsletterAtNoon3D', () => {
               lines.join('')
             );
         });
+        // An empty row has no pad on the floor: the database's label says that nobody waits.
+        const marked = [...container.querySelectorAll('[data-marked]')].map((el) => el.textContent);
+        const emptyRow = beat.waiting === 0 && beat.focus.includes('waiting');
+        expect(marked).toEqual(emptyRow ? ['0 waiting'] : []);
         const numbers = container.querySelector('[data-numbers]')!;
         expect(numbers).toHaveTextContent(
           `in ${beat.second.in} · answered ${beat.second.answered}`
@@ -43,6 +47,8 @@ describe('TheNewsletterAtNoon3D', () => {
         await runFrames(1);
       }
       expect(errors).not.toHaveBeenCalled();
-    }
+    },
+    // It walks a whole path, which takes long when all tests run at once.
+    20_000
   );
 });
