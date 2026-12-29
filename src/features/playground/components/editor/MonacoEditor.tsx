@@ -34,6 +34,8 @@ const MonacoEditor: React.FC<MonacoEditorProps> = ({
   const { handleBeforeMount, handleEditorMount } = useMonaco(onExecute);
   const editorRef = useRef<MonacoEditorType.IStandaloneCodeEditor | null>(null);
   const decorationsRef = useRef<MonacoEditorType.IEditorDecorationsCollection | null>(null);
+  /** The line to highlight. A link can open at a step before Monaco has loaded: it waits here. */
+  const lineRef = useRef<number | undefined>(undefined);
 
   const handleChange: OnChange = useCallback(
     (value) => {
@@ -42,23 +44,13 @@ const MonacoEditor: React.FC<MonacoEditorProps> = ({
     [onChange]
   );
 
-  const handleMount = useCallback(
-    (
-      editor: MonacoEditorType.IStandaloneCodeEditor,
-      monaco: Parameters<typeof handleEditorMount>[1]
-    ) => {
-      editorRef.current = editor;
-      handleEditorMount(editor, monaco);
-    },
-    [handleEditorMount]
-  );
-
-  // Highlight the current execution line
-  useEffect(() => {
+  /** Highlight the current execution line, or clear the highlight when there is none */
+  const showLine = useCallback((): void => {
     const editor = editorRef.current;
+    const line = lineRef.current;
     if (!editor) return;
 
-    if (!highlightLine || highlightLine <= 0) {
+    if (!line || line <= 0) {
       // Clear decorations
       if (decorationsRef.current) {
         decorationsRef.current.clear();
@@ -69,9 +61,9 @@ const MonacoEditor: React.FC<MonacoEditorProps> = ({
     const newDecorations: MonacoEditorType.IModelDeltaDecoration[] = [
       {
         range: {
-          startLineNumber: highlightLine,
+          startLineNumber: line,
           startColumn: 1,
-          endLineNumber: highlightLine,
+          endLineNumber: line,
           endColumn: 1,
         },
         options: {
@@ -89,8 +81,25 @@ const MonacoEditor: React.FC<MonacoEditorProps> = ({
     }
 
     // Reveal the line
-    editor.revealLineInCenterIfOutsideViewport(highlightLine);
-  }, [highlightLine]);
+    editor.revealLineInCenterIfOutsideViewport(line);
+  }, []);
+
+  const handleMount = useCallback(
+    (
+      editor: MonacoEditorType.IStandaloneCodeEditor,
+      monaco: Parameters<typeof handleEditorMount>[1]
+    ) => {
+      editorRef.current = editor;
+      handleEditorMount(editor, monaco);
+      showLine();
+    },
+    [handleEditorMount, showLine]
+  );
+
+  useEffect(() => {
+    lineRef.current = highlightLine;
+    showLine();
+  }, [highlightLine, showLine]);
 
   return (
     <div className="w-full h-full" aria-label={`${language} code editor`}>

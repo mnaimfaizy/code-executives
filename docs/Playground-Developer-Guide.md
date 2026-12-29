@@ -170,7 +170,7 @@ src/features/playground/
 ├── utils/
 │   ├── codeTemplates.ts           # Default starter code per language
 │   ├── examples.ts                # The examples
-│   ├── playgroundLink.ts          # The link contract: ?example=, ?exercise=, ?lens=
+│   ├── playgroundLink.ts          # The link contract: ?example=, ?exercise=, ?lens=, ?step=
 │   ├── playgroundStart.ts         # What a link opens; keeps the address bar in step
 │   └── sanitize.ts                # Output limits
 ├── exercises/
@@ -505,8 +505,18 @@ Both are disabled while the language is not JavaScript.
 | `exercise` | Opens that exercise (the viewer's last code for it, or its starter code) with the Task tab in front     |
 | `example`  | Loads that example from `utils/examples.ts` and its `suggestedLens`. Ignored when `exercise` is present |
 | `lens`     | `stack-heap`, `stack-queues` or `none`: overrides the suggested lens                                    |
+| `step`     | With `example`: runs it, traced, and opens the trace at that step, counted from 1                       |
 
 `utils/playgroundStart.ts` resolves the link once, when `PlaygroundApp` mounts. An id nothing answers to falls back to the default template, silently. When the learner opens an exercise or an example from a menu, or leaves an exercise, `replacePlaygroundUrl` keeps the address bar in step with `history.replaceState` (no reload, no history entry), so the page can be shared at any time.
+
+### Links to a step
+
+A trace exists only once its code has run, so a link with `step` runs its example as the Playground opens. That run starts once, from an effect in `PlaygroundApp`, and is not rate limited; the learner's next Run starts at step 1 as always. Without `step` nothing runs until the learner presses Run.
+
+- The number is the one the step controls show: `&step=5` opens at "Step 5 of 24". A number past the end opens at the last step, and anything but a whole number from 1 to 9999 is left out.
+- `step` is ignored beside `exercise` (that code is the learner's own) and without an `example` that exists.
+
+**In a story**, each beat of the model carries `playgroundStep`, the step that shows the same moment, and the section passes `step={beat.playgroundStep}` to `TryInPlaygroundLink`. To find a number, open the example with Trace on and read it off the step controls. A test beside each story, or beside the tracer, traces the program and compares every such step with its beat, so a change to the program or to the tracer that moves a step fails there. Leave `playgroundStep` out on a beat the Playground's program has no moment for: the link then opens the program as it is, not yet run.
 
 An example with a `source` (`{ kind, label, href }`) shows a link in the editor's tab bar while it is loaded: **Read the story** for a story's program, **Read the section: …** for a section's sample. The `href` must be a path inside the site.
 
