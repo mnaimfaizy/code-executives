@@ -9,6 +9,7 @@ import { PLAYGROUND_CODE as MEMORY_LEAKS_LISTENER_CODE } from '../../javascript/
 import { STORY_CODE as WHICH_LINKS_CHANGE_STORY_CODE } from '../../datastructures/utils/whichLinksChangeStory';
 import { sectionSamples, type SectionSample } from '../../javascript/utils/sectionSamples';
 import { STORY_CODE as STACK_HEAP_STORY_CODE } from '../../javascript/utils/stackHeapStory';
+import { PLAYGROUND_CODE as ONLY_ONE_LOOP_CODE } from '../../bigo/utils/onlyOneLoopStory';
 
 /** Where on the site an example's code comes from, and so where its link back leads. */
 export interface ExampleSource {
@@ -135,6 +136,20 @@ export const examples: Example[] = [
       kind: 'story',
       label: 'Which Links Change? Insert and delete in a binary search tree',
       href: '/datastructures?section=Binary%20Search%20Trees',
+    },
+  },
+  {
+    id: 'only-one-loop-story',
+    label: 'Story: The Hidden Loop',
+    description:
+      'The loop inside `includes`, written out, and a Set for the same job. Both count their work.',
+    language: 'javascript',
+    suggestedLens: 'stack-heap',
+    code: ONLY_ONE_LOOP_CODE,
+    source: {
+      kind: 'story',
+      label: 'Only one loop. Why does it get so slow?',
+      href: '/bigo?section=common-complexities',
     },
   },
   {

@@ -7,6 +7,7 @@ import ThemeCard from '../../../../components/shared/ThemeCard';
 import NavigationCard from '../../../../components/shared/NavigationCard';
 import StatsGrid from '../../../../components/shared/StatsGrid';
 import CTASection from '../../../../components/shared/CTASection';
+import OnlyOneLoopStory from './OnlyOneLoopStory';
 import { binarySearchLooks, powerOfTwoText } from '../../utils/operationCounts';
 import { openBigOSection } from '../../utils/sectionNavigation';
 
@@ -16,8 +17,6 @@ interface ComplexityMetaphor {
   metaphor: string;
   realWorldExample: string;
   icon: string;
-  visualization: React.ReactNode;
-  interactiveDemo: React.ReactNode;
 }
 
 const CommonComplexities: React.FC = () => {
@@ -31,34 +30,6 @@ const CommonComplexities: React.FC = () => {
       metaphor: 'Opening a specific page in a book by page number',
       realWorldExample: 'Array access by index: arr[5]',
       icon: '📖',
-      visualization: (
-        <div className="flex items-center justify-center h-48">
-          <div className="text-center">
-            <div className="text-6xl mb-4">📖</div>
-            <div className="text-2xl font-bold text-green-600">O(1)</div>
-            <div className="text-sm text-gray-600">Instant access</div>
-            <div className="mt-4 bg-green-100 rounded-lg p-3">
-              <div className="text-xs text-green-800">Page 42 → Open directly</div>
-            </div>
-          </div>
-        </div>
-      ),
-      interactiveDemo: (
-        <div className="space-y-4">
-          <div className="text-center">
-            <div className="text-4xl mb-2">📚</div>
-            <p className="text-sm text-gray-600 mb-4">Array of {demoInput} books</p>
-            <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-              <p className="text-green-800 font-mono">
-                arr[{Math.min(5, demoInput - 1)}] → Instant access!
-              </p>
-              <p className="text-xs text-green-600 mt-2">
-                Always takes the same time, regardless of array size
-              </p>
-            </div>
-          </div>
-        </div>
-      ),
     },
     {
       name: 'Logarithmic Time',
@@ -66,34 +37,6 @@ const CommonComplexities: React.FC = () => {
       metaphor: 'Finding a name in a phone book by repeatedly dividing in half',
       realWorldExample: 'Binary search in a sorted array',
       icon: '📞',
-      visualization: (
-        <div className="flex items-center justify-center h-48">
-          <div className="text-center">
-            <div className="text-5xl mb-4">📞</div>
-            <div className="text-2xl font-bold text-blue-600">O(log n)</div>
-            <div className="text-sm text-gray-600">Divide and conquer</div>
-            <div className="mt-4 bg-blue-100 rounded-lg p-3">
-              <div className="text-xs text-blue-800">1000 pages → 10 steps</div>
-            </div>
-          </div>
-        </div>
-      ),
-      interactiveDemo: (
-        <div className="space-y-4">
-          <div className="text-center">
-            <div className="text-4xl mb-2">🔍</div>
-            <p className="text-sm text-gray-600 mb-4">Searching in {demoInput} sorted items</p>
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-              <p className="text-blue-800 font-mono">
-                Binary search: {Math.ceil(Math.log2(demoInput))} steps
-              </p>
-              <p className="text-xs text-blue-600 mt-2">
-                Each step eliminates half the remaining possibilities
-              </p>
-            </div>
-          </div>
-        </div>
-      ),
     },
     {
       name: 'Linear Time',
@@ -101,30 +44,6 @@ const CommonComplexities: React.FC = () => {
       metaphor: 'Reading every page of a book from start to finish',
       realWorldExample: 'Finding the maximum value in an unsorted array',
       icon: '📖',
-      visualization: (
-        <div className="flex items-center justify-center h-48">
-          <div className="text-center">
-            <div className="text-5xl mb-4">📖</div>
-            <div className="text-2xl font-bold text-yellow-600">O(n)</div>
-            <div className="text-sm text-gray-600">One pass through</div>
-            <div className="mt-4 bg-yellow-100 rounded-lg p-3">
-              <div className="text-xs text-yellow-800">100 pages → 100 reads</div>
-            </div>
-          </div>
-        </div>
-      ),
-      interactiveDemo: (
-        <div className="space-y-4">
-          <div className="text-center">
-            <div className="text-4xl mb-2">🔄</div>
-            <p className="text-sm text-gray-600 mb-4">Processing {demoInput} items</p>
-            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-              <p className="text-yellow-800 font-mono">Linear scan: {demoInput} operations</p>
-              <p className="text-xs text-yellow-600 mt-2">Each item must be examined once</p>
-            </div>
-          </div>
-        </div>
-      ),
     },
     {
       name: 'Linearithmic Time',
@@ -132,34 +51,6 @@ const CommonComplexities: React.FC = () => {
       metaphor: 'Sorting a deck of cards using divide and conquer',
       realWorldExample: 'Merge sort, quick sort (average case)',
       icon: '🃏',
-      visualization: (
-        <div className="flex items-center justify-center h-48">
-          <div className="text-center">
-            <div className="text-5xl mb-4">🃏</div>
-            <div className="text-2xl font-bold text-orange-600">O(n log n)</div>
-            <div className="text-sm text-gray-600">Divide & merge</div>
-            <div className="mt-4 bg-orange-100 rounded-lg p-3">
-              <div className="text-xs text-orange-800">100 cards → ~460 operations</div>
-            </div>
-          </div>
-        </div>
-      ),
-      interactiveDemo: (
-        <div className="space-y-4">
-          <div className="text-center">
-            <div className="text-4xl mb-2">🔀</div>
-            <p className="text-sm text-gray-600 mb-4">Sorting {demoInput} items</p>
-            <div className="bg-orange-50 border border-orange-200 rounded-lg p-4">
-              <p className="text-orange-800 font-mono">
-                Merge sort: {demoInput * Math.ceil(Math.log2(demoInput))} operations
-              </p>
-              <p className="text-xs text-orange-600 mt-2">
-                Divide into halves, sort each, then merge
-              </p>
-            </div>
-          </div>
-        </div>
-      ),
     },
     {
       name: 'Quadratic Time',
@@ -167,32 +58,6 @@ const CommonComplexities: React.FC = () => {
       metaphor: 'Checking every person at a party against every other person',
       realWorldExample: 'Bubble sort, selection sort, nested loops',
       icon: '👥',
-      visualization: (
-        <div className="flex items-center justify-center h-48">
-          <div className="text-center">
-            <div className="text-5xl mb-4">👥</div>
-            <div className="text-2xl font-bold text-red-600">O(n²)</div>
-            <div className="text-sm text-gray-600">Every vs every</div>
-            <div className="mt-4 bg-red-100 rounded-lg p-3">
-              <div className="text-xs text-red-800">10 people → 100 comparisons</div>
-            </div>
-          </div>
-        </div>
-      ),
-      interactiveDemo: (
-        <div className="space-y-4">
-          <div className="text-center">
-            <div className="text-4xl mb-2">⚠️</div>
-            <p className="text-sm text-gray-600 mb-4">Comparing {demoInput} items</p>
-            <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-              <p className="text-red-800 font-mono">
-                Nested loops: {demoInput * demoInput} operations
-              </p>
-              <p className="text-xs text-red-600 mt-2">Each item compared with every other item</p>
-            </div>
-          </div>
-        </div>
-      ),
     },
     {
       name: 'Exponential Time',
@@ -200,37 +65,6 @@ const CommonComplexities: React.FC = () => {
       metaphor: 'Trying every possible combination of a lock',
       realWorldExample: 'Trying every subset of n items',
       icon: '🔐',
-      visualization: (
-        <div className="flex items-center justify-center h-48">
-          <div className="text-center">
-            <div className="text-5xl mb-4">🔐</div>
-            <div className="text-2xl font-bold text-purple-600">O(2^n)</div>
-            <div className="text-sm text-gray-600">All combinations</div>
-            <div className="mt-4 bg-purple-100 rounded-lg p-3">
-              <div className="text-xs text-purple-800">10 items → 1024 subsets</div>
-            </div>
-          </div>
-        </div>
-      ),
-      interactiveDemo: (
-        <div className="space-y-4">
-          <div className="text-center">
-            <div className="text-4xl mb-2">🚫</div>
-            <p className="text-sm text-gray-600 mb-4">
-              All subsets of {Math.min(demoInput, 20)} items
-            </p>
-            <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
-              <p className="text-purple-800 font-mono">
-                2^{Math.min(demoInput, 20)} ={' '}
-                {Math.pow(2, Math.min(demoInput, 20)).toLocaleString()} combinations
-              </p>
-              <p className="text-xs text-purple-600 mt-2">
-                Tries every possible subset - becomes impractical quickly
-              </p>
-            </div>
-          </div>
-        </div>
-      ),
     },
   ];
 
@@ -239,8 +73,8 @@ const CommonComplexities: React.FC = () => {
       <div className="text-center mb-8">
         <h1 className="text-4xl font-bold text-gray-900 mb-4">Common Complexity Classes</h1>
         <p className="text-xl text-gray-700 leading-relaxed mb-6">
-          Explore the most common algorithmic complexities through interactive metaphors,
-          visualizations, and real-world examples.
+          Six complexity classes, each with a comparison and a real example. First, a loop that
+          hides in one line.
         </p>
         <div className="flex justify-center items-center space-x-4 mb-8">
           <div className="text-center">
@@ -265,9 +99,8 @@ const CommonComplexities: React.FC = () => {
       <StatsGrid
         stats={[
           { label: 'Complexity Classes', value: '6', icon: '📈' },
-          { label: 'Interactive Metaphors', value: '6', icon: '🎭' },
+          { label: 'Everyday Comparisons', value: '6', icon: '🎭' },
           { label: 'Real Examples', value: '15+', icon: '💡' },
-          { label: 'Visual Comparisons', value: '∞', icon: '📊' },
         ]}
         colorScheme="emerald"
       />
@@ -327,10 +160,12 @@ const CommonComplexities: React.FC = () => {
                 </div>
               </div>
             </div>
+          </div>
 
+          <div>
             {/* Input Controls */}
             <div className="bg-gray-50 rounded-lg p-4">
-              <h4 className="font-semibold text-gray-900 mb-3">🎮 Try It Yourself</h4>
+              <h4 className="font-semibold text-gray-900 mb-3">Input Size</h4>
               <div className="space-y-3">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -350,21 +185,8 @@ const CommonComplexities: React.FC = () => {
                     <span>100</span>
                   </div>
                 </div>
+                <p className="text-sm text-gray-600">The growth rates below use this size.</p>
               </div>
-            </div>
-          </div>
-
-          <div className="space-y-6">
-            {/* Visualization */}
-            <div className="bg-white border-2 border-gray-200 rounded-lg p-6">
-              <h4 className="font-semibold text-gray-900 mb-4 text-center">Visualization</h4>
-              {complexity.visualization}
-            </div>
-
-            {/* Interactive Demo */}
-            <div className="bg-white border-2 border-gray-200 rounded-lg p-6">
-              <h4 className="font-semibold text-gray-900 mb-4 text-center">Interactive Demo</h4>
-              {complexity.interactiveDemo}
             </div>
           </div>
         </div>
@@ -770,6 +592,7 @@ const CommonComplexities: React.FC = () => {
       <SectionLayout
         section="bigo"
         hero={heroContent}
+        fullWidth={<OnlyOneLoopStory />}
         mainContent={mainContent}
         sidebar={sidebarContent}
       />

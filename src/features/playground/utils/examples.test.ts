@@ -10,10 +10,12 @@ import {
 } from '../../javascript/utils/memoryLeaksListenerStory';
 import { STORY_CODE as STACK_HEAP_STORY_CODE } from '../../javascript/utils/stackHeapStory';
 import { STORY_CODE as WHICH_LINKS_CHANGE_STORY_CODE } from '../../datastructures/utils/whichLinksChangeStory';
+import { PLAYGROUND_CODE as ONLY_ONE_LOOP_CODE } from '../../bigo/utils/onlyOneLoopStory';
 import { sectionSamples } from '../../javascript/utils/sectionSamples';
 import {
   getSectionPathByLabel,
   getSectionQueryValue,
+  moduleNavigationSections,
 } from '../../../shared/constants/moduleNavigation';
 
 /** The stories' examples, in the order the Playground lists them, and the module of each story. */
@@ -24,6 +26,7 @@ const STORY_EXAMPLES = [
   ['call-stack-recursion-story', 'javascript'],
   ['memory-leaks-listener-story', 'javascript'],
   ['which-links-change-story', 'datastructures'],
+  ['only-one-loop-story', 'bigo'],
 ] as const;
 
 const byId = (id: string) => examples.find((example) => example.id === id);
@@ -71,6 +74,7 @@ describe('examples', () => {
     ['call-stack-recursion-story', CALL_STACK_RECURSION_CODE, 'stack-heap'],
     ['memory-leaks-listener-story', MEMORY_LEAKS_LISTENER_CODE, 'stack-heap'],
     ['which-links-change-story', WHICH_LINKS_CHANGE_STORY_CODE, 'stack-heap'],
+    ['only-one-loop-story', ONLY_ONE_LOOP_CODE, 'stack-heap'],
   ])('%s is the program its story gives the Playground, with its lens', (id, code, lens) => {
     const example = byId(id);
     expect(example?.code).toBe(code);
@@ -83,10 +87,12 @@ describe('examples', () => {
     expect(withStory).toHaveLength(STORY_EXAMPLES.length);
     for (const [id, moduleId] of STORY_EXAMPLES) {
       const source = byId(id)?.source;
-      const label = getSectionQueryValue(source!.href);
-      expect(label).toBeTruthy();
-      // The href is the section's own path, so the label is one the sidebar knows.
-      expect(getSectionPathByLabel(moduleId, label!)).toBe(source!.href);
+      // The href is a section's own path. Most modules put the label in it, Big-O a slug.
+      const paths = moduleNavigationSections[`/${moduleId}`].flatMap((item) => [
+        item.path,
+        ...(item.subItems ?? []).map((subItem) => subItem.path),
+      ]);
+      expect(paths, id).toContain(source!.href);
       expect(source!.label).not.toBe('');
     }
   });
