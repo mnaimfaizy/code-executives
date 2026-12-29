@@ -102,7 +102,7 @@
         "React compares the new element tree with the previous one",
         "React commits the necessary DOM mutations"
       ],
-      "explanation": "The click handler triggers a state update, React processes the update and renders a new tree, reconciliation compares it to the previous tree, and the commit phase applies the minimal DOM changes.",
+      "explanation": "The click handler triggers a state update. React processes the update and calls the components. While it renders, it compares the new elements with the tree it kept from the last render. The commit phase then applies the DOM changes it found.",
       "tags": [
         "virtual-dom",
         "reconciliation",
@@ -139,7 +139,7 @@
         2,
         3
       ],
-      "explanation": "Calling the component is part of rendering, actual browser DOM mutations happen in the commit phase, comparison is reconciliation, and queued updates are part of scheduling and batching behavior.",
+      "explanation": "Calling the component is part of the render phase. The comparison is called reconciliation, and it happens during the render phase, not after it. Changes to the browser DOM happen in the commit phase. Queued updates are part of scheduling and batching.",
       "tags": [
         "rendering",
         "virtual-dom",
@@ -411,7 +411,7 @@
         "Virtual DOM means components never rerender, only DOM nodes do"
       ],
       "correctAnswer": 0,
-      "explanation": "React renders a new element tree in memory, compares it to the previous one, and commits only the required changes to the real DOM.",
+      "explanation": "React calls the components, compares the new elements with the tree it kept from the last render, and changes the real DOM only where the results differ.",
       "tags": [
         "virtual-dom",
         "performance",

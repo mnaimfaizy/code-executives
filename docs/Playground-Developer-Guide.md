@@ -63,7 +63,16 @@ With Trace off the same sandbox runs the code with no tracer: `guardLoops()` (`t
 - **JavaScript.** With Trace on, `PlaygroundApp` calls `instrument()` and sends the result to the sandbox together with `runtimeSource` (the tracer runtime as a string) and the limits from `resolveTraceLimits()`. The sandbox script builds the tracer, runs the code with it, waits for pending timers, and posts the trace back with its report.
 - **JavaScript, Trace off.** `PlaygroundApp` calls `guardLoops()` and sends the guarded code with its `guard` (`{ name, limit, message }`). See [Runs, Stop and Limits](#runs-stop-and-limits).
 - **TypeScript.** `services/transpileTypeScript.ts` strips the types first, and the JavaScript it emits takes the same path as JavaScript, traced or guarded. Its `mapLine` is applied to every step's `line`, to `trace.error.line` (`mapTraceLines` in `useSandbox.ts`) and to the line of an uncaught error in the Console.
-- **Python.** The code runs in a worker: `usePyodide` hands it to `services/pythonRuntime.ts` (the page's side), which posts it to `services/pythonWorker.ts`. With Trace on it is wrapped first: `PythonInstrumenter.ts` records a line, the call stack and the running function's locals with `sys.monitoring`; `parsePythonSteps` turns that into `Step[]`. Python records values only: its snapshots have frames and no heap objects.
+- **Python.** The code runs in a worker: `usePyodide` hands it to `services/pythonRuntime.ts` (the page's side), which posts it to `services/pythonWorker.ts`. With Trace on it is wrapped first: `PythonInstrumenter.ts` records a line, the call stack, every frame's variables and the objects they reach with `sys.monitoring`; `parsePythonSteps` turns that into `Step[]`. See [What a Python trace records](#what-a-python-trace-records).
+
+### What a Python trace records
+
+- **Heap objects** are lists, tuples, dicts, sets, deques, exceptions and instances of the learner's own classes, known by `id()`. Two names for one list are two references to one object. Numbers, strings, enum members, dates and other plain values are written in their slot; an instance of a library class shows as its name (`<Random>`), because its insides are not the learner's.
+- **Functions and classes are left out** of the frames, and closures are not drawn as heap objects yet.
+- **Only what the frames reach is recorded**, so an object disappears when the last reference to it goes. The JavaScript tracer keeps such an object and marks it unreachable; CPython frees most of them at that moment. A cycle that only the garbage collector would free disappears too.
+- **Recording must not change the program.** The wrapper keeps no reference to an object after a callback, so `__del__`, `weakref` and `sys.getrefcount` work as without it, and it never calls the learner's methods (`__str__`, `__iter__`, properties). An address that is freed and used again within one line, by an object of the same type, is therefore taken for the same object.
+- **The JSON is a list of entities and a list of records** that point into it. A frame or object is written again only when it changes, so a long trace or a deep recursion stays small.
+- **A step is recorded when its line is about to run**, so it shows what the lines before it did, and the effect of a program's last line is not in the trace.
 
 ### How a traced run ends
 
@@ -170,7 +179,7 @@ src/features/playground/
 ├── utils/
 │   ├── codeTemplates.ts           # Default starter code per language
 │   ├── examples.ts                # The examples
-│   ├── playgroundLink.ts          # The link contract: ?example=, ?exercise=, ?lens=
+│   ├── playgroundLink.ts          # The link contract: ?example=, ?exercise=, ?lens=, ?step=
 │   ├── playgroundStart.ts         # What a link opens; keeps the address bar in step
 │   └── sanitize.ts                # Output limits
 ├── exercises/
@@ -505,8 +514,18 @@ Both are disabled while the language is not JavaScript.
 | `exercise` | Opens that exercise (the viewer's last code for it, or its starter code) with the Task tab in front     |
 | `example`  | Loads that example from `utils/examples.ts` and its `suggestedLens`. Ignored when `exercise` is present |
 | `lens`     | `stack-heap`, `stack-queues` or `none`: overrides the suggested lens                                    |
+| `step`     | With `example`: runs it, traced, and opens the trace at that step, counted from 1                       |
 
 `utils/playgroundStart.ts` resolves the link once, when `PlaygroundApp` mounts. An id nothing answers to falls back to the default template, silently. When the learner opens an exercise or an example from a menu, or leaves an exercise, `replacePlaygroundUrl` keeps the address bar in step with `history.replaceState` (no reload, no history entry), so the page can be shared at any time.
+
+### Links to a step
+
+A trace exists only once its code has run, so a link with `step` runs its example as the Playground opens. That run starts once, from an effect in `PlaygroundApp`, and is not rate limited; the learner's next Run starts at step 1 as always. Without `step` nothing runs until the learner presses Run.
+
+- The number is the one the step controls show: `&step=5` opens at "Step 5 of 24". A number past the end opens at the last step, and anything but a whole number from 1 to 9999 is left out.
+- `step` is ignored beside `exercise` (that code is the learner's own) and without an `example` that exists.
+
+**In a story**, each beat of the model carries `playgroundStep`, the step that shows the same moment, and the section passes `step={beat.playgroundStep}` to `TryInPlaygroundLink`. To find a number, open the example with Trace on and read it off the step controls. A test beside each story, or beside the tracer, traces the program and compares every such step with its beat, so a change to the program or to the tracer that moves a step fails there. Leave `playgroundStep` out on a beat the Playground's program has no moment for: the link then opens the program as it is, not yet run.
 
 An example with a `source` (`{ kind, label, href }`) shows a link in the editor's tab bar while it is loaded: **Read the story** for a story's program, **Read the section: …** for a section's sample. The `href` must be a path inside the site.
 
@@ -600,6 +619,7 @@ npm run test:coverage                 # Coverage report
 | Sandbox script    | `sandboxRuntime.test.ts` runs the real iframe script, traced and with Trace off: aliasing, timers, the step limit, the loop guard, errors                                                                                                                                                                                    |
 | Stop              | `SandboxFrame.test.tsx`: Stop and the timeout backstop replace the iframe, the next run waits for `ready` and goes to the new one                                                                                                                                                                                            |
 | Python limits     | `PythonInstrumenter.test.ts` (the step limit stops endless loops on a real `python3`, whatever catches it), `pythonRuntime.test.ts` (Stop and the time limit terminate the worker, the next run gets a new one), `usePyodide.test.ts`, `pythonRunner.test.ts`                                                                |
+| Python heap       | `PythonInstrumenter.test.ts` (aliasing, ids, what is drawn, that the program is not changed), `lenses/StackHeapLens.python.test.tsx` (the aliasing example in 2D and 3D)                                                                                                                                                     |
 | Lenses            | `lenses/*.test.ts(x)`: limits per view, placement, the 2D fallback of a 3D step, arrows of lists and trees (`stackHeapLensArrows.test.ts`); the shared geometry in `src/shared/components/viz/stackheap/heapGeometry.test.ts` and `src/shared/viz3d/stackheap/`                                                              |
 | Layout, settings  | `hooks/usePaneLayout.test.ts` (widening for 3D), `components/layout/playgroundSettings.test.ts` (old stored settings load)                                                                                                                                                                                                   |
 | Exercises         | `exercises/exercises.test.ts` (every solution passes and has an explanation, every starter fails), `components/exercises/TaskPanel.test.tsx` (the panel and the solution's reveal flow), `runChecks.test.ts` (verdicts, endless loops, what cannot fool a check), `exerciseProgress.test.ts`, all on the real sandbox script |
@@ -613,7 +633,7 @@ npm run test:coverage                 # Coverage report
 - **Monaco Editor**: Mocked with a `<textarea>` wrapper (WASM/WebWorker can't run in jsdom).
 - **SandboxFrame**: Real component but iframe content doesn't execute in jsdom.
 - **SpaceBackground**: Canvas context mocked (`getContext` returns stub).
-- **Pyodide**: The hook is mocked in `PlaygroundApp` tests (WASM can't load in jsdom). The hook and the runtime are tested on `FakePythonWorker`, the worker's logic on a fake Pyodide, and the tracing wrapper and the preamble on a real `python3` (3.12 or newer; skipped without one).
+- **Pyodide**: The hook is mocked in `PlaygroundApp` tests (WASM can't load in jsdom). The hook and the runtime are tested on `FakePythonWorker`, the worker's logic on a fake Pyodide, and the tracing wrapper and the preamble on a real `python3` (3.12 or newer; skipped without one; `pythonForTests.ts`).
 - **Pure utilities** (`sanitize`, `codeTemplates`, the tracer, `parsePythonSteps`): Tested directly, no mocks.
 
 ### Adding Tests

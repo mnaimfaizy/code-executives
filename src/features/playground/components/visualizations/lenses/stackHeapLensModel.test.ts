@@ -13,7 +13,6 @@ import {
   MAX_DRAWN_FRAMES,
   MAX_DRAWN_OBJECTS_2D,
   MAX_DRAWN_OBJECTS_3D,
-  NOT_RECORDED,
   SHOWN_IN_2D_NOTE,
   SKIPPED_FRAMES_ID,
   TOP_FRAMES,
@@ -474,35 +473,5 @@ describe('describeStep', () => {
     expect(text).toContain('Heap: too large to draw.');
     expect(text).toContain('21 heap objects');
     expect(text).toContain('The lens draws up to 20.');
-  });
-});
-
-describe('a run that records no heap', () => {
-  const steps = stepsOf(ALIASING);
-  const trace = prepareTrace(steps, { heapRecorded: false });
-
-  it('draws frames only, with no reference left dangling', () => {
-    for (const step of trace.steps) {
-      const snapshot = drawn(step);
-      expect(snapshot.objects).toEqual([]);
-      expect(getReferences(snapshot)).toEqual([]);
-    }
-    const last = drawn(trace.steps[trace.steps.length - 1]);
-    expect(last.frames[0].slots.find((s) => s.name === 'a')?.value).toBe(NOT_RECORDED);
-  });
-
-  it('says so in a note and in the description', () => {
-    const at = steps.length - 1;
-    expect(notesFor(trace.steps[at], { heapRecorded: false })).toEqual([
-      'Heap objects are not recorded for Python yet',
-    ]);
-    expect(
-      describeStep(
-        steps[at],
-        trace.steps[at],
-        { index: at, total: steps.length },
-        { heapRecorded: false }
-      )
-    ).toContain('Heap objects are not recorded for Python yet.');
   });
 });

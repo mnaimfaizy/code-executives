@@ -55,7 +55,8 @@ const tutorialSteps: TutorialStep[] = [
           <h4 className="font-semibold mb-2">Marble Notation:</h4>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
             <div>
-              <code className="bg-gray-200 px-2 py-1 rounded">-</code> Time passing (10ms each)
+              <code className="bg-gray-200 px-2 py-1 rounded">-</code> Time passing (10 ms each in
+              this tool)
             </div>
             <div>
               <code className="bg-gray-200 px-2 py-1 rounded">a, b, c</code> Values emitted
@@ -72,7 +73,8 @@ const tutorialSteps: TutorialStep[] = [
           <h4 className="font-semibold text-green-800 mb-2">Example:</h4>
           <code className="bg-white px-3 py-2 rounded border text-green-700">--a--b--c--|</code>
           <p className="text-green-700 mt-2 text-sm">
-            This stream emits values 'a', 'b', 'c' with 20ms gaps, then completes.
+            This stream emits a at 20 ms, b at 50 ms and c at 80 ms. It completes at 110 ms. A value
+            takes one step too.
           </p>
         </div>
       </div>
@@ -241,7 +243,7 @@ const VisualizationTool: React.FC = () => {
             <div className="space-y-3">
               <div className="flex items-center space-x-3">
                 <code className="bg-gray-200 px-2 py-1 rounded text-sm">-</code>
-                <span className="text-sm text-gray-600">10ms time unit</span>
+                <span className="text-sm text-gray-600">10 ms in this tool</span>
               </div>
               <div className="flex items-center space-x-3">
                 <code className="bg-gray-200 px-2 py-1 rounded text-sm">a</code>

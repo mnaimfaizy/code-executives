@@ -71,14 +71,16 @@ const TSPVisualization: React.FC<TSPVisualizationProps> = ({ className = '' }) =
 
     const allPermutations = generatePermutations(cities.map((c) => c.id));
 
+    let best: Path | null = null;
     for (const perm of allPermutations) {
       setCurrentPath([...perm]);
       const distance = calculateDistance(perm);
       setCurrentDistance(distance);
       setIterations((prev) => prev + 1);
 
-      if (!bestPath || distance < bestPath.distance) {
-        setBestPath({ cities: [...perm], distance, isOptimal: true });
+      if (best === null || distance < best.distance) {
+        best = { cities: [...perm], distance, isOptimal: true };
+        setBestPath(best);
       }
 
       await new Promise((resolve) => setTimeout(resolve, 500)); // Animation delay
@@ -146,6 +148,10 @@ const TSPVisualization: React.FC<TSPVisualizationProps> = ({ className = '' }) =
     setIterations(0);
     setIsRunning(false);
   };
+
+  // Each round trip appears once per start city and direction
+  const orders = cities.reduce((product, _, i) => product * (i + 1), 1);
+  const roundTrips = cities.length > 2 ? orders / (2 * cities.length) : 1;
 
   return (
     <div
@@ -306,15 +312,17 @@ const TSPVisualization: React.FC<TSPVisualizationProps> = ({ className = '' }) =
           {cities[bestPath.cities[0]].name}
           <br />
           <strong>Distance:</strong> {bestPath.distance}{' '}
-          {bestPath.isOptimal ? '(Optimal)' : '(Approximation)'}
+          {bestPath.isOptimal ? (isRunning ? '(best so far)' : '(Optimal)') : '(Approximation)'}
         </div>
       )}
 
       {/* Explanation */}
       <div className="text-xs text-gray-600 text-center">
         <p>
-          <strong>NP-Complete:</strong> TSP grows exponentially with city count. For {cities.length}{' '}
-          cities, there are {((cities.length - 1) * cities.length) / 2} possible routes to check!
+          <strong>NP-Complete:</strong> The number of routes grows factorially with the number of
+          cities. For {cities.length} cities, there are {roundTrips} different round trips. The
+          brute force tries {orders} orders, because each trip appears with every start city and in
+          both directions.
         </p>
       </div>
     </div>

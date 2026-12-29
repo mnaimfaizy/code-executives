@@ -35,8 +35,8 @@ export interface StackQueuesLensProps {
   steps: readonly Step[];
   /** Index into `steps` of the step to draw. */
   index: number;
-  /** False when the run could not record heap objects (Python, for now): it has no queues either. */
-  heapRecorded?: boolean;
+  /** False when the language's tracer records no queues (Python, for now). */
+  queuesRecorded?: boolean;
   /** True when the tracer's queue model could not follow the engine for this run. */
   approximate?: boolean;
   /** The 3D renderer. Default: the lens's own, loaded on demand. */
@@ -113,7 +113,7 @@ const Message: React.FC<{ title: string; children: React.ReactNode }> = ({ title
 const StackQueuesLens: React.FC<StackQueuesLensProps> = ({
   steps,
   index,
-  heapRecorded,
+  queuesRecorded,
   approximate = false,
   view3D: View3DComponent = EventLoopView3D,
   onViewChange,
@@ -142,7 +142,7 @@ const StackQueuesLens: React.FC<StackQueuesLensProps> = ({
   const at = Math.min(steps.length - 1, Math.max(0, Math.floor(index) || 0));
   const step = steps[at];
   const lens = trace.steps[at];
-  const options = { heapRecorded };
+  const options = { queuesRecorded };
   const notes = queueNotesFor(lens, trace, options);
   const label = `Stack and queues. ${describeQueueStep(step, lens, { index: at, total: steps.length }, trace, options)}`;
 

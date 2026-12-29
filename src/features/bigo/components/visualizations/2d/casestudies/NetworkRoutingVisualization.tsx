@@ -140,7 +140,7 @@ const NetworkRoutingVisualization: React.FC<NetworkRoutingVisualizationProps> = 
       }
 
       case 'dijkstra': {
-        // O((V+E)log V) - Dijkstra's algorithm
+        // O(V²) - Dijkstra's algorithm, scanning for the nearest node
         let dijkstraTime = 0;
         const distances: { [key: string]: number } = {};
         const previous: { [key: string]: string | null } = {};
@@ -155,7 +155,7 @@ const NetworkRoutingVisualization: React.FC<NetworkRoutingVisualizationProps> = 
         });
 
         while (unvisited.size > 0) {
-          dijkstraTime += 5; // Priority queue operations
+          dijkstraTime += 5; // One scan for the nearest node
 
           // Find minimum distance node
           let minNode = '';
@@ -200,7 +200,7 @@ const NetworkRoutingVisualization: React.FC<NetworkRoutingVisualizationProps> = 
           path: path,
           totalCost: distances[end],
           time: dijkstraTime,
-          description: 'Priority queue based shortest path',
+          description: 'Shortest path, always from the nearest node',
           visitedNodes: visitedNodes,
         };
       }
@@ -481,7 +481,7 @@ const NetworkRoutingVisualization: React.FC<NetworkRoutingVisualizationProps> = 
       <div className="text-center mb-4">
         <h3 className="text-lg font-bold text-gray-800 mb-2">Network Routing Algorithms</h3>
         <p className="text-sm text-gray-600">
-          From O(n!) brute force to O((V+E)log V) optimized routing
+          From O(n!) brute force to Dijkstra's algorithm, O(V²) in this simple version
         </p>
       </div>
 
@@ -529,7 +529,9 @@ const NetworkRoutingVisualization: React.FC<NetworkRoutingVisualizationProps> = 
 
       {/* Performance Comparison */}
       <div className="mb-4">
-        <div className="text-sm font-medium text-gray-700 mb-2">Algorithm Performance:</div>
+        <div className="text-sm font-medium text-gray-700 mb-2">
+          Estimated work, in made-up units:
+        </div>
         <div className="flex items-end justify-center space-x-4 h-24">
           {routingResults.map((result, index) => (
             <div key={index} className="flex flex-col items-center">
@@ -541,7 +543,7 @@ const NetworkRoutingVisualization: React.FC<NetworkRoutingVisualizationProps> = 
                     getBarHeight(result.time) > 0 ? getTimeColor(result.time) : '#e5e7eb',
                 }}
                 onClick={() => setSelectedAlgorithm(result.algorithm)}
-                title={`${result.algorithm}: ${result.time}ms, cost: ${result.totalCost}`}
+                title={`${result.algorithm}: ${result.time} units, cost: ${result.totalCost}`}
               />
               <div className="text-xs text-gray-600 mt-2 text-center max-w-16 truncate">
                 {result.algorithm}
@@ -580,8 +582,8 @@ const NetworkRoutingVisualization: React.FC<NetworkRoutingVisualizationProps> = 
           impractical for large networks
         </div>
         <div>
-          <strong className="text-green-600">Dijkstra:</strong> O((V+E)log V) - priority queue,
-          finds shortest path
+          <strong className="text-green-600">Dijkstra:</strong> O(V²) here, because it scans all
+          nodes for the nearest one. A priority queue makes it O((V+E) log V)
         </div>
         <div>
           <strong className="text-blue-600">Bellman-Ford:</strong> O(V×E) - handles negative edges,

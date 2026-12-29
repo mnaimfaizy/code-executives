@@ -61,7 +61,7 @@ const AIAgentAuth: React.FC = () => {
       from: 'authserver',
       to: 'agent',
       detail:
-        "The Authorization Server issues a new, short-lived access_token strictly scoped to the requested permissions (e.g., read-only). This token cannot exceed the human user's own permissions.",
+        "The Authorization Server issues a new, short-lived access_token strictly scoped to the requested permissions (e.g., read-only). The authorization server's policy should keep this token within the human user's own permissions.",
     },
     {
       id: 5,

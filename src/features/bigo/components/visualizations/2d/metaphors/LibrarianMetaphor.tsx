@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { binarySearchLooks } from '../../../../utils/operationCounts';
 import type { ComplexityResult } from '../../../../../../types/bigo';
 
 interface LibrarianMetaphorProps {
@@ -42,7 +43,7 @@ const LibrarianMetaphor: React.FC<LibrarianMetaphorProps> = ({
       timeComplexity: 'O(log n)',
       spaceComplexity: 'O(1)',
       operations: steps,
-      explanation: `Logarithmic time complexity - search space halves with each step. For n=${inputSize}, takes ~${Math.ceil(Math.log2(inputSize))} steps`,
+      explanation: `Logarithmic time complexity - search space halves with each step. For n=${inputSize}, takes at most ${binarySearchLooks(inputSize)} steps`,
       optimizationSuggestions: [
         'Perfect for sorted data',
         'Ideal for binary search trees',

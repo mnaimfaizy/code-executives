@@ -38,15 +38,16 @@ const IndexingOptimization: React.FC = () => {
               <h3 className="font-bold text-red-700 mb-2">❌ Without an Index (Full Table Scan)</h3>
               <p className="text-sm text-gray-700">
                 Finding &quot;Transaction Isolation&quot; in a 1,000-page textbook by reading every
-                page line-by-line. This is catastrophically slow — the #1 cause of poor database
-                performance.
+                page line-by-line. This is slow when only a few rows of a big table match. For a
+                small table, or when many rows match, it can be the right choice.
               </p>
             </div>
             <div>
               <h3 className="font-bold text-green-700 mb-2">✅ With an Index</h3>
               <p className="text-sm text-gray-700">
                 Consulting the alphabetical index at the back, finding the exact page number, and
-                jumping directly to it. Instantaneous. This is how B-Tree indexes work.
+                turning to it. A B-Tree index works like this: a few pages of the index, then the
+                page with the row.
               </p>
             </div>
           </div>
@@ -74,7 +75,7 @@ const IndexingOptimization: React.FC = () => {
             </div>
             <p className="text-sm text-gray-700 mb-4">
               A self-balancing hierarchical tree. All leaf nodes exist at the same depth, ensuring
-              predictable $O(\log n)$ search times.
+              predictable O(log n) search times.
             </p>
             <div className="space-y-2 text-sm">
               <div className="flex items-center space-x-2">
@@ -84,7 +85,8 @@ const IndexingOptimization: React.FC = () => {
               <div className="flex items-center space-x-2">
                 <span className="text-green-500">✓</span>
                 <span className="text-gray-700">
-                  Prefix string searches (LIKE &apos;Pat%&apos;)
+                  Prefix string searches (LIKE &apos;Pat%&apos;) — in PostgreSQL only with the C
+                  locale or a special operator class
                 </span>
               </div>
               <div className="flex items-center space-x-2">
@@ -97,7 +99,7 @@ const IndexingOptimization: React.FC = () => {
               </div>
             </div>
             <div className="mt-4 bg-white rounded-lg p-3 text-xs font-mono text-blue-700">
-              Search: $O(\log n)$ — e.g., 1 billion rows → ~30 comparisons
+              Search: O(log n) — e.g., 1 billion rows → ~30 comparisons, on about 4 index pages
             </div>
           </div>
 
@@ -129,7 +131,7 @@ const IndexingOptimization: React.FC = () => {
               </div>
             </div>
             <div className="mt-4 bg-white rounded-lg p-3 text-xs font-mono text-amber-700">
-              Search: $O(1)$ average — near-instant for exact lookups
+              Search: O(1) average — near-instant for exact lookups
             </div>
           </div>
         </div>

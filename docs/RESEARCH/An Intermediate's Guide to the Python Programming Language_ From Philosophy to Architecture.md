@@ -32,14 +32,14 @@ The following table provides a concise timeline of these major milestones.
 | :---- | :---- | :---- |
 | **0.9.0** | 1991 | Initial public release with core features like classes, functions, exception handling, and core data types (list, dict, str).1 |
 | **1.0** | 1994 | Added functional programming tools: lambda, map, filter, and reduce.1 |
-| **2.0** | 2000 | Introduced list comprehensions, garbage collection, and improved Unicode support.3 |
+| **2.0** | 2000 | Introduced list comprehensions, a garbage collector for reference cycles, and improved Unicode support.3 |
 | **3.0** | 2008 | The major, backwards-incompatible release. print became a function, raw\_input was renamed to input, and Unicode support was unified.1 |
 | **3.6** | 2016 | Introduced f-strings (formatted string literals), a concise way to embed expressions inside strings.5 |
 | **3.8** | 2019 | Added the "walrus operator" (:=), an assignment expression.5 |
 | **3.10** | 2021 | Introduced pattern matching, a powerful feature for complex data structures.5 |
 | **3.11** | 2022 | Focused on significant performance improvements, with reported speed increases of up to 60% over previous versions.3 |
 | **3.12** | 2023 | Continued performance optimizations and introduced improvements to f-strings and type parameter syntax.3 |
-| **3.14** | Future | Planned features include PEP 703 (free-threading), a major step toward removing the GIL, and multiple interpreters in the standard library (PEP 734).8 |
+| **3.14** | 2025 | Officially supports the free-threaded build, which can run without the GIL and is still optional (PEP 703, PEP 779), and adds multiple interpreters to the standard library (PEP 734).8 |
 
 *Table 1.1: A Historical Timeline of Python Versions and Key Features*
 
@@ -59,7 +59,7 @@ int x or string s.11 This approach reduces verbosity and provides immense flexib
 
 Coupled with dynamic typing is Python's automatic memory management.10 Unlike languages like C++, which require manual memory allocation and deallocation with
 
-new and delete 10, Python uses a sophisticated system of garbage collection to automatically free up memory that is no longer in use.10 This system primarily relies on reference counting, where a counter tracks the number of variables pointing to an object, and a generational garbage collector handles more complex scenarios like cyclic references.13 This design choice frees the programmer from the cognitive load of managing memory, significantly reducing the risk of common bugs such as memory leaks or segmentation faults.10
+new and delete 10, Python uses a sophisticated system of garbage collection to automatically free up memory that is no longer in use.10 This system primarily relies on reference counting. Each object has a count of the references to it, from names, attributes, list items and running C code. A separate garbage collector handles objects that reference each other.13 This design choice frees the programmer from the cognitive load of managing memory, significantly reducing the risk of common bugs such as memory leaks or segmentation faults.10
 
 It is important to recognize that while this automation simplifies the developer's job, it also creates an abstraction layer that can obscure the underlying mechanics of how a computer operates.11 For an intermediate learner, peeling back this layer is essential for achieving true mastery, as it explains the behavior of the language and provides a pathway to optimizing code for performance.
 
@@ -97,7 +97,18 @@ In contrast, the **heap memory** is where all dynamically allocated objects and 
 
 *references* (or pointers) to the objects that are stored in the heap.19 This is why, when a variable is assigned to another (e.g.,
 
-y \= x), it doesn't create a new object but simply makes y a new reference to the same object already in the heap.19 The garbage collection process is then responsible for automatically cleaning up unused objects from the heap when they are no longer referenced.14
+y \= x), it doesn't create a new object but simply makes y a new reference to the same object already in the heap.19 An object is freed as soon as nothing references it any more. Unused objects that reference each other are found by the garbage collector.14
+
+**How the collector finds unused cycles.** Reference counting can't free objects that reference each other, because their counts never reach zero ([Garbage collector design](https://github.com/python/cpython/blob/v3.15.3/InternalDocs/garbage_collector.md)). For them, CPython has a second mechanism, the cyclic garbage collector (module `gc`). In the default build, it has no list of roots to start from. It works in four steps:
+
+1. It copies the reference count of each object that it examines into a second number. The real count stays unchanged.
+2. For each reference from one examined object to another, it subtracts 1 from the second number of the target.
+3. An object whose number is still above zero is referenced from outside, for example by a local variable of a running function. The collector keeps it, and also everything that can be reached from it. So an object with the number zero isn't always garbage.
+4. The remaining objects are unreachable. The collector calls their `__del__` methods and then clears their references. Their counts fall to zero, and they are freed.
+
+The steps are the functions `update_refs`, `subtract_refs`, `move_unreachable` and `delete_garbage` in [gc.c](https://github.com/python/cpython/blob/v3.15.3/Python/gc.c#L397). Python 3.10, 3.12, 3.13, 3.14 and 3.15 all have these four functions.
+
+**When it runs.** `gc.collect()` starts a full collection. The collector also runs by itself, at moments that depend on the Python version. `gc.disable()` stops only these automatic runs. Objects whose count reaches zero are still freed at once ([gc](https://docs.python.org/3/library/gc.html)).
 
 ### **3.3. The Global Interpreter Lock (GIL): A Necessary Evil?**
 
@@ -109,7 +120,7 @@ The impact of the GIL on performance is not uniform; it is highly dependent on t
 
 **I/O-bound** tasks, which spend most of their time waiting on external resources (e.g., network requests, disk access), the GIL's impact is minimal.24 This is because the GIL is released during these waiting periods, allowing other threads to run and overlap their execution, which effectively provides concurrency and improves overall program efficiency.24
 
-For developers who need to achieve true parallelism for CPU-bound tasks, the most common workaround is to use the multiprocessing module.23 Each process has its own Python interpreter and memory space, so the GIL is not a constraint.24 Another option is to use alternative Python interpreters, such as PyPy, Jython, or IronPython, that do not have a GIL.23 The Python community is also actively working on a long-term solution, with ongoing efforts like the "Gilectomy" (PEP 703\) to make the GIL optional.8
+For developers who need to achieve true parallelism for CPU-bound tasks, the most common workaround is to use the multiprocessing module.23 Each process has its own Python interpreter and memory space, so the GIL is not a constraint.24 Another option is an alternative interpreter without a GIL, such as Jython or IronPython. PyPy does have a GIL.23 Since Python 3.13 there is also an optional free-threaded build of CPython (PEP 703).8 An earlier project with the same goal was called the Gilectomy.
 
 ### **3.4. CPython vs. PyPy: The Interpreter Landscape**
 
@@ -123,7 +134,7 @@ The following table summarizes the key architectural differences between these t
 | :---- | :---- | :---- |
 | **Interpreter Type** | Interpreted, with a compilation step to bytecode | Just-in-Time (JIT) compiled |
 | **Garbage Collection** | Reference counting plus a generational garbage collector | Advanced garbage collection strategies, not based on reference counting 30 |
-| **Global Interpreter Lock (GIL)** | Present, a major consideration for multithreaded performance | Absent 25 |
+| **Global Interpreter Lock (GIL)** | Present, a major consideration for multithreaded performance | Present |
 | **Performance** | Slower for CPU-bound tasks, fast for single-threaded tasks and I/O-bound concurrency | Significantly faster for CPU-bound tasks due to JIT compiler 27 |
 | **C-Extension Compatibility** | The standard, with seamless integration for C extensions | Limited and experimental compatibility layer, can incur overhead 27 |
 
@@ -201,7 +212,7 @@ This diagram would represent a multi-core processor and a single, central "Pytho
 1. **Request:** An arrow from each thread points toward the GIL, signifying a request to acquire the lock.  
 2. **Acquire and Run:** Only one thread (e.g., Thread 1\) has an arrow entering the interpreter, indicating it has acquired the GIL and is currently executing Python bytecode.  
 3. **Wait:** All other threads are shown waiting outside the interpreter, unable to proceed.24  
-4. **Release:** A broken arrow from the executing thread would show the GIL being released, either because a fixed number of bytecode instructions have been executed or because a blocking I/O operation (like a network request) was encountered.24  
+4. **Release:** A broken arrow from the executing thread would show the GIL being released, either because another thread has waited for a time interval (5 ms by default) or because a blocking I/O operation (like a network request) was encountered.24  
 5. **Contend:** Arrows from all waiting threads would then converge on the newly released GIL, demonstrating the competition to acquire it.24
 
 This visualization provides a powerful analogy of a "bouncer at a club" 24, making it immediately clear why multithreaded Python code cannot achieve true parallelism for CPU-bound tasks.

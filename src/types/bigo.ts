@@ -45,13 +45,6 @@ export interface AlgorithmDescription {
   category: string;
 }
 
-export interface ComparisonResult {
-  algorithms: AlgorithmDescription[];
-  winner: AlgorithmDescription;
-  explanation: string;
-  performanceData: PerformanceDataPoint[][];
-}
-
 // Base visualization props
 export interface BaseBigOVisualizationProps {
   isActive?: boolean;
@@ -109,17 +102,6 @@ export interface CodeAnalyzerProps {
   initialCode?: string;
   language?: 'javascript' | 'python' | 'java' | 'cpp';
   onAnalysisComplete?: (result: ComplexityResult) => void;
-}
-
-export interface AlgorithmComparerProps {
-  algorithms: AlgorithmDescription[];
-  onComparisonComplete?: (result: ComparisonResult) => void;
-}
-
-export interface PerformanceProfilerProps {
-  algorithm: AlgorithmDescription;
-  inputSizes?: number[];
-  onProfileComplete?: (data: PerformanceDataPoint[]) => void;
 }
 
 export interface OptimizationCoachProps {

@@ -12,10 +12,36 @@ interface DatabaseIndexingVisualizationProps {
 
 interface QueryResult {
   algorithm: string;
-  time: number;
-  comparisons: number;
+  /** Pages read to find one row. */
+  pages: number;
   description: string;
 }
+
+/**
+ * Pages that SQLite read to find one row by an indexed number, without and with its B-tree
+ * index. Measured, not calculated: 4 KB pages, about 43 rows on each table page, nothing in the
+ * cache at the start.
+ */
+const PAGES_READ: Record<number, { scan: number; lookup: number }> = {
+  100: { scan: 4, lookup: 3 },
+  1000: { scan: 25, lookup: 4 },
+  10000: { scan: 234, lookup: 4 },
+  100000: { scan: 2333, lookup: 6 },
+  1000000: { scan: 23315, lookup: 6 },
+};
+
+const resultsFor = (size: number): QueryResult[] => [
+  {
+    algorithm: 'Table Scan',
+    pages: PAGES_READ[size].scan,
+    description: 'O(n): reads every page of the table',
+  },
+  {
+    algorithm: 'B-Tree Index',
+    pages: PAGES_READ[size].lookup,
+    description: 'O(log n): reads a few pages of the index, then a few to reach the row',
+  },
+];
 
 const DatabaseIndexingVisualization: React.FC<DatabaseIndexingVisualizationProps> = ({
   className = '',
@@ -25,53 +51,11 @@ const DatabaseIndexingVisualization: React.FC<DatabaseIndexingVisualizationProps
   const [isRunning, setIsRunning] = useState(false);
   const [selectedAlgorithm, setSelectedAlgorithm] = useState<string | null>(null);
 
-  // Simulate database operations
-  const simulateQuery = (algorithm: string, size: number): QueryResult => {
-    switch (algorithm) {
-      case 'table-scan':
-        // O(n) - scan entire table
-        return {
-          algorithm: 'Table Scan',
-          time: size * 10, // 10ms per record
-          comparisons: size,
-          description: 'Scans every record in the table',
-        };
-      case 'binary-search':
-        // O(log n) - binary search on sorted data
-        return {
-          algorithm: 'Binary Search',
-          time: Math.log2(size) * 5, // 5ms per comparison
-          comparisons: Math.log2(size),
-          description: 'Binary search on sorted column',
-        };
-      case 'btree-index':
-        // O(log n) - B-tree index lookup
-        return {
-          algorithm: 'B-Tree Index',
-          time: Math.log2(size) * 2, // 2ms per level (faster than binary search)
-          comparisons: Math.log2(size),
-          description: 'B-tree index with multiple keys per node',
-        };
-      case 'hash-index':
-        // O(1) - hash table lookup
-        return {
-          algorithm: 'Hash Index',
-          time: 1, // Constant time lookup
-          comparisons: 1,
-          description: 'Hash table for exact match queries',
-        };
-      default:
-        return { algorithm: '', time: 0, comparisons: 0, description: '' };
-    }
-  };
-
   const runQueries = async () => {
     setIsRunning(true);
-    const algorithms = ['table-scan', 'binary-search', 'btree-index', 'hash-index'];
     const results: QueryResult[] = [];
 
-    for (const algorithm of algorithms) {
-      const result = simulateQuery(algorithm, dataSize);
+    for (const result of resultsFor(dataSize)) {
       results.push(result);
       setQueryResults([...results]);
       await new Promise((resolve) => setTimeout(resolve, 500)); // Animation delay
@@ -85,29 +69,31 @@ const DatabaseIndexingVisualization: React.FC<DatabaseIndexingVisualizationProps
     setQueryResults([]);
   }, [dataSize]);
 
-  const getBarHeight = (time: number) => {
-    const maxTime = Math.max(...queryResults.map((r) => r.time));
-    return (time / maxTime) * 200; // Max height of 200px
+  const getBarHeight = (pages: number) => {
+    const maxPages = Math.max(...queryResults.map((r) => r.pages));
+    return Math.max((pages / maxPages) * 160, 2); // Max height of 160px, and never invisible
   };
 
-  const getTimeColor = (time: number) => {
-    const maxTime = Math.max(...queryResults.map((r) => r.time));
-    const ratio = time / maxTime;
+  const getPagesColor = (pages: number) => {
+    const maxPages = Math.max(...queryResults.map((r) => r.pages));
+    const ratio = pages / maxPages;
     if (ratio < 0.25) return '#10b981'; // green
     if (ratio < 0.5) return '#3b82f6'; // blue
     if (ratio < 0.75) return '#f59e0b'; // amber
     return '#ef4444'; // red
   };
 
+  const selected = queryResults.find((r) => r.algorithm === selectedAlgorithm);
+
   return (
     <div
-      className={`relative w-full h-96 bg-white rounded-lg border-2 border-gray-200 p-4 ${className}`}
+      className={`relative w-full min-h-96 bg-white rounded-lg border-2 border-gray-200 p-4 ${className}`}
     >
       {/* Title */}
       <div className="text-center mb-4">
         <h3 className="text-lg font-bold text-gray-800 mb-2">Database Query Performance</h3>
         <p className="text-sm text-gray-600">
-          How indexing transforms O(n) table scans into O(1) lookups
+          How an index turns an O(n) table scan into an O(log n) lookup
         </p>
       </div>
 
@@ -139,65 +125,56 @@ const DatabaseIndexingVisualization: React.FC<DatabaseIndexingVisualizationProps
 
       {/* Performance Visualization */}
       <div className="mb-4">
-        <div className="text-sm font-medium text-gray-700 mb-2">Query Performance Comparison:</div>
+        <div className="text-sm font-medium text-gray-700 mb-2">
+          Pages read to find one row, measured in SQLite:
+        </div>
         <div className="flex items-end justify-center space-x-4 h-48">
           {queryResults.map((result, index) => (
             <div key={index} className="flex flex-col items-center">
+              <div className="text-xs font-mono text-gray-700 mb-1">
+                {result.pages.toLocaleString('en-US')}
+              </div>
               <div
                 className="w-12 bg-gradient-to-t rounded-t cursor-pointer transition-all hover:opacity-80"
                 style={{
-                  height: `${getBarHeight(result.time)}px`,
-                  backgroundColor:
-                    getBarHeight(result.time) > 0 ? getTimeColor(result.time) : '#e5e7eb',
+                  height: `${getBarHeight(result.pages)}px`,
+                  backgroundColor: getPagesColor(result.pages),
                 }}
                 onClick={() => setSelectedAlgorithm(result.algorithm)}
-                title={`${result.algorithm}: ${result.time.toFixed(1)}ms, ${result.comparisons} comparisons`}
+                title={`${result.algorithm}: ${result.pages.toLocaleString('en-US')} pages`}
               />
-              <div className="text-xs text-gray-600 mt-2 text-center max-w-16 truncate">
+              <div className="text-xs text-gray-600 mt-2 text-center whitespace-nowrap">
                 {result.algorithm}
               </div>
             </div>
           ))}
         </div>
         <div className="flex justify-center space-x-6 mt-2 text-xs text-gray-500">
-          <span>Time (ms)</span>
+          <span>Pages</span>
         </div>
       </div>
 
       {/* Algorithm Details */}
-      {selectedAlgorithm && (
-        <div className="mb-4 p-3 bg-gray-50 rounded-lg">
-          <h4 className="font-semibold text-gray-800 mb-2">{selectedAlgorithm}</h4>
-          {queryResults.find((r) => r.algorithm === selectedAlgorithm) && (
-            <div className="grid grid-cols-3 gap-4 text-sm">
-              <div>
-                <span className="text-gray-600">Time:</span>
-                <span className="font-mono ml-1">
-                  {queryResults.find((r) => r.algorithm === selectedAlgorithm)?.time.toFixed(1)}ms
-                </span>
-              </div>
-              <div>
-                <span className="text-gray-600">Comparisons:</span>
-                <span className="font-mono ml-1">
-                  {queryResults.find((r) => r.algorithm === selectedAlgorithm)?.comparisons}
-                </span>
-              </div>
-              <div className="col-span-3">
-                <span className="text-gray-600">Description:</span>
-                <span className="ml-1">
-                  {queryResults.find((r) => r.algorithm === selectedAlgorithm)?.description}
-                </span>
-              </div>
-            </div>
-          )}
+      {selected && (
+        <div className="mb-4 p-3 bg-gray-50 rounded-lg text-sm">
+          <h4 className="font-semibold text-gray-800 mb-2">{selected.algorithm}</h4>
+          <div>
+            <span className="text-gray-600">Pages read:</span>
+            <span className="font-mono ml-1">{selected.pages.toLocaleString('en-US')}</span>
+          </div>
+          <div>
+            <span className="text-gray-600">Description:</span>
+            <span className="ml-1">{selected.description}</span>
+          </div>
         </div>
       )}
 
       {/* Performance Insights */}
       <div className="grid grid-cols-2 gap-4 text-xs text-gray-600">
         <div>
-          <strong className="text-green-600">Hash Index (O(1)):</strong> Perfect for exact matches,
-          used in primary key lookups and unique constraints.
+          <strong className="text-green-700">Hash Index (O(1) on average):</strong> For exact
+          matches only. In PostgreSQL, only a B-tree index can be unique, so primary keys use a
+          B-tree.
         </div>
         <div>
           <strong className="text-blue-600">B-Tree Index (O(log n)):</strong> Excellent for range
@@ -205,12 +182,12 @@ const DatabaseIndexingVisualization: React.FC<DatabaseIndexingVisualizationProps
         </div>
       </div>
 
-      {/* Real-World Impact */}
+      {/* What the numbers are */}
       <div className="mt-4 p-3 bg-blue-50 rounded-lg">
         <div className="text-xs text-blue-800">
-          <strong>Real-World Impact:</strong> A query that takes 10 seconds with a table scan
-          completes in 0.001 seconds with proper indexing - that's a 10,000x performance
-          improvement!
+          <strong>What the numbers mean:</strong> With 1M records, the scan read 23,315 pages and
+          the lookup 6. A page that is read may already be in memory, so the number of pages is not
+          a time. Other databases store tables and indexes differently.
         </div>
       </div>
     </div>

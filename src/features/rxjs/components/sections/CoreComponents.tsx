@@ -213,7 +213,7 @@ const source$ = fromEvent(document, 'click').pipe(
   map(event => ({ x: event.clientX, y: event.clientY })),
   filter(coords => coords.x > 100),
   debounceTime(300),
-  distinctUntilChanged()
+  distinctUntilChanged((a, b) => a.x === b.x && a.y === b.y)
 );
 
 // Subscribe with Observer (consume the data)
@@ -262,13 +262,14 @@ subject.next('Hello World!'); // Both observers receive this`}
                 <div className="bg-red-50 rounded-lg p-4">
                   <h4 className="font-semibold text-red-800 mb-2">Pull (Traditional)</h4>
                   <p className="text-sm text-red-700">
-                    Consumer requests data when needed. Examples: function calls, promises.
+                    Consumer requests data when needed. Examples: function calls, iterators.
                   </p>
                 </div>
                 <div className="bg-green-50 rounded-lg p-4">
                   <h4 className="font-semibold text-green-800 mb-2">Push (Reactive)</h4>
                   <p className="text-sm text-green-700">
-                    Producer pushes data to consumers when available. Examples: DOM events, streams.
+                    Producer pushes data to consumers when available. Examples: DOM events,
+                    promises, streams.
                   </p>
                 </div>
               </div>

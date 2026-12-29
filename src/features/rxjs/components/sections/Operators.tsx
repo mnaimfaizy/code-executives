@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ACTIVE_TAB } from '../../utils/activeTab';
 import Operators2D from '../visualizations/2d/Operators2D';
 
 const Operators: React.FC = () => {
@@ -111,19 +112,21 @@ result$.subscribe(console.log);
           <div className="bg-white rounded-xl p-8 border border-gray-200 shadow-sm">
             {/* Category Navigation */}
             <div className="flex flex-wrap justify-center mb-8 border-b border-gray-200">
-              {[
-                { id: 'transformation', label: 'Transformation', icon: '🔄', color: 'blue' },
-                { id: 'filtering', label: 'Filtering', icon: '🔍', color: 'green' },
-                { id: 'combination', label: 'Combination', icon: '🔗', color: 'purple' },
-                { id: 'utility', label: 'Utility', icon: '🛠️', color: 'orange' },
-                { id: 'conditional', label: 'Conditional', icon: '❓', color: 'red' },
-              ].map((category) => (
+              {(
+                [
+                  { id: 'transformation', label: 'Transformation', icon: '🔄', color: 'blue' },
+                  { id: 'filtering', label: 'Filtering', icon: '🔍', color: 'green' },
+                  { id: 'combination', label: 'Combination', icon: '🔗', color: 'purple' },
+                  { id: 'utility', label: 'Utility', icon: '🛠️', color: 'orange' },
+                  { id: 'conditional', label: 'Conditional', icon: '❓', color: 'red' },
+                ] as const
+              ).map((category) => (
                 <button
                   key={category.id}
                   onClick={() => setActiveCategory(category.id)}
                   className={`px-6 py-3 font-medium text-sm border-b-2 transition-colors flex items-center space-x-2 ${
                     activeCategory === category.id
-                      ? `border-${category.color}-500 text-${category.color}-600`
+                      ? ACTIVE_TAB[category.color]
                       : 'border-transparent text-gray-500 hover:text-gray-700'
                   }`}
                 >
@@ -216,8 +219,10 @@ of(1, 2, 3, 4).pipe(
                         merge
                       </div>
                       <div>
-                        <h4 className="text-lg font-bold text-gray-900">mergeMap() / flatMap()</h4>
-                        <p className="text-sm text-gray-600">Map to Observable and flatten</p>
+                        <h4 className="text-lg font-bold text-gray-900">mergeMap()</h4>
+                        <p className="text-sm text-gray-600">
+                          Map to Observable and flatten. flatMap is its old name
+                        </p>
                       </div>
                     </div>
                     <div className="bg-gray-900 rounded-lg p-4">
@@ -255,23 +260,26 @@ of(1, 2, 3).pipe(
                     </div>
                     <div className="bg-gray-900 rounded-lg p-4">
                       <pre className="text-sm text-white overflow-x-auto">
-                        {`import { fromEvent } from 'rxjs';
-import { switchMap, debounceTime } from 'rxjs/operators';
+                        {`import { debounceTime, fromEvent, switchMap } from 'rxjs';
+import { fromFetch } from 'rxjs/fetch';
 
 const searchInput = document.getElementById('search');
 
 fromEvent(searchInput, 'input').pipe(
   debounceTime(300),
   switchMap(event => 
-    fetch(\`/search?q=\${event.target.value}\`)
+    fromFetch('/search?q=' + encodeURIComponent(event.target.value), {
+      selector: response => response.json()
+    })
   )
 ).subscribe(results => console.log(results));`}
                       </pre>
                     </div>
                     <div className="mt-4 bg-purple-100 rounded-lg p-3">
                       <p className="text-sm text-purple-800">
-                        <strong>Use case:</strong> Search suggestions, typeahead, canceling previous
-                        requests
+                        <strong>Use case:</strong> Search suggestions, typeahead. The answers of
+                        previous requests are ignored. fromFetch also aborts those requests, a plain
+                        fetch() doesn't
                       </p>
                     </div>
                   </div>
@@ -486,7 +494,7 @@ combineLatest([name$, age$]).subscribe(([name, age]) => {
   console.log(\`\${name} is \${age} years old\`);
 });
 
-// Output: Jane is 30 years old`}
+// Output: Jane is 25 years old, Jane is 30 years old`}
                       </pre>
                     </div>
                     <div className="mt-4 bg-indigo-100 rounded-lg p-3">
@@ -560,7 +568,7 @@ zip(letters$, numbers$).subscribe(([letter, number]) => {
                     <div className="bg-gray-900 rounded-lg p-4">
                       <pre className="text-sm text-white overflow-x-auto">
                         {`import { of } from 'rxjs';
-import { tap, map } from 'rxjs/operators';
+import { tap, map, filter } from 'rxjs/operators';
 
 of(1, 2, 3, 4).pipe(
   tap(x => console.log('Before:', x)),    // Side effect
@@ -719,7 +727,7 @@ of({id: 1}, {id: 1}, {id: 2}).pipe(
                     <div className="bg-gray-900 rounded-lg p-4">
                       <pre className="text-sm text-white overflow-x-auto">
                         {`import { EMPTY } from 'rxjs';
-import { defaultIfEmpty } from 'rxjs/operators';
+import { defaultIfEmpty, map } from 'rxjs/operators';
 
 EMPTY.pipe(
   defaultIfEmpty('No data available')
@@ -751,7 +759,7 @@ searchResults$.pipe(
                     </div>
                     <div className="bg-gray-900 rounded-lg p-4">
                       <pre className="text-sm text-white overflow-x-auto">
-                        {`import { interval, timer } from 'rxjs';
+                        {`import { interval, of, timer } from 'rxjs';
 import { skipUntil, skipWhile } from 'rxjs/operators';
 
 // Skip until another Observable emits
@@ -850,17 +858,10 @@ of(1, 2, 3, 4, 5).pipe(
                   </div>
                 </div>
                 <div>
-                  <h4 className="font-semibold text-gray-800 mb-2">Retry with Backoff</h4>
+                  <h4 className="font-semibold text-gray-800 mb-2">Retry with a Delay</h4>
                   <div className="bg-gray-900 rounded-lg p-3">
                     <pre className="text-xs text-white overflow-x-auto">
-                      {`api$.pipe(
-  retryWhen(errors => 
-    errors.pipe(
-      delay(1000),
-      take(3)
-    )
-  )
-)`}
+                      {`api$.pipe(retry({ count: 3, delay: 1000 }))`}
                     </pre>
                   </div>
                 </div>
@@ -869,8 +870,8 @@ of(1, 2, 3, 4, 5).pipe(
                   <div className="bg-gray-900 rounded-lg p-3">
                     <pre className="text-xs text-white overflow-x-auto">
                       {`request$.pipe(
-  startWith({ loading: true }),
   map(data => ({ data, loading: false })),
+  startWith({ loading: true }),
   catchError(err => of({ error: err, loading: false }))
 )`}
                     </pre>
