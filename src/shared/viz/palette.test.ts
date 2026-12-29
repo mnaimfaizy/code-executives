@@ -1,15 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import {
   ENTITY_ROLES as HEAP_AND_STACK_ROLES,
+  NODE_ROLES,
   QUEUE_ROLES,
   vizPalette,
   type EntityRole,
+  type NodeRole,
   type QueueRole,
   type VizTheme,
 } from './palette';
 
-/** Every role drawn as an entity: the stack and heap ones, and the event loop's entries. */
-const ENTITY_ROLES: readonly (EntityRole | QueueRole)[] = [...HEAP_AND_STACK_ROLES, ...QUEUE_ROLES];
+type Role = EntityRole | QueueRole | NodeRole;
+
+/** The cards of the two event loops, the browser's and Node's. */
+const CARD_ROLES = [...QUEUE_ROLES, ...NODE_ROLES] as const;
+/** Every role drawn as an entity: the stack and heap ones, and the event loops' cards. */
+const ENTITY_ROLES: readonly Role[] = [...HEAP_AND_STACK_ROLES, ...CARD_ROLES];
 
 const THEMES: VizTheme[] = ['light', 'dark'];
 
@@ -85,7 +91,7 @@ describe('vizPalette', () => {
     });
 
     it('keeps the queue entries to the threshold', () => {
-      for (const role of QUEUE_ROLES) {
+      for (const role of CARD_ROLES) {
         // A card's outline is also read against its own fill.
         expect(contrast(p[role].stroke, p[role].fill), role).toBeGreaterThanOrEqual(GRAPHIC_MIN);
         expect(contrast(p.text.secondary, p[role].fill), role).toBeGreaterThanOrEqual(TEXT_MIN);
@@ -137,10 +143,10 @@ describe('vizPalette', () => {
     const STACK = ['frame', 'frameActive'] as const;
 
     /** The pale fills of 2D entities. */
-    const fills = (...roles: readonly (EntityRole | QueueRole)[]): Grounds =>
+    const fills = (...roles: readonly Role[]): Grounds =>
       Object.fromEntries(roles.map((role) => [`${role}.fill`, p[role].fill]));
     /** A 3D label card: `label.bg` at 95% (`cardStyle`) over the solid it stands on. */
-    const cards = (...roles: readonly (EntityRole | QueueRole)[]): Grounds => ({
+    const cards = (...roles: readonly Role[]): Grounds => ({
       'label.bg': p.label.bg,
       ...Object.fromEntries(
         roles.map((role) => [`card over ${role}.solid`, over(p.label.bg, p[role].solid, 0.95)])
@@ -163,7 +169,7 @@ describe('vizPalette', () => {
         'text.primary',
         p.text.primary,
         {
-          ...fills('object', 'array', 'function', 'scope', 'unreachable', ...QUEUE_ROLES),
+          ...fills('object', 'array', 'function', 'scope', 'unreachable', ...CARD_ROLES),
           ...cards(...HEAP, ...QUEUE_ROLES),
         },
       ],
@@ -171,12 +177,17 @@ describe('vizPalette', () => {
       [
         'text.secondary',
         p.text.secondary,
-        { ...fills(...QUEUE_ROLES), ...cards(...STACK, ...HEAP, ...QUEUE_ROLES) },
+        { ...fills(...CARD_ROLES), ...cards(...STACK, ...HEAP, ...QUEUE_ROLES) },
       ],
       // An object's `#id`, "(empty)", and "+N more" on a frame's card.
       ['text.muted', p.text.muted, { ...fills(...HEAP), ...cards(...STACK, ...HEAP) }],
       // A slot in focus, of a frame or of a heap object.
-      ['text.onFocus', p.text.onFocus, { ...fills('frame', ...HEAP), ...cards(...STACK, ...HEAP) }],
+      // On a pool job's card, the name of the callback it keeps.
+      [
+        'text.onFocus',
+        p.text.onFocus,
+        { ...fills('frame', 'poolJob', ...HEAP), ...cards(...STACK, ...HEAP) },
+      ],
       // A frame's name, and a retained scope's (which can be unmarked).
       [
         'text.frameName',
@@ -190,8 +201,11 @@ describe('vizPalette', () => {
       ['unreachable.stroke as text', p.unreachable.stroke, cards(...HEAP)],
       ['text.microtask', p.text.microtask, cards(...STACK)],
       ['text.task', p.text.task, cards(...STACK)],
-      // A region's caption and its order number: on the 2D panel, and on the 3D scene.
-      ['region.label', p.region.label, { ...panel, ...scene }],
+      // A region's caption and its order number: on the 2D panel, and on the 3D scene. The name of
+      // a phase of Node's loop, on its column.
+      ['region.label', p.region.label, { ...panel, ...scene, 'label.bg': p.label.bg }],
+      // The marker that says where Node's loop is.
+      ['label.bg as text', p.label.bg, { 'text.secondary as a fill': p.text.secondary }],
       // The line under a caption, "empty" on a floor or on the plinth, "+N more" on its card.
       [
         'region.note',
@@ -216,7 +230,7 @@ describe('vizPalette', () => {
       }
     });
 
-    const allFills = fills('frame', ...HEAP, ...QUEUE_ROLES);
+    const allFills = fills('frame', ...HEAP, ...CARD_ROLES);
     const MARKS: [name: string, colour: string, grounds: Grounds][] = [
       // An entity's outline: against the panel it stands on and against its own fill.
       ...ENTITY_ROLES.map((role): [string, string, Grounds] => [

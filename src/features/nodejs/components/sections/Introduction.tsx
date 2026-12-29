@@ -95,10 +95,11 @@ const Introduction: React.FC = () => {
             </p>
             <p className="text-gray-700 leading-relaxed">
               <strong>That&apos;s Node.js!</strong> It&apos;s a single waiter (single thread) that
-              never waits around idly. It handles thousands of requests by delegating heavy work
-              (file reading, database queries) to a team of kitchen helpers (libuv thread pool) and
-              picks up results when they&apos;re ready. This is why Node.js can handle 100k+
-              concurrent connections on a single server.
+              doesn&apos;t stand beside one slow request. A team of kitchen helpers (the libuv
+              thread pool) reads files. The operating system watches the network, for example the
+              connection to a database. Node picks up each result when it&apos;s ready, and rests
+              when nothing is. This is why Node.js can handle 100k+ concurrent connections on a
+              single server.
             </p>
           </div>
         </div>

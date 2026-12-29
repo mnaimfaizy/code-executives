@@ -3,7 +3,7 @@ import SectionLayout from '../../../../components/shared/SectionLayout';
 import ThemeCard from '../../../../components/shared/ThemeCard';
 import NavigationCard from '../../../../components/shared/NavigationCard';
 import CTASection from '../../../../components/shared/CTASection';
-import ScalingVisualization2D from '../visualizations/2d/ScalingVisualization2D';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   TrendingUp,
   Server,
@@ -16,7 +16,10 @@ import {
   CheckCircle,
 } from 'lucide-react';
 
+const SCENARIO_LINK = '/systemdesign?section=Visualization&scenario=the-newsletter-at-noon';
+
 const ScalingStrategies: React.FC = () => {
+  const navigate = useNavigate();
   const navigateToSection = (sectionName: string) => {
     const baseUrl = '/systemdesign?section=';
     const encodedSection = encodeURIComponent(sectionName);
@@ -85,11 +88,15 @@ const ScalingStrategies: React.FC = () => {
               </li>
               <li className="flex items-start space-x-3">
                 <CheckCircle className="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0" />
-                <span className="text-gray-700">No application changes required</span>
+                <span className="text-gray-700">
+                  Often no application changes, if the program can use the extra cores
+                </span>
               </li>
               <li className="flex items-start space-x-3">
                 <CheckCircle className="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0" />
-                <span className="text-gray-700">Hardware limits and single points of failure</span>
+                <span className="text-gray-700">
+                  Still one machine with a largest size; changing the size often needs a restart
+                </span>
               </li>
             </ul>
           </div>
@@ -106,7 +113,10 @@ const ScalingStrategies: React.FC = () => {
             <ul className="space-y-3">
               <li className="flex items-start space-x-3">
                 <CheckCircle className="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0" />
-                <span className="text-gray-700">Add more servers/instances to distribute load</span>
+                <span className="text-gray-700">
+                  Add more servers to share the load. This helps only if the servers are the
+                  bottleneck
+                </span>
               </li>
               <li className="flex items-start space-x-3">
                 <CheckCircle className="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0" />
@@ -114,7 +124,7 @@ const ScalingStrategies: React.FC = () => {
               </li>
               <li className="flex items-start space-x-3">
                 <CheckCircle className="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0" />
-                <span className="text-gray-700">Cost-effective for large scale</span>
+                <span className="text-gray-700">Capacity can grow in small steps</span>
               </li>
               <li className="flex items-start space-x-3">
                 <CheckCircle className="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0" />
@@ -123,6 +133,11 @@ const ScalingStrategies: React.FC = () => {
             </ul>
           </div>
         </div>
+
+        <p className="text-gray-700 mb-6 leading-relaxed">
+          Autoscaling adds servers by itself when the load rises, but it reacts with a delay, and it
+          does not help if another part, such as the database, is the bottleneck.
+        </p>
 
         <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-6 rounded-lg">
           <h3 className="text-lg font-semibold text-gray-800 mb-4">Scaling Decision Framework</h3>
@@ -155,15 +170,20 @@ const ScalingStrategies: React.FC = () => {
         </div>
       </ThemeCard>
 
-      {/* Interactive Scaling Visualization */}
+      {/* Link to the traffic spike scenario */}
       <ThemeCard>
-        <h2 className="text-3xl font-bold text-gray-900 mb-6">Interactive Scaling Demonstration</h2>
+        <h2 className="text-3xl font-bold text-gray-900 mb-6">When More Servers Do Not Help</h2>
         <p className="text-gray-700 mb-6 leading-relaxed">
-          Experience the difference between vertical and horizontal scaling. Adjust the load slider
-          to see how each strategy handles increasing demand, and observe the impact on performance,
-          cost, and architecture.
+          Follow a shop through a traffic spike, find out which machine is full, and choose how to
+          scale.
         </p>
-        <ScalingVisualization2D />
+        <Link
+          to={SCENARIO_LINK}
+          className="inline-flex items-center gap-1.5 font-semibold text-indigo-700 underline hover:text-indigo-800"
+        >
+          Open the scenario: The newsletter at noon
+          <ArrowRight className="w-4 h-4" aria-hidden />
+        </Link>
       </ThemeCard>
 
       {/* Load Balancing */}
@@ -268,7 +288,7 @@ const ScalingStrategies: React.FC = () => {
               Client-side caching of static assets, API responses, and resources.
             </p>
             <div className="text-xs text-blue-600">
-              <strong>Best for:</strong> Static content, user sessions
+              <strong>Best for:</strong> Static content
             </div>
           </div>
 
@@ -285,7 +305,8 @@ const ScalingStrategies: React.FC = () => {
           <div className="bg-gradient-to-br from-purple-50 to-purple-100 p-6 rounded-lg">
             <h3 className="text-lg font-semibold text-purple-800 mb-3">Application Cache</h3>
             <p className="text-purple-700 text-sm mb-4">
-              In-memory caching within application servers (Redis, Memcached).
+              In-memory caching for the application, in its own memory or in a shared server (Redis,
+              Memcached).
             </p>
             <div className="text-xs text-purple-600">
               <strong>Best for:</strong> Database queries, API responses
@@ -294,9 +315,7 @@ const ScalingStrategies: React.FC = () => {
         </div>
 
         <div className="bg-gray-50 p-6 rounded-lg">
-          <h3 className="text-lg font-semibold text-gray-800 mb-4">
-            Cache Invalidation Strategies
-          </h3>
+          <h3 className="text-lg font-semibold text-gray-800 mb-4">Caching Patterns</h3>
           <div className="grid md:grid-cols-2 gap-6">
             <div>
               <h4 className="font-semibold text-gray-700 mb-2">Cache-Aside (Lazy Loading)</h4>
@@ -307,7 +326,7 @@ const ScalingStrategies: React.FC = () => {
             <div>
               <h4 className="font-semibold text-gray-700 mb-2">Write-Through</h4>
               <p className="text-gray-600 text-sm">
-                Data written to both cache and database simultaneously.
+                Every write to the database also updates the cache.
               </p>
             </div>
             <div>
@@ -367,7 +386,7 @@ const ScalingStrategies: React.FC = () => {
                 <div>
                   <strong className="text-green-800">Reliability:</strong>
                   <span className="text-gray-700 text-sm ml-1">
-                    Messages persist until processed
+                    Messages can be kept until they are processed, depending on the queue's settings
                   </span>
                 </div>
               </div>
@@ -561,10 +580,10 @@ const ScalingStrategies: React.FC = () => {
             onClick={() => navigateToSection('Distributed Systems')}
           />
           <NavigationCard
-            title="Interactive Scaling Demo"
-            description="Visualize scaling strategies in action"
+            title="The newsletter at noon"
+            description="A traffic spike, step by step"
             colorScheme="blue"
-            onClick={() => navigateToSection('Interactive Scaling Demo')}
+            onClick={() => navigate(SCENARIO_LINK)}
           />
           <NavigationCard
             title="Design Principles"

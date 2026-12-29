@@ -49,7 +49,7 @@ const PATTERNS: ArchPattern[] = [
     icon: '⚖️',
     color: '#10b981',
     description: 'Distributes incoming traffic across multiple servers for high availability.',
-    pros: ['High availability', 'Horizontal scaling', 'No single bottleneck'],
+    pros: ['High availability', 'Horizontal scaling', 'No single app server as bottleneck'],
     cons: ['Session management', 'Configuration complexity', 'Cost overhead'],
   },
 ];

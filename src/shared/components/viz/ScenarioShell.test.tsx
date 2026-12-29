@@ -24,7 +24,7 @@ const PATHS: Record<string, ScenarioStep[]> = {
   main: [step('m1'), step('m2', { choice: choice('a', 'b') })],
   a: [step('a0', { choice: choice('a1', 'a2') })],
   a1: [step('a1', { outcome: 'Ending a1' })],
-  a2: [step('a2', { outcome: 'Ending a2' })],
+  a2: [step('a2', { outcome: 'Ending a2', outcomeWrong: true })],
   b: [step('b', { actor: 'w2', outcome: 'Ending b' })],
 };
 const routeFor = (picks: string[]) => [...PATHS.main, ...picks.flatMap((p) => PATHS[p] ?? [])];
@@ -125,6 +125,22 @@ describe('ScenarioShell', () => {
     expect(screen.getByRole('group', { name: 'Outcome' })).toHaveTextContent('Ending b');
     // One choice on this route, so "the other path" already is the first choice.
     expect(screen.queryByRole('button', { name: 'Go back to the first choice' })).toBeNull();
+  });
+
+  it('says when an ending has a wrong result, in words and with an icon too', () => {
+    render(<Scenario />);
+    click('Next beat');
+    click('Option a');
+    click('Option a1');
+    const outcome = () => screen.getByRole('group', { name: 'Outcome' });
+    expect(outcome()).not.toHaveTextContent('wrong');
+    expect(outcome().className).toContain('emerald');
+
+    click('Try the other path');
+    click('Option a2');
+    expect(outcome()).toHaveTextContent('Outcome: the result is wrong');
+    expect(outcome().querySelector('svg.lucide-triangle-alert')).not.toBeNull();
+    expect(outcome().outerHTML).not.toContain('emerald');
   });
 
   it('plays up to a choice and pauses there', () => {

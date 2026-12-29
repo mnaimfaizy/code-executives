@@ -54,6 +54,8 @@ The V8 engine, an open-source, high-performance engine written in C++, is a prim
 
 The first step in V8's process is parsing.10 The engine reads the source code and breaks it down into meaningful components, known as tokens, according to the language's syntax.10 These tokens are then used to build a structured data representation of the code called the Abstract Syntax Tree (AST).4 The AST is a critical intermediate step that serves as the foundation for all subsequent compilation and execution phases, and its creation is also used to check for any syntax errors in the code.10
 
+Tokens form a flat row, but the tree has a shape, and that shape records which operator applies to what. In `price + tax * 2`, multiplication has higher **precedence** than addition: the language's grammar lets the right side of `+` be a whole multiplication, but does not let a side of `*` be a bare addition.49 The multiplication therefore becomes a node below the addition, and since an operator needs the values of its operands first, it is worked out before the addition.49 Brackets change the grouping: in `(price + tax) * 2`, the addition becomes the lower node. Many JavaScript tools describe these trees with the node names of the ESTree format: a name used as a value is an `Identifier`, a value written in the code is a `Literal`, and an operator with two sides is a `BinaryExpression` with a `left` and a `right`.50 ESTree has no node for brackets, because the shape already holds the grouping; some tools with their own format do keep one. Engines use their own node names. V8's parser does not wait for the complete row of tokens: it takes them one at a time and can look at the next one before it decides.51
+
 #### **2.3.2 Just-in-Time (JIT) Compilation: The Ignition-TurboFan Pipeline**
 
 Modern JavaScript engines, including V8, have moved away from pure interpretation and instead employ Just-in-Time (JIT) compilation to balance fast startup times with optimized performance.4 V8's approach is a two-part pipeline that starts with an interpreter and then uses a compiler for optimization. The engine's interpreter, named
@@ -102,7 +104,7 @@ fetch), and handling timers (setTimeout).9 This allows the main thread to contin
 
 ### **3.3 Other Runtimes: A Look at Node.js**
 
-While browsers are a common runtime, server-side environments like Node.js also embed a JavaScript engine (the V8 engine).3 However, Node.js augments the engine with different APIs tailored for server-side operations, such as file system access and database interactions, rather than browser-specific APIs.3 The Node.js runtime also implements its own event loop, which uses an underlying C++ library called
+While browsers are a common runtime, server-side environments like Node.js also embed a JavaScript engine (the V8 engine).3 However, Node.js augments the engine with different APIs tailored for server-side operations, such as file system access and database interactions, rather than browser-specific APIs.3 The Node.js runtime also implements its own event loop, which uses an underlying C library called
 
 libuv to manage asynchronous I/O operations.14 This demonstrates that the runtime environment is entirely separate from the language and engine, and its specific implementation determines the program's capabilities and behavior.7
 
@@ -292,6 +294,9 @@ The proposed visual platform, built on these nuanced and precise technical insig
 46. Element: remove() method - Web APIs | MDN, accessed December 26, 2026, https://developer.mozilla.org/en-US/docs/Web/API/Element/remove
 47. Fix memory problems - Chrome DevTools, accessed December 26, 2026, https://developer.chrome.com/docs/devtools/memory-problems
 48. EventTarget: removeEventListener() method - Web APIs | MDN, accessed December 26, 2026, https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/removeEventListener
+49. ECMAScript Language Specification (ECMA-262), "Additive Operators", "Multiplicative Operators", "The Grouping Operator" and "EvaluateStringOrNumericBinaryExpression", accessed December 27, 2026, https://tc39.es/ecma262/
+50. The ESTree Spec, "ES5", accessed December 27, 2026, https://github.com/estree/estree/blob/master/es5.md
+51. V8 source code, "src/parsing/scanner.h", accessed December 27, 2026, https://github.com/v8/v8/blob/main/src/parsing/scanner.h
 52. HTML Standard, "Timers", "Event loops", "Generic task sources" and "HostEnqueuePromiseJob", accessed December 27, 2026, https://html.spec.whatwg.org/multipage/
 53. ECMAScript Language Specification (ECMA-262), "PerformPromiseThen" and "TriggerPromiseReactions", accessed December 27, 2026, https://tc39.es/ecma262/
 54. Fetch Standard, "Fetching" and "Fetch method", accessed December 27, 2026, https://fetch.spec.whatwg.org/

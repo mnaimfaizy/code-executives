@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import ThemeCard from '../../../../components/shared/ThemeCard';
+import DoesEveryRequestReachTheDatabaseStory from './DoesEveryRequestReachTheDatabaseStory';
 import {
   Globe,
   Shield,
@@ -20,7 +21,6 @@ interface Step {
   borderColor: string;
   description: string;
   detail: string;
-  latency: string;
 }
 
 const steps: Step[] = [
@@ -33,8 +33,7 @@ const steps: Step[] = [
     borderColor: 'border-violet-200',
     description: 'Browser resolves "shop.example.com" to an IP address',
     detail:
-      'The browser asks: "Where does shop.example.com live?" DNS servers act like the city\'s address registry — translating human-readable domain names to IP addresses (e.g., 93.184.216.34). The query cascades: browser cache → OS cache → router cache → ISP recursive resolver → authoritative DNS server. Results are cached at every level with TTL (Time To Live) values, typically 300 seconds. A cache hit resolves in <1ms; a full recursive lookup can take 50ms+ across multiple nameservers.',
-    latency: '~1–50ms',
+      'The browser asks: "Where does shop.example.com live?" DNS servers act like the city\'s address registry — translating human-readable domain names to IP addresses (e.g., 93.184.216.34). The query cascades: browser cache → OS cache → router cache → ISP recursive resolver → authoritative DNS server. Results are cached at every level with TTL (Time To Live) values. A cached answer saves the full lookup across several nameservers.',
   },
   {
     id: 2,
@@ -45,8 +44,7 @@ const steps: Step[] = [
     borderColor: 'border-blue-200',
     description: 'Establish a secure connection with the server',
     detail:
-      'TCP three-way handshake (SYN → SYN-ACK → ACK) establishes a reliable, ordered byte stream. Then TLS 1.3 negotiates encryption in just one round trip — the client and server agree on cipher suites, exchange ephemeral keys (ECDHE), and verify certificates. This ensures all data is encrypted in transit, preventing eavesdropping and man-in-the-middle attacks. HTTP/2 and HTTP/3 (QUIC) reduce this further with 0-RTT resumption for repeat visits.',
-    latency: '~10–100ms',
+      'TCP three-way handshake (SYN → SYN-ACK → ACK) establishes a reliable, ordered byte stream. Then TLS 1.3 negotiates encryption in just one round trip — the client and server agree on cipher suites, exchange ephemeral keys (ECDHE), and verify certificates. This ensures all data is encrypted in transit, preventing eavesdropping and man-in-the-middle attacks. On a repeat visit, TLS 1.3 can send data with its first message (0-RTT). HTTP/3 runs on QUIC, which combines the transport and TLS handshakes.',
   },
   {
     id: 3,
@@ -58,7 +56,6 @@ const steps: Step[] = [
     description: 'Request is routed, authenticated, and rate-limited',
     detail:
       "The load balancer (Nginx, HAProxy, AWS ALB) distributes traffic across server instances using algorithms like round-robin, least-connections, or weighted. The API Gateway (Kong, AWS API Gateway) handles cross-cutting concerns: JWT validation (is this token valid, and is it meant for this API?), rate limiting (max 100 req/s per user), request transformation (rename fields, add headers), and routing to the correct microservice based on URL path. Think of it as the city's security checkpoint and traffic control center combined.",
-    latency: '~2–10ms',
   },
   {
     id: 4,
@@ -69,8 +66,7 @@ const steps: Step[] = [
     borderColor: 'border-amber-200',
     description: 'Business logic executes, cache is checked, database queried',
     detail:
-      'The service first checks the in-memory cache (Redis at <1ms) for precomputed results — a cache hit can skip the slowest step entirely. On cache miss, it queries the primary database (PostgreSQL, MySQL) which may take 5-50ms for indexed reads or 100ms+ for complex joins. Business rules execute: validate inventory levels, calculate pricing with regional taxes, apply promotional discounts, check fraud signals. Results are written back to cache (with TTL) so the next request for the same data is instant.',
-    latency: '~5–200ms',
+      'The service first checks a cache, for example Redis, a separate server that all instances share, for precomputed results — a cache hit skips the database query. On a cache miss, it queries the primary database (PostgreSQL, MySQL). Business rules execute: validate inventory levels, calculate pricing with regional taxes, apply promotional discounts, check fraud signals. Results are written back to cache (with TTL) so the next request for the same data can skip the database until the entry expires or is deleted.',
   },
   {
     id: 5,
@@ -82,7 +78,6 @@ const steps: Step[] = [
     description: 'Async tasks dispatched: email confirmation, inventory update',
     detail:
       'Non-critical tasks are pushed to a message queue (RabbitMQ, Apache Kafka, AWS SQS) — a conveyor belt that decouples the sender from the receiver. The order confirmation email, inventory sync to warehouse systems, analytics events, and loyalty points calculation all happen asynchronously. Worker processes consume these messages independently, often minutes after the user sees their confirmation page. This pattern is critical: it lets the user response return fast while heavy work continues in the background.',
-    latency: '~1–5ms (enqueue)',
   },
   {
     id: 6,
@@ -93,8 +88,7 @@ const steps: Step[] = [
     borderColor: 'border-emerald-200',
     description: 'JSON response sent back through the same path',
     detail:
-      'The response travels back through the pipeline in reverse: Service → API Gateway (adds CORS headers, strips internal metadata) → Load Balancer → TLS encryption → Client. Typically a JSON payload with HTTP status code (200 OK), response body ({orderId, status, estimatedDelivery}), and metadata headers (X-Request-Id for tracing, Cache-Control). The browser renders the confirmation UI. Meanwhile, observability systems (the "security cameras") have captured logs, metrics, and trace spans for every hop — available instantly if something goes wrong.',
-    latency: '~5–20ms',
+      'The response travels back through the pipeline in reverse: Service → API Gateway (adds CORS headers, strips internal metadata) → Load Balancer → TLS encryption → Client. Typically a JSON payload with HTTP status code (201 Created), response body ({orderId, status, estimatedDelivery}), and metadata headers (X-Request-Id for tracing, Cache-Control). The browser renders the confirmation UI. Meanwhile, observability systems (the "security cameras") have captured logs, metrics, and trace spans for every hop — available instantly if something goes wrong.',
   },
 ];
 
@@ -136,11 +130,11 @@ const RequestLifecycle: React.FC = () => {
         </div>
         <p className="text-xl text-gray-700 leading-relaxed max-w-4xl">
           When you click &ldquo;Buy Now&rdquo; on a website, a single HTTP request embarks on an
-          extraordinary journey through dozens of systems in under 200 milliseconds. Picture an
-          industrial city: your request enters through a massive gate (DNS), passes security
-          checkpoints (TLS), is routed by a traffic controller (Load Balancer), processed in a
-          factory (Application Server), stored in a warehouse (Database), and dispatched via
-          conveyor belt (Message Queue). Let&apos;s follow it step by step.
+          extraordinary journey through dozens of systems. Picture an industrial city: your request
+          enters through a massive gate (DNS), passes security checkpoints (TLS), is routed by a
+          traffic controller (Load Balancer), processed in a factory (Application Server), stored in
+          a warehouse (Database), and dispatched via conveyor belt (Message Queue). Let&apos;s
+          follow it step by step.
         </p>
       </div>
 
@@ -239,7 +233,6 @@ const RequestLifecycle: React.FC = () => {
               <h3 className="text-xl font-bold text-gray-900">
                 Step {step.id}: {step.title}
               </h3>
-              <div className="text-sm text-gray-500">Latency: {step.latency}</div>
             </div>
           </div>
           <p className="text-gray-800 font-medium mb-3">{step.description}</p>
@@ -247,41 +240,7 @@ const RequestLifecycle: React.FC = () => {
         </div>
       </ThemeCard>
 
-      {/* Total Latency Summary */}
-      <ThemeCard>
-        <h2 className="text-2xl font-bold text-gray-900 mb-4">Latency Budget</h2>
-        <p className="text-gray-600 mb-6">
-          A well-optimized &ldquo;Buy Now&rdquo; request completes its entire journey in under
-          200ms. Here&apos;s where the time goes:
-        </p>
-        <div className="space-y-3">
-          {steps.map((s) => {
-            const ms = parseInt(s.latency.replace(/[^0-9]/g, '')) || 5;
-            const maxMs = 200;
-            const pct = Math.min((ms / maxMs) * 100, 80);
-            return (
-              <div key={s.id} className="flex items-center space-x-3">
-                <div className="w-40 text-sm font-medium text-gray-700 flex-shrink-0">
-                  {s.title}
-                </div>
-                <div className="flex-1 bg-gray-100 rounded-full h-4 overflow-hidden">
-                  <div
-                    className={`h-4 rounded-full ${s.bgColor} border ${s.borderColor} transition-all duration-700`}
-                    style={{ width: `${pct}%` }}
-                  ></div>
-                </div>
-                <div className="w-20 text-right text-xs text-gray-500 flex-shrink-0">
-                  {s.latency}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-        <div className="mt-4 pt-4 border-t border-gray-200 flex items-center justify-between">
-          <span className="font-bold text-gray-900">Total Budget</span>
-          <span className="text-lg font-bold text-slate-600">&lt; 200ms</span>
-        </div>
-      </ThemeCard>
+      <DoesEveryRequestReachTheDatabaseStory />
 
       {/* Key Takeaways */}
       <ThemeCard>
@@ -290,7 +249,7 @@ const RequestLifecycle: React.FC = () => {
           {[
             {
               title: 'Caching is Critical',
-              desc: 'Cache hits (Redis, CDN) can skip the slowest parts — database queries. A cache hit vs. miss can mean 1ms vs. 100ms.',
+              desc: 'A hit in a cache such as Redis saves the database query.',
               color: 'bg-amber-50 border-amber-200',
             },
             {
@@ -300,7 +259,7 @@ const RequestLifecycle: React.FC = () => {
             },
             {
               title: 'Every Hop Has Cost',
-              desc: 'Each network hop (DNS, TLS, load balancer, service mesh) adds latency. Minimize the number of synchronous hops in the critical path.',
+              desc: 'Each step before the answer (DNS lookup, TLS handshake, load balancer, service) adds time. Minimize the number of synchronous hops in the critical path.',
               color: 'bg-teal-50 border-teal-200',
             },
           ].map((item, i) => (

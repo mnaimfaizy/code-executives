@@ -25,8 +25,8 @@ const Introduction: React.FC = () => {
       icon: <Network className="w-5 h-5" />,
     },
     {
-      value: '<200ms',
-      label: 'Response Time Goal',
+      value: '35+',
+      label: 'Quiz Questions',
       icon: <Zap className="w-5 h-5" />,
     },
   ];
@@ -312,7 +312,7 @@ const Introduction: React.FC = () => {
       />
       <CTASection
         title="Ready to Explore the Invisible Infrastructure?"
-        description="Dive into interactive visualizations that reveal how backend systems actually work — from a single click to a global response in under 200ms."
+        description="Dive into interactive visualizations that reveal how backend systems actually work — from a single click to a global response."
         buttonText="Start with Backend Evolution"
         onButtonClick={() => navigateToSection('Backend Evolution')}
         colorScheme="slate"

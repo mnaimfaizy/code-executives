@@ -1,6 +1,6 @@
 # 3D Visualization Standard
 
-Status: **Accepted**. The owner signed off on the look and feel in September 2026, and the standard has shipped in the JavaScript and Git modules (see [Shipped 3D views](#shipped-3d-views)). It records the decisions from the September 2026 design session. Read it before building any 3D view.
+Status: **Accepted**. The owner signed off on the look and feel in September 2026, and the standard has shipped in the JavaScript, Git and System Design modules (see [Shipped 3D views](#shipped-3d-views)). It records the decisions from the September 2026 design session. Read it before building any 3D view.
 
 ## Why this exists
 
@@ -94,6 +94,7 @@ Every 3D story uses the shared toolbar and camera (`src/shared/components/viz/Vi
 | JavaScript › Garbage Collection | [Generational Collection](stories/javascript/generational-collection.md) | `StackHeapView3D` |
 | Git › Branching & Merging | [Branch Pointers](stories/git/branch-pointers.md) | `BranchPointers3D.tsx` |
 | Git › Visualization (scenario) | [Ship a feature](stories/git/ship-a-feature.md) | `ShipAFeature3D.tsx` |
+| System Design › Visualization (scenario) | [The newsletter at noon](stories/systemdesign/the-newsletter-at-noon.md) | `TheNewsletterAtNoon3D.tsx` |
 
 `StackHeapView3D` and `EventLoopView3D` are shared views in `src/shared/viz3d/`. The Playground's lenses draw traces with the same two ([ADR 0004](adr/0004-playground-traces-share-the-snapshot.md)).
 

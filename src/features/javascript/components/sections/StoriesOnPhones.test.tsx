@@ -7,6 +7,8 @@ import GarbageCollectionStory from './GarbageCollectionStory';
 import GenerationalCollectionStory from './GenerationalCollectionStory';
 import MemoryLeaksListenerStory from './MemoryLeaksListenerStory';
 import EventLoopStory from './EventLoopStory';
+import WhereACallbackWaitsStory from './WhereACallbackWaitsStory';
+import TokensToTreeStory from './TokensToTreeStory';
 import { STORY_PHONE_BLEED } from '../../../../shared/components/viz/storyLayout';
 
 const original = window.matchMedia;
@@ -36,7 +38,7 @@ function mockScreen(phone: boolean) {
 
 const viewBox = () =>
   screen
-    .getByRole('img', { name: /^(Stack and heap|Event loop): / })
+    .getByRole('img', { name: /^(Stack and heap|Event loop|Tokens and trees): / })
     .getAttribute('viewBox')!
     .split(' ')
     .map(Number);
@@ -48,6 +50,8 @@ describe.each([
   ['GenerationalCollectionStory', GenerationalCollectionStory, 900],
   ['MemoryLeaksListenerStory', MemoryLeaksListenerStory, 1030],
   ['EventLoopStory', EventLoopStory, 818],
+  ['WhereACallbackWaitsStory', WhereACallbackWaitsStory, 818],
+  ['TokensToTreeStory', TokensToTreeStory, 720],
 ])('%s on a phone', (_, Story, landscapeWidth) => {
   beforeEach(() => window.localStorage.clear());
   afterEach(() => {

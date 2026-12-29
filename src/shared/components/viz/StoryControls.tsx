@@ -26,7 +26,7 @@ export interface StoryControlsProps {
 
 export type Accent = 'indigo' | 'orange';
 /** A story can have a colour that no scenario has. */
-type ControlsAccent = Accent | 'emerald';
+type ControlsAccent = Accent | 'emerald' | 'slate';
 
 /** Written out whole: Tailwind cannot see built class names. */
 const ACCENT: Record<ControlsAccent, { primary: string; current: string; done: string }> = {
@@ -44,6 +44,11 @@ const ACCENT: Record<ControlsAccent, { primary: string; current: string; done: s
     primary: 'bg-emerald-700 text-white hover:bg-emerald-800',
     current: 'bg-emerald-700',
     done: 'bg-emerald-300',
+  },
+  slate: {
+    primary: 'bg-slate-700 text-white hover:bg-slate-800',
+    current: 'bg-slate-700',
+    done: 'bg-slate-500',
   },
 };
 

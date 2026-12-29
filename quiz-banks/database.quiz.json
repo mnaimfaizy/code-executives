@@ -603,6 +603,40 @@
       "explanation": "The request is a cache miss. With no empty slot, the buffer manager evicts the unpinned page that was used least recently. A dirty page holds changes that are not yet on disk, so it is written out before its slot is reused.",
       "tags": ["buffer-manager", "lru", "dirty-page", "cache-miss"],
       "references": ["Visualization", "Storage Engine"]
+    },
+    {
+      "id": "database-q38",
+      "type": "single-choice",
+      "difficulty": "intermediate",
+      "scenario": "An account in PostgreSQL has a balance of $500. Two transactions run at the default isolation level, and both read $500. One application process adds $100 and saves 600. The other subtracts $50 and saves 450. Both transactions commit without an error.",
+      "prompt": "What can happen to the balance?",
+      "explanation": "This is a lost update. Each process calculated its result from the same old balance and saved a finished number. The second UPDATE waits until the first transaction has committed, and then it replaces the first result. PostgreSQL reports no error at Read Committed. To prevent it, read with SELECT ... FOR UPDATE, calculate inside the UPDATE, or use Repeatable Read and repeat the transaction after an error.",
+      "tags": ["lost-update", "isolation-levels", "read-committed", "transactions"],
+      "references": ["Transactions & ACID", "Visualization"],
+      "options": [
+        "It is always $550, because each change ran in a transaction",
+        "It stays at $500, because the two changes cancel each other",
+        "It is $600 or $450, because one change overwrites the other",
+        "It is $550 after a moment, because PostgreSQL combines the changes"
+      ],
+      "correctAnswer": 2
+    },
+    {
+      "id": "database-q39",
+      "type": "single-choice",
+      "difficulty": "advanced",
+      "scenario": "A PostgreSQL transaction at Repeatable Read reads that a customer has 300 bonus points. The application adds 20 and sends an UPDATE with 320. PostgreSQL answers: ERROR: could not serialize access due to concurrent update.",
+      "prompt": "What should the application do next?",
+      "explanation": "Another transaction changed the row after this one had started, so the 300 may be out of date. A new transaction reads the current points and calculates again. Sending 320 in a new transaction would succeed, but it could overwrite the other change. In the same transaction, PostgreSQL refuses every further statement until the rollback. It never repeats a transaction by itself, and the second attempt can fail too.",
+      "tags": ["serialization-failure", "repeatable-read", "retry", "transactions"],
+      "references": ["Transactions & ACID", "Visualization"],
+      "options": [
+        "Roll back, then run the whole transaction again, including the read and the calculation",
+        "Roll back, then send the UPDATE with 320 again in a new transaction",
+        "Send the same UPDATE again in the same transaction until it succeeds",
+        "Do nothing, because PostgreSQL repeats the transaction by itself"
+      ],
+      "correctAnswer": 0
     }
   ]
 }

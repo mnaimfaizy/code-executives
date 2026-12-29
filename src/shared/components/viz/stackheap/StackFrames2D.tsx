@@ -11,7 +11,9 @@ export const SlotLines: React.FC<{
   box: Box;
   palette: VizPalette;
   focused: (key: string) => boolean;
-}> = ({ owner, kind, box: b, palette: P, focused }) =>
+  /** No text is smaller than this. */
+  minText?: number;
+}> = ({ owner, kind, box: b, palette: P, focused, minText = 0 }) =>
   owner.slots.map((s, si) => {
     const on = focused(slotKey(owner.id, s.name));
     return (
@@ -19,7 +21,7 @@ export const SlotLines: React.FC<{
         key={s.name}
         x={b.x + 12}
         y={slotY(b, si) + 4}
-        fontSize={12}
+        fontSize={Math.max(12, minText)}
         fontFamily={MONO}
         fill={on ? P.text.onFocus : P.text.slot}
         fontWeight={on ? 700 : 400}
@@ -35,7 +37,9 @@ export const RegionPanel: React.FC<{
   title: string;
   palette: VizPalette;
   letterSpacing?: number;
-}> = ({ at, title, palette: P, letterSpacing = 1.5 }) => (
+  /** No text is smaller than this. */
+  minText?: number;
+}> = ({ at, title, palette: P, letterSpacing = 1.5, minText = 0 }) => (
   <>
     <rect
       x={at.x}
@@ -50,7 +54,7 @@ export const RegionPanel: React.FC<{
       x={at.labelX}
       y={at.labelY}
       fill={P.region.label}
-      fontSize={12}
+      fontSize={Math.max(12, minText)}
       fontWeight={700}
       letterSpacing={letterSpacing}
     >
@@ -70,6 +74,8 @@ export interface StackFramesProps {
   marking?: boolean;
   /** Drawn last inside a frame's group, e.g. a tag saying what the frame is running. */
   extra?: (frame: StackFrame, box: Box) => React.ReactNode;
+  /** No text is smaller than this. */
+  minText?: number;
 }
 
 /** One labelled group per frame. */
@@ -80,6 +86,7 @@ export const StackFrames: React.FC<StackFramesProps> = ({
   focused,
   marking = false,
   extra,
+  minText = 0,
 }) => (
   <>
     {frames.map((f, i) => {
@@ -103,7 +110,7 @@ export const StackFrames: React.FC<StackFramesProps> = ({
           <text
             x={b.x + 10}
             y={b.y + 20}
-            fontSize={13}
+            fontSize={Math.max(13, minText)}
             fontWeight={700}
             fill={P.text.frameName}
             fontFamily={MONO}
@@ -114,7 +121,7 @@ export const StackFrames: React.FC<StackFramesProps> = ({
             <text
               x={b.x + b.w - 10}
               y={b.y + 20}
-              fontSize={10}
+              fontSize={Math.max(10, minText)}
               fontWeight={700}
               textAnchor="end"
               fill={P.text.root}
@@ -122,7 +129,14 @@ export const StackFrames: React.FC<StackFramesProps> = ({
               ROOT
             </text>
           )}
-          <SlotLines owner={f} kind="frame" box={b} palette={P} focused={focused} />
+          <SlotLines
+            owner={f}
+            kind="frame"
+            box={b}
+            palette={P}
+            focused={focused}
+            minText={minText}
+          />
           {extra?.(f, b)}
         </g>
       );

@@ -17,6 +17,8 @@ export interface ScenarioStep {
   time: string;
   choice?: { question: string; options: ScenarioOption[] };
   outcome?: string;
+  /** On an ending where the result is wrong: the outcome says so, and is not green. */
+  outcomeWrong?: true;
 }
 
 /** How long a beat stays up while the scenario plays by itself. */

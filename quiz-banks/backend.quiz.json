@@ -317,7 +317,7 @@
       "prompt": "True or false: for a distributed store like this, the practical choice is between consistency and availability during a partition, because partitions cannot be ruled out.",
       "options": ["True", "False"],
       "correctAnswer": 0,
-      "explanation": "The CAP theorem allows only two of the three guarantees at once. Network partitions are inevitable in a distributed system, so partition tolerance is not optional and the real decision is CP or AP.",
+      "explanation": "During a network partition, a distributed store cannot be both fully consistent and fully available. Network partitions are inevitable in a distributed system, so partition tolerance is not optional and the real decision is CP or AP.",
       "tags": ["cap-theorem", "partition-tolerance", "cp-vs-ap", "distributed-data"],
       "references": ["Database Theory"]
     },
@@ -559,7 +559,7 @@
         "Push the email and the warehouse sync to a message queue and return the response right away"
       ],
       "correctAnswer": 3,
-      "explanation": "Non-critical tasks belong on a message queue. Enqueueing takes only a few milliseconds, worker processes do the heavy work in the background, and the user's response returns without waiting for it.",
+      "explanation": "Non-critical tasks belong on a message queue. The service only puts the tasks on the queue, worker processes do the heavy work in the background, and the user's response returns without waiting for it.",
       "tags": ["message-queue", "async-processing", "latency", "background-workers"],
       "references": ["Request Lifecycle"]
     },
@@ -577,7 +577,7 @@
         "The cache is consulted only after the database has responded"
       ],
       "correctAnswer": [0, 2, 3],
-      "explanation": "The service checks the cache first, and a hit skips the database, which is the slowest step. On a miss the database is queried and the result is written back with a TTL so the next request is fast. DNS answers are cached too, from the browser up to the resolver.",
+      "explanation": "The service checks the cache first, and a hit skips the database query. On a miss the database is queried and the result is written back with a TTL so the next request is fast. DNS answers are cached too, from the browser up to the resolver.",
       "tags": ["caching", "redis", "ttl", "dns-cache", "latency-budget"],
       "references": ["Request Lifecycle"]
     },
@@ -602,7 +602,7 @@
       "id": "backend-q35",
       "type": "single-choice",
       "difficulty": "advanced",
-      "scenario": "In the Request Lifecycle visualization the \"Buy Now\" request reaches the Database Write step, where the order row is inserted inside a transaction. Suppose one of the table's constraints fails during that insert.",
+      "scenario": "An online shop saves each order by inserting one row inside a transaction. For one order, one of the table's constraints fails during that insert.",
       "prompt": "What does the database do?",
       "options": [
         "It keeps the part of the order that passed and drops the rest",
@@ -612,8 +612,42 @@
       ],
       "correctAnswer": 2,
       "explanation": "The order is written in an ACID transaction. Atomicity means all or nothing, so if any constraint fails the whole write is rolled back and the database is left unchanged.",
-      "tags": ["atomicity", "transaction", "constraints", "request-journey"],
-      "references": ["Visualization", "Database Theory"]
+      "tags": ["atomicity", "transaction", "constraints"],
+      "references": ["Database Theory"]
+    },
+    {
+      "id": "backend-q36",
+      "type": "single-choice",
+      "difficulty": "intermediate",
+      "scenario": "Two servers share one cache. Server A looked up the opening hours of a library in the database and stored the result in the cache for 60 seconds. Ten seconds later, the same request reaches server B. Nothing has changed in between.",
+      "prompt": "How many more database reads does this request need?",
+      "options": [
+        "One, because server B has not handled this request before",
+        "One, because the cache compares its entry with the database",
+        "None, because server B finds the entry in the shared cache",
+        "None, because the load balancer kept the answer of server A"
+      ],
+      "correctAnswer": 2,
+      "explanation": "The entry is in the shared cache, not in server A. It is still valid for 50 seconds, so server B gets it and does not ask the database. It does not matter which server stored it. If each server had a cache of its own, server B would need a database read.",
+      "tags": ["caching", "cache-aside", "shared-cache", "load-balancing"],
+      "references": ["Request Lifecycle"]
+    },
+    {
+      "id": "backend-q37",
+      "type": "single-choice",
+      "difficulty": "intermediate",
+      "scenario": "A travel site keeps the departure time of each train in a cache for five minutes. The code asks the cache first and the database only after a miss. Now a departure time is changed in the database, and the code does nothing with the cached entry.",
+      "prompt": "What can a traveller see right after the change?",
+      "options": [
+        "Only the new time, because the database updates the cache",
+        "The old time, until the entry expires or is deleted",
+        "An error, because the two times differ",
+        "Only the new time, because every hit is compared with the database"
+      ],
+      "correctAnswer": 1,
+      "explanation": "The cached entry is a copy. The database does not know about it, and a hit is answered without asking the database. So readers can get the old time until the entry expires. If the code deletes the entry after the change, the next read gets the new time from the database.",
+      "tags": ["caching", "stale-data", "cache-invalidation", "ttl"],
+      "references": ["Request Lifecycle"]
     }
   ]
 }

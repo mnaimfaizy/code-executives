@@ -642,6 +642,74 @@
       "explanation": "The Scavenger is a copying collector. Marking, copying and updating references are interleaved rather than separate phases, and they concern only the reachable objects. Once the survivors are in to-space, the whole of from-space is treated as garbage and the two semi-spaces swap roles, so the cost follows the number of survivors, not the number of dead objects. Mark-and-sweep is how the old generation is collected, in a major collection. Becoming unreachable frees nothing by itself, and promotion applies to objects that survive a second collection, not to dead ones.",
       "tags": ["generational-gc", "scavenger", "misconception", "mark-and-sweep"],
       "references": ["Garbage Collection"]
+    },
+    {
+      "id": "javascript-q37",
+      "type": "single-choice",
+      "difficulty": "advanced",
+      "scenario": "You are writing a lint rule that inspects calculations in their ESTree form. One of the lines it checks is const left = budget - cost / months; and the rule starts at the node stored in the declaration's init, which is the top of the calculation's tree.",
+      "prompt": "Which node does the rule start at?",
+      "options": [
+        "A BinaryExpression with the operator /, because the division is worked out first",
+        "An Identifier for budget, because it is the first name the parser reads",
+        "A BinaryExpression with the operator -, whose right side is the whole division",
+        "One BinaryExpression that holds both operators, - and /, in the order they are written"
+      ],
+      "correctAnswer": 2,
+      "explanation": "Division has higher precedence than subtraction, so cost belongs to the division, and the division as a whole is the right side of the subtraction. The operator on top is the one that is worked out last, because it needs the results of the nodes below it. The operator that is worked out first is lower in the tree. budget is the left side of the subtraction, one level down, and a BinaryExpression holds exactly one operator with a left and a right.",
+      "tags": ["ast", "parser", "precedence", "estree"],
+      "references": ["Parser & AST Generation"]
+    },
+    {
+      "id": "javascript-q38",
+      "type": "single-choice",
+      "difficulty": "advanced",
+      "scenario": "A teammate prints the ESTree tree of (width + margin) * 4 and searches it for the brackets. They are worried that a code-mod working on this tree could change the result.",
+      "prompt": "What does the ESTree tree contain for the brackets?",
+      "options": [
+        "No node of their own: the brackets only change the shape, so the addition is a node below the multiplication",
+        "A node for the brackets, which stands between the multiplication and the addition",
+        "A pair of brackets kept in the operator field of the addition's node",
+        "Nothing, and the tree is the same as for width + margin * 4, so the grouping is lost"
+      ],
+      "correctAnswer": 0,
+      "explanation": "ESTree defines no node for brackets, because the shape of the tree already holds the grouping. In (width + margin) * 4 the multiplication is on top and the addition is its left side. Without the brackets the addition would be on top and the multiplication would be its right side, so the two trees differ and nothing is lost. The operator field holds only the operator. Some tools with a tree format of their own do keep a node for brackets.",
+      "tags": ["ast", "parser", "grouping", "estree"],
+      "references": ["Parser & AST Generation"]
+    },
+    {
+      "id": "javascript-q39",
+      "type": "single-choice",
+      "difficulty": "intermediate",
+      "scenario": "A page adds a click listener to its Save button while it loads. The script has long finished, no timer is set, and nobody has touched the page for ten minutes. A teammate asks where the listener function is right now.",
+      "prompt": "Where is the listener while the page waits for a click?",
+      "options": [
+        "In the task queue, where it waits until a click lets it run",
+        "In the button's own list of event listeners, and in no queue",
+        "On the call stack, below the code that will run next",
+        "In the microtask queue, because the script that added it has finished"
+      ],
+      "correctAnswer": 1,
+      "explanation": "Adding a listener stores it in the list of listeners that belongs to that element. A queue holds work that is ready to run, and here nothing has happened yet. When someone clicks, the browser queues a task that delivers the click. That task finds the listener in the button's list and calls it, and the listener stays in the list for the next click.",
+      "tags": ["event-listeners", "task-queues", "misconception"],
+      "references": ["Web APIs & Platform", "Task Queues & Priority"]
+    },
+    {
+      "id": "javascript-q40",
+      "type": "single-choice",
+      "difficulty": "advanced",
+      "scenario": "A page calls fetch() for a list of orders and gives one callback, showOrders, to .then() on the promise that fetch returned. The script has ended and the promise is still pending. Now the response headers arrive.",
+      "prompt": "What does the browser queue first?",
+      "options": [
+        "showOrders, in the task queue, because network work is finished by tasks",
+        "showOrders, in the microtask queue, with no task before it",
+        "Nothing: showOrders is called at once and interrupts any code that is running",
+        "A task that fulfils the promise; only then does showOrders join the microtask queue"
+      ],
+      "correctAnswer": 3,
+      "explanation": "Until the promise is settled, the callback is stored on the promise and is in no queue. The arriving response queues a task of the browser's own steps, which fulfils the promise. Fulfilling it puts showOrders in the microtask queue, so it runs before the next task. Nothing interrupts code that is already running.",
+      "tags": ["fetch", "promises", "microtasks", "task-queues"],
+      "references": ["Web APIs & Platform", "Task Queues & Priority"]
     }
   ]
 }
