@@ -125,7 +125,10 @@ const ShipAFeatureScenario: React.FC = () => {
             ? 'w-full'
             : fullscreen
               ? 'h-[75vh]'
-              : 'mx-auto aspect-[660/496] w-full max-w-[880px]'
+              : phone
+                ? // 3D stacks the platforms in one column here, so its box is a tall one.
+                  'h-[660px] w-full'
+                : 'mx-auto aspect-[660/496] w-full max-w-[880px]'
         }`}
       >
         {view === '3d' ? (
