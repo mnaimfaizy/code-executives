@@ -184,7 +184,9 @@ src/features/playground/
 │   └── sanitize.ts                # Output limits
 ├── exercises/
 │   ├── types.ts                   # Exercise, check, check result
-│   ├── exercises.ts               # The exercises
+│   ├── exercises.ts               # The JavaScript exercises, and the list of all of them
+│   ├── pythonExercises.ts         # The Python exercises
+│   ├── lesson.ts                  # Builds the link to a section that teaches an exercise
 │   ├── catalog.ts                 # The exercises as cards for a module page
 │   ├── runChecks.ts               # Runs the checks; builds the code of a watched check
 │   ├── exerciseProgress.ts        # Passed, solution seen and last code per viewer (localStorage)
@@ -417,17 +419,19 @@ Examples appear in the toolbar's "Examples" menu: the selected language's exampl
 
 ## How to Add an Exercise
 
-An exercise is a task with a goal, checks that pass or fail on the learner's code, hints, and a solution the learner can ask to see (see [CONTEXT.md](../CONTEXT.md)). Exercises are JavaScript only for now. They carry no score, points or streaks, and nothing is called an achievement: a passed exercise counts towards milestones ([ADR 0005](adr/0005-progress-and-milestones-not-gamification.md)).
+An exercise is a task with a goal, checks that pass or fail on the learner's code, hints, and a solution the learner can ask to see (see [CONTEXT.md](../CONTEXT.md)). An exercise is in one language, JavaScript or Python. Exercises carry no score, points or streaks, and nothing is called an achievement: a passed exercise counts towards milestones ([ADR 0005](adr/0005-progress-and-milestones-not-gamification.md)).
 
 ### The shape
 
-Add an entry to `exercises/exercises.ts` (the type is `Exercise` in `exercises/types.ts`):
+Add an entry to `exercises/exercises.ts`, or to `exercises/pythonExercises.ts` for one in Python (the type is `Exercise` in `exercises/types.ts`):
 
 ```ts
 {
   id: 'two-sum',                 // Stable; the value of ?exercise= in a link
   title: 'Two Sum',
-  level: 'easy',                 // 'easy' | 'medium' | 'hard': the group in the Exercises menu
+  language: 'javascript',        // 'javascript' | 'python': the editor switches to it
+  level: 'easy',                 // 'easy' | 'medium' | 'hard'. The Exercises menu groups by
+                                 // language, then by level
   summary: 'Find the two numbers in an array that add up to a target, and return their indices.',
                                  // One plain sentence, at most 110 characters: the task
   teaches: [                     // The sections that teach it, the main one first. Leave it
@@ -463,15 +467,29 @@ Rules the data must keep:
 - **`teaches` names real sections.** A lesson holds its `moduleId` and its `section` (the sidebar's label, `Hash Tables`) apart, and a full `label` made of the module's title, a colon, and that section (`Data Structures: Hash Tables`). The Playground shows the full label, because it is outside the module's own page; a module's page shows the section alone for its own lessons and the full label for another module's (`ExerciseList`'s `moduleId`). Build a lesson with the `dataStructures()` or `bigO()` helper in `exercises.ts`. Its `href` is the section's address exactly as `src/shared/constants/moduleNavigation.ts` has it (Big-O uses slugs: `/bigo?section=real-world-applications`). The first lesson is the Task panel's "Learn this first" link, the others follow as "Also taught in", and every listed section shows the exercise at its end. Leave `teaches` out when no section teaches the idea (`maximum-subarray`); nothing is shown then. A test resolves every `href` against the navigation data.
 - **Every exercise needs a solution and an explanation**, in its `solution`. `solution.code` is the whole code as it would stand in the editor (for a class exercise it includes the driver function), because the learner can load it there and watch it run. `solution.explanation` is two to four plain sentences for a learner on the idea: why it works and what it costs. Explain any term of art where it appears ("a Set, a collection that holds each value at most once"); backticks mark code, as in the task. `exercises/exercises.test.ts` runs the solution, and the starter code, through the real sandbox script: the solution must pass every check, the starter code must fail at least one, and the explanation must be two to four sentences.
 
+### Exercises in Python
+
+The rules above hold, with these differences:
+
+- **The id begins with `python-`**, because the same task may exist in both languages.
+- **Starter code needs a statement**: a function whose body is only a comment is a syntax error. Write `pass`.
+- **Checks are still JSON.** `null`, `true` and `false` arrive in Python as `None`, `True` and `False`, and the Task panel writes every value as Python does. A dict's keys can only be strings, and there is no tuple or set, so ask for a list.
+- **Comparison is Python's `==`**: a list is not a tuple, `2.0` is `2`, and a `Counter` is the dict it holds. The one exception is that `True` is not `1`.
+- **An error a check must see** goes through a driver function that catches it (see `python-shop-stock`), because an exception that leaves the entry function fails the check.
+- **`exercises/pythonExercises.test.ts` proves them** on the machine's own `python3` (3.12 or newer; skipped without one), as `exercises.test.ts` proves the JavaScript ones in the sandbox script.
+- Build a lesson with the `python()` helper, and end the section it names with `<SectionPractice>`, or the exercise is not listed there.
+
 ### How a check runs
 
-`exercises/runChecks.ts` is the runner. For each check, in order:
+`exercises/runChecks.ts` is the runner. For each check of a JavaScript exercise, in order:
 
 1. The learner's code gets one line appended that hands the entry function to a hook (`__pgCheck__(typeof entry === "function" ? entry : undefined)`), and the whole is instrumented like a traced run.
 2. The sandbox (`sandboxRuntime.ts`, a run with `msg.check`) passes its own hook in. The hook calls the function with a copy of the check's arguments and compares the result with the expected value **inside the sandbox script's own scope**, then reports `{ status, actual }`. The verdict never passes through the Console, the learner's code cannot read the expected value, and the comparison uses built-ins captured before any learner code ran.
 3. A check run sends no steps back and does not wait for timers.
 
 One run per check gives each check a clean start and a full step budget. The statuses are `pass`, `fail`, `threw`, `missing` (no function with that name), `step-limit`, `not-reached` (a top-level `return`, or the hook was shadowed), `skipped` and `unavailable`. A syntax error is found by the instrumenter before anything runs and is reported once, with its line. A hidden check's result is reduced to pass, fail or skipped before it reaches the panel.
+
+**In Python** (`runPythonChecks`) each check is one run in Pyodide's worker. `wrapPythonCodeWithCheck` (`instrumentation/PythonInstrumenter.ts`) is the tracing wrapper with another ending: it runs the learner's code, calls the entry function, compares the result in Python and leaves the report as JSON. Its callbacks count steps as a trace does but record none, so a check is fast and still ends at the limit of a watched run. The worker sends the report back with `done`. The statuses are the same, except that `not-reached` does not occur: `exit()` is reported as `threw`. A syntax error is found when Python compiles the code, so the first check reports it and the others do not run. A check that is not answered in `CHECK_TIMEOUT_MS` (one long built-in call, or a loop in a method whose name starts with `_`) costs the worker, so the remaining checks are skipped.
 
 **Endless loops.** Checks always run instrumented, so the tracer's step limit ends a loop that does not end (`step-limit`); the loop guard of a run with Trace off plays no part in a check. After the first `step-limit` the remaining checks are skipped, because a recursion that never ends takes a second or two to reach the limit (every step snapshots the whole stack). If the sandbox does not answer a check at all, the host's backstop reports `unavailable` and replaces the iframe (see [Runs, Stop and Limits](#runs-stop-and-limits)).
 
@@ -490,15 +508,15 @@ Shown, the section holds the explanation, the code read-only with a copy button,
 - **Load into the editor** replaces the editor's code with `solution.code`. If the editor holds anything but the starter code, the page asks first with the same `ConfirmBar` that guards Start over. The learner's code is never replaced without that answer.
 - **Watch it run** traces `solution.code` plus the call of the first visible check (`buildWatchCode`, the path a check's Watch uses) into the lens. The editor keeps the learner's code. The steps' lines are lines of the solution, so the editor highlights nothing and the Task panel marks the current line in the solution's code instead.
 
-Both are disabled while the language is not JavaScript.
+Both are disabled while the editor is not in the exercise's language.
 
 ### The UI and what is remembered
 
-- The toolbar's **Exercises** menu (`components/exercises/ExerciseMenu.tsx`) lists the exercises by level.
+- The toolbar's **Exercises** menu (`components/exercises/ExerciseMenu.tsx`) lists the exercises by language and level. Opening one switches the editor to its language.
 - The right pane has two tabs, **Task** and **Console** (`components/layout/RightPaneTabs.tsx`). The Task tab (`components/exercises/TaskPanel.tsx`) shows the task, the checks with their results, the hints, and the solution when asked. With no exercise open it lists the exercises. An error a check threw is also written to the Console.
 - Opening an exercise replaces the editor's code. If that code is the learner's own (not the default template, not an example, not another exercise's remembered code), the page asks first (`ConfirmBar.tsx`; never `window.confirm`).
 - Under the title, the Task panel links to the exercise's first lesson ("Learn this first") and lists the others ("Also taught in"). The links open in a new tab, so the learner's code stays where it is.
-- A module page lists exercises through `exercises/catalog.ts` and imports nothing else of the Playground's: `exerciseCards()` is every exercise as a card (title, level, summary, the link that opens it, its lessons), and `exerciseCardsFor(lessonHref)` is the cards of one section, in the Playground's order.
+- A module page lists exercises through `exercises/catalog.ts` and imports nothing else of the Playground's: `exerciseCards()` is every exercise as a card (title, language, level, summary, the link that opens it, its lessons), and `exerciseCardsFor(lessonHref)` is the cards of one section, in the Playground's order.
 - `exercises/exerciseProgress.ts` remembers, per viewer in `localStorage` (`pg-exercise-progress`), which exercises were passed, which solutions were seen (`solutionSeen`), and the last code for each. Every read and write is wrapped in try/catch; without storage the same is kept in memory for the visit.
 - An exercise that was passed and whose solution was seen is marked "Passed, solution seen" in the menu and in the Task panel (`components/exercises/PassedMark.tsx`). It is a plain fact for the learner: nothing is scored, withheld or taken away. The menu reads the seen ids from `SolutionSeenContext`, because the toolbar sits between it and the Playground's state.
 - Ctrl+Shift+Enter runs the checks.
@@ -623,6 +641,7 @@ npm run test:coverage                 # Coverage report
 | Lenses            | `lenses/*.test.ts(x)`: limits per view, placement, the 2D fallback of a 3D step, arrows of lists and trees (`stackHeapLensArrows.test.ts`); the shared geometry in `src/shared/components/viz/stackheap/heapGeometry.test.ts` and `src/shared/viz3d/stackheap/`                                                              |
 | Layout, settings  | `hooks/usePaneLayout.test.ts` (widening for 3D), `components/layout/playgroundSettings.test.ts` (old stored settings load)                                                                                                                                                                                                   |
 | Exercises         | `exercises/exercises.test.ts` (every solution passes and has an explanation, every starter fails), `components/exercises/TaskPanel.test.tsx` (the panel and the solution's reveal flow), `runChecks.test.ts` (verdicts, endless loops, what cannot fool a check), `exerciseProgress.test.ts`, all on the real sandbox script |
+| Python exercises  | `exercises/pythonExercises.test.ts` and `exercises/runPythonChecks.test.ts`: the same proofs and verdicts for Python, on a real `python3`                                                                                                                                                                                    |
 | Links             | `utils/playgroundLink.test.ts`, `utils/playgroundStart.test.ts`, `PlaygroundApp.exercises.test.tsx`                                                                                                                                                                                                                          |
 | Unit tests        | `PythonInstrumenter.test.ts`, `useSandbox.test.ts`, `sanitize.test.ts`, `codeTemplates.test.ts`, `sourceMapLines.test.ts`                                                                                                                                                                                                    |
 | Component tests   | `MonacoEditor.test.tsx`, `SandboxFrame.test.tsx`, `ConsoleOutput.test.tsx`, `StepControls.test.tsx`, `SpaceBackground.test.tsx`, `PlaygroundApp.test.tsx`                                                                                                                                                                    |

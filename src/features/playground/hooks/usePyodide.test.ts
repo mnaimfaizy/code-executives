@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakePythonWorker } from '../services/fakePythonWorker';
+import type { PythonCheckReport } from '../exercises/types';
 import { usePyodide, type PyodideExecuteResult } from './usePyodide';
 
 describe('usePyodide', () => {
@@ -74,6 +75,75 @@ describe('usePyodide', () => {
     // The words of the JavaScript sandbox (sandboxRuntime.ts)
     expect(consoleOf(result.current)).toEqual([
       ['warn', 'Stopped after 2,000 steps. The steps recorded so far are kept.'],
+    ]);
+  });
+
+  describe('a check of an exercise', () => {
+    const startCheck = () => {
+      const view = renderHook(() => usePyodide());
+      let check!: Promise<PythonCheckReport>;
+      act(() => {
+        check = view.result.current.runCheck('the wrapper', 5_000);
+      });
+      act(() => FakePythonWorker.current.say({ type: 'ready' }));
+      return { ...view, check };
+    };
+
+    it('resolves with the report, and writes nothing to the Console', async () => {
+      const { result, check } = startCheck();
+      const worker = FakePythonWorker.current;
+      expect(worker.runs[0]).toMatchObject({ code: 'the wrapper', traced: false, check: true });
+      worker.print('from the learner');
+      await act(async () =>
+        worker.say({
+          type: 'done',
+          runId: worker.lastRunId,
+          check: '{"status":"fail","actual":"None"}',
+        })
+      );
+      expect(await check).toEqual({ status: 'fail', actual: 'None' });
+      expect(result.current.entries).toEqual([]);
+      expect(result.current.isRunning).toBe(false);
+    });
+
+    it('did not run when it ran out of time', async () => {
+      const { check } = startCheck();
+      await act(async () => vi.advanceTimersByTime(5_000));
+      expect(await check).toEqual({
+        status: 'unavailable',
+        message: 'Execution timed out (exceeded 5s limit)',
+      });
+      expect(FakePythonWorker.all[0].terminated).toBe(true);
+    });
+
+    it('does not hold back a run, and a watched check is not held back by one', async () => {
+      const { result, check } = startCheck();
+      const worker = FakePythonWorker.current;
+      const answer = (extra: object) =>
+        act(async () => worker.say({ type: 'done', runId: worker.lastRunId, ...extra }));
+      await answer({ check: '{"status":"pass"}' });
+      await check;
+
+      const recording = { records: '[]', outcome: 'completed' };
+      const run = async (options?: { rateLimit?: boolean }): Promise<PyodideExecuteResult> => {
+        let running!: Promise<PyodideExecuteResult>;
+        act(() => {
+          running = result.current.runPythonInstrumented('x = 1', options);
+        });
+        await answer({ recording });
+        return running;
+      };
+      expect((await run()).error).toBeNull();
+      expect((await run()).error).toBe('Please wait before running again');
+      expect((await run({ rateLimit: false })).error).toBeNull();
+    });
+  });
+
+  it('writes an error that did not come from a run to the Console, with its line', () => {
+    const { result } = renderHook(() => usePyodide());
+    act(() => result.current.reportError('SyntaxError: invalid syntax', 3));
+    expect(result.current.entries).toMatchObject([
+      { type: 'error', args: ['SyntaxError: invalid syntax'], line: 3 },
     ]);
   });
 

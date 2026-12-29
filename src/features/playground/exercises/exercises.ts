@@ -1,30 +1,16 @@
 /**
- * The exercises of the Playground, converted from the problem set of the retired old
- * playground (ADR 0004, decision 5).
+ * The exercises of the Playground. The JavaScript ones are here, converted from the problem set
+ * of the retired old playground (ADR 0004, decision 5); the Python ones are in
+ * `pythonExercises.ts`.
  *
- * Every exercise carries a reference solution with an explanation. `exercises.test.ts`
- * proves that the solution passes all its checks and that the starter code fails at least
- * one: write both when you add an exercise.
+ * Every exercise carries a reference solution with an explanation. `exercises.test.ts` and
+ * `pythonExercises.test.ts` prove that the solution passes all its checks and that the starter
+ * code fails at least one: write both when you add an exercise.
  */
 
-import {
-  learningModuleConfigs,
-  type LearningModuleId,
-} from '../../../shared/constants/moduleNavigation';
-import type { Exercise, ExerciseLesson, ExerciseLevel } from './types';
-
-/**
- * A lesson keeps its module and its section apart, and a full label that names both: the
- * Playground shows a lesson outside the module's own page, where the section's name alone
- * would not say where it leads. `section` is the sidebar's label and the address is the
- * section's own (`moduleNavigation.ts`): `exercises.test.ts` checks both.
- */
-const lesson = (moduleId: LearningModuleId, section: string, href: string): ExerciseLesson => ({
-  moduleId,
-  section,
-  label: `${learningModuleConfigs[moduleId].title}: ${section}`,
-  href,
-});
+import { lesson } from './lesson';
+import { pythonExercises } from './pythonExercises';
+import type { Exercise, ExerciseLanguage, ExerciseLesson, ExerciseLevel } from './types';
 
 const dataStructures = (section: string): ExerciseLesson =>
   lesson('datastructures', section, `/datastructures?section=${encodeURIComponent(section)}`);
@@ -54,10 +40,11 @@ function hasCycleIn(values, pos) {
 }
 `;
 
-export const exercises: Exercise[] = [
+const javaScriptExercises: Exercise[] = [
   {
     id: 'two-sum',
     title: 'Two Sum',
+    language: 'javascript',
     level: 'easy',
     summary: 'Find the two numbers in an array that add up to a target, and return their indices.',
     teaches: [
@@ -116,6 +103,7 @@ Every input has exactly one answer, and one element cannot be used twice. The tw
   {
     id: 'contains-duplicate',
     title: 'Contains Duplicate',
+    language: 'javascript',
     level: 'easy',
     summary: 'Say whether any value appears more than once in an array.',
     teaches: [dataStructures('Sets'), dataStructures('Hash Tables')],
@@ -159,6 +147,7 @@ Every input has exactly one answer, and one element cannot be used twice. The tw
   {
     id: 'valid-parentheses',
     title: 'Valid Parentheses',
+    language: 'javascript',
     level: 'easy',
     summary:
       'Decide whether every bracket in a string is closed by the right one, in the right order.',
@@ -215,6 +204,7 @@ A string is valid when every opening bracket is closed by a bracket of the same 
   {
     id: 'reverse-linked-list',
     title: 'Reverse Linked List',
+    language: 'javascript',
     level: 'easy',
     summary: 'Reverse a singly linked list and return its new first node.',
     teaches: [dataStructures('Linked Lists')],
@@ -273,6 +263,7 @@ function reverseList(head) {
   {
     id: 'maximum-depth-binary-tree',
     title: 'Maximum Depth of Binary Tree',
+    language: 'javascript',
     level: 'easy',
     summary: "Count the nodes on the longest path from a binary tree's root down to a leaf.",
     teaches: [dataStructures('Binary Trees')],
@@ -343,6 +334,7 @@ function maxDepth(root) {
   {
     id: 'implement-queue-using-stacks',
     title: 'Implement Queue using Stacks',
+    language: 'javascript',
     level: 'easy',
     summary: 'Build a first in, first out queue that keeps its items in two stacks.',
     teaches: [dataStructures('Queues'), dataStructures('Stacks')],
@@ -468,6 +460,7 @@ function runQueue(operations) {
   {
     id: 'binary-tree-inorder-traversal',
     title: 'Binary Tree Inorder Traversal',
+    language: 'javascript',
     level: 'medium',
     summary:
       "List a binary tree's values in inorder: left subtree, then the node, then the right subtree.",
@@ -563,6 +556,7 @@ function inorderTraversal(root) {
   {
     id: 'kth-largest-element',
     title: 'Kth Largest Element',
+    language: 'javascript',
     level: 'medium',
     summary:
       'Return the kth largest value of an array, where a repeated value counts every time it appears.',
@@ -612,6 +606,7 @@ A repeated value counts once for each time it appears: in \`[5, 5, 4]\` the 2nd 
   {
     id: 'maximum-subarray',
     title: 'Maximum Subarray',
+    language: 'javascript',
     level: 'medium',
     summary: "Find the largest sum that any contiguous run of an array's elements has.",
     task: `Write \`maxSubArray(nums)\`. It gets a non-empty array of integers and returns the largest sum that any contiguous run of its elements has. A run holds at least one element.`,
@@ -659,8 +654,10 @@ A repeated value counts once for each time it appears: in \`[5, 5, 4]\` the 2nd 
   {
     id: 'linked-list-cycle',
     title: 'Linked List Cycle',
+    language: 'javascript',
     level: 'medium',
-    summary: 'Say whether following the next references of a linked list ever leads back to a node.',
+    summary:
+      'Say whether following the next references of a linked list ever leads back to a node.',
     teaches: [dataStructures('Linked Lists')],
     task: `Write \`hasCycle(head)\`. It gets the first node of a singly linked list and returns \`true\` if the list has a cycle, otherwise \`false\`. A list has a cycle when following \`next\` from the first node never reaches \`null\`, because some node's \`next\` leads back to a node that was already passed.
 
@@ -728,27 +725,43 @@ ${CYCLE_GIVEN_CODE}`,
   },
 ];
 
-const LEVEL_LABELS: Record<ExerciseLevel, string> = {
+/** Every exercise, in the order the lists show them. */
+export const exercises: Exercise[] = [...javaScriptExercises, ...pythonExercises];
+
+export const LANGUAGE_LABELS: Record<ExerciseLanguage, string> = {
+  javascript: 'JavaScript',
+  python: 'Python',
+};
+
+export const LEVEL_LABELS: Record<ExerciseLevel, string> = {
   easy: 'Easy',
   medium: 'Medium',
   hard: 'Hard',
 };
 
+const LANGUAGE_ORDER: ExerciseLanguage[] = ['javascript', 'python'];
 const LEVEL_ORDER: ExerciseLevel[] = ['easy', 'medium', 'hard'];
 
 export interface ExerciseGroup {
-  level: ExerciseLevel;
+  /** Stable: the language and the level. */
+  id: string;
+  /** For the heading, e.g. `Python · Easy`. */
   label: string;
+  /** The group in words, e.g. `Easy Python exercises`. */
+  name: string;
   exercises: Exercise[];
 }
 
-/** The exercises grouped by level, easiest first. A level with no exercise is left out. */
-export function exercisesByLevel(list: Exercise[] = exercises): ExerciseGroup[] {
-  return LEVEL_ORDER.map((level) => ({
-    level,
-    label: LEVEL_LABELS[level],
-    exercises: list.filter((exercise) => exercise.level === level),
-  })).filter((group) => group.exercises.length > 0);
+/** The exercises grouped by language and then by level, easiest first. Empty groups are left out. */
+export function exerciseGroups(list: Exercise[] = exercises): ExerciseGroup[] {
+  return LANGUAGE_ORDER.flatMap((language) =>
+    LEVEL_ORDER.map((level) => ({
+      id: `${language}-${level}`,
+      label: `${LANGUAGE_LABELS[language]} · ${LEVEL_LABELS[level]}`,
+      name: `${LEVEL_LABELS[level]} ${LANGUAGE_LABELS[language]} exercises`,
+      exercises: list.filter((item) => item.language === language && item.level === level),
+    }))
+  ).filter((group) => group.exercises.length > 0);
 }
 
 export function findExercise(id: string | undefined): Exercise | undefined {

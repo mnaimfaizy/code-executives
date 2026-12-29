@@ -142,6 +142,7 @@ describe('progress in storage', () => {
       expect(outcome.earned).toEqual([]);
       expect(Object.keys(outcome.record.milestones)).toEqual([
         'exercises:datastructures',
+        'exercises:python',
         'exercises:all',
       ]);
     });

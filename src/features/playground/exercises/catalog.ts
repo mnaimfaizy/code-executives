@@ -6,11 +6,12 @@
 
 import { playgroundHref } from '../utils/playgroundLink';
 import { exercises } from './exercises';
-import type { ExerciseLesson, ExerciseLevel } from './types';
+import type { ExerciseLanguage, ExerciseLesson, ExerciseLevel } from './types';
 
 export interface ExerciseCard {
   id: string;
   title: string;
+  language: ExerciseLanguage;
   level: ExerciseLevel;
   /** The task in one sentence. */
   summary: string;
@@ -25,6 +26,7 @@ export function exerciseCards(): ExerciseCard[] {
   return exercises.map((exercise) => ({
     id: exercise.id,
     title: exercise.title,
+    language: exercise.language,
     level: exercise.level,
     summary: exercise.summary,
     href: playgroundHref({ exercise: exercise.id }),

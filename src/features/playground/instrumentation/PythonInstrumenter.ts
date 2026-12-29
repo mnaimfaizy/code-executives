@@ -29,6 +29,9 @@
  * record one step more raises instead, and so does every one after it, so the learner's own
  * `except` and `finally` cannot swallow the stop. The steps recorded so far are kept.
  *
+ * The same wrapper runs a check of an exercise (`wrapPythonCodeWithCheck`). A check counts its steps
+ * as a trace does, so an endless loop ends at the same limit, but it records none of them.
+ *
  * sys.settrace is not used because it changes the program: after each event Python 3.12
  * writes the locals back to the frame, and up to at least 3.12.7 (Pyodide's version) that
  * sets the variable of a module-level comprehension to None, so correct code fails.
@@ -44,6 +47,16 @@ import {
   MORE_SLOTS,
 } from '../tracer';
 import type { Step } from '../tracer';
+import type { CheckValue, SandboxCheck } from '../exercises/types';
+
+/** For embedding in Python source: base64 needs no escaping, whatever the text holds. */
+const encode = (text: string): string => btoa(unescape(encodeURIComponent(text)));
+
+/** One check of an exercise, for the wrapper: the function to call, and what it must return */
+export interface PythonCheck extends Pick<SandboxCheck, 'args' | 'expected' | 'anyOrder'> {
+  /** The name of the function the check calls */
+  entry: string;
+}
 
 /**
  * Generate the Python instrumentation wrapper that uses sys.monitoring.
@@ -60,10 +73,37 @@ export function wrapPythonCodeWithTrace(
   userCode: string,
   maxSteps: number = DEFAULT_MAX_STEPS
 ): string {
-  // Escape the user code for embedding in a Python string.
-  // We use base64 encoding to avoid any escaping issues.
-  const encoded = btoa(unescape(encodeURIComponent(userCode)));
+  return `${wrapperSource(userCode, maxSteps, false)}${RUN_TRACED}`;
+}
 
+/**
+ * Generate the wrapper that runs one check: the learner's code, then a call of its entry function
+ * whose result is compared here, in Python. It leaves a `PythonCheckReport`, as JSON, in the
+ * global `_check_report`.
+ *
+ * The values are compared as Python's `==` does, so a list is not a tuple and 2.0 is 2, except
+ * that True is not 1 and False is not 0.
+ */
+export function wrapPythonCodeWithCheck(
+  userCode: string,
+  check: PythonCheck,
+  maxSteps: number = DEFAULT_MAX_STEPS
+): string {
+  const plain: { [key: string]: CheckValue } = {
+    entry: check.entry,
+    args: check.args,
+    expected: check.expected,
+    anyOrder: check.anyOrder,
+  };
+  // A watched check has one step more, the line with the call. With that step kept free, a call
+  // that passes its check can always be watched to its end
+  return `${wrapperSource(userCode, maxSteps - 1, true)}
+_check = json.loads(base64.b64decode('${encode(JSON.stringify(plain))}').decode('utf-8'))
+${RUN_CHECK}`;
+}
+
+/** What a trace and a check share: the callbacks, the step limit, and the learner's code. */
+function wrapperSource(userCode: string, maxSteps: number, onlyCount: boolean): string {
   return `
 import sys
 import json
@@ -82,6 +122,8 @@ _call_stack = []
 _stopped = [False]
 _line_tables = {}
 _MAX_STEPS = ${maxSteps}
+# A check only needs to know how many steps there were
+_ONLY_COUNT = ${onlyCount ? 'True' : 'False'}
 _MAX_SLOTS = ${MAX_SLOTS}
 _MAX_TEXT = ${MAX_STRING_LENGTH}
 _MAX_KEY = 12
@@ -309,6 +351,9 @@ def _record(frame, line):
         # A generator the stop leaves behind is closed: its finally block is not the learner's error
         sys.unraisablehook = lambda *_: None
         raise _StepLimit
+    if _ONLY_COUNT:
+        _records.append(None)
+        return
     heap = _Heap()
     frames = []
     calls = _call_stack or [_Call(frame.f_code, frame)]
@@ -369,17 +414,32 @@ _CALLBACKS = {
     _events.JUMP: _on_jump,
 }
 
-# Decode and execute user code with tracing
-_user_code = base64.b64decode('${encoded}').decode('utf-8')
+def _start_monitoring():
+    _mon.set_events(_TOOL, sum(_CALLBACKS))
+
+def _stop_monitoring():
+    sys.unraisablehook = _unraisable_hook
+    _mon.set_events(_TOOL, _events.NO_EVENTS)
+    for event in _CALLBACKS:
+        _mon.register_callback(_TOOL, event, None)
+    _mon.free_tool_id(_TOOL)
+
+_user_code = base64.b64decode('${encode(userCode)}').decode('utf-8')
+# A namespace of its own, so that the wrapper's imports are not the learner's variables
+_namespace = {'__name__': '__main__'}
 _unraisable_hook = sys.unraisablehook
 _mon.use_tool_id(_TOOL, 'playground')
 for _event, _callback in _CALLBACKS.items():
     _mon.register_callback(_TOOL, _event, _callback)
+`;
+}
+
+/** Runs the learner's code and leaves the recording */
+const RUN_TRACED = `
 try:
     _compiled = compile(_user_code, _TRACE_FILE, 'exec')
-    _mon.set_events(_TOOL, sum(_CALLBACKS))
-    # A namespace of its own, so that the wrapper's imports are not the learner's variables
-    exec(_compiled, {'__name__': '__main__'})
+    _start_monitoring()
+    exec(_compiled, _namespace)
 except BaseException as e:
     # Once the run is stopped, whatever comes out of it is the stop
     if not _stopped[0]:
@@ -387,17 +447,98 @@ except BaseException as e:
             raise
         print(f"Error: {e}", file=sys.stderr)
 finally:
-    sys.unraisablehook = _unraisable_hook
-    _mon.set_events(_TOOL, _events.NO_EVENTS)
-    for _event in _CALLBACKS:
-        _mon.register_callback(_TOOL, _event, None)
-    _mon.free_tool_id(_TOOL)
+    _stop_monitoring()
 
 # Make the records, and how the run ended, available to JavaScript
 _instrumentation_result = json.dumps({'entities': _entities, 'records': _records})
 _instrumentation_outcome = 'step-limit' if _stopped[0] else 'completed'
 `;
-}
+
+/** Runs the learner's code, calls the entry function, and leaves the verdict */
+const RUN_CHECK = `
+import re
+
+_MAX_SHOWN = 10240
+
+def _same(actual, expected):
+    # expected is plain data without cycles and the walk follows it, so it ends
+    if expected is None or _is(expected, bool):
+        return actual is expected
+    if _is(expected, (int, float)):
+        return _is(actual, (int, float)) and not _is(actual, bool) and actual == expected
+    if _is(expected, str):
+        return _is(actual, str) and str.__eq__(actual, expected)
+    if _is(expected, list):
+        return _is(actual, list) and len(actual) == len(expected) and all(
+            _same(*pair) for pair in zip(actual, expected))
+    return _is(actual, dict) and len(actual) == len(expected) and all(
+        key in actual and _same(actual[key], item) for key, item in expected.items())
+
+def _same_in_any_order(actual, expected):
+    # The same items, each as many times
+    if not _is(actual, list) or not _is(expected, list) or len(actual) != len(expected):
+        return False
+    left = list(actual)
+    for item in expected:
+        for index, candidate in enumerate(left):
+            if _same(candidate, item):
+                del left[index]
+                break
+        else:
+            return False
+    return True
+
+def _shown(val):
+    # What the function returned, as Python writes it. An address says nothing to a learner
+    try:
+        text = repr(val)
+    except Exception:
+        text = f'<{type(val).__name__}>'
+    return _cut(text if _is(val, str) else re.sub(' at 0x[0-9a-fA-F]+>', '>', text), _MAX_SHOWN)
+
+def _described(error):
+    try:
+        text = str(error)
+    except BaseException:
+        text = ''
+    name = type(error).__name__
+    return _cut(f'{name}: {text}' if text else name, _MAX_SHOWN)
+
+_called = False
+try:
+    try:
+        _compiled = compile(_user_code, _TRACE_FILE, 'exec')
+    except SyntaxError as e:
+        _report = {'status': 'syntax-error', 'message': e.msg}
+        if e.lineno:
+            _report['line'] = e.lineno
+    else:
+        _start_monitoring()
+        exec(_compiled, _namespace)
+        _entry = _namespace.get(_check['entry'])
+        if callable(_entry):
+            _called = True
+            _actual = _entry(*_check['args'])
+            _compare = _same_in_any_order if _check['anyOrder'] else _same
+            _report = {
+                'status': 'pass' if _compare(_actual, _check['expected']) else 'fail',
+                'actual': _shown(_actual)
+            }
+        else:
+            _report = {'status': 'missing'}
+except BaseException as e:
+    # SystemExit too: exit() ends the learner's code, not the worker
+    _report = {'status': 'threw', 'message': _described(e)}
+    if not _called:
+        _report['beforeCall'] = True
+finally:
+    _stop_monitoring()
+
+# Once the run is stopped, whatever came out of it is the stop
+if _stopped[0]:
+    _report = {'status': 'step-limit'}
+_check_report = json.dumps(_report)
+`;
 
 /** What the wrapper leaves behind, as JSON */
 interface PythonRecording {

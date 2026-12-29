@@ -1,17 +1,15 @@
 /**
- * The proof that the exercise data is right: every exercise's solution passes
+ * The proof that the exercise data is right: every JavaScript exercise's solution passes
  * all its checks, and its starter code fails at least one, through the real sandbox script.
+ * `pythonExercises.test.ts` proves the same of the Python ones.
  */
 import { describe, it, expect, beforeAll } from 'vitest';
-import { exercises, exercisesByLevel, findExercise } from './exercises';
+import { exerciseGroups, exercises, findExercise } from './exercises';
 import { exerciseCards, exerciseCardsFor } from './catalog';
 import { buildWatchCode, runChecks } from './runChecks';
 import { installSandbox, runCheckInSandbox } from './sandboxForTests';
 import { traceSync } from '../tracer';
-import {
-  describeStep,
-  prepareTrace,
-} from '../components/visualizations/lenses/stackHeapLensModel';
+import { describeStep, prepareTrace } from '../components/visualizations/lenses/stackHeapLensModel';
 import { getReferences } from '../../../shared/snapshot';
 import { parsePlaygroundLink, playgroundHref } from '../utils/playgroundLink';
 import {
@@ -41,7 +39,7 @@ describe('exercises', () => {
     expect(findExercise(undefined)).toBeUndefined();
   });
 
-  it('are these ten, in this order', () => {
+  it('are these fifteen, in this order', () => {
     expect(exercises.map((exercise) => exercise.id)).toEqual([
       'two-sum',
       'contains-duplicate',
@@ -53,12 +51,24 @@ describe('exercises', () => {
       'kth-largest-element',
       'maximum-subarray',
       'linked-list-cycle',
+      'python-count-words',
+      'python-unique-in-order',
+      'python-even-numbers-in-a-grid',
+      'python-read-the-numbers',
+      'python-shop-stock',
     ]);
   });
 
-  it('are grouped by level, easiest first, with every exercise in one group', () => {
-    const groups = exercisesByLevel();
-    expect(groups.map((group) => group.label)).toEqual(['Easy', 'Medium']);
+  it('are grouped by language and level, easiest first, with every exercise in one group', () => {
+    const groups = exerciseGroups();
+    expect(groups.map((group) => group.label)).toEqual([
+      'JavaScript · Easy',
+      'JavaScript · Medium',
+      'Python · Easy',
+      'Python · Medium',
+    ]);
+    expect(groups[2].name).toBe('Easy Python exercises');
+    expect(new Set(groups.map((group) => group.id)).size).toBe(groups.length);
     expect(groups.flatMap((group) => group.exercises)).toHaveLength(exercises.length);
   });
 
@@ -77,6 +87,7 @@ describe('exercises', () => {
         expect(parsePlaygroundLink(card.href.split('?')[1]).exercise).toBe(card.id);
         expect(card.title).toBe(exercise.title);
         expect(card.level).toBe(exercise.level);
+        expect(card.language).toBe(exercise.language);
         expect(card.summary).toBe(exercise.summary);
         expect(card.lessons).toEqual(exercise.teaches ?? []);
       }
@@ -102,6 +113,14 @@ describe('exercises', () => {
         'Linked List Cycle',
       ]);
       expect(titles('/bigo?section=real-world-applications')).toEqual(['Two Sum']);
+      expect(titles('/python?section=Core%20Data%20Structures')).toEqual([
+        'Count the Words',
+        'Remove Duplicates, Keep the Order',
+      ]);
+      expect(titles('/python?section=Error%20Handling')).toEqual([
+        'Read the Numbers',
+        'Stock of a Shop',
+      ]);
       expect(titles('/datastructures?section=Arrays')).toEqual([]);
     });
 
@@ -175,45 +194,52 @@ describe('exercises', () => {
       expect(sentences.length).toBeGreaterThanOrEqual(2);
       expect(sentences.length).toBeLessThanOrEqual(4);
     });
-
-    it('passes every check with its solution', async () => {
-      const run = await runChecks(exercise, exercise.solution.code, runCheckInSandbox);
-      expect(run.kind).toBe('ran');
-      if (run.kind !== 'ran') return;
-      expect(run.results.map((result) => result.status)).toEqual(exercise.checks.map(() => 'pass'));
-      expect(run.passed).toBe(true);
-    });
-
-    it('has a solution that every check can be watched to the end of, in few steps', () => {
-      for (const check of exercise.checks) {
-        const trace = traceSync(buildWatchCode(exercise.solution.code, exercise, check));
-        expect(trace.outcome).toBe('completed');
-        expect(trace.steps.length).toBeLessThanOrEqual(SOLUTION_MAX_STEPS);
-      }
-    });
-
-    it('has a solution the Stack & Heap lens model takes at every step of every watched check', () => {
-      for (const check of exercise.checks) {
-        const { steps } = traceSync(buildWatchCode(exercise.solution.code, exercise, check));
-        // A step may be too large to draw; the model must still answer for it
-        const lens = prepareTrace(steps);
-        expect(lens.steps).toHaveLength(steps.length);
-        steps.forEach((step, index) => {
-          expect(describeStep(step, lens.steps[index], { index, total: steps.length })).toContain(
-            `Step ${index + 1} of ${steps.length}`
-          );
-        });
-      }
-    });
-
-    it('fails at least one check with the starter code', async () => {
-      const run = await runChecks(exercise, exercise.starterCode, runCheckInSandbox);
-      expect(run.kind).toBe('ran');
-      if (run.kind !== 'ran') return;
-      expect(run.passed).toBe(false);
-      expect(run.results.some((result) => result.status !== 'pass')).toBe(true);
-    });
   });
+
+  describe.each(exercises.filter((exercise) => exercise.language === 'javascript'))(
+    '$id, run',
+    (exercise) => {
+      it('passes every check with its solution', async () => {
+        const run = await runChecks(exercise, exercise.solution.code, runCheckInSandbox);
+        expect(run.kind).toBe('ran');
+        if (run.kind !== 'ran') return;
+        expect(run.results.map((result) => result.status)).toEqual(
+          exercise.checks.map(() => 'pass')
+        );
+        expect(run.passed).toBe(true);
+      });
+
+      it('has a solution that every check can be watched to the end of, in few steps', () => {
+        for (const check of exercise.checks) {
+          const trace = traceSync(buildWatchCode(exercise.solution.code, exercise, check));
+          expect(trace.outcome).toBe('completed');
+          expect(trace.steps.length).toBeLessThanOrEqual(SOLUTION_MAX_STEPS);
+        }
+      });
+
+      it('has a solution the Stack & Heap lens model takes at every step of every watched check', () => {
+        for (const check of exercise.checks) {
+          const { steps } = traceSync(buildWatchCode(exercise.solution.code, exercise, check));
+          // A step may be too large to draw; the model must still answer for it
+          const lens = prepareTrace(steps);
+          expect(lens.steps).toHaveLength(steps.length);
+          steps.forEach((step, index) => {
+            expect(describeStep(step, lens.steps[index], { index, total: steps.length })).toContain(
+              `Step ${index + 1} of ${steps.length}`
+            );
+          });
+        }
+      });
+
+      it('fails at least one check with the starter code', async () => {
+        const run = await runChecks(exercise, exercise.starterCode, runCheckInSandbox);
+        expect(run.kind).toBe('ran');
+        if (run.kind !== 'ran') return;
+        expect(run.passed).toBe(false);
+        expect(run.results.some((result) => result.status !== 'pass')).toBe(true);
+      });
+    }
+  );
 
   describe('linked-list-cycle', () => {
     const exercise = findExercise('linked-list-cycle')!;

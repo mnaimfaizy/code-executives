@@ -1,7 +1,7 @@
 /**
- * Running an exercise's checks on the learner's code.
+ * Running an exercise's checks on the learner's code, in the language of the exercise.
  *
- * Each check is one run in the sandbox: the learner's code, followed by one line that hands
+ * In JavaScript, each check is one run in the sandbox: the learner's code, followed by one line that hands
  * the entry function to the sandbox's check hook. The sandbox calls the function with the
  * check's arguments and compares the result itself (see `sandboxRuntime.ts`), so the verdict
  * never depends on what the code printed.
@@ -11,8 +11,13 @@
  * can stop it. One run per check gives every check the full step budget and a clean start.
  * Once a check hits the step limit the rest are skipped: code that does not end rarely ends
  * for the next arguments, and each such run costs the learner a wait.
+ *
+ * In Python the same holds, with the tracing wrapper in place of the instrumenter and Pyodide's
+ * worker in place of the sandbox (`wrapPythonCodeWithCheck`). A check that runs into the time
+ * limit also skips the rest: stopping it cost the worker, and the next one loads Pyodide again.
  */
 
+import { wrapPythonCodeWithCheck } from '../instrumentation/PythonInstrumenter';
 import { instrument, resolveTraceLimits, type TraceLimits } from '../tracer';
 import type {
   CheckReport,
@@ -21,6 +26,8 @@ import type {
   ChecksRun,
   Exercise,
   ExerciseCheck,
+  ExerciseLanguage,
+  PythonCheckReport,
   SandboxCheck,
 } from './types';
 
@@ -66,17 +73,42 @@ export function buildCheckCode(code: string, entry: string): CheckCode {
   };
 }
 
+/** A string as Python's `repr` writes it, so an expected value looks like a returned one. */
+function pythonString(text: string): string {
+  const quote = text.includes("'") && !text.includes('"') ? '"' : "'";
+  const escaped = text
+    .replace(/\\/g, '\\\\')
+    .replace(/\n/g, '\\n')
+    .replace(/\r/g, '\\r')
+    .replace(/\t/g, '\\t');
+  return quote + (quote === "'" ? escaped.replace(/'/g, "\\'") : escaped) + quote;
+}
+
 /** A value as the learner would write it in code, on one line. */
-export function formatValue(value: CheckValue): string {
-  if (value === null || typeof value !== 'object') return JSON.stringify(value);
-  if (Array.isArray(value)) return `[${value.map(formatValue).join(', ')}]`;
-  const slots = Object.entries(value).map(([key, slot]) => `${key}: ${formatValue(slot)}`);
-  return slots.length > 0 ? `{ ${slots.join(', ')} }` : '{}';
+export function formatValue(value: CheckValue, language: ExerciseLanguage): string {
+  const inside = (item: CheckValue): string => formatValue(item, language);
+  const python = language === 'python';
+  if (value === null || typeof value !== 'object') {
+    if (!python) return JSON.stringify(value);
+    if (value === null) return 'None';
+    if (typeof value === 'boolean') return value ? 'True' : 'False';
+    return typeof value === 'string' ? pythonString(value) : String(value);
+  }
+  if (Array.isArray(value)) return `[${value.map(inside).join(', ')}]`;
+  const entries = Object.entries(value);
+  if (entries.length === 0) return '{}';
+  if (python) {
+    return `{${entries.map(([key, slot]) => `${pythonString(key)}: ${inside(slot)}`).join(', ')}}`;
+  }
+  return `{ ${entries.map(([key, slot]) => `${key}: ${inside(slot)}`).join(', ')} }`;
 }
 
 /** The call a check makes, e.g. `twoSum([2, 7, 11, 15], 9)`. */
-export function formatCall(entry: string, check: ExerciseCheck): string {
-  return `${entry}(${check.args.map(formatValue).join(', ')})`;
+export function formatCall(
+  { entry, language }: Pick<Exercise, 'entry' | 'language'>,
+  check: ExerciseCheck
+): string {
+  return `${entry}(${check.args.map((arg) => formatValue(arg, language)).join(', ')})`;
 }
 
 /**
@@ -84,7 +116,8 @@ export function formatCall(entry: string, check: ExerciseCheck): string {
  * of its own after the learner's last line, so the steps inside the code keep their lines.
  */
 export function buildWatchCode(code: string, exercise: Exercise, check: ExerciseCheck): string {
-  return `${code}\n${formatCall(exercise.entry, check)};`;
+  const end = exercise.language === 'python' ? '' : ';';
+  return `${code}\n${formatCall(exercise, check)}${end}`;
 }
 
 export function sandboxCheck(exercise: Exercise, check: ExerciseCheck): SandboxCheck {
@@ -105,9 +138,20 @@ function toResult(index: number, check: ExerciseCheck, report: CheckReport): Che
   return { ...report, index, hidden: false };
 }
 
+const unavailable = (error: unknown): CheckReport => ({
+  status: 'unavailable',
+  message: error instanceof Error ? error.message : 'The check did not run',
+});
+
+const ranWith = (results: CheckResult[]): ChecksRun => ({
+  kind: 'ran',
+  results,
+  passed: results.every((result) => result.status === 'pass'),
+});
+
 /**
- * Runs every check of `exercise` on `code`, one after the other. `run` sends one check to
- * the sandbox with the instrumented code and resolves with its report.
+ * Runs every check of a JavaScript exercise on `code`, one after the other. `run` sends one
+ * check to the sandbox with the instrumented code and resolves with its report.
  */
 export async function runChecks(
   exercise: Exercise,
@@ -119,29 +163,62 @@ export async function runChecks(
 
   const results: CheckResult[] = [];
   let stopped = false;
-  for (let index = 0; index < exercise.checks.length; index++) {
-    const check = exercise.checks[index];
-    let report: CheckReport;
+  for (const [index, check] of exercise.checks.entries()) {
     if (stopped) {
       results.push(toResult(index, check, { status: 'skipped' }));
       continue;
     }
-    try {
-      report = await run(built.code, sandboxCheck(exercise, check));
-    } catch (error) {
-      report = {
-        status: 'unavailable',
-        message: error instanceof Error ? error.message : 'The check did not run',
-      };
-    }
+    const report = await run(built.code, sandboxCheck(exercise, check)).catch(unavailable);
     if (report.status === 'step-limit') stopped = true;
     results.push(toResult(index, check, report));
   }
-  return { kind: 'ran', results, passed: results.every((result) => result.status === 'pass') };
+  return ranWith(results);
+}
+
+/**
+ * Runs every check of a Python exercise on `code`, one after the other. `run` sends one check to
+ * Python's worker with the wrapped code and resolves with its report.
+ */
+export async function runPythonChecks(
+  exercise: Exercise,
+  code: string,
+  run: (wrappedCode: string) => Promise<PythonCheckReport>
+): Promise<ChecksRun> {
+  const results: CheckResult[] = [];
+  let stopped = false;
+  for (const [index, check] of exercise.checks.entries()) {
+    if (stopped) {
+      results.push(toResult(index, check, { status: 'skipped' }));
+      continue;
+    }
+    const wrapped = wrapPythonCodeWithCheck(code, {
+      entry: exercise.entry,
+      args: check.args,
+      expected: check.expected,
+      anyOrder: exercise.compare === 'any-order',
+    });
+    const report = await run(wrapped).catch(unavailable);
+    // Every check would find the same one, so the first says it for all
+    if (report.status === 'syntax-error') {
+      const { message, line } = report;
+      return {
+        kind: 'syntax-error',
+        message,
+        ...(line === undefined ? {} : { line: Math.min(line, lineCount(code)) }),
+      };
+    }
+    if (report.status === 'step-limit' || report.status === 'unavailable') stopped = true;
+    results.push(toResult(index, check, report));
+  }
+  return ranWith(results);
 }
 
 /** What a result says in words, for the task panel and for a screen reader. */
-export function describeResult(result: CheckResult, entry: string): string {
+export function describeResult(
+  result: CheckResult,
+  { entry, language }: Pick<Exercise, 'entry' | 'language'>
+): string {
+  const threw = language === 'python' ? 'raised an error' : 'threw';
   switch (result.status) {
     case 'pass':
       return 'Passed';
@@ -149,8 +226,8 @@ export function describeResult(result: CheckResult, entry: string): string {
       return 'Failed';
     case 'threw':
       return result.beforeCall
-        ? `Failed: the code threw before ${entry} was called. ${result.message ?? ''}`.trim()
-        : `Failed: ${entry} threw. ${result.message ?? ''}`.trim();
+        ? `Failed: the code ${threw} before ${entry} was called. ${result.message ?? ''}`.trim()
+        : `Failed: ${entry} ${threw}. ${result.message ?? ''}`.trim();
     case 'missing':
       return `Failed: no function named ${entry} was found. Define it at the top level of the code.`;
     case 'step-limit':
@@ -158,7 +235,7 @@ export function describeResult(result: CheckResult, entry: string): string {
     case 'not-reached':
       return `Failed: the code ended before ${entry} could be called. Remove a top-level return.`;
     case 'skipped':
-      return 'Not run: an earlier check was stopped at the step limit.';
+      return 'Not run: an earlier check was stopped before it finished.';
     case 'unavailable':
       return `Did not run: ${result.message ?? 'the sandbox did not answer'}.`;
   }

@@ -107,6 +107,21 @@ describe('servePython', () => {
       { type: 'done', runId: 1, recording: { records: '[]', outcome: 'step-limit' } },
     ]);
   });
+
+  it('sends the report of a check, and only for a check', async () => {
+    const { instance, globals } = fakePyodide(() => {
+      globals.set('_check_report', '{"status":"pass"}');
+    });
+    const { run } = await serve(async () => instance);
+    expect(await run({ runId: 1, code: 'x', traced: false, check: true })).toEqual([
+      { type: 'done', runId: 1, check: '{"status":"pass"}' },
+    ]);
+    // What a check left behind is not sent with another run
+    const { run: runCode } = await serve(async () => instance);
+    expect(await runCode({ runId: 2, code: 'x', traced: false })).toEqual([
+      { type: 'done', runId: 2 },
+    ]);
+  });
 });
 
 const hasPython = spawnSync('python3', ['--version']).status === 0;

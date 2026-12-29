@@ -2,11 +2,11 @@ import React from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, within, fireEvent, act } from '@testing-library/react';
 import TaskPanel from './TaskPanel';
-import { exercises, exercisesByLevel } from '../../exercises/exercises';
+import { exerciseGroups, exercises } from '../../exercises/exercises';
 import type { ChecksRun } from '../../exercises/types';
 
 const twoSum = exercises.find((exercise) => exercise.id === 'two-sum')!;
-const groups = exercisesByLevel();
+const groups = exerciseGroups();
 
 type Props = React.ComponentProps<typeof TaskPanel>;
 
@@ -521,8 +521,8 @@ describe('TaskPanel', () => {
   it('lists the exercises by level when none is open, marking the passed ones', () => {
     const { props } = renderPanel({ exercise: null, passedIds: new Set(['two-sum']) });
     expect(screen.getByRole('heading', { name: 'Exercises' })).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: 'Easy exercises' })).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: 'Medium exercises' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Easy JavaScript exercises' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Medium JavaScript exercises' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Two Sum.*Passed/ })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Valid Parentheses' }));
     expect(props.onOpenExercise).toHaveBeenCalledWith(
