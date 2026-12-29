@@ -221,3 +221,15 @@ export function eventLoopDrawing(
     moreY: (region, count) => cardsY(region) + count * CARD_PITCH + 10,
   };
 }
+
+/** How cards fade in, move to another place and change colour; off under reduced motion. */
+export const EVENT_LOOP_CSS = `
+        .el-enter { animation: el-fade 450ms ease-out both; }
+        .el-move { transition: transform 500ms ease-in-out; }
+        .el-shape { transition: fill 400ms, stroke 400ms; }
+        @keyframes el-fade { from { opacity: 0; } to { opacity: 1; } }
+        @media (prefers-reduced-motion: reduce) {
+          .el-enter { animation: none; }
+          .el-move, .el-shape { transition: none; }
+        }
+      `;

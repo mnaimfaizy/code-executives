@@ -3,9 +3,10 @@ import { useReducedMotion } from '../../../hooks/useReducedMotion';
 import { vizPalette, type VizPalette } from '../../../viz/palette';
 import type { WaitingItem } from '../../../snapshot';
 import { RegionPanel, StackFrames } from '../stackheap/StackFrames2D';
-import { MONO, STACK_CSS, clip, type Box } from '../stackheap/stackGeometry';
+import { MONO, STACK_CSS, type Box } from '../stackheap/stackGeometry';
+import { CallbackCard, EdgeTag, RegionEmphasis } from './eventLoopParts';
 import {
-  CARD_H,
+  EVENT_LOOP_CSS,
   WAITING_CARD_H,
   eventLoopDrawing,
   type EventLoopDrawing,
@@ -23,12 +24,8 @@ import {
 } from './layout';
 import type { EventLoopViewProps } from './types';
 
-/** 12px monospace runs about 7.2px a character: a card holds `setInterval callback` whole. */
+/** 12px monospace runs about 7.2px a character. */
 const MONO_CHAR_W = 7.3;
-const LABEL_CHARS = 20;
-/** 12px sans runs about 6.3px a character. */
-const SOURCE_CHARS = 21;
-const TAG_CHAR_W = 7;
 
 /** The number that says when the loop takes work from a region, and the line that explains it. */
 const RegionNote: React.FC<{
@@ -64,57 +61,6 @@ const RegionNote: React.FC<{
       {note}
     </text>
   </>
-);
-
-/** A small tag that sits on the top edge of a card or a frame, at its right end. */
-const EdgeTag: React.FC<{
-  right: number;
-  top: number;
-  text: string;
-  fill: string;
-  stroke: string;
-  textFill: string;
-}> = ({ right, top, text, fill, stroke, textFill }) => {
-  const w = text.length * TAG_CHAR_W + 14;
-  return (
-    <>
-      <rect
-        x={right - 8 - w}
-        y={top - 7}
-        width={w}
-        height={14}
-        rx={7}
-        fill={fill}
-        stroke={stroke}
-        strokeWidth={1.5}
-      />
-      <text
-        x={right - 8 - w / 2}
-        y={top + 4}
-        fontSize={11}
-        fontWeight={700}
-        textAnchor="middle"
-        fill={textFill}
-      >
-        {text}
-      </text>
-    </>
-  );
-};
-
-/** The heavier outline of a region the beat is about, drawn over the region's own panel. */
-const RegionEmphasis: React.FC<{ at: Box; palette: VizPalette }> = ({ at, palette: P }) => (
-  <rect
-    data-viz-emphasis
-    x={at.x}
-    y={at.y}
-    width={at.w}
-    height={at.h}
-    rx={14}
-    fill="none"
-    stroke={P.region.label}
-    strokeWidth={2.5}
-  />
 );
 
 /** An item of the waiting area, without its callback: that moves to a queue, so it is drawn apart. */
@@ -197,17 +143,6 @@ const SettlesLink: React.FC<{
     </g>
   );
 };
-
-const EVENT_LOOP_CSS = `
-        .el-enter { animation: el-fade 450ms ease-out both; }
-        .el-move { transition: transform 500ms ease-in-out; }
-        .el-shape { transition: fill 400ms, stroke 400ms; }
-        @keyframes el-fade { from { opacity: 0; } to { opacity: 1; } }
-        @media (prefers-reduced-motion: reduce) {
-          .el-enter { animation: none; }
-          .el-move, .el-shape { transition: none; }
-        }
-      `;
 
 export interface EventLoopView2DProps extends EventLoopViewProps {
   /**
@@ -420,41 +355,19 @@ const EventLoopView2D: React.FC<EventLoopView2DProps> = ({
           >
             <g className={reducedMotion ? undefined : 'el-enter'}>
               <title>{`${entry.label} (${entrySource(entry)})`}</title>
-              <rect
-                className="el-shape"
+              <CallbackCard
                 width={at.cardW}
-                height={CARD_H}
-                rx={6}
-                fill={colors.fill}
-                stroke={on ? P.focus : colors.stroke}
-                strokeWidth={on ? 3 : tag ? 2.5 : 1.5}
+                label={entry.label}
+                note={entrySource(entry)}
+                colors={colors}
+                focused={on}
                 // A timer is not runnable yet: its outline is dashed, so colour is not the only cue.
-                strokeDasharray={region === 'timers' ? '5 3' : undefined}
-              />
-              <text
-                x={9}
-                y={20}
-                fontSize={12}
-                fontWeight={700}
+                dashed={region === 'timers'}
                 // The code font is for names from the code; a browser's own task has none.
-                fontFamily={isBrowserTask(entry) ? undefined : MONO}
-                fill={P.text.primary}
-              >
-                {clip(entry.label, LABEL_CHARS)}
-              </text>
-              <text x={9} y={37} fontSize={12} fill={P.text.secondary}>
-                {clip(entrySource(entry), SOURCE_CHARS)}
-              </text>
-              {tag && (
-                <EdgeTag
-                  right={at.cardW}
-                  top={0}
-                  text={tag}
-                  fill={colors.fill}
-                  stroke={on ? P.focus : colors.stroke}
-                  textFill={P.text.primary}
-                />
-              )}
+                code={!isBrowserTask(entry)}
+                tag={tag}
+                palette={P}
+              />
             </g>
           </g>
         );

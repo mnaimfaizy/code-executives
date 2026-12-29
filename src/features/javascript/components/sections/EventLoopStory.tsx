@@ -10,7 +10,7 @@ import StoryControls from '../../../../shared/components/viz/StoryControls';
 import TryInPlaygroundLink from '../../../../shared/components/viz/TryInPlaygroundLink';
 import { useStoryPlayback } from '../../../../shared/components/viz/useStoryPlayback';
 import { STORY_PHONE_BLEED } from '../../../../shared/components/viz/storyLayout';
-import StoryConsole from './StoryConsole';
+import StoryConsole from '../../../../shared/components/viz/StoryConsole';
 import EventLoopStory2D from '../visualizations/2d/EventLoopStory2D';
 import { STORY_BEATS, STORY_CODE, running } from '../../utils/eventLoopStory';
 import { consoleAt } from '../../utils/eventLoopStoryConsole';
