@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, useLocation } from 'react-router-dom';
+import { Link, MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
 import ScenarioGallery, { type ScenarioEntry } from './ScenarioGallery';
+import { SHOW_SCENARIO } from './scenarioLink';
 
 const SCENARIOS: ScenarioEntry[] = [
   {
@@ -73,5 +74,70 @@ describe('ScenarioGallery', () => {
 
     await user.click(screen.getByRole('button', { name: 'All scenarios' }));
     expect(location()).toBe('/git?section=Visualization&utm=x');
+  });
+});
+
+describe('a link that shows the scenario', () => {
+  const URL = '/git?section=Visualization&scenario=ship-a-feature';
+  const scrolled = vi.fn();
+  const original = Element.prototype.scrollIntoView;
+  beforeEach(() => {
+    scrolled.mockClear();
+    Element.prototype.scrollIntoView = function () {
+      scrolled(this.getAttribute('aria-label'));
+    };
+  });
+  afterEach(() => {
+    Element.prototype.scrollIntoView = original;
+  });
+
+  const Page = () => {
+    const navigate = useNavigate();
+    return (
+      <>
+        <ScenarioGallery scenarios={SCENARIOS} />
+        <Link to={URL} state={SHOW_SCENARIO}>
+          show it
+        </Link>
+        <Link to={URL}>plain</Link>
+        <button onClick={() => navigate(-1)}>back</button>
+        <button onClick={() => navigate(1)}>forward</button>
+      </>
+    );
+  };
+  const renderPage = (url: string) =>
+    render(<Page />, {
+      wrapper: ({ children }) => <MemoryRouter initialEntries={[url]}>{children}</MemoryRouter>,
+    });
+  const press = (name: string) =>
+    userEvent.click(screen.queryByRole('link', { name }) ?? screen.getByRole('button', { name }));
+
+  it('scrolls to the scenario, also when it is open already', async () => {
+    renderPage('/git?section=Visualization');
+    await press('show it');
+    expect(screen.getByTestId('scenario-body')).toBeInTheDocument();
+    expect(scrolled.mock.calls).toEqual([['Scenario']]);
+    await press('show it');
+    expect(scrolled).toHaveBeenCalledTimes(2);
+  });
+
+  it('leaves the scroll position alone on Back, Forward, a deep link and any other link', async () => {
+    renderPage('/git?section=Visualization');
+    await press('show it');
+    await press('back');
+    await press('forward');
+    expect(screen.getByTestId('scenario-body')).toBeInTheDocument();
+    expect(scrolled).toHaveBeenCalledTimes(1);
+    await press('back');
+    await press('plain');
+    await press('back');
+    await press(`Open scenario: ${SCENARIOS[0].title}`);
+    expect(scrolled).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not scroll when the page itself is opened at the scenario', () => {
+    renderPage(URL);
+    expect(screen.getByTestId('scenario-body')).toBeInTheDocument();
+    expect(scrolled).not.toHaveBeenCalled();
   });
 });

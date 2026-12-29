@@ -15,6 +15,8 @@ import {
   type StoryBeat,
 } from '../../../utils/whyTheBadCommitComesBackStory';
 import {
+  ARROW,
+  CROSS,
   REF_TEXT,
   cardBox,
   labelBox,
@@ -37,7 +39,7 @@ const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace';
 const FOCUS = '#f59e0b'; // amber-500
 const LINK = '#64748b'; // slate-500
 const MOVE = '#c2410c'; // orange-700
-const STOPPED = '#94a3b8'; // slate-400, under the cross
+const STOPPED = '#475569'; // slate-600, beside the cross
 const REJECTED = '#be123c'; // rose-700
 
 const NAME: Record<RegionId, string> = {
@@ -169,8 +171,8 @@ const WhyTheBadCommitComesBack2D: React.FC<WhyTheBadCommitComesBack2DProps> = ({
             viewBox="0 0 10 10"
             refX="9"
             refY="5"
-            markerWidth="5"
-            markerHeight="5"
+            markerWidth={ARROW.head}
+            markerHeight={ARROW.head}
             orient="auto"
           >
             <path d="M 0 0 L 10 5 L 0 10 z" fill={color} />
@@ -376,13 +378,13 @@ const TransferLine: React.FC<{
         x2={x}
         y2={y2}
         stroke={transfer.rejected ? STOPPED : MOVE}
-        strokeWidth={2.5}
+        strokeWidth={ARROW.width}
         markerEnd={`url(#${markerId(transfer.rejected ? 'stopped' : 'move')})`}
       />
       {transfer.rejected && (
         <path
           data-rejected
-          d={`M ${x - 6} ${middle - 8} L ${x + 6} ${middle + 4} M ${x + 6} ${middle - 8} L ${x - 6} ${middle + 4}`}
+          d={`M ${line.crossX - CROSS} ${middle - CROSS} l ${2 * CROSS} ${2 * CROSS} m 0 ${-2 * CROSS} l ${-2 * CROSS} ${2 * CROSS}`}
           stroke={REJECTED}
           strokeWidth={2.5}
         />

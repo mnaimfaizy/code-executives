@@ -7,6 +7,8 @@ import {
   type CommitName,
 } from '../../../utils/whyTheBadCommitComesBackStory';
 import {
+  ARROW,
+  CROSS,
   cardBox,
   labelBox,
   messageLines,
@@ -95,6 +97,11 @@ describe.each<Orientation>(['landscape', 'portrait'])('%s', (o) => {
       expect(line.top).toBe(bottom(above));
       expect(line.textY - 10).toBeGreaterThan(line.top);
       expect(line.textY + 4).toBeLessThan(line.bottom);
+      // The cross of a rejected push hides no part of the arrow, and stays in the picture.
+      const head = (ARROW.width * ARROW.head) / 2;
+      expect(line.crossX + CROSS + 1.5).toBeLessThan(line.arrowX - head);
+      expect(line.crossX - CROSS).toBeGreaterThan(rows[0].x);
+      expect(line.arrowX + head).toBeLessThan(line.textX);
       expect(line.textX + transferText(i)!.length * SANS).toBeLessThanOrEqual(view.width);
     });
   });

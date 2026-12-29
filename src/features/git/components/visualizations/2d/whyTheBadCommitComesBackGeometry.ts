@@ -31,6 +31,10 @@ interface Layout {
 
 const HEADING_H = 20;
 export const LABEL_H = 18;
+/** Half the width of the cross. */
+export const CROSS = 5;
+/** The transfer arrow. Its head is `ARROW.head` times the line's width. */
+export const ARROW = { width: 2.5, head: 5 };
 /** Between two rows, for the transfer line. */
 const ROW_GAP = 24;
 
@@ -106,12 +110,15 @@ export function messageLines(o: Orientation, name: CommitName): string[] {
   return o === 'portrait' && quoted ? [quoted[1], quoted[2]] : [message];
 }
 
-/** The gap between a clone's row and the server's, and where its arrow and text go. */
+/**
+ * The gap between a clone's row and the server's, and where its arrow and text go. The cross of a
+ * rejected push stands beside the arrow: on it, it would hide which way the push goes.
+ */
 export function transferLine(o: Orientation, clone: 'you' | 'ben') {
   const { rows, view } = LAYOUTS[o];
   const above = clone === 'you' ? rows.you : rows.server;
   const top = above.y + above.h;
   /** Wide enough for the longest text, about 246 units, and the arrow. */
   const x = (view.width - 262) / 2;
-  return { top, bottom: top + ROW_GAP, arrowX: x, textX: x + 16, textY: top + 16 };
+  return { top, bottom: top + ROW_GAP, crossX: x - 16, arrowX: x, textX: x + 16, textY: top + 16 };
 }

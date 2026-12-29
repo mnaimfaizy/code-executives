@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { SHOW_SCENARIO } from '../../../../shared/components/viz/scenarioLink';
 import WhyTheBadCommitComesBack2D from '../visualizations/2d/WhyTheBadCommitComesBack2D';
 import { STORY_BEATS, STORY_CODE } from '../../utils/whyTheBadCommitComesBackStory';
 import GitStoryShell from './GitStoryShell';
@@ -29,6 +30,7 @@ const WhyTheBadCommitComesBackStory: React.FC = () => (
       ones, and the old ones are still in your teammates' copies. The scenario{' '}
       <Link
         to="/git?section=Visualization&scenario=ship-a-feature"
+        state={SHOW_SCENARIO}
         className="font-semibold text-orange-700 underline hover:text-orange-800"
       >
         Ship a Feature

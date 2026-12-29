@@ -206,5 +206,18 @@ describe('the pages that show the story', () => {
     expect(screen.queryByText('How to Use This Visualization')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Guide' })).not.toBeInTheDocument();
     expect(link()).toHaveAttribute('href', SCENARIO_URL);
+
+    // The scenario opens at the top of this page, far above the link
+    const original = Element.prototype.scrollIntoView;
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = function () {
+      scroll(this);
+    };
+    try {
+      await user.click(link());
+      expect(scroll.mock.calls).toEqual([[screen.getByRole('region', { name: 'Scenario' })]]);
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
   });
 });
