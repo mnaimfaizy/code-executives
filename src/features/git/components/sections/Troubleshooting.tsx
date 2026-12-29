@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { SHOW_SCENARIO } from '../../../../shared/components/viz/scenarioLink';
 import {
   ArrowRight,
   AlertTriangle,
@@ -418,6 +419,7 @@ const Troubleshooting: React.FC = () => {
                 {issue.link && (
                   <Link
                     to={issue.link.to}
+                    state={SHOW_SCENARIO}
                     className="mt-6 inline-flex items-center gap-1.5 font-semibold text-orange-700 underline hover:text-orange-800"
                   >
                     {issue.link.label}

@@ -1,16 +1,24 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
+import { SHOW_SCENARIO } from '../../../../shared/components/viz/scenarioLink';
 import Troubleshooting from './Troubleshooting';
 
 const LOST = 'Commits missing after leaving a detached HEAD';
+const LinkState = () => <output>{JSON.stringify(useLocation().state)}</output>;
 const search = () => screen.getByRole('textbox');
 const problem = (name: string) => screen.queryByRole('heading', { name });
 
 describe('Troubleshooting', () => {
   beforeEach(() => {
-    render(<Troubleshooting />, { wrapper: MemoryRouter });
+    render(
+      <>
+        <Troubleshooting />
+        <LinkState />
+      </>,
+      { wrapper: MemoryRouter }
+    );
   });
 
   it('shows the selected category while the search is empty', async () => {
@@ -32,6 +40,12 @@ describe('Troubleshooting', () => {
     expect(
       screen.getByRole('link', { name: 'See it step by step: The fix that disappeared' })
     ).toHaveAttribute('href', '/git?section=Visualization&scenario=the-fix-that-disappeared');
+  });
+
+  it('asks the page to show the scenario that a link opens', async () => {
+    await userEvent.type(search(), 'detached');
+    await userEvent.click(screen.getByRole('link', { name: /The fix that disappeared/ }));
+    expect(screen.getByRole('status')).toHaveTextContent(JSON.stringify(SHOW_SCENARIO));
   });
 
   it('clears the search when a category is clicked', async () => {
