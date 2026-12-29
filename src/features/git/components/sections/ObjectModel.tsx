@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { FileText, Folder, GitCommit, Tag, Hash, ArrowRight, Key, Database } from 'lucide-react';
-import ObjectModel2D from '../visualizations/2d/ObjectModel2D';
+import WhatDoesACommitWriteStory from './WhatDoesACommitWriteStory';
 
 const ObjectModel: React.FC = () => {
   const [selectedObject, setSelectedObject] = useState<string>('blob');
@@ -155,12 +155,9 @@ const ObjectModel: React.FC = () => {
         </div>
       </div>
 
-      {/* Interactive Visualization */}
+      {/* Story: what a commit writes, and what it uses again */}
       <div className="mb-12">
-        <h2 className="text-3xl font-bold text-gray-900 mb-6">Object Relationships</h2>
-        <div className="bg-white rounded-xl shadow-lg border border-gray-200 p-6">
-          <ObjectModel2D selectedObject={selectedObject} onObjectSelect={setSelectedObject} />
-        </div>
+        <WhatDoesACommitWriteStory />
       </div>
 
       {/* Object Details */}

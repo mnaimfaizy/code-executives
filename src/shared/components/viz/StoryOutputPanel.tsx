@@ -4,7 +4,7 @@ export interface StoryOutputPanelProps {
   /** Says whose output it is, e.g. "Git's output". */
   title: string;
   /** What each beat's command printed; `undefined` on a beat that shows none. */
-  outputs: readonly (string | undefined)[];
+  outputs: readonly React.ReactNode[];
   /** Index of the current beat. */
   index: number;
 }

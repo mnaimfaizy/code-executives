@@ -23,7 +23,7 @@ export interface GitStoryShellProps<B extends ShellBeat> {
   code: string;
   beats: readonly B[];
   /** What a beat's command printed, if the story shows it. */
-  outputOf: (beat: B) => string | undefined;
+  outputOf: (beat: B) => React.ReactNode;
   outputTitle: string;
   renderView: (beat: B, orientation: 'landscape' | 'portrait') => React.ReactNode;
 }
