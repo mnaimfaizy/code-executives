@@ -172,7 +172,12 @@ const CloudArchitecture: React.FC = () => {
                   micro: 'Slow 🐢',
                   server: 'Very Fast ⚡⚡',
                 },
-                { factor: 'Scaling', mono: 'Vertical', micro: 'Horizontal', server: 'Auto' },
+                {
+                  factor: 'Scaling',
+                  mono: 'Vertical or copies',
+                  micro: 'Horizontal',
+                  server: 'Auto',
+                },
                 { factor: 'Complexity', mono: 'Low', micro: 'High', server: 'Medium' },
                 { factor: 'Cost at Scale', mono: 'Medium', micro: 'Optimized', server: 'Variable' },
                 { factor: 'Vendor Lock-in', mono: 'None', micro: 'Low', server: 'High' },

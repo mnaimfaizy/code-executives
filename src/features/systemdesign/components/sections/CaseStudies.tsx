@@ -1,7 +1,6 @@
 import React from 'react';
 import SectionLayout from '../../../../components/shared/SectionLayout';
 import ThemeCard from '../../../../components/shared/ThemeCard';
-import NavigationCard from '../../../../components/shared/NavigationCard';
 import CTASection from '../../../../components/shared/CTASection';
 import NetflixArchitecture2D from '../visualizations/2d/NetflixArchitecture2D';
 import {
@@ -190,10 +189,6 @@ const CaseStudies: React.FC = () => {
                 <div>
                   <div className="text-blue-600 font-bold">190+</div>
                   <div className="text-blue-700">Countries</div>
-                </div>
-                <div>
-                  <div className="text-blue-600 font-bold">99.5%</div>
-                  <div className="text-blue-700">Uptime SLA</div>
                 </div>
               </div>
             </div>
@@ -468,7 +463,7 @@ const CaseStudies: React.FC = () => {
                 <h4 className="font-semibold text-blue-800 mb-2">Multi-Level Caching</h4>
                 <div className="text-sm text-blue-700 space-y-2">
                   <div>
-                    <strong>Browser Cache:</strong> Static assets, user sessions
+                    <strong>Browser Cache:</strong> Static assets
                   </div>
                   <div>
                     <strong>CDN Cache:</strong> Regional content delivery
@@ -483,7 +478,7 @@ const CaseStudies: React.FC = () => {
               </div>
 
               <div className="bg-gradient-to-r from-green-50 to-green-100 p-4 rounded-lg">
-                <h4 className="font-semibold text-green-800 mb-2">Cache Invalidation Patterns</h4>
+                <h4 className="font-semibold text-green-800 mb-2">Caching Patterns</h4>
                 <div className="text-sm text-green-700 space-y-2">
                   <div>
                     <strong>TTL-based:</strong> Time-based expiration
@@ -496,30 +491,6 @@ const CaseStudies: React.FC = () => {
                   </div>
                   <div>
                     <strong>Cache-aside:</strong> Lazy loading pattern
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-gradient-to-r from-purple-50 to-purple-100 p-4 rounded-lg">
-                <h4 className="font-semibold text-purple-800 mb-2">Performance Impact</h4>
-                <div className="text-sm text-purple-700">
-                  <div className="grid grid-cols-2 gap-4 mt-2">
-                    <div>
-                      <div className="text-purple-600 font-bold">95%</div>
-                      <div className="text-xs">Cache Hit Rate</div>
-                    </div>
-                    <div>
-                      <div className="text-purple-600 font-bold">10x</div>
-                      <div className="text-xs">Performance Boost</div>
-                    </div>
-                    <div>
-                      <div className="text-purple-600 font-bold">80%</div>
-                      <div className="text-xs">Cost Reduction</div>
-                    </div>
-                    <div>
-                      <div className="text-purple-600 font-bold">99.9%</div>
-                      <div className="text-xs">Uptime</div>
-                    </div>
                   </div>
                 </div>
               </div>
@@ -807,39 +778,9 @@ const CaseStudies: React.FC = () => {
     </>
   );
 
-  // Sidebar with navigation cards
+  // Sidebar
   const sidebarContent = (
     <>
-      <ThemeCard>
-        <h3 className="text-lg font-bold text-gray-900 mb-4">📚 Case Studies</h3>
-        <div className="space-y-3">
-          <NavigationCard
-            title="Netflix Evolution"
-            description="Monolith to microservices journey"
-            colorScheme="green"
-            onClick={() => navigateToSection('Netflix Evolution')}
-          />
-          <NavigationCard
-            title="Global CDN Strategies"
-            description="Content delivery at scale"
-            colorScheme="green"
-            onClick={() => navigateToSection('Global CDN Strategies')}
-          />
-          <NavigationCard
-            title="Polyglot Persistence"
-            description="Multi-database architectures"
-            colorScheme="green"
-            onClick={() => navigateToSection('Polyglot Persistence')}
-          />
-          <NavigationCard
-            title="Performance Engineering"
-            description="Measuring and optimizing at scale"
-            colorScheme="green"
-            onClick={() => navigateToSection('Performance Engineering')}
-          />
-        </div>
-      </ThemeCard>
-
       <ThemeCard>
         <div className="flex items-center space-x-3 mb-4">
           <DollarSign className="w-5 h-5 text-green-600" />
@@ -875,7 +816,7 @@ const CaseStudies: React.FC = () => {
         title="Master Visualization and Communication"
         description="Learn how to communicate complex system designs effectively using the C4 model, architectural diagrams, and stakeholder communication techniques."
         buttonText="Study Visualization Techniques"
-        onButtonClick={() => navigateToSection('Visualization Techniques')}
+        onButtonClick={() => navigateToSection('Visualization')}
         colorScheme="green"
       />
     </>

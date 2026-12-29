@@ -104,7 +104,7 @@ fetch), and handling timers (setTimeout).9 This allows the main thread to contin
 
 ### **3.3 Other Runtimes: A Look at Node.js**
 
-While browsers are a common runtime, server-side environments like Node.js also embed a JavaScript engine (the V8 engine).3 However, Node.js augments the engine with different APIs tailored for server-side operations, such as file system access and database interactions, rather than browser-specific APIs.3 The Node.js runtime also implements its own event loop, which uses an underlying C++ library called
+While browsers are a common runtime, server-side environments like Node.js also embed a JavaScript engine (the V8 engine).3 However, Node.js augments the engine with different APIs tailored for server-side operations, such as file system access and database interactions, rather than browser-specific APIs.3 The Node.js runtime also implements its own event loop, which uses an underlying C library called
 
 libuv to manage asynchronous I/O operations.14 This demonstrates that the runtime environment is entirely separate from the language and engine, and its specific implementation determines the program's capabilities and behavior.7
 
