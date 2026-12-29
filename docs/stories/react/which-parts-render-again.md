@@ -4,7 +4,7 @@
 - Story id: `which-parts-render-again`
 - Question: After a click, which components does React call again, and what does the React Compiler change about that?
 - Sources: `docs/RESEARCH/React.js Deep Dive and Ecosystem.md` says nothing about memoization or the React Compiler. The new part 7.4 closes that gap, see "Prerequisites". A recorded run of the story's code, React's documentation and React's source supply the facts, see "Claim sources". Quiz: supports `react-q01`, `react-q17` and `react-q28`; two new questions, `react-q34` and `react-q35`.
-- Status: draft
+- Status: approved by the owner on 2026-12-30
 - Ticket: #392
 
 ## Decided by the owner
@@ -17,7 +17,7 @@ Confirmed on 2026-12-30.
 4. **The story draws, by name, the four things that `Counter` remembers** with the compiler: the click function, the button element, the `<Tips />` element and the div element. A click replaces the first, second and fourth. The `<Tips />` element is kept. The code panel keeps the source, the same in both runs. There is no compiled code and no slot number anywhere on the page.
 5. **Five limits in the page's text**, below the story, and how to notice a skipped component.
 6. **2D only.**
-7. **A small corrections pull request comes first**, with five corrections. The sentence on the Hooks page about the compiler, and its link, come with the section.
+7. **A small corrections pull request comes first**, with five corrections, and a sixth that was approved with this spec. The sentence on the Hooks page about the compiler, and its link, come with the section.
 8. **Tests do not run the compiler.** They check the beats against the recorded run. The experiment's code goes into the research report. The page names the versions measured.
 9. **Two quiz questions**, q34 and q35.
 
@@ -32,6 +32,7 @@ The corrections pull request (decision 7) is merged before the section is built.
 | 1 | `S/Hooks.tsx`, 116-117 | "Returns a memoized callback function. Prevents unnecessary re-renders of child components." | "Returns the same function until a dependency changes. This can save a re-render of a child, but only if the child is wrapped in memo. It also helps when another hook depends on the function." |
 | 2 | `S/StateProps.tsx`, 58-59 | "When state changes, React automatically triggers a re-render of the component and its children, ensuring the UI stays synchronized with the data." | "When state changes, React renders the component again and, by default, its children too. This keeps the UI synchronized with the data." |
 | 3 | `S/Components.tsx`, 141 | "Component re-renders due to props or state changes." | "Component re-renders when its state changes. By default, it also re-renders when its parent does, even if its props are the same." The rest of the paragraph stays |
+| 3b | `src/features/react/components/visualizations/2d/ComponentLifecycle.tsx`, 36 | "Component is re-rendering due to props or state changes" | "Component is re-rendering because its state changed or its parent rendered again" |
 | 4a | `quiz-banks/react.quiz.json`, q01, `scenario`, line 13 | "… The calculator receives a config object literal and an inline callback as props." | The same text, and then: "The project does not use the React Compiler." |
 | 4b | q01, `explanation`, line 22 | "… Stabilizing those props addresses the root cause." | The same text, and then: "The React Compiler can do this work when the app is built, but this project does not use it." |
 | 5 | The research report, after line 165, before "Part IV" | nothing | The new part 7.4, below |
@@ -454,11 +455,13 @@ In the JSON, the quotation marks around `use no memo` are escaped. `react-compil
 - A run on React 19.3.1, and a run in a browser.
 - How common the wrong ideas under "Aha beats" are. They are not measured.
 
-## Open for approval
+## Approved decisions
 
-1. **Title and id**: "Which Parts Render Again?" and `which-parts-render-again`. Recommended, because it is the ticket's question in the style of the other stories.
-2. **Part 1 draws the four things too**, in two columns, one for each call. Decision 4 names them only for the compiler. Recommended, because the learner can then see that each call makes a second `<Tips />` element, and that this is what the compiler avoids.
-3. **A sixth correction in the first pull request**: `ComponentLifecycle.tsx`, line 36, says "Component is re-rendering due to props or state changes", like correction 3, and stands on the same page. Recommended new text: "Component is re-rendering because its state changed or its parent rendered again".
+The owner approved these with the spec on 2026-12-30:
+
+1. **Title and id**: "Which Parts Render Again?" and `which-parts-render-again`. It is the ticket's question in the style of the other stories.
+2. **Part 1 draws the four things too**, in two columns, one for each call. Decision 4 names them only for the compiler. The learner can then see that each call makes a second `<Tips />` element, and that this is what the compiler avoids.
+3. **A sixth correction in the first pull request**: `ComponentLifecycle.tsx`, line 36, row 3b under "Prerequisites". It makes the same mistake as correction 3, on the same page.
 
 ## Appendix: the code of the run
 
