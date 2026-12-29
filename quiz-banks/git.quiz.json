@@ -906,6 +906,30 @@
         "Three-Tree Model",
         "Core Workflow"
       ]
+    },
+    {
+      "id": "git-q34",
+      "type": "single-choice",
+      "difficulty": "advanced",
+      "scenario": "A project has 400 files. A commit changes one line in one of them. Later, a teammate opens the project exactly as it was at that commit.",
+      "prompt": "Where do the 399 unchanged files come from?",
+      "options": [
+        "Git starts from the first commit and applies the differences of each later commit",
+        "The commit holds a new copy of every file",
+        "Git takes them from the files that are in the project folder now",
+        "The commit's tree points to them too, and reuses the same objects as the commit before"
+      ],
+      "correctAnswer": 3,
+      "explanation": "A commit points to a complete snapshot of the project. Files that did not change are the same objects as in the commit before, used again, so nothing is copied for them. Git does not have to rebuild the snapshot from the differences between commits.",
+      "tags": [
+        "object-model",
+        "snapshot",
+        "tree",
+        "reuse"
+      ],
+      "references": [
+        "Object Model"
+      ]
     }
   ]
 }

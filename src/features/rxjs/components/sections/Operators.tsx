@@ -1,6 +1,14 @@
 import React, { useState } from 'react';
 import { ACTIVE_TAB } from '../../utils/activeTab';
-import Operators2D from '../visualizations/2d/Operators2D';
+import { Link } from 'react-router-dom';
+import TheBoxIsEmptyStory from './TheBoxIsEmptyStory';
+
+const CORRECTED_LINES = `const { Subject, timer, map, of, switchMap, tap } = require('rxjs');
+
+typed.pipe(
+  map((text) => text.toLowerCase()),
+  switchMap((term) => (term.length < 2 ? of([]) : search(term))),
+).subscribe((answer) => console.log(answer));`;
 
 const Operators: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState('transformation');
@@ -97,12 +105,61 @@ result$.subscribe(console.log);
           </div>
         </div>
 
-        {/* Interactive Operators Visualization */}
+        {/* Directly in the container: a card's padding would make the drawing narrower. */}
         <div className="mb-12">
-          <h2 className="text-3xl font-bold text-gray-900 mb-8 text-center">
-            Interactive Operators Visualization
-          </h2>
-          <Operators2D />
+          <TheBoxIsEmptyStory />
+
+          <div className="mt-6 space-y-6 leading-relaxed text-gray-800">
+            <p className="rounded-xl border border-purple-200 bg-purple-50 p-5 text-lg font-semibold text-purple-900">
+              <code>switchMap</code> stops the old search only when a new value reaches it. A value
+              that <code>filter</code> stops never gets there. So let the empty text through, and
+              answer it inside <code>switchMap</code>.
+            </p>
+
+            <div>
+              <h3 className="mb-2 text-xl font-bold text-gray-900">The corrected lines</h3>
+              <p className="mb-3">
+                Drop <code>filter</code> and let every text reach <code>switchMap</code>. For a text
+                that is too short, <code>switchMap</code> returns an empty list.
+              </p>
+              <div className="rounded-lg bg-gray-900 p-4">
+                <pre className="overflow-x-auto text-sm text-white">{CORRECTED_LINES}</pre>
+              </div>
+              <p className="mt-3">
+                Now the empty text reaches <code>switchMap</code> too. At 600 ms, it stops the
+                search for <code>rxjs</code>, and the empty list comes at once. The program prints{' '}
+                <code>[]</code>, <code>search rx</code>, <code>stopped rx</code>,{' '}
+                <code>search rxjs</code>, <code>stopped rxjs</code>, <code>[]</code>.
+              </p>
+            </div>
+
+            <div>
+              <h3 className="mb-2 text-xl font-bold text-gray-900">
+                Does this stop a real request?
+              </h3>
+              <p>
+                Not always. <code>switchMap</code> only unsubscribes. A request made with a plain{' '}
+                <code>fetch()</code> runs to its end, and only its result is ignored.{' '}
+                <code>fromFetch</code> from <code>rxjs/fetch</code> aborts the request when{' '}
+                <code>switchMap</code> unsubscribes.
+              </p>
+            </div>
+
+            <div>
+              <h3 className="mb-2 text-xl font-bold text-gray-900">Try operators yourself</h3>
+              <p>
+                In the marble diagram tool, you write a stream, pick operators such as{' '}
+                <code>map</code> and <code>filter</code>, and see the stream that they produce. It
+                doesn&apos;t have <code>switchMap</code>.{' '}
+                <Link
+                  to="/rxjs?section=Visualization%20Tool"
+                  className="font-semibold text-purple-700 underline"
+                >
+                  Open the marble diagram tool
+                </Link>
+              </p>
+            </div>
+          </div>
         </div>
 
         {/* Operator Categories */}

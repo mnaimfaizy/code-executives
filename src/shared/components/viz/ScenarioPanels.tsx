@@ -223,7 +223,9 @@ export const ScenarioPanels: React.FC<ScenarioPanelsProps> = ({
             className={`mb-1 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide ${outcome.text}`}
           >
             {beat.outcomeWrong && <TriangleAlert className="h-3.5 w-3.5" aria-hidden />}
-            {outcome.heading}
+            {typeof beat.outcomeWrong === 'string'
+              ? `Outcome: ${beat.outcomeWrong}`
+              : outcome.heading}
           </div>
           <p className="mb-3 text-sm leading-relaxed text-slate-800">
             <StoryCaption text={beat.outcome} />
