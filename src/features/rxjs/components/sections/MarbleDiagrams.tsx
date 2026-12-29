@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import MarbleDiagram2D from '../visualizations/2d/MarbleDiagram2D';
 
 const MarbleDiagrams: React.FC = () => {
@@ -95,7 +96,7 @@ const MarbleDiagrams: React.FC = () => {
                       <span className="text-gray-600">Stream completion</span>
                     </div>
                     <div className="flex items-center space-x-3">
-                      <code className="bg-white px-2 py-1 rounded border">X</code>
+                      <code className="bg-white px-2 py-1 rounded border">#</code>
                       <span className="text-gray-600">Error occurrence</span>
                     </div>
                   </div>
@@ -194,7 +195,7 @@ const MarbleDiagrams: React.FC = () => {
                         <div className="bg-gray-50 rounded-lg p-4">
                           <h5 className="font-semibold text-gray-800 mb-2">Immediate Error</h5>
                           <div className="font-mono text-sm bg-white rounded p-3 border mb-2">
-                            <div className="text-red-600">--1--2--X</div>
+                            <div className="text-red-600">--1--2--#</div>
                           </div>
                           <p className="text-xs text-gray-600">Error occurs after two emissions</p>
                         </div>
@@ -208,7 +209,7 @@ const MarbleDiagrams: React.FC = () => {
                           <div className="text-xs text-gray-400 mb-2">Simple Emission</div>
                           <pre className="text-sm text-white overflow-x-auto">
                             {`of(1, 2, 3, 4)
-// --1--2--3--4--|`}
+// (1234|)   all at once`}
                           </pre>
                         </div>
 
@@ -216,7 +217,7 @@ const MarbleDiagrams: React.FC = () => {
                           <div className="text-xs text-gray-400 mb-2">Timed Intervals</div>
                           <pre className="text-sm text-white overflow-x-auto">
                             {`interval(1000).pipe(take(4))
-// --1--2--3--4--|`}
+// ----0---1---2---(3|)   one character = 250 ms`}
                           </pre>
                         </div>
 
@@ -224,7 +225,7 @@ const MarbleDiagrams: React.FC = () => {
                           <div className="text-xs text-gray-400 mb-2">Custom Timing</div>
                           <pre className="text-sm text-white overflow-x-auto">
                             {`timer(500, 2000).pipe(take(3))
-// -----a--------b--------c--|`}
+// -0---1---(2|)   one character = 500 ms`}
                           </pre>
                         </div>
 
@@ -232,7 +233,7 @@ const MarbleDiagrams: React.FC = () => {
                           <div className="text-xs text-gray-400 mb-2">Never Ending</div>
                           <pre className="text-sm text-white overflow-x-auto">
                             {`interval(1000)
-// --1--2--3--4--5--6--7---`}
+// ----0---1---2---3---   one character = 250 ms`}
                           </pre>
                         </div>
 
@@ -240,9 +241,9 @@ const MarbleDiagrams: React.FC = () => {
                           <div className="text-xs text-gray-400 mb-2">With Error</div>
                           <pre className="text-sm text-white overflow-x-auto">
                             {`of(1, 2).pipe(
-  concatWith(throwError('error'))
+  concatWith(throwError(() => new Error('failed')))
 )
-// --1--2--X`}
+// (12#)`}
                           </pre>
                         </div>
                       </div>
@@ -336,10 +337,12 @@ const MarbleDiagrams: React.FC = () => {
                             <h5 className="font-semibold text-gray-800 mb-3">Marble Diagram</h5>
                             <div className="font-mono text-sm space-y-2">
                               <div className="text-gray-600">Source: --1--2--3--4--5--6--|</div>
-                              <div className="text-gray-600">Notifier: -----a-----b-----c--|</div>
+                              <div className="text-gray-600">
+                                Notifier: ------a-----b-----c-----
+                              </div>
                               <div className="text-purple-600"> buffer(notifier$)</div>
                               <div className="text-green-600">
-                                Output: -----[1,2]--[3,4]--[5,6]|
+                                Output: [1,2] at 6, [3,4] at 12, [5,6] at 18, [] and the end at 20
                               </div>
                             </div>
                           </div>
@@ -411,7 +414,7 @@ const MarbleDiagrams: React.FC = () => {
                             <div className="font-mono text-sm space-y-2">
                               <div className="text-gray-600">Input: --1--2--3--4--5--6--7--</div>
                               <div className="text-yellow-600"> take(3)</div>
-                              <div className="text-blue-600">Output: --1--2--3|</div>
+                              <div className="text-blue-600">Output: --1--2--(3|)</div>
                             </div>
                           </div>
                         </div>
@@ -472,8 +475,11 @@ const MarbleDiagrams: React.FC = () => {
                             <h5 className="font-semibold text-gray-800 mb-3">Marble Diagram</h5>
                             <div className="font-mono text-sm space-y-2">
                               <div className="text-gray-600">Input: --1-23-4---5-6----7----|</div>
-                              <div className="text-pink-600"> debounceTime(20ms)</div>
-                              <div className="text-blue-600">Output: -------4------6----7---|</div>
+                              <div className="text-pink-600">
+                                {' '}
+                                debounceTime(30ms), one character = 10 ms
+                              </div>
+                              <div className="text-blue-600">Output: ----------4-----6----7-|</div>
                             </div>
                           </div>
                         </div>
@@ -481,7 +487,7 @@ const MarbleDiagrams: React.FC = () => {
                           <div className="bg-gray-900 rounded-lg p-4">
                             <pre className="text-sm text-white overflow-x-auto">
                               {`source$.pipe(
-  debounceTime(300)
+  debounceTime(30)
 )
 
 // Only emits after silence period
@@ -548,7 +554,8 @@ const MarbleDiagrams: React.FC = () => {
                               <div className="text-gray-600">Stream B: ----2-----4-----6|</div>
                               <div className="text-purple-600"> combineLatest([A, B])</div>
                               <div className="text-blue-600">
-                                Output: ----[1,2]-[3,2][3,4]-[5,4][5,6]|
+                                Output: [1,2] at 4, [3,2] at 8, [3,4] at 10, [5,4] at 14, [5,6] at
+                                16, end at 17
                               </div>
                             </div>
                           </div>
@@ -578,7 +585,9 @@ const MarbleDiagrams: React.FC = () => {
                               <div className="text-gray-600">Stream A: --1-----3-----5--|</div>
                               <div className="text-gray-600">Stream B: ----2-----4-----6----|</div>
                               <div className="text-green-600"> zip(streamA, streamB)</div>
-                              <div className="text-blue-600">Output: ----[1,2]--[3,4]--[5,6]|</div>
+                              <div className="text-blue-600">
+                                Output: [1,2] at 4, [3,4] at 10, [5,6] at 16, end at 17
+                              </div>
                             </div>
                           </div>
                         </div>
@@ -609,7 +618,9 @@ const MarbleDiagrams: React.FC = () => {
                               <div className="text-gray-600">Source: --a-----b-----c--|</div>
                               <div className="text-gray-600">Other: -1-2-3-4-5-6-7-8-|</div>
                               <div className="text-blue-600"> withLatestFrom(other$)</div>
-                              <div className="text-green-600">Output: --[a,3]--[b,6]--[c,8]|</div>
+                              <div className="text-green-600">
+                                Output: [a,1] at 2, [b,4] at 8, [c,7] at 14, end at 17
+                              </div>
                             </div>
                           </div>
                         </div>
@@ -650,9 +661,9 @@ const MarbleDiagrams: React.FC = () => {
                           <div className="bg-white rounded-lg p-4">
                             <h5 className="font-semibold text-gray-800 mb-3">Marble Diagram</h5>
                             <div className="font-mono text-sm space-y-2">
-                              <div className="text-gray-600">Source: --1--2--3--X</div>
+                              <div className="text-gray-600">Source: --1--2--3--#</div>
                               <div className="text-red-600"> (error occurs)</div>
-                              <div className="text-red-600">Output: --1--2--3--X</div>
+                              <div className="text-red-600">Output: --1--2--3--#</div>
                             </div>
                           </div>
                         </div>
@@ -683,12 +694,14 @@ const MarbleDiagrams: React.FC = () => {
                           <div className="bg-white rounded-lg p-4">
                             <h5 className="font-semibold text-gray-800 mb-3">Marble Diagram</h5>
                             <div className="font-mono text-sm space-y-2">
-                              <div className="text-gray-600">Source: --1--2--3--X</div>
+                              <div className="text-gray-600">Source: --1--2--3--#</div>
                               <div className="text-yellow-600">
                                 {' '}
                                 catchError(() =&gt; of('error'))
                               </div>
-                              <div className="text-blue-600">Output: --1--2--3--error|</div>
+                              <div className="text-blue-600">
+                                Output: --1--2--3--(e|)&nbsp;&nbsp;&nbsp;e = 'error'
+                              </div>
                             </div>
                           </div>
                         </div>
@@ -702,8 +715,8 @@ const MarbleDiagrams: React.FC = () => {
   })
 )
 
-// Error is caught and replaced
-// Stream continues with fallback`}
+// The fallback Observable takes over
+// The source isn't continued`}
                             </pre>
                           </div>
                         </div>
@@ -720,7 +733,7 @@ const MarbleDiagrams: React.FC = () => {
                           <div className="bg-white rounded-lg p-4">
                             <h5 className="font-semibold text-gray-800 mb-3">Marble Diagram</h5>
                             <div className="font-mono text-sm space-y-2">
-                              <div className="text-gray-600">Attempt 1: --1--2--X</div>
+                              <div className="text-gray-600">Attempt 1: --1--2--#</div>
                               <div className="text-gray-600">Attempt 2: --1--2--3--4--|</div>
                               <div className="text-green-600"> retry(1)</div>
                               <div className="text-blue-600">Output: --1--2----1--2--3--4--|</div>
@@ -731,7 +744,7 @@ const MarbleDiagrams: React.FC = () => {
                           <div className="bg-gray-900 rounded-lg p-4">
                             <pre className="text-sm text-white overflow-x-auto">
                               {`source$.pipe(
-  retry(2) // Retry up to 2 times
+  retry(1) // Retry once
 )
 
 // Resubscribes to source on error
@@ -743,21 +756,19 @@ const MarbleDiagrams: React.FC = () => {
                       </div>
                     </div>
 
-                    {/* RetryWhen Example */}
+                    {/* Retry with a Delay */}
                     <div className="bg-purple-50 rounded-xl p-6 border border-purple-200">
-                      <h4 className="text-xl font-bold text-gray-900 mb-4">
-                        retryWhen() - Conditional Retry
-                      </h4>
+                      <h4 className="text-xl font-bold text-gray-900 mb-4">retry() with a Delay</h4>
                       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                         <div>
                           <div className="bg-white rounded-lg p-4">
                             <h5 className="font-semibold text-gray-800 mb-3">Marble Diagram</h5>
                             <div className="font-mono text-sm space-y-2">
-                              <div className="text-gray-600">Source: --1--2--X</div>
+                              <div className="text-gray-600">Source: --1--2--#</div>
                               <div className="text-gray-600">Delay: -------a (1s delay)</div>
                               <div className="text-purple-600">
                                 {' '}
-                                retryWhen(errors =&gt; errors.pipe(delay(1000)))
+                                {'retry({ count: 3, delay: 1000 })'}
                               </div>
                               <div className="text-blue-600">
                                 Output: --1--2--------1--2--3--4--|
@@ -769,16 +780,14 @@ const MarbleDiagrams: React.FC = () => {
                           <div className="bg-gray-900 rounded-lg p-4">
                             <pre className="text-sm text-white overflow-x-auto">
                               {`source$.pipe(
-  retryWhen(errors => 
-    errors.pipe(
-      delay(1000), // Wait 1 second
-      take(3)      // Max 3 retries
-    )
-  )
+  retry({
+    count: 3,    // Max 3 retries
+    delay: 1000  // Wait 1 second
+  })
 )
 
-// Smart retry with delay
-// Exponential backoff possible`}
+// For backoff, give delay a function:
+// delay: (error, count) => timer(1000 * 2 ** count)`}
                             </pre>
                           </div>
                         </div>
@@ -814,7 +823,8 @@ const MarbleDiagrams: React.FC = () => {
               </h3>
               <div className="bg-gray-900 rounded-lg p-4">
                 <pre className="text-sm text-white overflow-x-auto">
-                  {`import { TestScheduler } from 'rxjs/testing';
+                  {`import { map } from 'rxjs';
+import { TestScheduler } from 'rxjs/testing';
 
 describe('Observable Tests', () => {
   let testScheduler: TestScheduler;
@@ -910,55 +920,20 @@ const expected = '--x--y--z--|';`}
           </div>
         </div>
 
-        {/* Interactive Marble Editor */}
+        {/* The marble diagram tool */}
         <div className="mb-12">
-          <h2 className="text-3xl font-bold text-gray-900 mb-8 text-center">
-            Interactive Marble Editor
-          </h2>
+          <h2 className="text-3xl font-bold text-gray-900 mb-8 text-center">Try It Yourself</h2>
 
-          <div className="bg-white rounded-xl p-8 border border-gray-200 shadow-sm">
-            <div className="text-center mb-6">
-              <p className="text-gray-600 mb-4">
-                Create your own marble diagrams to visualize operator behavior
-              </p>
-              <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 inline-block">
-                <p className="text-yellow-800 text-sm">
-                  🚧 <strong>Coming Soon:</strong> Interactive marble diagram editor with
-                  drag-and-drop functionality, an operator picker, and real-time visualization of
-                  custom streams.
-                </p>
-              </div>
-            </div>
-
-            {/* Placeholder for Interactive Editor */}
-            <div className="bg-gray-50 rounded-xl p-12 border-2 border-dashed border-gray-300 text-center">
-              <div className="w-16 h-16 bg-gray-200 rounded-xl flex items-center justify-center mx-auto mb-4">
-                <svg className="w-8 h-8 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
-                  <path
-                    fillRule="evenodd"
-                    d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </div>
-              <h3 className="text-xl font-semibold text-gray-700 mb-2">
-                Interactive Marble Editor
-              </h3>
-              <p className="text-gray-500 mb-4">
-                Visual editor for creating and testing marble diagrams
-              </p>
-              <div className="flex justify-center space-x-4">
-                <div className="bg-white rounded-lg px-4 py-2 border shadow-sm">
-                  <span className="text-sm text-gray-600">🎯 Drag & Drop Values</span>
-                </div>
-                <div className="bg-white rounded-lg px-4 py-2 border shadow-sm">
-                  <span className="text-sm text-gray-600">⚡ Live Operator Testing</span>
-                </div>
-                <div className="bg-white rounded-lg px-4 py-2 border shadow-sm">
-                  <span className="text-sm text-gray-600">📊 Real-time Visualization</span>
-                </div>
-              </div>
-            </div>
+          <div className="bg-white rounded-xl p-8 border border-gray-200 shadow-sm text-center">
+            <p className="text-gray-600 mb-4">
+              Write a stream as marbles, pick an operator and see the stream that it produces.
+            </p>
+            <Link
+              to="/rxjs?section=Visualization%20Tool"
+              className="font-semibold text-teal-700 underline hover:text-teal-800"
+            >
+              Open the marble diagram tool
+            </Link>
           </div>
         </div>
 

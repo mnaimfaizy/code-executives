@@ -93,11 +93,18 @@ const CallStackRecursionStory: React.FC = () => {
       </div>
 
       <div className="mt-3">
-        <TryInPlaygroundLink example="call-stack-recursion-story" lens="stack-heap">
-          the first half of this program opens there with the Stack &amp; Heap lens. Run it and
-          watch <code>rest</code> fill in as the frames pop. Then change <code>factorial(3)</code>{' '}
-          to <code>factorial(0)</code>: with Trace on, the run stops at its step limit; with Trace
-          off, it runs until the engine reports the overflow.
+        <TryInPlaygroundLink
+          example="call-stack-recursion-story"
+          lens="stack-heap"
+          step={beat.playgroundStep}
+        >
+          the first half of this program opens there with the Stack &amp; Heap lens
+          {beat.playgroundStep
+            ? ', already run, at the step that matches this beat. Step through it'
+            : '. Run it'}{' '}
+          and watch <code>rest</code> fill in as the frames pop. Then change{' '}
+          <code>factorial(3)</code> to <code>factorial(0)</code>: with Trace on, the run stops at
+          its step limit; with Trace off, it runs until the engine reports the overflow.
         </TryInPlaygroundLink>
       </div>
     </div>

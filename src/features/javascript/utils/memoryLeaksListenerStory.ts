@@ -47,6 +47,12 @@ export interface StoryBeat extends Snapshot<HeapObject> {
   shot: ShotId;
   /** Slot keys (`owner.slot`), object ids and frame ids to spotlight on this beat. */
   focus: string[];
+  /**
+   * The step of a traced run of PLAYGROUND_CODE, counted from 1, that shows this beat's moment:
+   * where the story's Playground link opens. Absent on the beats that have no counterpart in that
+   * program.
+   */
+  playgroundStep?: number;
   gcPhase?: GcPhase;
 }
 
@@ -208,6 +214,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       'showPanel has made a div and a function, fit. addEventListener puts fit in the list of listeners that belongs to the window, so the window now holds a reference to it. fit uses panel, so it holds a reference to the variables of showPanel.',
     line: 7,
+    playgroundStep: 6,
     shot: 'overview',
     frames: [globalFrame, showPanelFrame],
     objects: heap({ windowHoldsFit: true, inPage: false, grow: false, returned: false }),
@@ -241,6 +248,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       'showPanel has returned and its frame is gone. Its variables are not: fit and grow still refer to them, so they live on, drawn here as a scope on the heap. A function together with the variables it can still use is a closure.',
     line: 12,
+    playgroundStep: 8,
     shot: 'bridge',
     frames: [globalFrame],
     objects: heap({ windowHoldsFit: true, inPage: true }),
@@ -252,6 +260,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       'remove() takes the panel out of the document. The body no longer refers to it, and nobody can see it. It is now a detached node. remove() changed the page and nothing else: the window’s list of listeners is as it was. Is the panel garbage?',
     line: 13,
+    playgroundStep: 10,
     shot: 'heap',
     frames: [globalFrame],
     objects: heap({ windowHoldsFit: true, inPage: false }),
@@ -263,6 +272,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       'No. Suppose a collection starts here. From the global frame it reaches the window, then fit, then the scope, then the panel. Everything is marked, so nothing is freed. The program is finished with the panel, but one forgotten listener keeps it. That is a memory leak.',
     line: 13,
+    playgroundStep: 10,
     shot: 'gc',
     frames: [globalFrame],
     objects: heap({ windowHoldsFit: true, inPage: false, page: 'marked', group: 'marked' }),
@@ -275,6 +285,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       'The window is resized, so it calls fit, and fit reads the removed panel. The collector was right to keep it: code that can still run can still use it. This time fit finds that the panel is no longer connected to the page.',
     line: 4,
+    playgroundStep: 13,
     shot: 'overview',
     frames: [globalFrame, fitFrame],
     objects: heap({ windowHoldsFit: true, inPage: false }),
@@ -286,6 +297,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       'So fit takes itself off the window’s list. It passes the same function that was added; a new function with the same code would match nothing. One reference is gone. Nothing has been freed, and fit is still running, so its scope is still in use.',
     line: 5,
+    playgroundStep: 14,
     shot: 'overview',
     frames: [globalFrame, fitFrame],
     objects: heap({ windowHoldsFit: false, inPage: false }),
@@ -297,6 +309,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       'fit has returned. Look at grow: nobody removed it. It is still in the panel’s list, and through its scope it still refers to the panel. All four objects have a reference arriving. Will grow keep the panel alive, as fit did?',
     line: 14,
+    playgroundStep: 16,
     shot: 'heap',
     frames: [globalFrame],
     objects: heap({ windowHoldsFit: false, inPage: false }),
@@ -308,6 +321,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       'Suppose another collection starts here. It reaches the window and the body, and there the references end. Four objects get no mark. grow is held only by the panel, and the panel only by objects that nothing outside the group refers to.',
     line: 14,
+    playgroundStep: 16,
     shot: 'gc',
     frames: [globalFrame],
     objects: heap({ windowHoldsFit: false, inPage: false, page: 'marked', group: 'unmarked' }),
@@ -320,6 +334,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       'No. The panel, its scope and both functions are reclaimed together, grow included. A listener is a leak when something that lives longer holds it, as the window held fit. When this happens is up to the engine: a program can drop the last path, not start the collection.',
     line: 14,
+    playgroundStep: 16,
     shot: 'gc',
     frames: [globalFrame],
     objects: heap({ windowHoldsFit: false, inPage: false, page: 'marked', group: 'collected' }),

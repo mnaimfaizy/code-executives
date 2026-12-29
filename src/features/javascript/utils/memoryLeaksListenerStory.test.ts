@@ -233,6 +233,34 @@ describe('the program the Playground link opens', () => {
   const lines = PLAYGROUND_CODE.split('\n');
   const dropLine = lines.findIndex((line) => line.startsWith('panel = null')) + 1;
 
+  it('has, at the step each beat links to, the same calls running and the same path to the panel', () => {
+    const { steps } = traceSync(PLAYGROUND_CODE);
+    // The body, `grow` and the page are not in this program: these two beats link to no step
+    const noCounterpart = ['listen-on-panel', 'panel-in-page'];
+    let from = 1;
+    for (const b of STORY_BEATS) {
+      if (noCounterpart.includes(b.id)) {
+        expect(b.playgroundStep, `beat ${b.id}`).toBeUndefined();
+        continue;
+      }
+      expect(b.playgroundStep, `beat ${b.id}`).toBeGreaterThanOrEqual(from);
+      from = b.playgroundStep!;
+      const { snapshot } = steps[from - 1];
+      const list = snapshot.objects.find((o) => o.label === 'Set')!;
+      const holds = list.slots.some((slot) => slot.refId !== undefined);
+      expect(
+        { frames: snapshot.frames.map((f) => f.name), windowHoldsFit: holds },
+        `beat ${b.id}`
+      ).toEqual({
+        frames: b.frames.map((f) => f.name),
+        windowHoldsFit: refIds(b).some((id) => id.startsWith(WINDOW_LIST)),
+      });
+      // Once showPanel has returned, the panel lives as long as something leads to it
+      if (b.frames.some((f) => f.name === 'showPanel()')) continue;
+      expect(groupReachable(snapshot), `beat ${b.id}`).toBe(getReachable(b).has('panel'));
+    }
+  });
+
   it('prints that no listener is left', () => {
     const print = vi.fn();
     new Function('console', PLAYGROUND_CODE)({ log: print });

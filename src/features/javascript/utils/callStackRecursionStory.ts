@@ -26,6 +26,12 @@ export interface StoryBeat extends Snapshot<Placed<HeapObject>> {
   shot: ShotId;
   /** Slot keys (`owner.slot`) and frame ids to spotlight on this beat. */
   focus: string[];
+  /**
+   * The step of a traced run of PLAYGROUND_CODE, counted from 1, that shows this beat's moment:
+   * where the story's Playground link opens. Absent on the beats of the half that is not in that
+   * program.
+   */
+  playgroundStep?: number;
 }
 
 export const STORY_CODE = `function factorial(n) {
@@ -94,6 +100,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       'The program is about to run line 7. Only the global frame is on the call stack, and result has no value yet: it needs the answer of factorial(3). The heap stays empty, because this program creates no objects or arrays.',
     line: 7,
+    playgroundStep: 1,
     shot: 'overview',
     frames: [globalFrame(UNINIT, UNINIT)],
     objects: [],
@@ -105,6 +112,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       "Calling factorial(3) pushes a frame on top of the stack. The frame holds this call's own variables: n is 3, and rest has no value yet. n is not 1, so the function goes on to line 3.",
     line: 2,
+    playgroundStep: 3,
     shot: 'stack',
     frames: [globalFrame(UNINIT, UNINIT), call('fact3', 3)],
     objects: [],
@@ -116,6 +124,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       'Line 3 called factorial(2). The first call is not finished, so its frame stays, paused at line 3. The new call gets a frame of its own. There is one function in the code, but two frames on the stack, and n is 3 in one and 2 in the other.',
     line: 2,
+    playgroundStep: 5,
     shot: 'stack',
     frames: [globalFrame(UNINIT, UNINIT), call('fact3', 3), call('fact2', 2)],
     objects: [],
@@ -127,6 +136,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       'In the third frame n is 1, so line 2 returns 1 without calling again. This is the base case, and the deepest point of the run. Look at rest in the two frames below: both are still waiting, and nothing has been multiplied yet.',
     line: 2,
+    playgroundStep: 7,
     shot: 'stack',
     frames: [globalFrame(UNINIT, UNINIT), call('fact3', 3), call('fact2', 2), call('fact1', 1)],
     objects: [],
@@ -138,6 +148,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       'factorial(1) has returned, so its frame is popped. factorial(2) is on top again and continues exactly where it paused, in the middle of line 3. The returned 1 becomes the value of its rest.',
     line: 3,
+    playgroundStep: 9,
     shot: 'stack',
     frames: [globalFrame(UNINIT, UNINIT), call('fact3', 3), call('fact2', 2, '1')],
     objects: [],
@@ -149,6 +160,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       'factorial(2) multiplied 2 by 1, returned 2 and is gone. Now factorial(3) has its rest and multiplies 3 by 2. The calls went down to 1 without multiplying anything: all the work waited in the frames, and it is done in reverse order, last call first.',
     line: 4,
+    playgroundStep: 12,
     shot: 'stack',
     frames: [globalFrame(UNINIT, UNINIT), call('fact3', 3, '2')],
     objects: [],
@@ -160,6 +172,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       'factorial(3) returned 6, and line 7 stores it in result. Three frames were pushed and three were popped, so the stack is as deep as it was at the start. A recursion that reaches its base case always gives its frames back.',
     line: 7,
+    playgroundStep: 13,
     shot: 'overview',
     frames: [globalFrame('6', UNINIT)],
     objects: [],

@@ -56,7 +56,10 @@ describe('usePyodide', () => {
   it('a run the step limit stopped keeps its steps, with one note and no error', async () => {
     const { result, run } = startRun('runPythonInstrumented');
     const worker = FakePythonWorker.current;
-    const records = JSON.stringify([{ line: 1, callStack: [], variables: [] }]);
+    const records = JSON.stringify({
+      entities: [{ id: 'frame-0', name: 'global', slots: [] }],
+      records: [{ line: 1, frames: [0], objects: [], truncated: false }],
+    });
     await act(async () =>
       worker.say({
         type: 'done',

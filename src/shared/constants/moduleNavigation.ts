@@ -220,21 +220,17 @@ const baseModuleNavigationSections: Record<string, SidebarItem[]> = {
       ],
     },
     {
-      label: 'Advanced Concepts',
-      path: '/rxjs?section=Advanced%20Concepts',
+      label: 'Advanced Operators',
+      path: '/rxjs?section=Advanced%20Operators',
       subItems: [
-        { label: 'Advanced Operators', path: '/rxjs?section=Advanced%20Operators' },
         { label: 'Marble Diagrams', path: '/rxjs?section=Marble%20Diagrams' },
         { label: 'Error Handling', path: '/rxjs?section=Error%20Handling' },
       ],
     },
     {
-      label: 'Real-World Applications',
-      path: '/rxjs?section=Real-World%20Applications',
-      subItems: [
-        { label: 'Real-World Examples', path: '/rxjs?section=Real-World%20Examples' },
-        { label: 'Visualization Tool', path: '/rxjs?section=Visualization%20Tool' },
-      ],
+      label: 'Real-World Examples',
+      path: '/rxjs?section=Real-World%20Examples',
+      subItems: [{ label: 'Visualization Tool', path: '/rxjs?section=Visualization%20Tool' }],
     },
   ],
   '/git': [

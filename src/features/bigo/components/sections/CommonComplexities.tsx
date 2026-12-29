@@ -7,6 +7,8 @@ import ThemeCard from '../../../../components/shared/ThemeCard';
 import NavigationCard from '../../../../components/shared/NavigationCard';
 import StatsGrid from '../../../../components/shared/StatsGrid';
 import CTASection from '../../../../components/shared/CTASection';
+import { binarySearchLooks, powerOfTwoText } from '../../utils/operationCounts';
+import { openBigOSection } from '../../utils/sectionNavigation';
 
 interface ComplexityMetaphor {
   name: string;
@@ -196,7 +198,7 @@ const CommonComplexities: React.FC = () => {
       name: 'Exponential Time',
       bigO: 'O(2^n)',
       metaphor: 'Trying every possible combination of a lock',
-      realWorldExample: 'Solving the traveling salesman problem with brute force',
+      realWorldExample: 'Trying every subset of n items',
       icon: '🔐',
       visualization: (
         <div className="flex items-center justify-center h-48">
@@ -387,19 +389,19 @@ const CommonComplexities: React.FC = () => {
                 operations = 1;
                 break;
               case 'O(log n)':
-                operations = Math.ceil(Math.log2(demoInput));
+                operations = binarySearchLooks(demoInput);
                 break;
               case 'O(n)':
                 operations = demoInput;
                 break;
               case 'O(n log n)':
-                operations = demoInput * Math.ceil(Math.log2(demoInput));
+                operations = demoInput * binarySearchLooks(demoInput);
                 break;
               case 'O(n²)':
                 operations = demoInput * demoInput;
                 break;
               case 'O(2^n)':
-                operations = Math.pow(2, Math.min(demoInput, 20));
+                operations = 2 ** demoInput;
                 break;
             }
 
@@ -414,7 +416,9 @@ const CommonComplexities: React.FC = () => {
                 >
                   <div className="font-mono font-bold text-sm mb-1">{complexity.bigO}</div>
                   <div className="text-lg font-bold text-gray-900">
-                    {operations.toLocaleString()}
+                    {complexity.bigO === 'O(2^n)'
+                      ? powerOfTwoText(demoInput)
+                      : operations.toLocaleString()}
                   </div>
                   <div className="text-xs text-gray-600">operations</div>
                 </div>
@@ -422,6 +426,10 @@ const CommonComplexities: React.FC = () => {
             );
           })}
         </div>
+        <p className="mt-4 text-center text-sm text-gray-600">
+          Each number is one example of its class. For O(log n), it is the most looks of a binary
+          search. For O(n log n), it is n times that. For O(n²), it is n × n.
+        </p>
       </div>
 
       {/* Practical Limits */}
@@ -458,28 +466,28 @@ const CommonComplexities: React.FC = () => {
                     feasibility = '✅ Always';
                     break;
                   case 'O(log n)':
-                    maxN1Sec = Math.pow(2, 26);
-                    maxN1Hour = Math.pow(2, 36);
+                    maxN1Sec = Infinity;
+                    maxN1Hour = Infinity;
                     feasibility = '✅ Excellent';
                     break;
                   case 'O(n)':
                     maxN1Sec = 1e8;
-                    maxN1Hour = 3.6e9;
+                    maxN1Hour = 3.6e11;
                     feasibility = '✅ Good';
                     break;
                   case 'O(n log n)':
                     maxN1Sec = 5e6;
-                    maxN1Hour = 2e8;
+                    maxN1Hour = 1.08e10;
                     feasibility = '✅ Good';
                     break;
                   case 'O(n²)':
                     maxN1Sec = 10000;
-                    maxN1Hour = 60000;
+                    maxN1Hour = 600000;
                     feasibility = '⚠️ Careful';
                     break;
                   case 'O(2^n)':
                     maxN1Sec = 26;
-                    maxN1Hour = 36;
+                    maxN1Hour = 38;
                     feasibility = '❌ Avoid';
                     break;
                 }
@@ -490,10 +498,10 @@ const CommonComplexities: React.FC = () => {
                       {complexity.bigO}
                     </td>
                     <td className="border border-gray-300 p-3 text-center font-mono">
-                      {maxN1Sec === Infinity ? '∞' : maxN1Sec.toLocaleString()}
+                      {maxN1Sec === Infinity ? 'No practical limit' : maxN1Sec.toLocaleString()}
                     </td>
                     <td className="border border-gray-300 p-3 text-center font-mono">
-                      {maxN1Hour === Infinity ? '∞' : maxN1Hour.toLocaleString()}
+                      {maxN1Hour === Infinity ? 'No practical limit' : maxN1Hour.toLocaleString()}
                     </td>
                     <td className="border border-gray-300 p-3 text-center">{feasibility}</td>
                   </tr>
@@ -521,7 +529,7 @@ const CommonComplexities: React.FC = () => {
                 <code className="bg-white px-1 rounded">arr[index]</code>
               </div>
               <div className="bg-green-50 p-3 rounded">
-                <strong>Hash Table Lookup:</strong>{' '}
+                <strong>Hash Table Lookup (on average):</strong>{' '}
                 <code className="bg-white px-1 rounded">map.get(key)</code>
               </div>
               <div className="bg-green-50 p-3 rounded">
@@ -538,7 +546,8 @@ const CommonComplexities: React.FC = () => {
                 <strong>Binary Search:</strong> Finding item in sorted array
               </div>
               <div className="bg-blue-50 p-3 rounded">
-                <strong>Binary Search Tree:</strong> Insert/lookup/delete operations
+                <strong>Binary Search Tree, if it is balanced:</strong> Insert/lookup/delete
+                operations
               </div>
               <div className="bg-blue-50 p-3 rounded">
                 <strong>Balanced BST:</strong> AVL trees, Red-Black trees
@@ -556,7 +565,7 @@ const CommonComplexities: React.FC = () => {
                 <strong>Array Traversal:</strong> Sum, min, max of array
               </div>
               <div className="bg-yellow-50 p-3 rounded">
-                <strong>String Operations:</strong> Length, substring search
+                <strong>Searching a text:</strong> Finding one character
               </div>
             </div>
           </div>
@@ -598,7 +607,7 @@ const CommonComplexities: React.FC = () => {
                 <strong>Subset Sum:</strong> Brute force all combinations
               </div>
               <div className="bg-purple-50 p-3 rounded">
-                <strong>TSP Brute Force:</strong> Try all possible routes
+                <strong>Power Set:</strong> List every subset of n items
               </div>
               <div className="bg-purple-50 p-3 rounded">
                 <strong>Knapsack:</strong> 0/1 knapsack brute force
@@ -640,7 +649,7 @@ const CommonComplexities: React.FC = () => {
             title="Algorithm Analysis"
             description="Learn to analyze code complexity with step-by-step examples and practice exercises."
             colorScheme="blue"
-            onClick={() => console.log('Navigate to Algorithm Analysis')}
+            onClick={() => openBigOSection('Algorithm Analysis')}
           />
         </ThemeCard>
 
@@ -649,7 +658,7 @@ const CommonComplexities: React.FC = () => {
             title="Real-World Applications"
             description="See Big-O in action with sorting algorithms, data structures, and optimization examples."
             colorScheme="purple"
-            onClick={() => console.log('Navigate to Real-World Applications')}
+            onClick={() => openBigOSection('Real-World Applications')}
           />
         </ThemeCard>
       </div>
@@ -714,7 +723,7 @@ const CommonComplexities: React.FC = () => {
         <h3 className="text-lg font-bold text-gray-900 mb-3">Key Insights</h3>
         <div className="space-y-2 text-sm text-gray-700">
           <p>
-            🎯 <strong>Constants matter:</strong> O(100n) is still O(n)
+            🎯 <strong>Constants are dropped:</strong> O(100n) is still O(n)
           </p>
           <p>
             📈 <strong>Growth dominates:</strong> Focus on largest term
@@ -732,16 +741,20 @@ const CommonComplexities: React.FC = () => {
         <h3 className="text-lg font-bold text-gray-900 mb-3">Common Patterns</h3>
         <div className="space-y-2 text-sm">
           <div className="bg-gray-50 p-2 rounded">
-            <div className="font-mono text-emerald-600 text-xs">Single loop</div>
-            <div className="text-xs text-gray-600">Usually O(n)</div>
+            <div className="font-mono text-emerald-600 text-xs">
+              Single loop, constant work inside
+            </div>
+            <div className="text-xs text-gray-600">O(n)</div>
           </div>
           <div className="bg-gray-50 p-2 rounded">
             <div className="font-mono text-blue-600 text-xs">Divide & conquer</div>
             <div className="text-xs text-gray-600">Often O(n log n)</div>
           </div>
           <div className="bg-gray-50 p-2 rounded">
-            <div className="font-mono text-red-600 text-xs">Nested loops</div>
-            <div className="text-xs text-gray-600">Typically O(n²)</div>
+            <div className="font-mono text-red-600 text-xs">
+              Two nested loops over n, constant work inside
+            </div>
+            <div className="text-xs text-gray-600">O(n²)</div>
           </div>
           <div className="bg-gray-50 p-2 rounded">
             <div className="font-mono text-purple-600 text-xs">All combinations</div>
@@ -764,7 +777,7 @@ const CommonComplexities: React.FC = () => {
         title="Ready to Analyze Algorithms?"
         description="Learn systematic methods to analyze code complexity with step-by-step examples and practice exercises."
         buttonText="Start Algorithm Analysis"
-        onButtonClick={() => console.log('Navigate to Algorithm Analysis')}
+        onButtonClick={() => openBigOSection('Algorithm Analysis')}
         colorScheme="emerald"
       />
     </>
