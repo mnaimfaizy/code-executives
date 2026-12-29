@@ -141,6 +141,12 @@ describe('the shape of the scenario', () => {
   });
 });
 
+it('calls an ending wrong when its stock is not what both sales leave, and only then', () => {
+  for (const { id, outcome, outcomeWrong, stock } of beats)
+    expect(Boolean(outcomeWrong), id).toBe(Boolean(outcome) && stock.committed !== expected());
+  expect(beats.filter((beat) => beat.outcomeWrong).map((beat) => beat.id)).toEqual(['last-commit']);
+});
+
 describe.each(ROUTES)('the route %s', (_, route) => {
   it('goes forward in time, with actors of the cast and lines that exist', () => {
     const cast = SCENARIO.cast.map((member) => member.id);

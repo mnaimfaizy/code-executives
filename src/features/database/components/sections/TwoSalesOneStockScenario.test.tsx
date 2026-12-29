@@ -66,6 +66,9 @@ describe('TwoSalesOneStockScenario', () => {
       expect(screen.getByRole('group', { name: 'Outcome' })).toHaveTextContent(
         plain(route[route.length - 1].outcome!)
       );
+      expect(screen.queryByText('Outcome: the result is wrong') !== null).toBe(
+        route[route.length - 1].stock.committed !== 5
+      );
     }
   );
 

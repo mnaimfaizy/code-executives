@@ -69,6 +69,8 @@ export interface ScenarioBeat {
   choice?: Choice;
   /** On every ending. */
   outcome?: string;
+  /** On an ending where the stock is not what the two sales leave. */
+  outcomeWrong?: true;
   /** The stock is set back to 10, and both workers start again. */
   startsAgain?: true;
   events: LogEvent[];
@@ -627,6 +629,7 @@ export const SCENARIO_PATHS: ScenarioPath[] = [
         stock: { committed: 8 },
         outcome:
           'Repeating only the `UPDATE` wrote a number that was calculated from an old read. The stock is 8 instead of 5, and the second attempt gave no error. The read and the calculation have to be repeated too.',
+        outcomeWrong: true,
       },
     ],
   },
