@@ -151,7 +151,8 @@ const Reconciliation: React.FC = () => {
       <ThemeCard>
         <h3 className="text-xl font-bold text-gray-900 mb-4">Fiber Reconciliation in Action</h3>
         <p className="text-gray-700 mb-4">
-          This picture shows a small fiber tree before an update. It has no controls.
+          This picture shows a small fiber tree before an update. The labels at its top, Idle to
+          Commit, are not buttons. They mark the phase that the picture shows, and it stays at Idle.
         </p>
         <ReconciliationVisualization className="mb-4" />
       </ThemeCard>

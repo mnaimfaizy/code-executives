@@ -153,9 +153,8 @@ const VirtualDOM: React.FC = () => {
 
           <div className="bg-green-50 border-l-4 border-green-400 p-4 rounded-r-lg">
             <p className="text-green-800">
-              <strong>Performance Benefit:</strong> Instead of re-rendering the entire DOM tree,
-              React performs surgical updates, making applications feel fast and responsive even
-              with complex UIs.
+              <strong>Performance Benefit:</strong> React changes the DOM only where the results
+              differ, so an update doesn&apos;t rebuild the whole page.
             </p>
           </div>
         </div>
