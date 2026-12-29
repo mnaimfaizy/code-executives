@@ -8,6 +8,7 @@ import GenerationalCollectionStory from './GenerationalCollectionStory';
 import MemoryLeaksListenerStory from './MemoryLeaksListenerStory';
 import EventLoopStory from './EventLoopStory';
 import WhereACallbackWaitsStory from './WhereACallbackWaitsStory';
+import TokensToTreeStory from './TokensToTreeStory';
 import FrozenPageScenario from './FrozenPageScenario';
 import { STORY_PHONE_BLEED } from '../../../../shared/components/viz/storyLayout';
 
@@ -38,7 +39,7 @@ function mockScreen(phone: boolean) {
 
 const viewBox = () =>
   screen
-    .getByRole('img', { name: /^(Stack and heap|Event loop): / })
+    .getByRole('img', { name: /^(Stack and heap|Event loop|Tokens and trees): / })
     .getAttribute('viewBox')!
     .split(' ')
     .map(Number);
@@ -51,6 +52,7 @@ describe.each([
   ['MemoryLeaksListenerStory', MemoryLeaksListenerStory, 1030],
   ['EventLoopStory', EventLoopStory, 818],
   ['WhereACallbackWaitsStory', WhereACallbackWaitsStory, 818],
+  ['TokensToTreeStory', TokensToTreeStory, 720],
   ['FrozenPageScenario', FrozenPageScenario, 818],
 ])('%s on a phone', (_, Story, landscapeWidth) => {
   beforeEach(() => window.localStorage.clear());
