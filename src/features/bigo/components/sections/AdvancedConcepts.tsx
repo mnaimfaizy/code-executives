@@ -268,7 +268,7 @@ const AdvancedConcepts: React.FC = () => {
                 <strong>• NP-Complete:</strong> Hardest problems in NP
               </p>
               <p>
-                <strong>• NP-Hard:</strong> At least as hard as NP-complete
+                <strong>• NP-Hard:</strong> At least as hard as every problem in NP
               </p>
             </div>
           </div>
