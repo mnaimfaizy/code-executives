@@ -13,13 +13,13 @@
       "scenario": "A consumer bank is retiring passwords after a credential-dump incident and is moving premium customers to passkey-based sign-in.",
       "prompt": "Which WebAuthn property most directly prevents the stolen database material from being replayed as a login secret against the new portal?",
       "options": [
-        "The server stores only a public key while the private key remains on the user's authenticator",
+        "The server stores only a public key, and the private key is never sent to it",
         "The server stores a reversible biometric template and compares it on every login",
         "The browser reuses one signed challenge across every relying party",
         "The relying party can reconstruct the private key from the attestation certificate"
       ],
       "correctAnswer": 0,
-      "explanation": "With WebAuthn and passkeys, the relying party stores a public key rather than a reusable shared secret. The private key never leaves the authenticator, so a database dump does not provide a credential the attacker can replay.",
+      "explanation": "With WebAuthn and passkeys, the relying party stores a public key rather than a reusable shared secret. The private key is never sent to the server, so a database dump does not provide a credential the attacker can replay.",
       "tags": [
         "passkeys",
         "webauthn",
