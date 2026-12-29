@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { ErrorBoundary } from '../../../../shared/components/feedback';
 import { usePhoneScreen, useReducedMotion, useStoryViewer } from '../../../../shared/hooks';
+import StoryCodePanel from '../../../../shared/components/viz/StoryCodePanel';
 import Viewer3DToolbar from '../../../../shared/components/viz/Viewer3DToolbar';
 import { Viewer3DHint, WheelZoomHint } from '../../../../shared/components/viz/ViewerHints';
 import { STORY_PHONE_BLEED, STORY_SPLIT } from '../../../../shared/components/viz/storyLayout';
@@ -144,33 +145,7 @@ const BranchPointersStory: React.FC = () => {
       <div className={STORY_SPLIT.row}>
         {/* Code + narration */}
         <div className={STORY_SPLIT.aside}>
-          <div className="overflow-x-auto rounded-xl border border-slate-700 bg-slate-900 py-3 shadow">
-            <pre className="text-[12.5px] leading-6" aria-label="Story code">
-              {CODE_LINES.map((text, i) => {
-                const active = i + 1 === beat.line;
-                return (
-                  <div
-                    key={i}
-                    className={`flex pr-4 ${active ? 'bg-amber-400/20' : ''}`}
-                    aria-current={active ? 'step' : undefined}
-                  >
-                    <span
-                      className={`w-9 shrink-0 select-none border-l-2 pr-3 text-right ${
-                        active
-                          ? 'border-amber-400 text-amber-300'
-                          : 'border-transparent text-slate-500'
-                      }`}
-                    >
-                      {i + 1}
-                    </span>
-                    <code className={active ? 'text-amber-100' : 'text-slate-300'}>
-                      {text || ' '}
-                    </code>
-                  </div>
-                );
-              })}
-            </pre>
-          </div>
+          <StoryCodePanel lines={CODE_LINES} activeLine={beat.line} />
 
           <div
             className="flex-1 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
