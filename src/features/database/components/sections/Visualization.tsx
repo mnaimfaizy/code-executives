@@ -1,5 +1,10 @@
 import React, { Suspense, useState } from 'react';
 import CTASection from '../../../../components/shared/CTASection';
+import ScenarioGallery, {
+  type ScenarioEntry,
+} from '../../../../shared/components/viz/ScenarioGallery';
+import TwoSalesOneStockScenario from './TwoSalesOneStockScenario';
+import { SCENARIO, SCENARIO_PATHS } from '../../utils/twoSalesOneStockScenario';
 import {
   Eye,
   Network,
@@ -37,6 +42,14 @@ const vizTabs = [
 
 type VizTab = (typeof vizTabs)[number]['key'];
 
+const DATABASE_SCENARIOS: ScenarioEntry[] = [
+  {
+    ...SCENARIO,
+    choicePoints: SCENARIO_PATHS.filter((p) => p.beats[p.beats.length - 1].choice).length,
+    component: TwoSalesOneStockScenario,
+  },
+];
+
 const fallback = (
   <div className="flex items-center justify-center h-64">
     <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-teal-500" />
@@ -48,6 +61,8 @@ const Visualization: React.FC = () => {
 
   return (
     <div className="space-y-8">
+      <ScenarioGallery scenarios={DATABASE_SCENARIOS} />
+
       {/* Hero */}
       <div className="bg-gradient-to-br from-teal-50 via-white to-cyan-50 rounded-2xl p-8 border border-teal-200 shadow-lg">
         <div className="flex items-center space-x-3 mb-4">
