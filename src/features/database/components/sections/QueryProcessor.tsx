@@ -105,7 +105,8 @@ const QueryProcessor: React.FC = () => {
                     • <strong>seq_page_cost</strong> = 1.0 (baseline: sequential disk read)
                   </li>
                   <li>
-                    • <strong>random_page_cost</strong> = 4.0 (random I/O ~4× slower)
+                    • <strong>random_page_cost</strong> = 4.0 (a setting, not a measured time: it
+                    already assumes that many pages are in memory)
                   </li>
                   <li>
                     • <strong>cpu_tuple_cost</strong> = 0.01 (per-row CPU work)

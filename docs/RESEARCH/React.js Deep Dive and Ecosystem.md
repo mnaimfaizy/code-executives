@@ -98,7 +98,7 @@ React's component-based architecture directly addresses the problem of building 
 
 #### **4.3. Efficiently Managing a Dynamic UI: The Reconciliation Challenge**
 
-The most significant performance problem React solves is the sluggishness of direct DOM manipulation. As applications became more dynamic, updating the real DOM became a major bottleneck, leading to slow and unresponsive pages.7 React's solution is the Virtual DOM, combined with its "reconciliation" process.8 When a component's data changes, React creates a new, lightweight representation of the UI in memory (the Virtual DOM).8 It then "diffs" this new virtual tree against the old one, calculates the "minimal set of changes to be applied to the DOM," and performs only those specific updates.6 This process is far more efficient than the traditional method of re-rendering the entire DOM.6
+The most significant performance problem React solves is the sluggishness of direct DOM manipulation. As applications became more dynamic, updating the real DOM became a major bottleneck, leading to slow and unresponsive pages.7 React's solution is the Virtual DOM, combined with its "reconciliation" process.8 When a component's data changes, React creates a new, lightweight representation of the UI in memory (the Virtual DOM).8 It then "diffs" this new virtual tree against the old one, finds where the two differ, and changes the DOM only there.6 This avoids rebuilding the whole page.6
 
 ## **Part III: React Under the Hood: The Core Mechanics**
 
@@ -115,16 +115,16 @@ Understanding the Virtual DOM's role requires a clear distinction between it and
 | Real DOM | Virtual DOM |
 | :---- | :---- |
 | Represents the actual, non-lightweight structure of a webpage. | A lightweight, in-memory representation of the real DOM. |
-| Any change causes the entire DOM tree to be updated, which is a slow and laborious operation. | Updates are quick and effective because they are tailored to only the modified nodes. |
+| A change updates only the nodes it touches. The browser may then have to recalculate the layout of other parts of the page. | An update creates new objects in memory. React must still change the real DOM afterwards. |
 | It is an HTML abstraction of a page and can manipulate elements on the screen. | It is an HTML DOM abstraction and cannot manipulate on-screen elements. |
 
 ### **6\. The Reconciliation Process: Diffing and Fiber**
 
 #### **6.1. The Reconciliation Process: From Virtual to Real**
 
-Reconciliation is the name React gives to the entire process of syncing the Virtual DOM with the real DOM.19 When a component's state or props change, React triggers a re-render, creating a new VDOM tree.25 This new tree is then compared to the previous one, and based on the differences, React creates a minimal "list of updates" that must be applied to the real DOM.26 This process is what allows React to update the user interface with a minimum number of operations, a significant performance gain over direct DOM manipulation.25
+Reconciliation is the name React gives to the entire process of syncing the Virtual DOM with the real DOM.19 When a component's state or props change, React triggers a re-render, creating a new VDOM tree.25 This new tree is then compared to the previous one, and based on the differences, React creates a "list of updates" that must be applied to the real DOM.26 React changes the DOM only where the results differ. This is not always the smallest possible number of operations.
 
-#### **6.2. The Diffing Algorithm: Finding the Minimal Changes**
+#### **6.2. The Diffing Algorithm: Finding What Changed**
 
 The core of reconciliation is the "diffing algorithm".6 This algorithm is a heuristic, meaning it uses a set of efficient rules to find the differences between the two VDOM trees.6 It operates on two key assumptions: first, that "different trees will result from two different types of elements" 6; and second, that a developer can use a
 
@@ -132,7 +132,13 @@ key prop to help the algorithm identify which child elements might remain consis
 
 If the algorithm encounters elements of different types at the same position, it treats them as completely distinct entities, removing the entire old DOM subtree and creating a brand new one.6 If the element types are the same, React preserves the existing DOM node and only updates its altered properties.6 The
 
-key prop is particularly important for list rendering; it provides a unique identifier that helps the algorithm recognize when an element has simply moved, preventing unnecessary re-creation of DOM nodes and preserving the element's state.6
+key prop is particularly important for list rendering; it provides a unique identifier that helps the algorithm recognize when an element has simply moved, so that the item keeps its DOM nodes and its state.6
+
+**Fibers.** React does not keep state in the elements. For each component it keeps an internal object, a fiber, with the component's state and links to its DOM nodes ([Virtual DOM and Internals](https://legacy.reactjs.org/docs/faq-internals.html)). New elements are compared with the fibers from the last render.
+
+**Index keys.** If a list has no keys, React uses the index. When the order changes, an index names a different item, so a row can get the state of another item ([Rendering Lists](https://react.dev/learn/rendering-lists)). An id that belongs to the item avoids this.
+
+**Which rows move.** React does not look for the fewest moves. In React 19.3, moving the last of three rows to the front moves the other two rows. The general problem of finding the fewest changes between two trees is too slow to solve on each render, so React uses simple rules ([Reconciliation](https://legacy.reactjs.org/docs/reconciliation.html)).
 
 #### **6.3. Understanding React Fiber: The Engine Behind Concurrent Rendering**
 

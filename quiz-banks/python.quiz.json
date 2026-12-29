@@ -802,7 +802,7 @@
       "options": [
         "Objects expected to die remain reachable from global caches or closures",
         "Weak-reference-backed caches release entries when external owners disappear",
-        "Generation counts keep rising while logically finished objects still appear in heap snapshots",
+        "Finished objects still appear in heap snapshots, even after a full garbage collection",
         "Peak memory drops promptly when batch-scoped containers go out of scope",
         "A debug list of processed records is appended to forever"
       ],
