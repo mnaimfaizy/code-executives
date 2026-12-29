@@ -294,7 +294,7 @@ const SubjectTypes2D: React.FC<SubjectTypes2DProps> = ({
                 onClick={() => handleSubjectTypeChange(type)}
                 className={`px-4 py-2 rounded-lg text-sm font-medium border transition-colors ${
                   subjectType === type
-                    ? `bg-${getSubjectTypeColor(type).slice(1)} border-${getSubjectTypeColor(type).slice(1)} text-white`
+                    ? 'text-white'
                     : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50'
                 }`}
                 style={{

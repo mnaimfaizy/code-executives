@@ -281,7 +281,8 @@ source$.subscribe({
 // Value: 1
 // Value: 2  
 // Value: 3
-// Completed!`}
+// Completed!
+// Cleanup!`}
                     </pre>
                   </div>
                   <div className="bg-blue-50 rounded-lg p-4 border border-blue-200">
@@ -398,7 +399,7 @@ const mouseUp$ = fromEvent(document, 'mouseup');`}
                   </p>
                   <div className="bg-gray-900 rounded-lg p-6">
                     <pre className="text-sm text-white overflow-x-auto">
-                      {`import { from, defer } from 'rxjs';
+                      {`import { defer, from, of } from 'rxjs';
 import { catchError, retry } from 'rxjs/operators';
 
 // Convert Promise to Observable
@@ -411,7 +412,7 @@ users$.subscribe({
 });
 
 // Better: Use defer for lazy evaluation
-const lazyUsers$ = defer(() => fetch('/api/users'));
+const lazyUsers$ = defer(() => fetch('/api/users').then(response => response.json()));
 
 // Now the fetch happens only when subscribed
 lazyUsers$.pipe(
@@ -551,8 +552,8 @@ subject.next(3); // Both A and B receive this`}
               Converting Cold to Hot
             </h3>
             <p className="text-gray-600 mb-4">
-              You can convert cold Observables to hot using <code>share()</code>,{' '}
-              <code>publish()</code>, or <code>connect()</code>.
+              You can convert cold Observables to hot using <code>share()</code> or{' '}
+              <code>connectable()</code>.
             </p>
             <div className="bg-gray-900 rounded-lg p-4">
               <pre className="text-sm text-white overflow-x-auto">
@@ -621,7 +622,7 @@ setTimeout(() => {
               </h3>
               <div className="bg-gray-900 rounded-lg p-4 mb-4">
                 <pre className="text-sm text-white overflow-x-auto">
-                  {`import { Subscription } from 'rxjs';
+                  {`import { Subject, Subscription, takeUntil } from 'rxjs';
 
 const subs = new Subscription();
 
@@ -729,7 +730,7 @@ export class MyComponent {
               </h3>
               <div className="bg-gray-900 rounded-lg p-6">
                 <pre className="text-sm text-white overflow-x-auto">
-                  {`import { catchError, retry, retryWhen, delay, take } from 'rxjs/operators';
+                  {`import { catchError, retry } from 'rxjs/operators';
 import { of, throwError, timer } from 'rxjs';
 
 // Basic error handling
@@ -749,14 +750,9 @@ source$.pipe(
   })
 ).subscribe(/* ... */);
 
-// Advanced retry with backoff
+// Retry with a delay
 source$.pipe(
-  retryWhen(errors => 
-    errors.pipe(
-      delay(1000),        // Wait 1 second between retries
-      take(3)             // Max 3 retries
-    )
-  ),
+  retry({ count: 3, delay: 1000 }), // 3 retries, 1 second apart
   catchError(() => of('Failed permanently'))
 ).subscribe(/* ... */);`}
                 </pre>

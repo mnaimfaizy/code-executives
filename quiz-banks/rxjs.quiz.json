@@ -28,7 +28,7 @@
       "references": [
         "Operators",
         "Advanced Operators",
-        "Real-World Applications"
+        "Real-World Examples"
       ]
     },
     {
@@ -58,7 +58,7 @@
       "references": [
         "Advanced Operators",
         "Error Handling",
-        "Real-World Applications"
+        "Real-World Examples"
       ]
     },
     {
@@ -81,7 +81,7 @@
       "references": [
         "Subjects",
         "Advanced Operators",
-        "Real-World Applications"
+        "Real-World Examples"
       ]
     },
     {
@@ -105,7 +105,7 @@
       ],
       "references": [
         "Operators",
-        "Real-World Applications"
+        "Real-World Examples"
       ]
     },
     {
@@ -116,14 +116,14 @@
       "prompt": "Put these steps in the most appropriate conceptual order from source creation to final shared stream.",
       "items": [
         "Create the websocket source",
-        "Attach retryWhen so disconnects resubscribe with backoff",
+        "Attach retry with a growing delay so disconnects resubscribe with backoff",
         "Filter out malformed payloads from each connection",
         "Use scan to build the latest order book state",
         "Share the derived state with shareReplay"
       ],
       "correctAnswer": [
         "Create the websocket source",
-        "Attach retryWhen so disconnects resubscribe with backoff",
+        "Attach retry with a growing delay so disconnects resubscribe with backoff",
         "Filter out malformed payloads from each connection",
         "Use scan to build the latest order book state",
         "Share the derived state with shareReplay"
@@ -132,13 +132,13 @@
       "tags": [
         "ordering",
         "webSocket",
-        "retryWhen",
+        "retry",
         "shareReplay"
       ],
       "references": [
         "Advanced Operators",
         "Error Handling",
-        "Real-World Applications"
+        "Real-World Examples"
       ]
     },
     {
@@ -199,7 +199,7 @@
       "references": [
         "Operators",
         "Advanced Operators",
-        "Real-World Applications"
+        "Real-World Examples"
       ]
     },
     {
@@ -229,7 +229,7 @@
       "references": [
         "Error Handling",
         "Advanced Operators",
-        "Real-World Applications"
+        "Real-World Examples"
       ]
     },
     {
@@ -253,7 +253,7 @@
       ],
       "references": [
         "Operators",
-        "Real-World Applications"
+        "Real-World Examples"
       ]
     },
     {
@@ -299,7 +299,7 @@
       ],
       "references": [
         "Operators",
-        "Real-World Applications"
+        "Real-World Examples"
       ]
     },
     {
@@ -330,7 +330,7 @@
       "references": [
         "Subjects",
         "Advanced Operators",
-        "Real-World Applications"
+        "Real-World Examples"
       ]
     },
     {
@@ -354,7 +354,7 @@
       ],
       "references": [
         "Operators",
-        "Real-World Applications"
+        "Real-World Examples"
       ]
     },
     {
@@ -396,23 +396,23 @@
       "id": "rxjs-q15",
       "type": "ordering",
       "difficulty": "advanced",
-      "scenario": "A profile form should wait for typing to pause, ignore invalid states, skip resubmitting equivalent payloads, send only the newest valid save, and surface a fallback result when a save fails.",
+      "scenario": "A sign-up form checks whether a username is free. It should wait for typing to pause, ignore invalid names, skip a name that was just checked, check only the newest valid name, and show a fallback result when a check fails.",
       "prompt": "Order these operations to build the intended pipeline.",
       "items": [
         "debounceTime to wait for typing to settle",
-        "filter for valid form states",
-        "distinctUntilChanged with a payload comparator",
-        "switchMap to a save request for the newest payload",
+        "filter for valid names",
+        "distinctUntilChanged to skip a name that was just checked",
+        "switchMap to a check request for the newest name",
         "Inside that request chain, use catchError to return a fallback result"
       ],
       "correctAnswer": [
         "debounceTime to wait for typing to settle",
-        "filter for valid form states",
-        "distinctUntilChanged with a payload comparator",
-        "switchMap to a save request for the newest payload",
+        "filter for valid names",
+        "distinctUntilChanged to skip a name that was just checked",
+        "switchMap to a check request for the newest name",
         "Inside that request chain, use catchError to return a fallback result"
       ],
-      "explanation": "First reduce noise, then gate by validity, then suppress semantically identical payloads. After that, switch to the newest request and catch request-level failures inside the switched save chain.",
+      "explanation": "First reduce noise, then let only valid names through, then skip a repeated name. After that, switch to the newest check and catch its errors inside that chain. An invalid name never reaches switchMap, so it doesn't stop a check that is already running.",
       "tags": [
         "ordering",
         "forms",
@@ -422,7 +422,7 @@
       "references": [
         "Operators",
         "Error Handling",
-        "Real-World Applications"
+        "Real-World Examples"
       ]
     },
     {
@@ -446,7 +446,7 @@
       ],
       "references": [
         "Advanced Operators",
-        "Real-World Applications"
+        "Real-World Examples"
       ]
     },
     {
@@ -475,30 +475,30 @@
       "id": "rxjs-q18",
       "type": "multi-select",
       "difficulty": "expert",
-      "scenario": "An API fails intermittently during traffic spikes. You are designing retryWhen with exponential backoff and a clear stop condition so the UI can surface a terminal error after reasonable retries.",
+      "scenario": "An API fails intermittently during traffic spikes. You are designing retry with a delay function for exponential backoff and a clear stop condition, so the UI can show a final error after a reasonable number of retries.",
       "prompt": "Which statements are sound for this design?",
       "options": [
-        "retryWhen can derive delay timing from the error stream, for example by pairing errors with attempt counts",
+        "The delay function gets the error and the number of the retry, so it can wait longer each time",
         "A backoff strategy should usually include a maximum attempt count or another terminal condition",
-        "retryWhen automatically preserves request idempotency, so repeated POST side effects are always safe",
-        "When retries are exhausted, rethrowing or returning throwError from the notifier path lets downstream error handling run",
-        "Putting shareReplay before retryWhen guarantees each subscriber gets an independent retry budget"
+        "retry automatically preserves request idempotency, so repeated POST side effects are always safe",
+        "When the count is used up, or the delay function returns throwError, the error goes on to the error handling after retry",
+        "Putting shareReplay before retry guarantees each subscriber gets an independent retry budget"
       ],
       "correctAnswer": [
         0,
         1,
         3
       ],
-      "explanation": "retryWhen is flexible enough to implement backoff from the error notifier stream, but retry safety still depends on the side effect being retried. A stop condition is essential, and exhausted retries should re-signal failure so downstream logic can react.",
+      "explanation": "With a delay function, retry can wait longer after each error, but retry safety still depends on the side effect being retried. A stop condition is essential. When the retries are used up, retry passes the last error on, so later error handling can react.",
       "tags": [
-        "retryWhen",
+        "retry",
         "backoff",
         "resilience"
       ],
       "references": [
         "Advanced Operators",
         "Error Handling",
-        "Real-World Applications"
+        "Real-World Examples"
       ]
     },
     {
@@ -522,7 +522,7 @@
       ],
       "references": [
         "Operators",
-        "Real-World Applications"
+        "Real-World Examples"
       ]
     },
     {
@@ -546,7 +546,7 @@
       ],
       "references": [
         "Advanced Operators",
-        "Real-World Applications"
+        "Real-World Examples"
       ]
     },
     {
@@ -581,7 +581,7 @@
       ],
       "references": [
         "Advanced Operators",
-        "Real-World Applications"
+        "Real-World Examples"
       ]
     },
     {
@@ -657,7 +657,7 @@
       "references": [
         "Subjects",
         "Error Handling",
-        "Real-World Applications"
+        "Real-World Examples"
       ]
     },
     {
@@ -682,7 +682,7 @@
       "references": [
         "Observables",
         "Error Handling",
-        "Real-World Applications"
+        "Real-World Examples"
       ]
     },
     {
@@ -706,7 +706,7 @@
       ],
       "references": [
         "Core Components",
-        "Real-World Applications"
+        "Real-World Examples"
       ]
     },
     {
@@ -755,7 +755,7 @@
       "references": [
         "Advanced Operators",
         "Error Handling",
-        "Real-World Applications"
+        "Real-World Examples"
       ]
     },
     {
@@ -822,7 +822,7 @@
       "references": [
         "Operators",
         "Subjects",
-        "Real-World Applications"
+        "Real-World Examples"
       ]
     },
     {
@@ -846,8 +846,7 @@
       ],
       "references": [
         "Marble Diagrams",
-        "Visualization Tool",
-        "Quiz"
+        "Visualization Tool"
       ]
     }
   ]
