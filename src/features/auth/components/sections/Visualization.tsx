@@ -2,21 +2,32 @@ import React, { lazy, Suspense, useState } from 'react';
 import SectionLayout from '../../../../components/shared/SectionLayout';
 import ThemeCard from '../../../../components/shared/ThemeCard';
 import { LoadingFallback } from '../../../../shared/components/feedback/LoadingFallback';
+import ScenarioGallery, {
+  type ScenarioEntry,
+} from '../../../../shared/components/viz/ScenarioGallery';
+import { SCENARIO, SCENARIO_PATHS } from '../../utils/theLoginThatFailsInTheFirstTabScenario';
+import TheLoginThatFailsInTheFirstTabScenario from './TheLoginThatFailsInTheFirstTabScenario';
 import { Shield, Eye } from 'lucide-react';
 
-const PKCEFlowViz = lazy(() => import('../visualizations/2d/PKCEFlow2D'));
 const BFFPatternViz = lazy(() => import('../visualizations/2d/BFFPattern2D'));
 const TokenExchangeViz = lazy(() => import('../visualizations/2d/TokenExchange2D'));
 const AuthMethodComparison = lazy(() => import('../visualizations/2d/AuthMethodComparison2D'));
 const ZeroTrustViz = lazy(() => import('../visualizations/2d/ZeroTrust2D'));
 
-type VizKey = 'pkce' | 'bff' | 'tokenexchange' | 'comparison' | 'zerotrust';
+const AUTH_SCENARIOS: ScenarioEntry[] = [
+  {
+    ...SCENARIO,
+    choicePoints: SCENARIO_PATHS.filter((p) => p.beats[p.beats.length - 1].choice).length,
+    component: TheLoginThatFailsInTheFirstTabScenario,
+  },
+];
+
+type VizKey = 'bff' | 'tokenexchange' | 'comparison' | 'zerotrust';
 
 const Visualization: React.FC = () => {
-  const [activeViz, setActiveViz] = useState<VizKey>('pkce');
+  const [activeViz, setActiveViz] = useState<VizKey>('bff');
 
   const vizOptions: Array<{ key: VizKey; label: string; desc: string }> = [
-    { key: 'pkce', label: 'PKCE Auth Flow', desc: 'Step-through OAuth 2.0 PKCE flow' },
     { key: 'bff', label: 'BFF Pattern', desc: 'Backend for Frontend token architecture' },
     {
       key: 'tokenexchange',
@@ -28,7 +39,6 @@ const Visualization: React.FC = () => {
   ];
 
   const vizComponents: Record<VizKey, React.ComponentType> = {
-    pkce: PKCEFlowViz,
     bff: BFFPatternViz,
     tokenexchange: TokenExchangeViz,
     comparison: AuthMethodComparison,
@@ -60,7 +70,7 @@ const Visualization: React.FC = () => {
           <Shield className="w-6 h-6 inline mr-2 text-amber-600" />
           Choose a Visualization
         </h2>
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-2 mb-6">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-6">
           {vizOptions.map((opt) => (
             <button
               key={opt.key}
@@ -90,7 +100,12 @@ const Visualization: React.FC = () => {
     </>
   );
 
-  return <SectionLayout section="auth" hero={heroContent} mainContent={mainContent} />;
+  return (
+    <>
+      <ScenarioGallery scenarios={AUTH_SCENARIOS} />
+      <SectionLayout section="auth" hero={heroContent} mainContent={mainContent} />
+    </>
+  );
 };
 
 export default Visualization;

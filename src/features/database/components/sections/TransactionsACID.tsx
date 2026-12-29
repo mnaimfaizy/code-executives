@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import SectionLayout from '../../../../components/shared/SectionLayout';
 import ThemeCard from '../../../../components/shared/ThemeCard';
 import NavigationCard from '../../../../components/shared/NavigationCard';
@@ -131,6 +132,27 @@ const TransactionsACID: React.FC = () => {
           atomicity handles crashes. Click the buttons to step through the scenario.
         </p>
         <TransactionACID2D />
+      </ThemeCard>
+
+      {/* Lost update */}
+      <ThemeCard>
+        <h2 className="text-2xl font-bold text-gray-900 mb-4">
+          When Two Transactions Change the Same Row
+        </h2>
+        <p className="text-gray-600 mb-4">
+          Two workers sell from the same stock, each in its own transaction. PostgreSQL reports no
+          error, and the stock is still wrong. Follow the statements one by one and choose how to
+          fix it.
+        </p>
+        <Link
+          to={{
+            pathname: '/database',
+            search: '?section=Visualization&scenario=two-sales-one-stock',
+          }}
+          className="inline-flex min-h-11 items-center rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-800"
+        >
+          Open the scenario: Two Sales, One Stock
+        </Link>
       </ThemeCard>
 
       {/* MVCC */}

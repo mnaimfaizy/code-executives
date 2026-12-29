@@ -70,7 +70,7 @@ New visualizations are **stories**: one concept told as a sequence of **beats**,
 
 A **scenario** is a story that follows a whole workplace workflow, with a cast, a timeline, a transcript and up to two choice points whose paths never rejoin ([ADR 0003](docs/adr/0003-scenarios-with-choice-points.md)). Scenarios live in a module's Visualization page and are linked with `?scenario=<id>`.
 
-Stories exist today in the JavaScript and Git modules, and Git has the first scenario; their approved specs are in [docs/stories/](docs/stories/README.md). Most other visualizations predate the beat model: they are 2D SVG components and stay as they are until migrated one by one.
+Stories exist today in several modules, among them JavaScript, Git and Data Structures, and Git has the first scenario; their approved specs are in [docs/stories/](docs/stories/README.md). Most other visualizations predate the beat model: they are 2D SVG components and stay as they are until migrated one by one.
 
 ### Playground
 
