@@ -391,7 +391,12 @@ const OracleVsPostgreSQL: React.FC = () => {
                 ['SP-GiST', '❌', '✅', 'Partitioned search spaces (quad-trees)'],
                 ['Function-based', '✅', '✅', 'Index on expression (e.g., LOWER(name))'],
                 ['Partial Index', '❌', '✅', 'Index only rows matching a WHERE clause'],
-                ['Covering Index', '✅ (IOT)', '✅ (INCLUDE)', 'Index-only scans; no heap access'],
+                [
+                  'Covering Index',
+                  '✅ (IOT)',
+                  '✅ (INCLUDE)',
+                  'Index-only scans; PostgreSQL still visits heap pages not marked all-visible',
+                ],
                 ['Spatial (R-Tree)', '✅ (Spatial option)', '✅ (PostGIS)', 'Geospatial queries'],
                 ['Reverse Key', '✅', '❌', 'Avoids right-side B-tree contention for sequences'],
               ].map(([type, oracle, pg, use], idx) => (
