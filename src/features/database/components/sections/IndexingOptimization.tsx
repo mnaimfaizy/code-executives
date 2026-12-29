@@ -4,7 +4,7 @@ import ThemeCard from '../../../../components/shared/ThemeCard';
 import NavigationCard from '../../../../components/shared/NavigationCard';
 import CTASection from '../../../../components/shared/CTASection';
 import { Search, Zap, GitBranch } from 'lucide-react';
-import BTreeIndex2D from '../visualizations/2d/BTreeIndex2D';
+import HowManyPagesDoesItReadStory from './HowManyPagesDoesItReadStory';
 
 const IndexingOptimization: React.FC = () => {
   const navigateToSection = (sectionName: string): void => {
@@ -52,16 +52,6 @@ const IndexingOptimization: React.FC = () => {
             </div>
           </div>
         </div>
-      </ThemeCard>
-
-      {/* Interactive B-Tree Visualization */}
-      <ThemeCard>
-        <h2 className="text-2xl font-bold text-gray-900 mb-4">Interactive B-Tree Index</h2>
-        <p className="text-gray-600 mb-4">
-          Insert values and watch the B-Tree self-balance. Search for values to see the logarithmic
-          lookup path highlighted.
-        </p>
-        <BTreeIndex2D />
       </ThemeCard>
 
       {/* B-Tree vs Hash */}
@@ -198,6 +188,7 @@ const IndexingOptimization: React.FC = () => {
       <SectionLayout
         section="database"
         hero={heroContent}
+        fullWidth={<HowManyPagesDoesItReadStory />}
         mainContent={mainContent}
         sidebar={sidebarContent}
       />

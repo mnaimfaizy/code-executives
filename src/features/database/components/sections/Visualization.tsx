@@ -12,7 +12,6 @@ import {
   HardDrive,
   RefreshCw,
   GitCompare,
-  Layers,
   PenTool,
   FileJson,
   Brain,
@@ -20,7 +19,6 @@ import {
 
 const DatabaseTaxonomy2D = React.lazy(() => import('../visualizations/2d/DatabaseTaxonomy2D'));
 const QueryProcessor2D = React.lazy(() => import('../visualizations/2d/QueryProcessor2D'));
-const BTreeIndex2D = React.lazy(() => import('../visualizations/2d/BTreeIndex2D'));
 const BufferManager2D = React.lazy(() => import('../visualizations/2d/BufferManager2D'));
 const TransactionACID2D = React.lazy(() => import('../visualizations/2d/TransactionACID2D'));
 const MVCCComparison2D = React.lazy(() => import('../visualizations/2d/MVCCComparison2D'));
@@ -31,7 +29,6 @@ const VectorDatabase2D = React.lazy(() => import('../visualizations/2d/VectorDat
 const vizTabs = [
   { key: 'taxonomy', label: 'Database Taxonomy', icon: Network },
   { key: 'query', label: 'Query Lifecycle', icon: Search },
-  { key: 'btree', label: 'B-Tree Index', icon: Layers },
   { key: 'buffer', label: 'Buffer Manager', icon: HardDrive },
   { key: 'acid', label: 'ACID Transactions', icon: RefreshCw },
   { key: 'mvcc', label: 'MVCC Comparison', icon: GitCompare },
@@ -71,7 +68,7 @@ const Visualization: React.FC = () => {
         </div>
         <p className="text-xl text-gray-700 leading-relaxed max-w-4xl">
           Database internals are notoriously abstract — invisible data pages, lock queues, and query
-          plans. These 9 interactive visualizations make the invisible visible. Choose a topic below
+          plans. These 8 interactive visualizations make the invisible visible. Choose a topic below
           and explore at your own pace.
         </p>
       </div>
@@ -101,7 +98,6 @@ const Visualization: React.FC = () => {
       <Suspense fallback={fallback}>
         {active === 'taxonomy' && <DatabaseTaxonomy2D />}
         {active === 'query' && <QueryProcessor2D />}
-        {active === 'btree' && <BTreeIndex2D />}
         {active === 'buffer' && <BufferManager2D />}
         {active === 'acid' && <TransactionACID2D />}
         {active === 'mvcc' && <MVCCComparison2D />}
