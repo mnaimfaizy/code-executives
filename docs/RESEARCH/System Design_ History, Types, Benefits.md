@@ -73,7 +73,7 @@ Comparison of Core Architectural Patterns
 | Attribute | Monolithic | Microservices | Event-Driven |
 | :---- | :---- | :---- | :---- |
 | **Deployment Unit** | Single, unified application 11 | Multiple, independently deployable services 11 | Decoupled components communicating via messages |
-| **Scalability** | Vertical (via hardware upgrade) | Horizontal (excellent, service-specific scaling) | Highly scalable via asynchronous queues |
+| **Scalability** | Vertical, or horizontal by running copies behind a load balancer | Horizontal (excellent, service-specific scaling) | Highly scalable via asynchronous queues |
 | **Technology Stack** | Uniform (Single language/framework) | Polyglot (mixed technologies allowed) | Varies, focuses on message brokers (e.g., Kafka) |
 | **Complexity Focus** | Codebase complexity | Operational/Network complexity | Data flow and eventual consistency management |
 
@@ -85,13 +85,21 @@ Designing systems for scale inherently introduces constraints defined by distrib
 
 Effective scaling requires the ability to expand resources efficiently.1
 
-**Horizontal Scaling** involves adding more servers or nodes to a pool, distributing the load, whereas **Vertical Scaling** involves increasing the processing power or memory of existing servers.1 For large-scale applications, horizontal scaling is nearly always preferred for resilience and capacity growth.
+**Horizontal Scaling** involves adding more servers or nodes to a pool, distributing the load, whereas **Vertical Scaling** involves increasing the processing power or memory of existing servers.1 Horizontal scaling adds resilience and capacity, but only where the added servers are the bottleneck. Vertical scaling is simpler and is the better choice while a larger machine is enough.
 
-Architects must identify and alleviate primary bottlenecks, which often reside in networking, inefficient database interaction, or poor resource allocation.1 Furthermore, a fundamental decision involves the choice of data persistence layer, distinguishing between SQL (relational) databases and NoSQL (non-relational) databases based on transactional requirements and data structure.1 For global systems, techniques like Database Replication (for resilience and read throughput) and Sharding (for partitioning data sets horizontally) are non-negotiable requirements for performance.1
+Architects must identify and alleviate primary bottlenecks, which often reside in networking, inefficient database interaction, or poor resource allocation.1 Furthermore, a fundamental decision involves the choice of data persistence layer, distinguishing between SQL (relational) databases and NoSQL (non-relational) databases based on transactional requirements and data structure.1 For global systems, techniques like Database Replication (for resilience and read throughput) and Sharding (for partitioning data sets horizontally) are common ways to increase capacity.1
+
+**Finding the bottleneck.** If requests arrive faster than one part can handle them, they wait in front of that part, and every answer takes longer. The number of waiting requests is the arrival rate times the waiting time (Little's law). Before adding servers, check for each resource how busy it is, how much work waits for it and how many errors it has ([Gregg, "The USE Method"](https://www.brendangregg.com/usemethod.html)). "A database, message broker, or downstream API might limit throughput even when more compute instances are available" ([Azure, "Autoscaling"](https://learn.microsoft.com/en-us/azure/architecture/best-practices/auto-scaling)). An overloaded server often gets slower still ([Amazon Builders' Library](https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/)).
+
+**A larger machine.** More cores let more queries run at the same time. A single query does not get faster if it runs on one core. Changing the size often makes the system unavailable for a time. It remains one machine.
+
+**Fewer queries.** A cache in front of a database leaves requests × (1 − hit rate) queries. The hit rate depends on the workload. A result that is not in the cache yet still costs a query. If the cache fails, the whole load can return to the database ([Amazon Builders' Library](https://aws.amazon.com/builders-library/caching-challenges-and-strategies/)).
+
+**Autoscaling** adds servers after a delay: a measurement, a start and a health check. It does not help if the database is the bottleneck.
 
 ### **The Inevitable Trade-offs: Consistency vs. Availability (CAP Theorem)**
 
-The complexity of distributed system design is codified by Brewer's theorem, universally known as the **CAP Theorem**. This theorem states that any distributed data store can only guarantee two of the following three properties: Consistency, Availability, or Partition Tolerance.13
+The complexity of distributed system design is codified by Brewer's theorem, universally known as the **CAP Theorem**. It is about three properties of a distributed data store: Consistency, Availability, and Partition Tolerance. During a network partition, such a store cannot be both fully consistent and fully available.13
 
 1. **Consistency (C):** Every read operation receives the most recent write or an error.13  
 2. **Availability (A):** Every request receives a non-error response, without guaranteeing it holds the most recent data.13  
@@ -101,7 +109,7 @@ Since network partitions are an inevitable reality in large-scale, geographicall
 
 This dichotomy manifests in transactional database models:
 
-* **ACID Guarantees:** Traditional relational database systems are designed with ACID (Atomicity, Consistency, Isolation, Durability) principles in mind. They prioritize Consistency over availability, which significantly challenges horizontal scaling, as transactions are restricted to a single record at a time to maintain strict integrity.13  
+* **ACID Guarantees:** Traditional relational database systems are designed with ACID (Atomicity, Consistency, Isolation, Durability) principles in mind. They prioritize Consistency over availability, which makes horizontal scaling harder, because a transaction can cover several records that may be on different machines.13  
 * **BASE Philosophy:** Common in the NoSQL movement, BASE (Basically Available, Soft state, Eventual consistency) systems prioritize Availability and Partition tolerance. They can scale horizontally by sacrificing the guarantee of immediate consistency, allowing data to propagate across nodes over time.13
 
 The theoretical constraint imposed by the CAP theorem mandates architectural segmentation based on data criticality. Rather than choosing a single paradigm for the entire system, successful architects partition the application’s domain and apply the optimal pattern to each segment. For instance, high-consistency requirements (such as billing) must use ACID databases, while high-availability requirements (such as user viewing history) can leverage BASE databases.13 This polyglot persistence strategy is the practical resolution to the CAP trade-off within a single enterprise platform.15

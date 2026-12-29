@@ -279,10 +279,11 @@ const SQLvsNoSQLvsVector: React.FC = () => {
           <span>CAP Theorem &amp; Consistency Models</span>
         </h2>
         <p className="text-gray-700 mb-4 leading-relaxed">
-          In a distributed system, you can only guarantee <strong>two out of three</strong>:
-          Consistency, Availability, and Partition tolerance. Since network partitions are
-          inevitable, the real choice is between <strong>CP</strong> (consistency over availability)
-          and <strong>AP</strong> (availability over consistency).
+          The CAP Theorem is about Consistency, Availability, and Partition tolerance. During a
+          network partition, a distributed store cannot be both fully consistent and fully
+          available. Since network partitions are inevitable, the real choice is between{' '}
+          <strong>CP</strong> (consistency over availability) and <strong>AP</strong> (availability
+          over consistency).
         </p>
 
         <div className="grid md:grid-cols-3 gap-4">
@@ -292,7 +293,7 @@ const SQLvsNoSQLvsVector: React.FC = () => {
               Sacrifice availability during partitions to maintain consistency.
             </p>
             <div className="flex flex-wrap gap-1 justify-center">
-              {['PostgreSQL', 'MongoDB', 'HBase', 'Redis Cluster', 'etcd'].map((db) => (
+              {['PostgreSQL', 'MongoDB', 'HBase', 'etcd'].map((db) => (
                 <span
                   key={db}
                   className="bg-white px-2 py-0.5 rounded text-xs border border-blue-200"

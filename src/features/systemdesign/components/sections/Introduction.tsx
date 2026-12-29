@@ -4,7 +4,7 @@ import ThemeCard from '../../../../components/shared/ThemeCard';
 import NavigationCard from '../../../../components/shared/NavigationCard';
 import CTASection from '../../../../components/shared/CTASection';
 import StatsGrid from '../../../../components/shared/StatsGrid';
-import { Network, Shield, Zap, Users, CheckCircle } from 'lucide-react';
+import { Network, Shield, Zap, Users } from 'lucide-react';
 
 const Introduction: React.FC = () => {
   const navigateToSection = (sectionName: string) => {
@@ -168,115 +168,48 @@ const Introduction: React.FC = () => {
           theoretical knowledge and practical design patterns.
         </p>
 
-        {/* Progress Overview */}
-        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl p-6 mb-6">
-          <div className="flex items-center justify-between mb-4">
-            <h4 className="text-lg font-semibold text-gray-800">Module Progress</h4>
-            <div className="text-sm text-gray-600">
-              <span className="font-semibold text-blue-600">5 of 6</span> sections completed
-            </div>
-          </div>
-          <div className="w-full bg-gray-200 rounded-full h-3 mb-4">
-            <div
-              className="bg-gradient-to-r from-blue-500 to-indigo-500 h-3 rounded-full transition-all duration-500"
-              style={{ width: '83%' }}
-            ></div>
-          </div>
-          <div className="flex justify-between text-xs text-gray-500">
-            <span>Architecture Patterns</span>
-            <span>Distributed Systems</span>
-            <span>Scaling Strategies</span>
-            <span>Visualization</span>
-            <span>Case Studies</span>
-            <span className="text-blue-600 font-medium">Design Principles</span>
-          </div>
-        </div>
-
         <div className="space-y-4">
           {[
             {
               name: 'Architecture Patterns',
               description: 'Monolithic vs Microservices, Event-Driven Systems',
-              completed: true,
-              current: false,
             },
             {
               name: 'Distributed Systems',
               description: 'CAP Theorem, Consistency Models, Fault Tolerance',
-              completed: true,
-              current: false,
             },
             {
               name: 'Scaling Strategies',
               description: 'Horizontal/Vertical Scaling, Load Balancing, Caching',
-              completed: true,
-              current: false,
             },
             {
-              name: 'Visualization Tools',
+              name: 'Visualization',
               description: 'C4 Model, Architecture Diagrams, Interactive Builders',
-              completed: true,
-              current: false,
             },
             {
               name: 'Design Principles',
               description: 'SOLID, Design Patterns, Technical Debt Management',
-              completed: false,
-              current: true,
             },
             {
-              name: 'Real-World Case Studies',
+              name: 'Case Studies',
               description: 'Netflix, Uber, and Enterprise System Analysis',
-              completed: true,
-              current: false,
             },
           ].map((step, index) => (
             <div
               key={index}
               className="group flex items-center space-x-4 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors duration-200 cursor-pointer"
-              onClick={() => (step.completed || step.current ? navigateToSection(step.name) : null)}
+              onClick={() => navigateToSection(step.name)}
             >
-              <div
-                className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-all duration-200 ${
-                  step.current
-                    ? 'bg-blue-500 text-white shadow-md'
-                    : step.completed
-                      ? 'bg-green-500 text-white shadow-md'
-                      : 'bg-gray-300 text-gray-600'
-                }`}
-              >
-                {step.completed ? (
-                  <CheckCircle className="w-4 h-4" />
-                ) : (
-                  <span className="text-sm font-bold">{index + 1}</span>
-                )}
+              <div className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold bg-blue-500 text-white shadow-md">
+                {index + 1}
               </div>
               <div className="flex-1">
-                <h3
-                  className={`font-semibold transition-colors duration-200 ${
-                    step.current
-                      ? 'text-blue-800'
-                      : step.completed
-                        ? 'text-green-800'
-                        : 'text-gray-700'
-                  }`}
-                >
-                  {step.name}
-                  {step.current && <span className="ml-2 text-blue-600">(In Progress)</span>}
-                  {step.completed && <span className="ml-2 text-green-600">✓ Completed</span>}
-                </h3>
+                <h3 className="font-semibold text-gray-800">{step.name}</h3>
                 <p className="text-sm text-gray-600">{step.description}</p>
               </div>
-              {!step.completed && !step.current && (
-                <div className="text-xs text-gray-500 bg-gray-200 px-2 py-1 rounded">
-                  Coming Next
-                </div>
-              )}
-              {(step.completed || step.current) && (
-                <div className="text-xs text-blue-600 bg-blue-100 px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                  Explore →
-                </div>
-              )}
+              <div className="text-xs text-blue-600 bg-blue-100 px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                Explore →
+              </div>
             </div>
           ))}
         </div>
@@ -324,7 +257,7 @@ const Introduction: React.FC = () => {
             title="Visualization Tools"
             description="C4 model and architectural diagramming"
             colorScheme="blue"
-            onClick={() => navigateToSection('Visualization Tools')}
+            onClick={() => navigateToSection('Visualization')}
           />
         </div>
       </ThemeCard>
