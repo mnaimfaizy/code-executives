@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import Visualization from '../../sections/Visualization';
 
 /** Each demo's name in the gallery, and what only its own drawing shows. */
@@ -37,7 +38,7 @@ describe('MemoryLeaks2D in the Visualization gallery', () => {
   afterEach(() => void vi.useRealTimers());
 
   it('draws each demo under its own title, and has no circular reference demo', () => {
-    const { container } = render(<Visualization />);
+    const { container } = render(<Visualization />, { wrapper: MemoryRouter });
     fireEvent.click(screen.getByRole('button', { name: 'Memory Leaks' }));
     settle();
 

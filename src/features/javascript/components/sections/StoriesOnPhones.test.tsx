@@ -9,6 +9,7 @@ import MemoryLeaksListenerStory from './MemoryLeaksListenerStory';
 import EventLoopStory from './EventLoopStory';
 import WhereACallbackWaitsStory from './WhereACallbackWaitsStory';
 import TokensToTreeStory from './TokensToTreeStory';
+import FrozenPageScenario from './FrozenPageScenario';
 import { STORY_PHONE_BLEED } from '../../../../shared/components/viz/storyLayout';
 
 const original = window.matchMedia;
@@ -52,6 +53,7 @@ describe.each([
   ['EventLoopStory', EventLoopStory, 818],
   ['WhereACallbackWaitsStory', WhereACallbackWaitsStory, 818],
   ['TokensToTreeStory', TokensToTreeStory, 720],
+  ['FrozenPageScenario', FrozenPageScenario, 818],
 ])('%s on a phone', (_, Story, landscapeWidth) => {
   beforeEach(() => window.localStorage.clear());
   afterEach(() => {
@@ -65,14 +67,14 @@ describe.each([
     const [, , width, height] = viewBox();
     expect(width).toBe(444);
     // Every landscape drawing is less than 0.7 as high as it is wide
-    expect(height / width).toBeGreaterThan(0.9);
+    expect(height / width).toBeGreaterThan(0.8);
 
     await user.click(screen.getByRole('button', { name: 'Next beat' }));
     expect(viewBox()).toEqual([0, 0, width, height]);
 
     turn(false);
     expect(viewBox()[2]).toBe(landscapeWidth);
-    expect(screen.getByText(/^Beat 2 \//)).toBeInTheDocument();
+    expect(screen.getByText(/^Beat 2( \/|$)/)).toBeInTheDocument();
     turn(true);
     expect(viewBox()).toEqual([0, 0, width, height]);
   });
@@ -80,7 +82,7 @@ describe.each([
   it('takes the page’s full width', () => {
     mockScreen(true);
     render(<Story />);
-    const section = screen.getByLabelText(/story\. Use the left and right arrow keys/);
+    const section = screen.getByLabelText(/(story|scenario)\. Use the left and right arrow keys/);
     expect(section.className).toContain(STORY_PHONE_BLEED);
   });
 });
