@@ -25,7 +25,7 @@ const PATHS: Record<string, ScenarioStep[]> = {
   a: [step('a0', { choice: choice('a1', 'a2') })],
   a1: [step('a1', { outcome: 'Ending a1' })],
   a2: [step('a2', { outcome: 'Ending a2', outcomeWrong: true })],
-  b: [step('b', { actor: 'w2', outcome: 'Ending b' })],
+  b: [step('b', { actor: 'w2', outcome: 'Ending b', outcomeWrong: 'still too late' })],
 };
 const routeFor = (picks: string[]) => [...PATHS.main, ...picks.flatMap((p) => PATHS[p] ?? [])];
 
@@ -150,6 +150,13 @@ describe('ScenarioShell', () => {
     expect(outcome()).toHaveTextContent('Outcome: the result is wrong');
     expect(outcome().querySelector('svg.lucide-triangle-alert')).not.toBeNull();
     expect(outcome().outerHTML).not.toContain('emerald');
+  });
+
+  it('shows the words that an ending gives for what is wrong', () => {
+    render(<Scenario />);
+    click('Next beat');
+    click('Option b');
+    expect(screen.getByText('Outcome: still too late')).toBeInTheDocument();
   });
 
   it('plays up to a choice and pauses there', () => {

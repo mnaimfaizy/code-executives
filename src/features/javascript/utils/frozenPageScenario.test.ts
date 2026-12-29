@@ -55,6 +55,12 @@ describe('frozen-page scenario shape', () => {
     expect(allBeats.filter((b) => b.outcome)).toHaveLength(2);
   });
 
+  it('marks an ending as wrong when the results still arrive after the click on Cancel, and only then', () => {
+    for (const b of allBeats)
+      expect(Boolean(b.outcomeWrong), b.id).toBe(Boolean(b.outcome) && b.page.results > 0);
+    expect(ids(allBeats.filter((b) => b.outcomeWrong))).toEqual(['null-too-late']);
+  });
+
   it('routes picks to beats and stops at the open choice', () => {
     expect(routeFor([])).toHaveLength(7);
     expect(routeFor(['nope'])).toHaveLength(7);

@@ -70,6 +70,8 @@ export interface ScenarioBeat extends Snapshot {
   action?: string;
   choice?: { question: string; options: ChoiceOption[] };
   outcome?: string;
+  /** On the ending where Cancel does not work: the words above its outcome. */
+  outcomeWrong?: string;
   /** Always empty: the heap is not part of this scenario. */
   objects: [];
   microtasks: QueueEntry[];
@@ -458,6 +460,7 @@ const awaitNullBeats: ScenarioBeat[] = [
     code: { version: 'await-null' },
     outcome:
       '`await null` split the code, but it gave nothing else a turn: every piece ran as a microtask, before the click and before the page could update. It cost nothing in speed, and Cancel still came too late.',
+    outcomeWrong: 'Cancel is still too late',
   },
 ];
 

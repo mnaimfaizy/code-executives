@@ -46,6 +46,8 @@ describe('FrozenPageScenario', () => {
     expect(screen.getByRole('group', { name: 'Outcome' })).toHaveTextContent(
       /Cancel still came too late/
     );
+    expect(screen.getByText('Outcome: Cancel is still too late')).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Outcome' }).outerHTML).not.toContain('emerald');
 
     fireEvent.click(screen.getByRole('button', { name: /Try the other path/ }));
     fireEvent.click(choice('set-timeout'));
@@ -53,6 +55,8 @@ describe('FrozenPageScenario', () => {
     expect(screen.getByRole('group', { name: 'Outcome' })).toHaveTextContent(
       /scheduler\.yield\(\)/
     );
+    expect(screen.getByText('Outcome')).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Outcome' }).className).toContain('emerald');
     expect(screen.getByTestId('has-run')).toHaveTextContent(
       'Has run: pieces 1 to 32, then cancel(), then search() stops'
     );
