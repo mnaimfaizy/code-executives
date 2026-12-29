@@ -32,6 +32,11 @@ export interface StoryBeat extends Snapshot {
   shot: ShotId;
   /** Frame ids, queue entry ids and slot keys (`owner.slot`) to spotlight on this beat. */
   focus: string[];
+  /**
+   * The step of a traced run of STORY_CODE, counted from 1, that shows this beat's moment: where
+   * the story's Playground link opens.
+   */
+  playgroundStep?: number;
   /** Always empty: no variable in this program holds an object. */
   objects: [];
   microtasks: QueueEntry[];
@@ -105,6 +110,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       'The script starts as one task. The engine pushes the global frame, which holds the four functions. Nothing is waiting anywhere yet: the microtask queue, the task queue (also called the macrotask queue) and the timers are empty.',
     line: 14,
+    playgroundStep: 1,
     shot: 'overview',
     frames: [globalFrame],
     objects: [],
@@ -119,6 +125,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       'main() is called. An async function starts like any other: it gets a frame on top of the stack and runs right away, on the same stack as its caller.',
     line: 14,
+    playgroundStep: 2,
     shot: 'stack',
     frames: [globalFrame, mainFrame],
     objects: [],
@@ -133,6 +140,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       'setTimeout(onTimeout, 0) does not call onTimeout. It starts a timer that holds the callback and returns at once. main continues to the next line.',
     line: 8,
+    playgroundStep: 3,
     shot: 'timers-tasks',
     frames: [globalFrame, mainFrame],
     objects: [],
@@ -147,6 +155,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       'Zero milliseconds are already over, so the timer fires. Firing does not run the callback either: it puts onTimeout in the task queue. It is first in line, and it has to wait, because the stack is not empty.',
     line: 8,
+    playgroundStep: 3,
     shot: 'timers-tasks',
     frames: [globalFrame, mainFrame],
     objects: [],
@@ -161,6 +170,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       'Promise.resolve() is already fulfilled, so .then(onResolved) queues its reaction straight away, in a different queue: the microtask queue. Two callbacks now wait, and onTimeout has waited longer.',
     line: 9,
+    playgroundStep: 4,
     shot: 'stack-microtasks',
     frames: [globalFrame, mainFrame],
     objects: [],
@@ -175,6 +185,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       "main prints 'before await' and reaches await null. await does not hold the stack. It cuts main in two: the frame leaves the stack, and the rest of the function joins the microtask queue, behind onResolved. Control goes back to the caller.",
     line: 11,
+    playgroundStep: 6,
     shot: 'stack-microtasks',
     frames: [globalFrame],
     objects: [],
@@ -189,6 +200,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       "The script prints 'script end', before 'after await', and ends. The global frame is popped and the stack is empty. Three callbacks wait: two microtasks and one task. onTimeout has waited longest. Which one runs next?",
     line: 15,
+    playgroundStep: 9,
     shot: 'overview',
     frames: [],
     objects: [],
@@ -203,6 +215,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       "Not the timer. With the stack empty, the event loop takes the first microtask: onResolved gets a frame and prints 'promise'. The task queue is not looked at while a microtask is waiting, however long its task has waited.",
     line: 4,
+    playgroundStep: 11,
     shot: 'stack-microtasks',
     frames: [onResolvedFrame],
     objects: [],
@@ -217,6 +230,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       'Still inside onResolved, queueMicrotask(onQueued) adds a new microtask at the back of the queue. It did not exist when the stack became empty. onTimeout is still waiting.',
     line: 5,
+    playgroundStep: 12,
     shot: 'stack-microtasks',
     frames: [onResolvedFrame],
     objects: [],
@@ -231,6 +245,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       "onResolved returns and the stack is empty again. The next microtask is the rest of main: its frame goes back on the stack and it continues after the await, printing 'after await'. Resuming an async function is one more microtask.",
     line: 12,
+    playgroundStep: 14,
     shot: 'stack-microtasks',
     frames: [mainFrame],
     objects: [],
@@ -245,6 +260,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       "main returns. The queue is not empty: onQueued, added during this same round, runs now and prints 'queued'. The event loop does not stop at the microtasks it started with. It keeps going until the queue is empty.",
     line: 2,
+    playgroundStep: 16,
     shot: 'stack-microtasks',
     frames: [onQueuedFrame],
     objects: [],
@@ -259,6 +275,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       "Only now, with the stack and the microtask queue both empty, does the event loop take one task. onTimeout runs and prints 'timeout': asked for first, with 0 ms, and last to run. When it returns, nothing is left to run.",
     line: 1,
+    playgroundStep: 18,
     shot: 'stack-tasks',
     frames: [onTimeoutFrame],
     objects: [],

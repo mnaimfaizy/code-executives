@@ -47,6 +47,12 @@ export interface StoryBeat extends Snapshot<HeapObject> {
   shot: ShotId;
   /** Slot keys (`owner.slot`), object ids and frame ids to spotlight on this beat. */
   focus: string[];
+  /**
+   * The step of a traced run of STORY_CODE, counted from 1, that shows this beat's moment: where
+   * the story's Playground link opens. On the collection beats it is the step the program has
+   * reached while the collector works.
+   */
+  playgroundStep?: number;
   gcPhase?: GcPhase;
 }
 
@@ -134,6 +140,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       "run has built two pairs with the same function. In each pair the parent points at its child and the child points back at its parent: a cycle. Each pair is held from the stack by one variable in run's frame, page or draft.",
     line: 10,
+    playgroundStep: 14,
     shot: 'overview',
     frames: framesHoldingDraft,
     objects: heap('live', 'live', 'live'),
@@ -145,6 +152,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       'draft = null removes the only reference from the stack to the draft pair. The two objects have not changed: each still holds a reference to the other, so each still has one reference arriving. Nothing on the heap is freed by this line.',
     line: 11,
+    playgroundStep: 15,
     shot: 'bridge',
     frames,
     objects: heap('live', 'live', 'live'),
@@ -156,6 +164,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       'Suppose a collection starts here. The collector does not ask which objects are referenced. It asks which objects the program can still reach, and it starts from the roots: every frame on the stack, the global frame included. No object has a mark yet.',
     line: 12,
+    playgroundStep: 16,
     shot: 'stack',
     frames,
     objects: heap('live', 'live', 'live'),
@@ -168,6 +177,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       'The collector reads the slots of the roots. draft holds null, so it leads nowhere. page holds a reference: the collector follows it and marks the object it arrives at. A mark means one thing: a path from a root ends here.',
     line: 12,
+    playgroundStep: 16,
     shot: 'gc',
     frames,
     objects: heap('marked', 'live', 'live'),
@@ -180,6 +190,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       "A marked object's own slots are read next. child holds a reference, so the collector follows it and marks page.0 too. Marks spread from object to object, along references, and only along references.",
     line: 12,
+    playgroundStep: 16,
     shot: 'gc',
     frames,
     objects: heap('marked', 'marked', 'live'),
@@ -192,6 +203,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       'page.0 points back at its parent. The collector follows the reference and finds a mark already there, so it stops: an object is marked once and its slots are read once. That is why a cycle cannot keep the collector going round. No reference is left to follow.',
     line: 12,
+    playgroundStep: 16,
     shot: 'gc',
     frames,
     objects: heap('marked', 'marked', 'live'),
@@ -204,6 +216,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       'Marking is over. The search never arrived at the draft pair, so they have no mark, and their slots were never read. They still point at each other: each has exactly one reference arriving. Will the collector keep them?',
     line: 12,
+    playgroundStep: 16,
     shot: 'gc',
     frames,
     objects: heap('marked', 'marked', 'unmarked'),
@@ -216,6 +229,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       'No. The sweep goes through every object on the heap and reads one thing: its mark. It follows no reference. The page pair is marked and stays. The draft pair is unmarked, so both are reclaimed together. A rule that frees an object only when nothing references it would have kept them forever.',
     line: 12,
+    playgroundStep: 16,
     shot: 'gc',
     frames,
     objects: heap('marked', 'marked', 'collected'),
@@ -228,6 +242,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       'The collection is over and run continues: page.child.name still works, because everything the program can reach is still there. The marks are gone until the next collection, and the memory of the draft pair is free. The collector never needed to know the pair was a cycle.',
     line: 12,
+    playgroundStep: 16,
     shot: 'overview',
     frames,
     objects: heap('live', 'live', 'collected'),

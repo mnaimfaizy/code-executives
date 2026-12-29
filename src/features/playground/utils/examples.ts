@@ -292,6 +292,28 @@ for row in matrix:
 `,
   },
   {
+    id: 'python-aliasing',
+    label: 'Python: Two Names, One List',
+    description: 'Why a change made through one name shows up under another',
+    language: 'python',
+    suggestedLens: 'stack-heap',
+    code: `# Two names, one list
+def add_item(items, item):
+    items.append(item)      # changes the caller's list
+
+shopping = ["milk", "eggs"]
+same_list = shopping        # a second name for the same list
+copied = shopping.copy()    # a new list with the same items
+
+add_item(same_list, "bread")
+
+print("shopping: ", shopping)
+print("same_list:", same_list)
+print("copied:   ", copied)
+print("same object?", same_list is shopping, copied is shopping)
+`,
+  },
+  {
     id: 'linked-list',
     label: 'Linked List',
     description: 'Singly linked list with insertion and traversal',

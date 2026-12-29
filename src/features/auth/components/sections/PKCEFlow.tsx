@@ -30,7 +30,7 @@ const PKCEFlow: React.FC = () => {
       from: 'client',
       to: 'client',
       detail:
-        'The client creates a cryptographically random code_verifier string, then SHA-256 hashes it to produce the code_challenge. This ensures each login attempt has a unique, verifiable secret.',
+        'The client creates a cryptographically random code_verifier string, then hashes it with SHA-256 and encodes the result as base64url to produce the code_challenge. This ensures each login attempt has a unique, verifiable secret.',
     },
     {
       id: 1,
@@ -39,7 +39,7 @@ const PKCEFlow: React.FC = () => {
       from: 'client',
       to: 'idp',
       detail:
-        "Client redirects the user's browser to the IdP /authorize endpoint with client_id, requested scopes (openid profile), state parameter, and the code_challenge.",
+        "Client redirects the user's browser to the IdP /authorize endpoint with response_type=code, client_id, redirect_uri, the requested scopes (openid profile), state, code_challenge and code_challenge_method=S256. Without the method, the server assumes plain.",
     },
     {
       id: 2,
@@ -66,7 +66,7 @@ const PKCEFlow: React.FC = () => {
       from: 'client',
       to: 'idp',
       detail:
-        'The client makes a secure backend POST to the IdP /token endpoint, sending the authorization_code AND the original plaintext code_verifier.',
+        'The app sends a POST request to the /token endpoint with the authorization code and the original code_verifier. In a single-page app this request comes from the browser, not from a backend.',
     },
     {
       id: 5,
@@ -75,7 +75,7 @@ const PKCEFlow: React.FC = () => {
       from: 'idp',
       to: 'idp',
       detail:
-        'The IdP SHA-256 hashes the received code_verifier and compares it to the code_challenge stored in Step 1. If they match, the entity redeeming the code is the same entity that requested it.',
+        'The IdP hashes the received code_verifier with SHA-256, encodes the hash as base64url and compares it to the code_challenge stored with the code. If they match, the sender knows the verifier that belongs to this login.',
     },
     {
       id: 6,
@@ -129,8 +129,8 @@ const PKCEFlow: React.FC = () => {
       </div>
       <h1 className="text-4xl font-bold text-gray-900 mb-4">PKCE Authorization Code Flow</h1>
       <p className="text-xl text-gray-700 leading-relaxed">
-        Step through the most secure OAuth 2.0 flow for SPAs and mobile apps — watch how PKCE
-        mathematically prevents authorization code interception.
+        Step through the OAuth 2.0 flow for apps that cannot keep a secret, and see why an
+        intercepted authorization code is useless without the verifier.
       </p>
     </div>
   );
@@ -352,25 +352,25 @@ const PKCEFlow: React.FC = () => {
         <h2 className="text-2xl font-bold text-gray-900 mb-4">PKCE Cryptographic Proof</h2>
         <p className="text-gray-700 mb-4 text-sm">
           Each login attempt generates a fresh, random{' '}
-          <code className="bg-gray-100 px-1 rounded">code_verifier</code>. The SHA-256 hash produces
-          the <code className="bg-gray-100 px-1 rounded">code_challenge</code> sent to the IdP. Only
-          the original verifier can produce the matching hash.
+          <code className="bg-gray-100 px-1 rounded">code_verifier</code>. Its SHA-256 hash, encoded
+          as base64url, is the <code className="bg-gray-100 px-1 rounded">code_challenge</code> sent
+          to the IdP. Only the original verifier can produce the matching hash.
         </p>
         <div className="space-y-3">
           <div className="bg-blue-50 rounded-xl p-4 border border-blue-200">
             <div className="text-xs font-semibold text-blue-700 uppercase tracking-wide mb-1">
-              code_verifier (secret, never sent to IdP during auth)
+              code_verifier (secret, sent only in the token request)
             </div>
             <code className="text-sm text-blue-900 break-all font-mono">{codeVerifier}</code>
           </div>
           <div className="flex justify-center">
             <div className="bg-gray-100 rounded-lg px-4 py-2 text-sm font-mono text-gray-600">
-              SHA-256( code_verifier ) → code_challenge
+              BASE64URL( SHA-256( code_verifier ) ) → code_challenge
             </div>
           </div>
           <div className="bg-purple-50 rounded-xl p-4 border border-purple-200">
             <div className="text-xs font-semibold text-purple-700 uppercase tracking-wide mb-1">
-              code_challenge (sent to IdP in Step 1)
+              code_challenge (sent to IdP in Step 2)
             </div>
             <code className="text-sm text-purple-900 break-all font-mono">{codeChallenge}</code>
           </div>
@@ -379,7 +379,7 @@ const PKCEFlow: React.FC = () => {
               Validation (Step 6)
             </div>
             <code className="text-sm text-green-900 font-mono">
-              SHA-256(received_verifier) === stored_challenge ✓
+              BASE64URL(SHA-256(received_verifier)) === stored_challenge ✓
             </code>
           </div>
         </div>

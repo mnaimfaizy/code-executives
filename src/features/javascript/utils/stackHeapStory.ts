@@ -41,6 +41,12 @@ export interface StoryBeat extends Snapshot<HeapObject> {
   shot: ShotId;
   /** Slot keys (`owner.slot`) and object ids to spotlight on this beat. */
   focus: string[];
+  /**
+   * The step of a traced run of STORY_CODE, counted from 1, that shows this beat's moment: where
+   * the story's Playground link opens. On the collection beats it is the step the program has
+   * reached while the collector works.
+   */
+  playgroundStep?: number;
   gcPhase?: GcPhase;
 }
 
@@ -135,6 +141,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       'The engine creates the global frame at the bottom of the call stack. The heap is empty — nothing has been allocated yet.',
     line: 14,
+    playgroundStep: 1,
     shot: 'overview',
     frames: [globalFrame],
     objects: [],
@@ -146,6 +153,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       'Calling a function pushes a new frame on top of the stack. It reserves slots for its local variables, ada and bob, which are not initialized yet.',
     line: 14,
+    playgroundStep: 2,
     shot: 'stack',
     frames: [
       globalFrame,
@@ -160,6 +168,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       "A makeUser frame is pushed. The primitive 'Ada' sits right in its slot, but the object literal — and the friends array inside it — are allocated on the heap. The local variable user only holds a reference.",
     line: 2,
+    playgroundStep: 4,
     shot: 'bridge',
     frames: [
       globalFrame,
@@ -182,6 +191,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       "makeUser returns and its frame is popped — its locals are gone. The User object survives, because the reference was handed back and stored in main's ada.",
     line: 7,
+    playgroundStep: 6,
     shot: 'bridge',
     frames: [globalFrame, mainFrame({ name: 'ada', refId: 'ada' }, { name: 'bob', value: UNINIT })],
     objects: [ada(), adaFriends(false)],
@@ -193,6 +203,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       'The same push → allocate → pop happens for Bob. Now main holds two references into the heap, one per variable.',
     line: 8,
+    playgroundStep: 10,
     shot: 'overview',
     frames: [globalFrame, mainFrame({ name: 'ada', refId: 'ada' }, { name: 'bob', refId: 'bob' })],
     objects: [ada(), adaFriends(false), bob(), bobFriends()],
@@ -204,6 +215,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       "ada.friends.push(bob) stores a reference to Bob inside Ada's friends array. References don't only come from the stack — heap objects can point at each other.",
     line: 9,
+    playgroundStep: 11,
     shot: 'heap',
     frames: [globalFrame, mainFrame({ name: 'ada', refId: 'ada' }, { name: 'bob', refId: 'bob' })],
     objects: [ada(), adaFriends(true), bob(), bobFriends()],
@@ -215,6 +227,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       'The stack no longer points at Bob directly. He is still reachable, though: main.ada → Ada → friends → Bob. As long as any path from a root exists, the object stays alive.',
     line: 10,
+    playgroundStep: 12,
     shot: 'bridge',
     frames: [globalFrame, mainFrame({ name: 'ada', refId: 'ada' }, { name: 'bob', value: 'null' })],
     objects: [ada(), adaFriends(true), bob(), bobFriends()],
@@ -226,6 +239,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       'Now nothing on the stack leads into the heap. The four objects still point at each other, but no path starts from a root any more.',
     line: 11,
+    playgroundStep: 13,
     shot: 'overview',
     frames: [
       globalFrame,
@@ -240,6 +254,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       'The garbage collector starts from the roots — the global frame and every frame on the stack — and follows references, marking what it reaches. Here it reaches nothing: every object stays unmarked.',
     line: 11,
+    playgroundStep: 13,
     shot: 'gc',
     frames: [
       globalFrame,
@@ -255,6 +270,7 @@ export const STORY_BEATS: StoryBeat[] = [
     caption:
       'Everything left unmarked is swept and its memory reclaimed — even though Ada still points at Bob. Reachability from the roots is what matters, not whether an object is referenced at all.',
     line: 11,
+    playgroundStep: 13,
     shot: 'gc',
     frames: [
       globalFrame,

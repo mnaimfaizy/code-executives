@@ -109,7 +109,7 @@ Every input has exactly one answer, and one element cannot be used twice. The tw
 }
 `,
       explanation:
-        'Walk the array once and keep every number already passed in a Map, a lookup table from a value to the index it was found at. For each number, the partner it needs is the target minus itself, and asking the Map for that partner takes one step however many numbers it holds. Because a number is stored only after its partner was looked up, one element is never used twice. The cost is one pass over the array, plus memory for the Map, which can grow to hold nearly every number.',
+        'Walk the array once and keep every number already passed in a Map, a lookup table from a value to the index it was found at. For each number, the partner it needs is the target minus itself, and asking the Map for that partner takes one step on average, however many numbers it holds. Because a number is stored only after its partner was looked up, one element is never used twice. The cost is one pass over the array, plus memory for the Map, which can grow to hold nearly every number.',
     },
     suggestedLens: 'stack-heap',
   },
@@ -152,7 +152,7 @@ Every input has exactly one answer, and one element cannot be used twice. The tw
 }
 `,
       explanation:
-        'Keep the values already passed in a Set, a collection that holds each value at most once and can say in one step whether it holds a given value. A value that is already in the Set when you reach it has appeared before, so the answer is true right away. If the loop ends without that happening, every value was distinct. The cost is one pass over the array, plus memory for the Set, which holds every value when there is no duplicate.',
+        'Keep the values already passed in a Set, a collection that holds each value at most once and can say in one step, on average, whether it holds a given value. A value that is already in the Set when you reach it has appeared before, so the answer is true right away. If the loop ends without that happening, every value was distinct. The cost is one pass over the array, plus memory for the Set, which holds every value when there is no duplicate.',
     },
     suggestedLens: 'stack-heap',
   },

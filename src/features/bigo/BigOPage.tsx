@@ -9,7 +9,6 @@ import CoreConcepts from './components/sections/CoreConcepts';
 import CommonComplexities from './components/sections/CommonComplexities';
 import AlgorithmAnalysis from './components/sections/AlgorithmAnalysis';
 import RealWorldApplications from './components/sections/RealWorldApplications';
-import AdvancedTopics from './components/sections/AdvancedTopics';
 const Quiz = () => <ModuleQuizSection moduleId="bigo" />;
 // import AlgorithmAnalysis from './components/sections/AlgorithmAnalysis';
 // import RealWorldApplications from './components/sections/RealWorldApplications';
@@ -43,8 +42,6 @@ const BigOPage: React.FC = () => {
         return <AlgorithmAnalysis />;
       case 'real-world-applications':
         return <RealWorldApplications />;
-      case 'advanced-topics':
-        return <AdvancedTopics />;
       case 'practice-challenges':
         return <CodingChallenges />;
       case 'quiz':

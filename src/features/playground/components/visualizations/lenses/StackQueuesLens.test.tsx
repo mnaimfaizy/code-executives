@@ -188,7 +188,7 @@ describe('StackQueuesLens', () => {
   });
 
   it('names Python when its run is the one without queues', () => {
-    render(<StackQueuesLens steps={NO_QUEUES} index={0} heapRecorded={false} approximate />);
+    render(<StackQueuesLens steps={NO_QUEUES} index={0} queuesRecorded={false} approximate />);
     expect(notes()).toHaveTextContent('The queues are not recorded for Python yet');
     expect(screen.queryByTestId('stack-queues-lens-model')).not.toBeInTheDocument();
   });

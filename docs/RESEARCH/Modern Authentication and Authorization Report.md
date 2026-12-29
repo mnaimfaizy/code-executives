@@ -53,7 +53,7 @@ The modern authentication landscape encompasses multiple sophisticated methodolo
 
 Relying solely on a password is fundamentally insecure because passwords can be guessed, reused, or stolen in database breaches. MFA layers defenses by requiring two or more independent factors: knowledge (something you know), possession (something you have), and inherence (something you are).4 However, not all MFA technologies are created equal.
 
-By 2026, legacy MFA methods are actively being deprecated in high-security environments. SMS text messages and Time-Based One-Time Passwords (TOTP) are vulnerable to interception via SIM-swapping, SS7 network vulnerabilities, and adversary-in-the-middle (AiTM) phishing kits that seamlessly proxy the OTP codes to the attacker in real-time.12 Push notifications routed to a mobile device improve the user experience but remain vulnerable to "MFA fatigue" attacks, where an attacker spams the user with approval requests until the frustrated user accidentally clicks "Approve".12
+By 2026, legacy MFA methods are actively being deprecated in high-security environments. SMS text messages are vulnerable to interception via SIM-swapping and SS7 network vulnerabilities. SMS codes and Time-Based One-Time Passwords (TOTP) are both vulnerable to adversary-in-the-middle (AiTM) phishing kits that seamlessly proxy the OTP codes to the attacker in real-time.12 Push notifications routed to a mobile device improve the user experience but remain vulnerable to "MFA fatigue" attacks, where an attacker spams the user with approval requests until the frustrated user accidentally clicks "Approve".12
 
 Consequently, the industry is migrating toward cryptographically secure, unphishable factors, often requiring the presentation of a hardware security key or confirming a push notification exclusively with a local biometric scan.12
 
@@ -63,7 +63,7 @@ The most significant shift in modern authentication is the widespread adoption o
 
 The gold standard for this architecture is defined by the WebAuthn (Web Authentication API) standard, developed by the W3C, and the FIDO2 (Fast Identity Online) standard.14 These protocols utilize public-key asymmetric cryptography combined with biometric verification to achieve near-perfect phishing resistance.13
 
-When a developer integrates WebAuthn, they interact with the browser's PublicKeyCredential interface. During registration, the user's device (the authenticator) generates an asymmetric key pair. The private key never leaves the device's secure hardware boundary (such as an Apple Secure Enclave or a Windows TPM). The public key is transmitted to the application server and stored in the database.6
+When a developer integrates WebAuthn, they interact with the browser's PublicKeyCredential interface. During registration, the user's device (the authenticator) generates an asymmetric key pair. The private key is never sent to the server. A device-bound key stays in the device's secure hardware (such as a Windows TPM); a synced passkey is synced between the user's devices. The public key is transmitted to the application server and stored in the database.6
 
 During the authentication ceremony, the server sends a unique, randomly generated challenge to the client. The user unlocks their device using a local biometric (FaceID, TouchID, Windows Hello). The device uses its private key to cryptographically sign the challenge and returns the signature to the server. The server verifies the signature using the stored public key.6 Because no secret is ever transmitted over the network, there is nothing for an attacker to steal in a database breach or intercept via a man-in-the-middle attack.6
 
@@ -72,7 +72,7 @@ Passkeys are the consumer-friendly implementation of these FIDO credentials. The
 | Authentication Method | Security Level | Phishing Resistance | Underlying Mechanism |
 | :---- | :---- | :---- | :---- |
 | **Passwords** | Low | None | Shared secrets, susceptible to database leaks and reuse. |
-| **SMS / TOTP MFA** | Moderate | Very Low | One-time codes, vulnerable to SIM-swapping and AiTM proxy tools. |
+| **SMS / TOTP MFA** | Moderate | Very Low | One-time codes, vulnerable to AiTM proxy tools; SMS codes also to SIM-swapping. |
 | **Push Notifications** | Moderate | Low | Out-of-band mobile prompts, vulnerable to MFA fatigue attacks. |
 | **Hardware FIDO Keys** | Extremely High | Excellent | Asymmetric cryptography bound to physical possession. |
 | **Passkeys / WebAuthn** | High | Excellent | Syncable asymmetric cryptography bound to origin domain; unlocked via biometrics. |
@@ -123,15 +123,15 @@ OAuth 1.0, released in 2007, introduced the concept of delegated access. It allo
 
 OAuth 2.0 (standardized in 2012 as RFC 6749\) was a complete, ground-up rewrite that intentionally broke backward compatibility with OAuth 1.0.22 It drastically simplified the developer experience by replacing complex signature generation with Bearer Tokens transported securely over HTTPS.25 Furthermore, OAuth 2.0 introduced flexible "Grant Types" tailored to different client architectures, such as the Authorization Code grant for web servers and the Client Credentials grant for machine-to-machine communication.22
 
-Crucially, **OAuth 2.0 is an authorization protocol, not an authentication protocol**.27 It issues an Access Token that dictates what resources an application can access, but this token contains no verifiable information regarding the identity of the user who authorized the access. Using plain OAuth 2.0 for authentication—a practice known as pseudo-authentication—is dangerous and discouraged.23
+Crucially, **OAuth 2.0 is an authorization protocol, not an authentication protocol**.27 It issues an Access Token that dictates what resources an application can access, but this token is meant for the API and does not tell the application who signed in. Using plain OAuth 2.0 for authentication—a practice known as pseudo-authentication—is dangerous and discouraged.23
 
 ### **OpenID Connect (OIDC)**
 
 To solve the authentication gap in OAuth 2.0, the OpenID Foundation released OpenID Connect (OIDC) in 2014\.31 OIDC is an interoperable authentication layer built directly on top of the OAuth 2.0 framework.20
 
-The historical evolution to OIDC is notable. The older OpenID 2.0 protocol was a decentralized authentication standard, but it utilized completely different parameters than OAuth and relied on complex XML-like structures.28 Recognizing the dominance of OAuth 2.0 for API authorization, the industry combined the concepts. OIDC utilizes OAuth 2.0's flows but mandates the issuance of a specialized JSON Web Token (JWT) called the id\_token.31
+The historical evolution to OIDC is notable. The older OpenID 2.0 protocol was a decentralized authentication standard, but it utilized completely different parameters than OAuth and used its own key-value message format.28 Recognizing the dominance of OAuth 2.0 for API authorization, the industry combined the concepts. OIDC utilizes OAuth 2.0's flows but mandates the issuance of a specialized JSON Web Token (JWT) called the id\_token.31
 
-The ID Token contains verifiable, cryptographically signed "claims" about the authenticated user, such as their unique subject identifier, email address, and the time of authentication.31 OIDC also defines a standard /userinfo REST endpoint where a client can exchange its Access Token for additional user profile data.32 Because OIDC uses JSON, REST APIs, and provides dynamic key management, it has become the preferred standard for modern web, mobile, and SPA development, offering a vastly superior developer experience compared to SAML.21
+The ID Token contains verifiable, cryptographically signed "claims" about the authenticated user, such as their unique subject identifier. The issuer, the audience and the expiry are always included too. The email address and the time of authentication are optional.31 OIDC also defines a standard /userinfo REST endpoint where a client can exchange its Access Token for additional user profile data.32 Because OIDC uses JSON, REST APIs, and provides dynamic key management, it has become the preferred standard for modern web, mobile, and SPA development, offering a vastly superior developer experience compared to SAML.21
 
 ### **Clarification: OpenConnect vs. OpenID Connect**
 
@@ -152,16 +152,18 @@ For a modern developer, understanding these protocols abstractly is insufficient
 
 ### **The Authorization Code Flow with PKCE**
 
-When a mobile application or an SPA needs to authenticate a user via OIDC, it faces a security dilemma: it cannot securely store a static "Client Secret" because the application's source code can be decompiled or inspected in the browser. To solve this, the industry standard relies on the **Authorization Code Flow with Proof Key for Code Exchange (PKCE)**.38 PKCE mathematically neutralizes the risk of authorization code interception by dynamically generating a new secret for every single login attempt.40
+When a mobile application or an SPA needs to authenticate a user via OIDC, it faces a security dilemma: it cannot securely store a static "Client Secret" because the application's source code can be decompiled or inspected in the browser. To solve this, the industry standard relies on the **Authorization Code Flow with Proof Key for Code Exchange (PKCE)**.38 PKCE does not prevent the interception of an authorization code. It makes an intercepted code useless, because redeeming it requires a secret that is new for every login.40
 
 **The Step-by-Step Mechanism:**
 
-1. **Initiation:** The user clicks "Log in." The application generates a high-entropy, cryptographically random string known as the code\_verifier. It then hashes this string using the SHA-256 algorithm to create a code\_challenge.38  
-2. **Authorization Request:** The application redirects the user's browser to the IdP's authorization endpoint. The URL includes the application's client\_id, the requested scopes (e.g., openid profile), and the newly generated code\_challenge.41  
+1. **Initiation:** The user clicks "Log in." The application generates a high-entropy, cryptographically random string known as the code\_verifier. It then hashes this string using the SHA-256 algorithm and encodes the hash as base64url without padding to create a code\_challenge.38  
+2. **Authorization Request:** The application redirects the user's browser to the IdP's authorization endpoint. The URL includes response\_type=code, the application's client\_id and redirect\_uri, the requested scopes (e.g., openid profile), the newly generated code\_challenge and code\_challenge\_method=S256. Without the method, the server assumes plain.41  
 3. **Authentication:** The user authenticates directly with the IdP (e.g., via a Passkey or corporate SSO) and grants consent.42  
 4. **Code Return:** The IdP redirects the browser back to the application's specified redirect URI, appending a short-lived, single-use authorization\_code.42  
-5. **Token Exchange:** The application makes a secure, backend POST request to the IdP's token endpoint. It sends the authorization\_code and, critically, the original plaintext code\_verifier.38  
-6. **Validation & Issuance:** The IdP hashes the received code\_verifier and compares it to the code\_challenge it stored during Step 2\. If they match mathematically, the IdP is assured that the entity redeeming the code is the exact same entity that requested it. It then issues the access\_token and id\_token.42
+5. **Token Exchange:** The application makes a POST request to the IdP's token endpoint. In an SPA, the browser sends it. It sends the authorization\_code and, critically, the original plaintext code\_verifier.38  
+6. **Validation & Issuance:** The IdP hashes the received code\_verifier, encodes the hash as base64url and compares it to the code\_challenge that it stored with the code. If they match, the IdP knows that the sender holds the verifier that belongs to this code. It then issues the access\_token and id\_token.42
+
+**One verifier for each login.** The verifier has to be new for every login and has to belong to that login. An application that stores it under one fixed name in `localStorage` loses the first verifier when a second login starts in another tab. The first tab then sends the wrong verifier, and the IdP answers with `invalid_grant` ([RFC 7636, section 4.6](https://www.rfc-editor.org/rfc/rfc7636.html#section-4.6)). An application can store each verifier under the `state` of its login instead. A fixed verifier for all logins also avoids the error, but anyone can read it in the application's JavaScript, so it no longer protects a leaked code. The challenge "MUST be transaction-specific", and servers are only "encouraged" to detect constant values ([RFC 9700, section 2.1.1](https://www.rfc-editor.org/rfc/rfc9700.html#section-2.1.1)).
 
 ### **The Backend for Frontend (BFF) Pattern**
 
@@ -171,7 +173,7 @@ To mitigate this, modern architectures utilize the **Backend for Frontend (BFF) 
 
 In a BFF architecture, the frontend SPA never touches the OAuth or OIDC tokens.45 When a user logs in, the SPA routes the request to the BFF. The BFF executes the OIDC flow as a confidential client, receives the tokens from the IdP, and stores them securely in an encrypted server-side cache.45 The BFF then generates a highly secure, encrypted session cookie (flagged as HttpOnly, Secure, and SameSite) and sends it to the SPA browser.45
 
-When the SPA needs to fetch data from a microservice, it sends an API request to the BFF. The browser automatically attaches the secure cookie. The BFF intercepts the request, validates the cookie, retrieves the corresponding access token from its cache, injects the token into the HTTP Authorization header, and securely proxies the request to the downstream microservices.45 This pattern effectively neutralizes XSS token theft.
+When the SPA needs to fetch data from a microservice, it sends an API request to the BFF. The browser automatically attaches the secure cookie. The BFF intercepts the request, validates the cookie, retrieves the corresponding access token from its cache, injects the token into the HTTP Authorization header, and securely proxies the request to the downstream microservices.45 This pattern effectively neutralizes XSS token theft, but a malicious script can still send requests through the BFF.
 
 ### **Multi-Tenant SaaS and Microservice Authorization**
 
@@ -229,12 +231,12 @@ For educational platforms like codexecutives.com, translating dense text into in
 **AI Agent Instruction:** Generate a Mermaid.js sequence diagram illustrating the OAuth 2.0 Authorization Code Flow with PKCE. Include three primary actors: User (Browser/Mobile App), Client Application, and Identity Provider (IdP).
 
 * **Step 1:** User initiates the login process on the Client Application.  
-* **Step 2:** Client dynamically generates a cryptographically random code\_verifier and hashes it (SHA-256) to create a code\_challenge.  
-* **Step 3:** Client redirects User to the IdP's /authorize endpoint, transmitting the client\_id, state parameter, and the code\_challenge.  
+* **Step 2:** Client dynamically generates a cryptographically random code\_verifier and hashes it (SHA-256) and encodes the hash as base64url to create a code\_challenge.  
+* **Step 3:** Client redirects User to the IdP's /authorize endpoint, transmitting response\_type=code, the client\_id, redirect\_uri, state parameter, the code\_challenge and code\_challenge\_method=S256.  
 * **Step 4:** User authenticates directly at the IdP (via Biometrics or Passkeys) and approves the requested consent scopes.  
 * **Step 5:** IdP redirects the user back to the Client with a short-lived authorization\_code.  
-* **Step 6:** Client executes a secure backend HTTP POST to the IdP's /token endpoint, supplying the authorization\_code and the original plaintext code\_verifier.  
-* **Step 7:** IdP hashes the received code\_verifier and validates that it perfectly matches the previously stored code\_challenge.  
+* **Step 6:** Client sends an HTTP POST (in an SPA, from the browser) to the IdP's /token endpoint, supplying the authorization\_code and the original plaintext code\_verifier.  
+* **Step 7:** IdP hashes the received code\_verifier, encodes the hash as base64url and checks that it equals the code\_challenge stored with the code.  
 * **Step 8:** Upon successful validation, IdP returns the access\_token and id\_token to the Client.
 
 ### **Prompt for Generating: Backend for Frontend (BFF) Pattern**
