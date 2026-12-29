@@ -94,14 +94,14 @@ const Introduction: React.FC = () => {
       delete: 'O(1)',
     },
     {
-      structure: 'Hash Table',
-      access: 'O(1)',
+      structure: 'Hash Table (average)',
+      access: 'None',
       search: 'O(1)',
       insert: 'O(1)',
       delete: 'O(1)',
     },
     {
-      structure: 'Binary Tree',
+      structure: 'Binary Search Tree (average)',
       access: 'O(log n)',
       search: 'O(log n)',
       insert: 'O(log n)',
@@ -212,6 +212,11 @@ const Introduction: React.FC = () => {
             </tbody>
           </table>
         </div>
+        <p className="mt-4 text-sm text-gray-600">
+          Average means that one operation can take longer: up to O(n) in a hash table, and in a
+          binary search tree that is not balanced. A hash table has no access by position. For the
+          search tree, access means finding a key.
+        </p>
       </ThemeCard>
 
       {/* Benefits for Different Audiences */}

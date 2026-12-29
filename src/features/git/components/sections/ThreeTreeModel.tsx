@@ -16,7 +16,7 @@ const ThreeTreeModel: React.FC = () => {
     {
       id: 'staging',
       title: 'Staging Area (Index)',
-      description: 'Snapshot of changes ready to commit',
+      description: 'A version of every tracked file, ready for the next commit',
       icon: <GitBranch className="w-6 h-6" />,
       color: 'bg-yellow-100 text-yellow-800',
     },
@@ -32,22 +32,24 @@ const ThreeTreeModel: React.FC = () => {
   const commands = [
     {
       command: 'git add',
-      description: 'Moves changes from Working Directory → Staging Area',
+      description: 'Copies the current version of a file from Working Directory → Staging Area',
       example: 'git add filename.txt',
     },
     {
       command: 'git commit',
-      description: 'Moves staged changes from Staging Area → Repository',
+      description: 'Copies the staged versions from Staging Area → Repository, as a new commit',
       example: 'git commit -m "Add new feature"',
     },
     {
       command: 'git reset',
-      description: 'Moves changes backward through the trees',
+      description:
+        'Unstages a file: copies its last committed version to the Staging Area. Your file does not change',
       example: 'git reset HEAD filename.txt',
     },
     {
       command: 'git checkout',
-      description: 'Updates Working Directory from Repository',
+      description:
+        'Copies the staged version of a file from Staging Area → Working Directory. Edits you did not stage are lost',
       example: 'git checkout -- filename.txt',
     },
   ];
@@ -172,13 +174,13 @@ const ThreeTreeModel: React.FC = () => {
               <h3 className="text-xl font-bold text-yellow-900">Staging Area (Index)</h3>
             </div>
             <p className="text-gray-700 mb-4">
-              A middle ground between your working directory and repository. It holds a snapshot of
-              changes that will be included in your next commit.
+              A middle ground between your working directory and repository. It holds a version of
+              every tracked file, and your next commit records exactly these versions.
             </p>
             <ul className="space-y-2 text-sm text-gray-600">
               <li className="flex items-center">
                 <CheckCircle className="w-4 h-4 text-yellow-500 mr-2" />
-                Prepares changes for commit
+                Prepares the next commit
               </li>
               <li className="flex items-center">
                 <CheckCircle className="w-4 h-4 text-yellow-500 mr-2" />
@@ -248,8 +250,8 @@ const ThreeTreeModel: React.FC = () => {
             <div>
               <h3 className="text-lg font-bold text-gray-900 mb-2">State Management</h3>
               <p className="text-gray-700">
-                Git commands move data between these three trees. Understanding this flow helps you
-                predict what each command will do and recover from mistakes.
+                Git commands copy file versions between these three trees. Understanding this flow
+                helps you predict what each command will do and recover from mistakes.
               </p>
             </div>
           </div>

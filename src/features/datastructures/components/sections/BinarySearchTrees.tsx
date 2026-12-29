@@ -27,11 +27,12 @@ const BinarySearchTrees: React.FC = () => {
       <p className="text-xl text-gray-700 mb-6 leading-relaxed">
         Binary Search Trees (BSTs) are binary trees with a special ordering property: for every
         node, all values in the left subtree are smaller, and all values in the right subtree are
-        larger. This ordering enables efficient searching, insertion, and deletion operations.
+        larger. This ordering tells a search which way to go at every node. Searching, insertion,
+        and deletion are fast as long as the tree has few levels.
       </p>
       <div className="flex flex-wrap justify-center gap-3">
         <span className="bg-indigo-100 text-indigo-800 px-4 py-2 rounded-full text-sm font-semibold">
-          🔍 O(log n) Search
+          🔍 O(log n) Search on Average
         </span>
         <span className="bg-blue-100 text-blue-800 px-4 py-2 rounded-full text-sm font-semibold">
           📊 Ordered Structure
@@ -222,16 +223,21 @@ const BinarySearchTrees: React.FC = () => {
                 <div className="space-y-3">
                   <h4 className="font-semibold text-gray-900">Database Systems</h4>
                   <ul className="text-sm text-gray-600 space-y-1">
-                    <li>• Database indexing structures</li>
-                    <li>• B-tree variants in SQL databases</li>
-                    <li>• Range query optimization</li>
+                    <li>
+                      • SQL databases such as PostgreSQL index with B-trees, a different kind of
+                      search tree: a node can have many keys and more than two children
+                    </li>
+                    <li>• Both keep keys in order, so both can answer range queries</li>
                   </ul>
                 </div>
                 <div className="space-y-3">
                   <h4 className="font-semibold text-gray-900">Programming Languages</h4>
                   <ul className="text-sm text-gray-600 space-y-1">
                     <li>• Symbol tables in compilers</li>
-                    <li>• Standard library implementations</li>
+                    <li>
+                      • Sorted maps in standard libraries, as red-black trees: Java&apos;s{' '}
+                      <code>TreeMap</code>, and <code>std::map</code> in GCC&apos;s C++ library
+                    </li>
                     <li>• Priority queue variants</li>
                   </ul>
                 </div>

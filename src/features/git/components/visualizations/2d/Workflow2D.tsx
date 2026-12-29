@@ -37,7 +37,7 @@ const Workflow2D: React.FC<Workflow2DProps> = ({ activeCommand, onCommandChange 
       color: '#3b82f6',
       description: 'Stage changes',
       longDescription:
-        'Moves modified files from the Working Directory to the Staging Area. This prepares changes for the next commit.',
+        'Copies the current version of files from the Working Directory to the Staging Area. This prepares changes for the next commit.',
       affected: ['working', 'staging'],
     },
     {
@@ -47,7 +47,7 @@ const Workflow2D: React.FC<Workflow2DProps> = ({ activeCommand, onCommandChange 
       color: '#22c55e',
       description: 'Create commit',
       longDescription:
-        'Creates a permanent snapshot of staged changes in the Local Repository. Each commit has a unique hash and stores project state.',
+        'Records the whole Staging Area as a permanent snapshot in the Local Repository. Each commit has a unique hash and stores project state.',
       affected: ['staging', 'local'],
     },
     {

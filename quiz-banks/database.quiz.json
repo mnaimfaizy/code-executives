@@ -232,7 +232,7 @@
         "It commits both transactions in the order they started"
       ],
       "correctAnswer": 0,
-      "explanation": "This circular wait is a deadlock. PostgreSQL builds a wait-for graph after the deadlock timeout (one second by default) and aborts a transaction, the youngest one, to break the cycle. Oracle instead rolls back the statement and raises ORA-00060.",
+      "explanation": "This circular wait is a deadlock. PostgreSQL builds a wait-for graph after the deadlock timeout (one second by default) and aborts one of the transactions to break the cycle. Which one is difficult to predict. Oracle instead rolls back the statement and raises ORA-00060.",
       "tags": ["deadlock", "lock-manager", "wait-for-graph", "postgresql"],
       "references": ["Storage Engine"]
     },
@@ -245,12 +245,12 @@
       "options": [
         "A reader does not block a writer, and a writer does not block a reader",
         "Oracle keeps old row versions inline in the same table page as the new version",
-        "Each transaction works from a consistent snapshot of the data",
+        "Each statement or transaction works from a consistent snapshot of the data",
         "PostgreSQL keeps old and new versions in the heap page, marked with xmin and xmax",
         "Every read takes a shared lock that writers must wait for"
       ],
       "correctAnswer": [0, 2, 3],
-      "explanation": "MVCC keeps several versions of a row so that each transaction sees a consistent snapshot, which is why readers and writers do not block each other. PostgreSQL stores the versions in the heap page with xmin and xmax markers. Oracle keeps the current version in place and moves old versions to the UNDO tablespace.",
+      "explanation": "MVCC keeps several versions of a row so that each statement or transaction sees a consistent snapshot, which is why readers and writers do not block each other. PostgreSQL stores the versions in the heap page with xmin and xmax markers. Oracle keeps the current version in place and moves old versions to the UNDO tablespace.",
       "tags": ["mvcc", "snapshot", "xmin-xmax", "undo"],
       "references": ["Storage Engine", "Transactions & ACID"]
     },

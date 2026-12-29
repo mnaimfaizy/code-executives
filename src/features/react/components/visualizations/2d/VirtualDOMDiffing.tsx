@@ -231,14 +231,6 @@ const VirtualDOMDiffing: React.FC<VirtualDOMDiffingProps> = ({
             <div className="w-3 h-3 bg-red-400 rounded-full"></div>
             <span>Changed</span>
           </div>
-          <div className="flex items-center space-x-2">
-            <div className="w-3 h-3 bg-green-400 rounded-full"></div>
-            <span>Added</span>
-          </div>
-          <div className="flex items-center space-x-2">
-            <div className="w-3 h-3 bg-orange-400 rounded-full"></div>
-            <span>Removed</span>
-          </div>
         </div>
       </div>
 
@@ -258,7 +250,7 @@ const VirtualDOMDiffing: React.FC<VirtualDOMDiffingProps> = ({
           <span className="ml-2 text-gray-700">
             {diffMode === 'before' && 'Original Virtual DOM tree'}
             {diffMode === 'after' && 'Updated Virtual DOM tree'}
-            {diffMode === 'diff' && 'Differences between trees (minimal changes needed)'}
+            {diffMode === 'diff' && 'Differences between the two renders'}
           </span>
         </div>
         {diffMode === 'diff' && (
@@ -275,7 +267,7 @@ const VirtualDOMDiffing: React.FC<VirtualDOMDiffingProps> = ({
             <div className="text-center">
               <div className="text-2xl mb-2">🔄</div>
               <p className="text-indigo-800 font-medium">Diffing in Progress</p>
-              <p className="text-indigo-600 text-sm">Finding minimal changes</p>
+              <p className="text-indigo-600 text-sm">Finding what changed</p>
             </div>
           </div>
         </div>

@@ -16,7 +16,7 @@ const ObjectModel: React.FC = () => {
       description: 'Stores file content',
       content: 'Raw file data',
       example: 'hello world\n',
-      sha: 'ce013625030ba8dba906f756967f9e9ca394464a',
+      sha: '3b18e512dba79e4c8300dd08aeb37f8e728b8dad',
     },
     {
       type: 'tree',
@@ -27,8 +27,8 @@ const ObjectModel: React.FC = () => {
       borderColor: 'border-green-300',
       description: 'Stores directory structure',
       content: 'References to blobs and other trees',
-      example: '100644 blob ce01362... hello.txt\n040000 tree 4b825dc... src/',
-      sha: '4b825dc642cb6eb9a060e54bf8d69288fbee4904',
+      example: '100644 blob 3b18e51... hello.txt\n040000 tree 78c7c8a... src',
+      sha: 'eef5a521ca6d42b286e2fd94bd17e5c54cece16d',
     },
     {
       type: 'commit',
@@ -38,9 +38,10 @@ const ObjectModel: React.FC = () => {
       lightColor: 'bg-orange-50',
       borderColor: 'border-orange-300',
       description: 'Stores commit metadata',
-      content: 'Tree reference, parents, author, message',
-      example: 'tree 4b825dc...\nauthor John Doe <john@example.com>\ncommit message',
-      sha: 'a94a8fe5ccb19ba61c4c0873d391e987982fbbd3',
+      content: 'Tree reference, parents, author, committer, message',
+      example:
+        'tree eef5a52...\nauthor John Doe <john@example.com> 1767225600 +0000\ncommitter John Doe <john@example.com> 1767225600 +0000\n\nInitial commit',
+      sha: '48a2e3d5408ba8bc83d573b070df237e031a518a',
     },
     {
       type: 'tag',
@@ -50,9 +51,10 @@ const ObjectModel: React.FC = () => {
       lightColor: 'bg-purple-50',
       borderColor: 'border-purple-300',
       description: 'Stores tag information',
-      content: 'Object reference, tagger, message',
-      example: 'object a94a8fe...\ntag v1.0.0\ntagger John Doe\nRelease v1.0.0',
-      sha: 'f7c3bc1d808e04732adf1059c9e3d6fe2fa81a0a',
+      content: 'Object reference, its type, tag name, tagger, message',
+      example:
+        'object 48a2e3d...\ntype commit\ntag v1.0.0\ntagger John Doe <john@example.com> 1767225600 +0000\n\nRelease v1.0.0',
+      sha: '028ffe3bf93694eabe0e2a11f28629f3b57c014e',
     },
   ];
 
@@ -61,19 +63,19 @@ const ObjectModel: React.FC = () => {
       step: 1,
       title: 'Content Preparation',
       description: 'Add object type and size header to content',
-      example: 'blob 12\0hello world\n',
+      example: 'blob 12\\0hello world\\n',
     },
     {
       step: 2,
       title: 'SHA-1 Hashing',
       description: 'Apply SHA-1 cryptographic hash function',
-      example: 'SHA-1(blob 12\0hello world\n)',
+      example: 'SHA-1(blob 12\\0hello world\\n)',
     },
     {
       step: 3,
       title: 'Object ID Generated',
       description: '40-character hexadecimal identifier',
-      example: 'ce013625030ba8dba906f756967f9e9ca394464a',
+      example: '3b18e512dba79e4c8300dd08aeb37f8e728b8dad',
     },
   ];
 
@@ -165,7 +167,7 @@ const ObjectModel: React.FC = () => {
       {selectedObjectData && (
         <div className="grid lg:grid-cols-2 gap-8 mb-12">
           <div
-            className={`${selectedObjectData.lightColor} rounded-xl p-8 border ${selectedObjectData.borderColor}`}
+            className={`${selectedObjectData.lightColor} min-w-0 rounded-xl p-8 border ${selectedObjectData.borderColor}`}
           >
             <div className="flex items-center mb-6">
               <div className={`${selectedObjectData.color} rounded-full p-3 mr-4 text-white`}>
@@ -192,7 +194,7 @@ const ObjectModel: React.FC = () => {
                 <h4 className="text-lg font-bold text-gray-900 mb-2">Object Hash</h4>
                 <div className="flex items-center gap-2">
                   <Hash className="w-5 h-5 text-gray-500" />
-                  <code className="bg-gray-100 px-3 py-1 rounded text-sm font-mono text-gray-800">
+                  <code className="min-w-0 break-all bg-gray-100 px-3 py-1 rounded text-sm font-mono text-gray-800">
                     {selectedObjectData.sha}
                   </code>
                 </div>
@@ -200,7 +202,7 @@ const ObjectModel: React.FC = () => {
             </div>
           </div>
 
-          <div className="space-y-6">
+          <div className="min-w-0 space-y-6">
             <h3 className="text-2xl font-bold text-gray-900">SHA-1 Hashing Process</h3>
 
             {hashingSteps.map((step, index) => (
@@ -216,7 +218,9 @@ const ObjectModel: React.FC = () => {
                 </div>
                 <p className="text-gray-700 mb-3">{step.description}</p>
                 <div className="bg-gray-50 rounded p-3">
-                  <code className="text-sm text-gray-800 font-mono">{step.example}</code>
+                  <code className="break-words text-sm text-gray-800 font-mono">
+                    {step.example}
+                  </code>
                 </div>
                 {index < hashingSteps.length - 1 && (
                   <div className="flex justify-center mt-4">

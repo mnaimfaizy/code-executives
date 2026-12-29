@@ -184,7 +184,7 @@ with ProcessPoolExecutor(max_workers=4) as ex:
 
 const CODE_PEP703 = `# Python 3.13+ free-threaded build
 # Install: python3.13t (note the 't' suffix)
-# Or set: PYTHON_GIL=0
+# A normal build can't switch the GIL off
 
 import sys
 import threading
@@ -315,7 +315,7 @@ const GlobalInterpreterLock: React.FC = () => {
         <h2 className="text-2xl font-bold text-gray-900 mb-4">Interactive GIL Walkthrough</h2>
         <p className="text-gray-600 mb-4">
           Step through 8 scenarios to see how the GIL affects thread execution, I/O,
-          multiprocessing, asyncio, and the upcoming free-threaded mode.
+          multiprocessing, asyncio, and the optional free-threaded build.
         </p>
         <GILVisualization />
       </ThemeCard>
@@ -562,9 +562,10 @@ const GlobalInterpreterLock: React.FC = () => {
         </div>
         <div className="space-y-4 text-gray-700 leading-relaxed">
           <p>
-            Python 3.13 (released Oct 2024) ships an <strong>experimental</strong> free-threaded
-            build that removes the GIL entirely. Threads can now execute Python bytecode truly in
-            parallel on multiple cores.
+            Python 3.13 (released Oct 2024) added an <strong>experimental</strong> free-threaded
+            build, which can run without the GIL. Since Python 3.14 this build is officially
+            supported, but it&apos;s still optional. In it, threads can execute Python bytecode
+            truly in parallel on multiple cores.
           </p>
           <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
             <h4 className="font-semibold text-purple-900 mb-2">Key facts about PEP 703</h4>
@@ -595,9 +596,7 @@ const GlobalInterpreterLock: React.FC = () => {
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-purple-500 mt-0.5">•</span>
-                <span>
-                  Expected to become the default in Python 3.16+ after a transition period
-                </span>
+                <span>Officially supported since Python 3.14, but not the default</span>
               </li>
             </ul>
           </div>
@@ -677,7 +676,7 @@ const GlobalInterpreterLock: React.FC = () => {
         description="Now that you understand the GIL, explore multiprocessing, asyncio, and the new free-threaded mode to write truly parallel Python."
         buttonText="Explore Advanced Concurrency →"
         onButtonClick={() => {
-          window.location.href = '/python?section=AdvancedConcepts';
+          window.location.href = '/python?section=Advanced%20Concepts';
         }}
         colorScheme="blue"
       />
@@ -696,9 +695,9 @@ const GlobalInterpreterLock: React.FC = () => {
             { label: 'What', value: 'Per-interpreter mutex' },
             { label: 'Why', value: 'Reference counting safety' },
             { label: 'Impact', value: 'One thread executes bytecode' },
-            { label: 'Switch', value: 'Every 5ms (Python 3.2+)' },
+            { label: 'Switch', value: 'After 5 ms, if a thread waits' },
             { label: 'I/O', value: 'GIL released automatically' },
-            { label: 'Future', value: 'PEP 703 removes it' },
+            { label: 'Future', value: 'Optional build without it' },
           ].map((item) => (
             <div key={item.label} className="flex justify-between">
               <span className="font-medium text-gray-900">{item.label}</span>
