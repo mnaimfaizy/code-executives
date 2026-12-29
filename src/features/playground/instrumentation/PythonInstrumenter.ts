@@ -11,6 +11,10 @@
  * a list shows as its text and two names for one list cannot be told apart. A record
  * is taken when a line is about to run, so a step shows what the lines before it did.
  *
+ * The step limit is the JavaScript tracer's, and it stops the run: the callback that would
+ * record one step more raises instead, and so does every one after it, so the learner's own
+ * `except` and `finally` cannot swallow the stop. The steps recorded so far are kept.
+ *
  * sys.settrace is not used because it changes the program: after each event Python 3.12
  * writes the locals back to the frame, and up to at least 3.12.7 (Pyodide's version) that
  * sets the variable of a module-level comprehension to None, so correct code fails.
@@ -18,10 +22,8 @@
 
 import { slotKey } from '../../../shared/snapshot';
 import type { Slot, StackFrame } from '../../../shared/snapshot';
+import { DEFAULT_MAX_STEPS } from '../tracer';
 import type { Step } from '../tracer';
-
-/** Maximum number of steps to capture before sampling */
-const MAX_PYTHON_STEPS = 1000;
 
 /**
  * Generate the Python instrumentation wrapper that uses sys.monitoring.
@@ -31,9 +33,13 @@ const MAX_PYTHON_STEPS = 1000;
  * 2. Captures local variables, call stack, and line numbers
  * 3. Filters out Pyodide internals (exec frames, importlib, etc.)
  * 4. Stores one record per line in a JSON-serializable list
- * 5. Leaves the list in a global after execution
+ * 5. Stops the run when it would take more than `maxSteps` records
+ * 6. Leaves the list and how the run ended (a `TraceOutcome`) in globals after execution
  */
-export function wrapPythonCodeWithTrace(userCode: string): string {
+export function wrapPythonCodeWithTrace(
+  userCode: string,
+  maxSteps: number = DEFAULT_MAX_STEPS
+): string {
   // Escape the user code for embedding in a Python string.
   // We use base64 encoding to avoid any escaping issues.
   const encoded = btoa(unescape(encodeURIComponent(userCode)));
@@ -46,10 +52,13 @@ import traceback
 
 _records = []
 _call_stack = []
-_step_counter = [0]
+_stopped = [False]
 _line_tables = {}
-_MAX_STEPS = ${MAX_PYTHON_STEPS}
+_MAX_STEPS = ${maxSteps}
 _TRACE_FILE = '<user_code>'
+
+class _StepLimit(BaseException):
+    pass
 
 def _safe_repr(val, depth=0):
     if depth > 3:
@@ -116,11 +125,17 @@ _mon = sys.monitoring
 _events = _mon.events
 _TOOL = _mon.DEBUGGER_ID
 
-def _is_traced(code):
+def _is_user_code(code):
     filename = code.co_filename
-    if filename != _TRACE_FILE and not filename.endswith('<string>'):
-        return False
-    return code.co_name == '<module>' or not code.co_name.startswith('_')
+    return filename == _TRACE_FILE or filename.endswith('<string>')
+
+def _is_traced(code):
+    return _is_user_code(code) and (code.co_name == '<module>' or not code.co_name.startswith('_'))
+
+def _check_stopped(code):
+    # Raised again on every line and loop round, so no except or finally keeps the run alive
+    if _stopped[0] and _is_user_code(code):
+        raise _StepLimit
 
 def _on_enter(code, *_):
     if _is_traced(code):
@@ -131,6 +146,11 @@ def _on_leave(code, *_):
         _call_stack.pop()
 
 def _record(frame, line):
+    if len(_records) >= _MAX_STEPS:
+        _stopped[0] = True
+        # A generator the stop leaves behind is closed: its finally block is not the learner's error
+        sys.unraisablehook = lambda *_: None
+        raise _StepLimit
     local_vars = {k: v for k, v in frame.f_locals.items()
                    if not k.startswith('__') and not callable(v)}
     _records.append({
@@ -138,11 +158,9 @@ def _record(frame, line):
         'callStack': list(_call_stack),
         'variables': _capture_vars(local_vars)
     })
-    _step_counter[0] += 1
-    if _step_counter[0] >= _MAX_STEPS:
-        _mon.set_events(_TOOL, _events.NO_EVENTS)
 
 def _on_line(code, line):
+    _check_stopped(code)
     if _is_traced(code):
         _record(sys._getframe(1), line)
 
@@ -155,8 +173,12 @@ def _line_at(code, offset):
     return None
 
 def _on_jump(code, offset, destination):
+    # 'while True: pass' is one instruction that jumps to itself
+    if destination > offset:
+        return
+    _check_stopped(code)
     # A loop written on one line never starts a new line, so LINE misses its rounds
-    if destination < offset and _is_traced(code):
+    if _is_traced(code):
         line = _line_at(code, destination)
         if line is not None and line == _line_at(code, offset):
             _record(sys._getframe(1), line)
@@ -174,6 +196,7 @@ _CALLBACKS = {
 
 # Decode and execute user code with tracing
 _user_code = base64.b64decode('${encoded}').decode('utf-8')
+_unraisable_hook = sys.unraisablehook
 _mon.use_tool_id(_TOOL, 'playground')
 for _event, _callback in _CALLBACKS.items():
     _mon.register_callback(_TOOL, _event, _callback)
@@ -182,16 +205,22 @@ try:
     _mon.set_events(_TOOL, sum(_CALLBACKS))
     # A namespace of its own, so that the wrapper's imports are not the learner's variables
     exec(_compiled, {'__name__': '__main__'})
-except Exception as e:
-    print(f"Error: {e}", file=sys.stderr)
+except BaseException as e:
+    # Once the run is stopped, whatever comes out of it is the stop
+    if not _stopped[0]:
+        if not isinstance(e, Exception):
+            raise
+        print(f"Error: {e}", file=sys.stderr)
 finally:
+    sys.unraisablehook = _unraisable_hook
     _mon.set_events(_TOOL, _events.NO_EVENTS)
     for _event in _CALLBACKS:
         _mon.register_callback(_TOOL, _event, None)
     _mon.free_tool_id(_TOOL)
 
-# Make the records available to JavaScript
+# Make the records, and how the run ended, available to JavaScript
 _instrumentation_result = json.dumps(_records)
+_instrumentation_outcome = 'step-limit' if _stopped[0] else 'completed'
 `;
 }
 

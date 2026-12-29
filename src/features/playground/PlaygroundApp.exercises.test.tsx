@@ -74,6 +74,7 @@ vi.mock('./hooks/usePyodide', () => ({
   usePyodide: () => ({
     runPython: vi.fn().mockResolvedValue({ error: null, trace: null }),
     runPythonInstrumented: vi.fn().mockResolvedValue({ error: null, trace: null }),
+    terminate: vi.fn(),
     loadingState: { status: 'idle' },
     isReady: false,
     isRunning: false,

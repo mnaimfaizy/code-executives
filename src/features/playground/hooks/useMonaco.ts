@@ -115,6 +115,26 @@ export function getMonacoLanguage(language: PlaygroundLanguage): string {
   return LANGUAGE_MAP[language];
 }
 
+/** Marker owners that are languages: Monaco's TypeScript service signs its errors with one. */
+const LANGUAGE_IDS = Object.values(LANGUAGE_MAP);
+
+/**
+ * Removes the errors of a language the editor is no longer in. Monaco clears them when the
+ * language changes, but a JavaScript check that was still running then (the first one waits
+ * for the TypeScript worker to load) adds its errors to the Python code when it ends.
+ */
+function clearOtherLanguagesMarkers(editor: editor.IStandaloneCodeEditor, monaco: Monaco): void {
+  const model = editor.getModel();
+  if (!model) return;
+  const language = model.getLanguageId();
+  for (const owner of LANGUAGE_IDS) {
+    if (owner === language) continue;
+    if (monaco.editor.getModelMarkers({ owner, resource: model.uri }).length > 0) {
+      monaco.editor.setModelMarkers(model, owner, []);
+    }
+  }
+}
+
 interface UseMonacoReturn {
   /** Call on Monaco's beforeMount to register our theme */
   handleBeforeMount: (monaco: Monaco) => void;
@@ -159,6 +179,11 @@ export function useMonaco(onExecute?: () => void): UseMonacoReturn {
           // No-op: prevents browser default
         },
       });
+
+      const markers = monaco.editor.onDidChangeMarkers(() =>
+        clearOtherLanguagesMarkers(editor, monaco)
+      );
+      editor.onDidDispose(() => markers.dispose());
 
       // Focus editor on mount
       editor.focus();

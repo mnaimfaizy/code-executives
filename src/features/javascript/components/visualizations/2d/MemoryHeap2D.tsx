@@ -281,8 +281,8 @@ const MemoryHeap2D = React.forwardRef<MemoryHeap2DHandle, MemoryHeap2DProps>(
                 width="140"
                 height="8"
                 rx="4"
-                fill="rgba(255,255,255,0.2)"
-                stroke="rgba(255,255,255,0.3)"
+                fill="#e2e8f0"
+                stroke="#94a3b8"
                 strokeWidth="1"
               />
               <rect
@@ -312,7 +312,7 @@ const MemoryHeap2D = React.forwardRef<MemoryHeap2DHandle, MemoryHeap2DProps>(
                 x={inner.x + 160}
                 y={inner.y + 69}
                 fontSize="11"
-                fill="rgba(255,255,255,0.9)"
+                fill="#334155"
                 fontWeight="600"
               >
                 {Math.round((visible.length / capacity) * 100)}% used
@@ -504,7 +504,7 @@ const MemoryHeap2D = React.forwardRef<MemoryHeap2DHandle, MemoryHeap2DProps>(
                   y={inner.y + inner.h / 2 + 45}
                   textAnchor="middle"
                   fontSize="16"
-                  fill="rgba(255,255,255,0.8)"
+                  fill="#1e293b"
                   fontWeight="600"
                 >
                   Heap Memory Empty
@@ -514,7 +514,7 @@ const MemoryHeap2D = React.forwardRef<MemoryHeap2DHandle, MemoryHeap2DProps>(
                   y={inner.y + inner.h / 2 + 62}
                   textAnchor="middle"
                   fontSize="12"
-                  fill="rgba(255,255,255,0.6)"
+                  fill="#475569"
                 >
                   Objects will be allocated here
                 </text>
@@ -523,7 +523,7 @@ const MemoryHeap2D = React.forwardRef<MemoryHeap2DHandle, MemoryHeap2DProps>(
                   y={inner.y + inner.h / 2 + 78}
                   textAnchor="middle"
                   fontSize="10"
-                  fill="rgba(255,255,255,0.5)"
+                  fill="#475569"
                 >
                   Available: {capacity} slots
                 </text>

@@ -5,6 +5,8 @@ export type OutputLine = {
   label?: string;
   // domain-specific kinds allowed but not required
   kind?: string;
+  /** Shown above the scrolling lines, where later output cannot push it out of view. */
+  pinned?: boolean;
 };
 
 type Props = {
@@ -71,6 +73,18 @@ const OutputPanel: React.FC<Props> = ({ lines, colorForLabel, className, title =
         </div>
       </div>
 
+      {lines.map((line, idx) =>
+        line.pinned ? (
+          <p
+            key={idx}
+            role="status"
+            className="mb-2 rounded-md border border-amber-500/60 bg-amber-950/60 px-2 py-1 text-xs text-amber-200"
+          >
+            {line.text}
+          </p>
+        ) : null
+      )}
+
       {/* Enhanced output area */}
       <div className="relative flex-1 overflow-hidden rounded-lg border border-slate-600 bg-gradient-to-br from-slate-900 to-black shadow-inner">
         <div
@@ -82,6 +96,7 @@ const OutputPanel: React.FC<Props> = ({ lines, colorForLabel, className, title =
           }}
         >
           {lines.map((line, idx) => {
+            if (line.pinned) return null;
             const color = line.label ? colorForLabel(line.label) : undefined;
             const isError = line.label?.toLowerCase().includes('error');
             const isWarning = line.label?.toLowerCase().includes('warn');

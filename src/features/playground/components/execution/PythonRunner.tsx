@@ -1,6 +1,6 @@
 import React from 'react';
 import { Loader2, AlertCircle, Download } from 'lucide-react';
-import type { PyodideLoadingState } from '../../services/pyodide-loader';
+import type { PyodideLoadingState } from '../../services/pythonRuntime';
 
 interface PythonRunnerProps {
   loadingState: PyodideLoadingState;
@@ -27,12 +27,16 @@ const PythonRunner: React.FC<PythonRunnerProps> = ({ loadingState }) => {
           />
           <div className="flex flex-col">
             <span className="text-xs font-medium" style={{ color: 'var(--pg-text-primary)' }}>
-              Initializing Python runtime...
+              {loadingState.restarting
+                ? 'Restarting Python after the stopped run...'
+                : 'Initializing Python runtime...'}
             </span>
-            <span className="text-xs" style={{ color: 'var(--pg-text-muted)' }}>
-              <Download className="w-3 h-3 inline mr-1" />
-              Downloading Pyodide (~11 MB, first time only)
-            </span>
+            {!loadingState.restarting && (
+              <span className="text-xs" style={{ color: 'var(--pg-text-muted)' }}>
+                <Download className="w-3 h-3 inline mr-1" />
+                Downloading Pyodide (~11 MB, first time only)
+              </span>
+            )}
           </div>
         </>
       )}
