@@ -1,6 +1,6 @@
 # 3D Visualization Standard
 
-Status: **Accepted**. The owner signed off on the look and feel in September 2026, and the standard has shipped in the JavaScript, Git and System Design modules (see [Shipped 3D views](#shipped-3d-views)). It records the decisions from the September 2026 design session. Read it before building any 3D view.
+Status: **Accepted**. The owner signed off on the look and feel in September 2026, and the standard has shipped in several modules, among them JavaScript, Git, Backend and System Design (see [Shipped 3D views](#shipped-3d-views)). It records the decisions from the September 2026 design session. Read it before building any 3D view.
 
 ## Why this exists
 
@@ -94,13 +94,14 @@ Every 3D story uses the shared toolbar and camera (`src/shared/components/viz/Vi
 | JavaScript › Garbage Collection | [Generational Collection](stories/javascript/generational-collection.md) | `StackHeapView3D` |
 | Git › Branching & Merging | [Branch Pointers](stories/git/branch-pointers.md) | `BranchPointers3D.tsx` |
 | Git › Visualization (scenario) | [Ship a feature](stories/git/ship-a-feature.md) | `ShipAFeature3D.tsx` |
+| Backend › Request Lifecycle | [Does Every Request Reach the Database?](stories/backend/does-every-request-reach-the-database.md) | `DoesEveryRequestReachTheDatabase3D.tsx` |
 | System Design › Visualization (scenario) | [The newsletter at noon](stories/systemdesign/the-newsletter-at-noon.md) | `TheNewsletterAtNoon3D.tsx` |
 
 `StackHeapView3D` and `EventLoopView3D` are shared views in `src/shared/viz3d/`. The Playground's lenses draw traces with the same two ([ADR 0004](adr/0004-playground-traces-share-the-snapshot.md)).
 
 ### Commit graph kit
 
-The two Git views are separate scenes built from one kit, `src/shared/viz3d/commitgraph/`. A new Git story starts from it and never copies a renderer:
+The two Git views are separate scenes built from one kit, `src/shared/viz3d/commitgraph/`. The Backend view uses its canvas, arrows, cards and focus pad. A new Git story starts from it and never copies a renderer:
 
 | File | Holds |
 |---|---|
