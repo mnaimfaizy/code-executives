@@ -126,7 +126,8 @@ const ReactConceptMapVisualization: React.FC = () => {
     {
       id: 'fiber',
       title: 'Fiber Architecture',
-      description: "React's reimplementation of reconciliation for better performance",
+      description:
+        "React's reconciliation engine since version 16, built for incremental rendering",
       x: 550,
       y: 420,
       color: '#dc2626',
