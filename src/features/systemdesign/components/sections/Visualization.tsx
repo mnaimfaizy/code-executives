@@ -1,8 +1,12 @@
 import React from 'react';
 import SectionLayout from '../../../../components/shared/SectionLayout';
 import ThemeCard from '../../../../components/shared/ThemeCard';
-import NavigationCard from '../../../../components/shared/NavigationCard';
 import CTASection from '../../../../components/shared/CTASection';
+import ScenarioGallery, {
+  type ScenarioEntry,
+} from '../../../../shared/components/viz/ScenarioGallery';
+import { SCENARIO, SCENARIO_PATHS } from '../../utils/theNewsletterAtNoonScenario';
+import TheNewsletterAtNoonScenario from './TheNewsletterAtNoonScenario';
 import C4ModelBuilder2D from '../visualizations/2d/C4ModelBuilder2D';
 import {
   Eye,
@@ -15,6 +19,14 @@ import {
   Target,
   CheckCircle,
 } from 'lucide-react';
+
+const SYSTEM_DESIGN_SCENARIOS: ScenarioEntry[] = [
+  {
+    ...SCENARIO,
+    choicePoints: SCENARIO_PATHS.filter((p) => p.beats[p.beats.length - 1].choice).length,
+    component: TheNewsletterAtNoonScenario,
+  },
+];
 
 const Visualization: React.FC = () => {
   const navigateToSection = (sectionName: string) => {
@@ -576,39 +588,9 @@ const Visualization: React.FC = () => {
     </>
   );
 
-  // Sidebar with navigation cards
+  // Sidebar
   const sidebarContent = (
     <>
-      <ThemeCard>
-        <h3 className="text-lg font-bold text-gray-900 mb-4">🎨 Visualization</h3>
-        <div className="space-y-3">
-          <NavigationCard
-            title="C4 Model Overview"
-            description="Context, containers, components, code"
-            colorScheme="cyan"
-            onClick={() => navigateToSection('C4 Model Overview')}
-          />
-          <NavigationCard
-            title="Diagramming Best Practices"
-            description="Creating effective architectural diagrams"
-            colorScheme="cyan"
-            onClick={() => navigateToSection('Diagramming Best Practices')}
-          />
-          <NavigationCard
-            title="Stakeholder Communication"
-            description="Tailoring messages for different audiences"
-            colorScheme="cyan"
-            onClick={() => navigateToSection('Stakeholder Communication')}
-          />
-          <NavigationCard
-            title="Interactive C4 Builder"
-            description="Create C4 diagrams interactively"
-            colorScheme="cyan"
-            onClick={() => navigateToSection('Interactive C4 Builder')}
-          />
-        </div>
-      </ThemeCard>
-
       <ThemeCard>
         <div className="flex items-center space-x-3 mb-4">
           <FileText className="w-5 h-5 text-cyan-600" />
@@ -636,6 +618,7 @@ const Visualization: React.FC = () => {
 
   return (
     <>
+      <ScenarioGallery scenarios={SYSTEM_DESIGN_SCENARIOS} />
       <SectionLayout
         section="systemdesign"
         hero={heroContent}
@@ -646,7 +629,7 @@ const Visualization: React.FC = () => {
         title="Explore Interactive Architecture Simulations"
         description="Experience the CAP theorem, consistency models, and architectural trade-offs through interactive visualizations and simulations."
         buttonText="Try Interactive Simulations"
-        onButtonClick={() => navigateToSection('Interactive Simulations')}
+        onButtonClick={() => navigateToSection('Distributed Systems')}
         colorScheme="cyan"
       />
     </>

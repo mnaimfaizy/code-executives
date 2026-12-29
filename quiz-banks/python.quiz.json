@@ -822,6 +822,54 @@
         "Memory Management",
         "Advanced Concepts"
       ]
+    },
+    {
+      "id": "python-q32",
+      "type": "single-choice",
+      "difficulty": "expert",
+      "scenario": "A running function has the names left and right for two objects. left.other leads to the second object, and right.other leads back to the first. Then the function runs del right and calls gc.collect().",
+      "prompt": "Which of the two objects does gc.collect() free?",
+      "options": [
+        "Both, because they form a cycle",
+        "Only the second object, because it no longer has a name",
+        "Neither of them",
+        "Only the first object, because its count was higher"
+      ],
+      "correctAnswer": 2,
+      "explanation": "The name left still leads to the first object from outside, so the collector keeps it. It follows left.other from there and keeps the second object too. A cycle alone is no reason to free objects. The collector frees only objects that nothing in use can reach.",
+      "tags": [
+        "cyclic-gc",
+        "reachability",
+        "cycles",
+        "reference-counting"
+      ],
+      "references": [
+        "Memory Management"
+      ]
+    },
+    {
+      "id": "python-q33",
+      "type": "single-choice",
+      "difficulty": "expert",
+      "scenario": "A service calls gc.disable() when it starts and never calls gc.collect(). While it runs, it creates many objects and drops them again. Some of them reference each other in cycles.",
+      "prompt": "Which of the dropped objects does CPython still free while the service runs?",
+      "options": [
+        "None, because gc.disable() turns off all automatic freeing",
+        "Those whose reference count reaches 0. Unused cycles stay in memory",
+        "All of them, because del always frees an object",
+        "Only the cycles, because reference counting is turned off"
+      ],
+      "correctAnswer": 1,
+      "explanation": "gc.disable() stops only the automatic runs of the cyclic collector. Reference counting goes on, so an object is freed at once when its count reaches 0. Objects in an unused cycle never get there. They stay in memory until something calls gc.collect() or gc.enable() lets the collector run again.",
+      "tags": [
+        "gc-module",
+        "reference-counting",
+        "cyclic-gc",
+        "memory-leak"
+      ],
+      "references": [
+        "Memory Management"
+      ]
     }
   ]
 }

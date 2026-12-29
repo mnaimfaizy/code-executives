@@ -123,7 +123,7 @@ At the core of every backend is a database, but in a world where data is spread 
 
 ### **The CAP Theorem: The Rule of Three**
 
-The CAP Theorem is a fundamental principle in distributed systems. it states that a distributed data store can only provide two of the following three guarantees at any given time 17:
+The CAP Theorem is a fundamental principle in distributed systems. It is about three guarantees of a distributed data store. During a network partition, such a store cannot be both fully consistent and fully available 17:
 
 1. **Consistency (C):** Every "read" gets the most recent "write." Everyone sees the same data at the same time.17  
 2. **Availability (A):** Every request gets a response, even if some parts of the system are broken.17  
@@ -259,12 +259,12 @@ A high-level backend visualization should move from left (the User) to right (th
 The backend should not be shown as boring boxes. It should be visualized as an **Automated Industrial Facility**.41
 
 * **The Client:** A **Shipping Harbor** where requests originate as ships.  
-* **The Load Balancer:** A **High-Speed Sorting Gate**. It should be shown physically splitting a large stream into smaller ones based on the capacity of the factories.8  
+* **The Load Balancer:** A **High-Speed Sorting Gate**. It should be shown physically splitting a large stream into smaller ones in turn, or by weights that are configured.8  
 * **The API Gateway:** A **Security Checkpoint**. Ships must stop here to have their "Manifest" (ID/Auth) checked. If the check fails, the ship is turned back with a red light.44
 
 #### **2\. Visualizing Data States**
 
-* **Caching:** Represented as a **Vending Machine** sitting next to the factory.23 If a request can be satisfied by the vending machine (a "Cache Hit"), a small animation should show the request turning around immediately without entering the factory, representing speed.23  
+* **Caching:** Represented as a **Vending Machine** sitting next to the factory.23 If a request can be satisfied by the vending machine (a "Cache Hit"), the request still reaches the factory (the service). The service finds the value in the cache and answers without asking the database.23  
 * **Circuit Breakers:** Literal **Electrical Switches** on the "pipes" between services.13  
   * **Green/Closed:** The pipe is solid; data flows.  
   * **Red/Open:** The pipe is physically disconnected. Requests "bounce" off the gap and fall away.16  
@@ -288,14 +288,20 @@ The browser (the Client) packages the order details—User ID, Item ID, and Cred
 
 ### **Step 2: Traffic Control and Security (The Gate)**
 
-* **Load Balancer:** The request hits the site's front door. The Load Balancer sees that "Server A" is already busy with ![][image5] other users, so it directs our request to the less-busy "Server B".8  
+* **Load Balancer:** The request hits the site's front door. The Load Balancer picks one of the healthy servers. By default this is often the next one in turn. Some setups pick the one with the fewest open connections.8  
 * **API Gateway:** Before the request reaches the "Kitchen," the Gateway checks its ID. "Is this user logged in? (Authentication)" and "Are they allowed to buy this? (Authorization)" It also makes sure the user isn't clicking "Buy" ![][image6] times a second (Rate Limiting).44
 
 ### **Step 3: The Application Logic (The Kitchen)**
 
 * **Application Server:** The "Brain" of the operation (e.g., a Node.js or Python server) receives the order.44  
-* **Cache Check:** The server first checks the "Vending Machine" (Redis Cache) to see if it already has the laptop’s price and description. It’s a "Cache Hit," so the server doesn't have to look it up in the big database, saving ![][image7].23  
+* **Cache Check:** The server first checks the "Vending Machine" (Redis Cache) to see if it already has the laptop’s price and description. It’s a "Cache Hit," so the server doesn't have to look it up in the big database, which saves a query.23  
 * **Database Query:** Now the server must do the "Hard Work." It asks the Database (the massive library) to "Deduct $1,000 from User X and decrease laptop inventory by 1." Because this is a financial transaction, the database uses **ACID** rules to ensure the money is never lost in limbo.17
+
+**Who talks to whom.** In the cache-aside pattern, the application asks the cache first. If the entry is there (a hit), it answers without the database. If not (a miss), the application itself reads the database, stores the value in the cache and answers ([Azure, Cache-Aside pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside); [AWS, Lazy loading](https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/Strategies.html)). So the cache and the database are both one step behind the application. The cache isn't a station on the way to the database.
+
+**Shared or not.** A cache in the memory of one server is private to that server. A shared cache is separate, so an entry that one server stored is a hit for every other server.
+
+**When the value changes.** The application writes to the database and then deletes the cached entry. The next read fills it again. The order matters: with the delete first, a read in between can put the old value back. If the application does nothing, readers can get the old value until the entry expires. Even in the right order, a slow reader can store an old value after the delete ([Nishtala et al., "Scaling Memcache at Facebook", 2013](https://www.usenix.org/conference/nsdi13/technical-sessions/presentation/nishtala), §3.2.1). The time limit of the entry ends that.
 
 ### **Step 4: Asynchronous Processing (The Conveyor Belt)**
 
@@ -377,8 +383,4 @@ For the developers of codexecutives.com, the challenge is to visualize this invi
 
 [image4]: <data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB0AAAAXCAYAAAD3CERpAAAB6ElEQVR4Xu2UQSilURiG34kRoSFMSWIxm9kgopSFNGzGKImUBSvWVjaSsrC3sFDSNAsWFjZ2FreUxNasmLpKKWVhGhYU8773+8+95//v/XPFSvetp+75/vc733fOPecABb1XfSBFkVg5qYnEJHk/k25k5/j6SNpJVfSDUwX5R3bIGlkn92TIN1HN5ICcwHynpM03wJoaJNeweZJki3zyPCmp6FMEJWoCJ61OxbZJWRBbJn9gzTj1kwcyFYzryDHZcAYnFe2IBiNKwLr/6sXqyTn5TWphc9ySXVLq+X7AFhJSPkUvYQVUyEl5CVgh5U/AJv/peSTXjPxpadBFvpNVsoLsQ6KkuKIqpNXMBb/jivq5qeQkWSBNZIz8gp1gp0c8X1TNvqjoiB+AJS8hc5g0fq6oiuVdNJf0H2p134Lxm26vVjJLpl0gkAq4yaRcB6mS7JM70on4g6Rv8sifkutWD0OJC8I6033rCca6a39Ja9qRuTJJ0gDzKmcP4fPgroz7q1BMNkmLCwTS1h4i85IsItyEpDuru6t8zSOvctRgteebQY57qg4uYNuip+sM2S+S1EeuYEXGYVs2irBPb+48uYFt9xHsJfviedLS4z4MM/aGP4WkbRsgk8HvODXC5tIhit75ggp6vf4DCeJ1x+qkHDYAAAAASUVORK5CYII=>
 
-[image5]: <data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAC8AAAAXCAYAAACbDhZsAAACOElEQVR4Xu2WT4iNURjGH6HIyL8oi6lRUkREFspKsWIzNaVsrLCQjYWUhZ1s2SikWfhTbCwslMUtJbEdK6mZGpSyoCj5+zye894537nfdT9mTCb3qV/d8573nvOc873fOR/QV199zSPry+BvahHZnOgmzbOGrCXzi75cC8l2srzsyKXBNpG7ZLza1VgycYK8JbfJKDkPG8g1RB6RMfKQPCfb8gTYz354rKuwp1tkWZbzU1vIV/KRfCcT1e7GOgaPsSeLvSKnYTOSdlum75DF8ILPkRfwokJ7yWdyOLVXk6fkWiSU2kE+4M/Na+EXitipFD+a2i14NzdGAlw6mvNZaoePe3AJhg7AY9VqJszLbK6YUCUkvYbHl+HQALwozS0dQvU/ofCn/A79TfMteNIYv8587Go8rW7m8/+2NR3zerxNzH9Db/MqvVk1LwNNzOt3L/MyPavmpSbm/8mykerMD6f4dfi4rHthl8LnvY5ZqdsLuxPOUX6HZsL8lSIWuxiL0ln9nmxtZ0wdleOpvRs+4x+QJSkmxVPUJnSol3ntxA34wqjTJHz5LMhievk+kV2pfRY2JoMhnfk6+2+mtm7Rx/BCV0QSfFdEabWllStY0kL1TNXN+AXdbzntkvpewp8JR8h9sjJPgm/gN7DZy3ApjKC6o/qkOEPewWX0BJ5/Wt9d2rGLZTCTDGwgB+FJax8xvNB9ibw0Sg3C46gqfvUB10jHMXXVzymtgmt6XdkxF3SJnCyDff1v+gFtDKSDaCSPqAAAAABJRU5ErkJggg==>
-
 [image6]: <data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAYCAYAAAAYl8YPAAABY0lEQVR4Xu2UvytGYRTHj1CEEIpBoqwGYjAZKCVKhGJ4J2aTzeI/MBjEYGIwGAxmFrEaDa+yyaBY8fl67nsdz73DjcHyfuvT7Zzne8/z4z7nmlX1W9VAbZxEHXEC1cMgDENbNPalZniFM9iHQ7iDOW+yMOkznFvwlOHEGyQV+4h4sfCy1xSUXL4Lbi2sNpWKaUViF2ahyRtQI1xAZ5TfgGmfULERn8iRxt+gIcprYi0glYqNwQzsJYPj3oC2LGw/liZ5gJ5KQsXKsA19sARP9nOrmqBwsYV0OKgEO/Z92EdWsFieZHqE/iQ+sD8UG4B3mEziQmembWzCundYGNTL+lrSahLHGoUraFFQB8cw5B0WVnQNrUmsp+L21BGke7biE7rZ3S7WBT21bDutwbKLNcFl8kylreqw9cXUc/eW305qG+V1hbTtGws9nJH+EPMWTBOWvekV9cKiBZ8OP+9vU9V/6BORED+iN9LTnwAAAABJRU5ErkJggg==>
-
-[image7]: <data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADcAAAAZCAYAAACVfbYAAAACzklEQVR4Xu1WS6iNURhdQinkmUfUPUmKFIWkkCQxYKAUGRh5DGRiIDN1MzCVUlIykEdKBkIMTikxMiHlUZc8ilBCSR5r3W9/53z/PufsW9K9k3/V6vz723v//157r+/bB6hRo8ZIYxQ5Pw8GqH8GuYocnfVFjCMXkxPyjpGAFr2IvEYOVLtaaJD3yEfkafIZuTQOgAk+SH4kz6Xf4+TYOGg4oQ9rh5eR38iX1e4WfpMbQnshbPEnYZszk3xCXoednOME+Rl2kiOGkjiJlxAJcsyGjX1MTie3kn9gYiIOp/i+LD6sKImbB4tLkEOCm7A5mnsMJkJiIrakuGzq0NzJoS07K5dzKFbKbUHv0rqiWzpQEqe+XuK0cAnQ4kvimqm9jXwKc8JU8gD5KvEGOYlcQT4kP5EfyDWDMzvRgM27CbP+oUpvQEmcFjiUOH8uidsEK0bKUdn3FDmmNdLGSXhfasvusv0LWE5H7CC/pmedsOa9bndXURK3GUOLu5OeS+L0nrVoz5XdIzROJ+nwopUXKcFzeTs5DWbznldPSdz/tKXgix4fYjrB7zBLOnbB5h4NMYfu2h+wfvEizNJdURLXraBMJO+ivaBeBUU5pvj5EPPKGiHbeeV1XIAJkJBuWA7LSxfYsyKXxE0hv5BLQsyvggFyDtq7fCaMEdw+UbTyLRe3GrYBykeHcug+7ETmppju5T2w01Rc43fC7uH8GhqEBijZf5LvUzvHW/Is2v82jsA2Y2Vqa05/FmvAikGcJxe8g+WoQ5a8AtvgCK1HovvIqymmU5Sl98O+qfeqSOl9HbbUCfixRjZRTdD1MOGyiiqV7KhkjhuhHJKQN+Re8jl5C1byHevIX6iepIrBA3QuTt+7nfpkQUFi9JdOV8QlmHMuk7NS/z9Di99I7k7P3SCxC2A21W/uAl3Kqm755RwvdYcqZK8LutRXo0aNGjVq/AXNq7ZiveW1XAAAAABJRU5ErkJggg==>

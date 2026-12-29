@@ -3,8 +3,8 @@ import SectionLayout from '../../../../components/shared/SectionLayout';
 import ThemeCard from '../../../../components/shared/ThemeCard';
 import NavigationCard from '../../../../components/shared/NavigationCard';
 import CTASection from '../../../../components/shared/CTASection';
-import BinarySearchTreeVisualization from '../visualizations/2d/tree/BinarySearchTreeVisualization';
-import { Search, TreePine, Code, BookOpen, Zap, ArrowRight, TrendingUp } from 'lucide-react';
+import WhichLinksChangeStory from './WhichLinksChangeStory';
+import { Search, TreePine, Code, BookOpen, ArrowRight, TrendingUp } from 'lucide-react';
 
 const BinarySearchTrees: React.FC = () => {
   const navigateToSection = (sectionName: string) => {
@@ -133,31 +133,6 @@ const BinarySearchTrees: React.FC = () => {
                     <li>• O(log n) average time</li>
                   </ul>
                 </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </ThemeCard>
-
-      <ThemeCard>
-        <div className="space-y-6">
-          <div className="flex items-start space-x-4">
-            <div className="bg-green-100 p-3 rounded-lg">
-              <Zap className="w-6 h-6 text-green-600" />
-            </div>
-            <div className="flex-1">
-              <h3 className="text-xl font-bold text-gray-900 mb-2">
-                Interactive BST Visualization
-              </h3>
-              <p className="text-gray-700 mb-4">
-                Practice BST operations and see how the ordering property is maintained.
-              </p>
-              <div className="bg-white border border-gray-200 rounded-lg p-4">
-                <BinarySearchTreeVisualization
-                  maxNodes={15}
-                  onOperationComplete={(op) => console.log('BST operation:', op)}
-                  className="w-full"
-                />
               </div>
             </div>
           </div>
@@ -310,6 +285,7 @@ const BinarySearchTrees: React.FC = () => {
       <SectionLayout
         section="datastructures"
         hero={heroContent}
+        fullWidth={<WhichLinksChangeStory />}
         mainContent={mainContent}
         sidebar={sidebarContent}
       />

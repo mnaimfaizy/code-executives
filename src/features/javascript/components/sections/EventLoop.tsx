@@ -471,8 +471,9 @@ const EventLoop: React.FC = () => {
               <h3 className="text-lg font-semibold text-amber-900">Macrotask Queue</h3>
             </div>
             <p className="text-sm text-gray-700 mb-4">
-              Lower-priority queue. Only <strong>one macrotask</strong> is dequeued per event loop
-              tick — then microtasks are drained again before the next macrotask is picked up.
+              Lower-priority queue. In a browser, only <strong>one macrotask</strong> is taken per
+              event loop tick. Then microtasks are drained again before the next macrotask is picked
+              up. Node.js has phases instead, see the Event Loop page of the Node.js module.
             </p>
             <div className="bg-white rounded-lg p-3 border border-amber-200">
               <div className="text-xs font-semibold text-amber-700 mb-2">Sources:</div>
@@ -480,11 +481,7 @@ const EventLoop: React.FC = () => {
                 <li>
                   • <code className="bg-amber-50 px-1 rounded">setTimeout / setInterval</code>
                 </li>
-                <li>
-                  • <code className="bg-amber-50 px-1 rounded">setImmediate</code> (Node.js)
-                </li>
                 <li>• User events (the task calls the listeners)</li>
-                <li>• I/O callbacks (Node.js)</li>
               </ul>
             </div>
           </div>

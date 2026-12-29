@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { GitBranch, Eye, Play, RotateCcw, Download, BookOpen, Zap } from 'lucide-react';
 import GitArchitecture2D from '../visualizations/2d/GitArchitecture2D';
-import ThreeTree2D from '../visualizations/2d/ThreeTree2D';
 import ObjectModel2D from '../visualizations/2d/ObjectModel2D';
 import Workflow2D from '../visualizations/2d/Workflow2D';
 import Branching2D from '../visualizations/2d/Branching2D';
@@ -11,9 +10,10 @@ import ScenarioGallery, {
   type ScenarioEntry,
 } from '../../../../shared/components/viz/ScenarioGallery';
 import ShipAFeatureScenario from './ShipAFeatureScenario';
+import WhichVersionIsWhereStory from './WhichVersionIsWhereStory';
 import { SCENARIO, SCENARIO_PATHS } from '../../utils/shipAFeatureScenario';
 
-/** This page has its own p-6; on a phone the scenario takes it back and fills the screen. */
+/** This page has its own p-6; on a phone a story or scenario takes it back and fills the screen. */
 const ShipAFeatureOnThisPage: React.FC = () => (
   <div className="max-sm:-mx-6">
     <ShipAFeatureScenario />
@@ -28,6 +28,11 @@ const GIT_SCENARIOS: ScenarioEntry[] = [
   },
 ];
 
+/** Entries that are a story: it brings its own frame and controls, so it replaces the card. */
+const STORIES: Record<string, React.ComponentType> = {
+  threetree: WhichVersionIsWhereStory,
+};
+
 const Visualization: React.FC = () => {
   const [selectedVisualization, setSelectedVisualization] = useState('architecture');
 
@@ -40,8 +45,8 @@ const Visualization: React.FC = () => {
     },
     threetree: {
       name: 'Three Tree Model',
-      description: 'Working Directory, Staging Area, Repository',
-      component: ThreeTree2D,
+      description: 'Your file, the staging area and the last commit',
+      component: WhichVersionIsWhereStory,
       color: 'green',
     },
     objects: {
@@ -106,6 +111,7 @@ const Visualization: React.FC = () => {
   };
 
   const currentViz = getCurrentVisualization();
+  const Story = STORIES[selectedVisualization];
 
   return (
     <div className="max-w-7xl mx-auto p-6">
@@ -176,123 +182,123 @@ const Visualization: React.FC = () => {
       </div>
 
       {/* Current Visualization */}
-      <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-8">
-        <div className="flex items-center justify-between mb-6 max-sm:flex-wrap max-sm:gap-3">
-          <div>
-            <h3 className="text-2xl font-bold text-gray-900">{currentViz.name}</h3>
-            <p className="text-gray-600">{currentViz.description}</p>
-          </div>
-
-          <div className="flex gap-2">
-            <button className="flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors">
-              <RotateCcw className="w-4 h-4" />
-              <span className="text-sm">Reset</span>
-            </button>
-            <button className="flex items-center gap-2 px-4 py-2 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-lg transition-colors">
-              <BookOpen className="w-4 h-4" />
-              <span className="text-sm">Guide</span>
-            </button>
-          </div>
+      {Story ? (
+        <div className="max-sm:-mx-6">
+          <Story />
         </div>
+      ) : (
+        <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-8">
+          <div className="flex items-center justify-between mb-6 max-sm:flex-wrap max-sm:gap-3">
+            <div>
+              <h3 className="text-2xl font-bold text-gray-900">{currentViz.name}</h3>
+              <p className="text-gray-600">{currentViz.description}</p>
+            </div>
 
-        {/* Visualization Component */}
-        <div className="bg-gray-50 rounded-xl p-6 min-h-[400px]">
-          {selectedVisualization === 'architecture' && (
-            <GitArchitecture2D activeDemo={0} onAnimationStateChange={() => {}} />
-          )}
-          {selectedVisualization === 'threetree' && (
-            <ThreeTree2D activeStep={0} onStepChange={() => {}} />
-          )}
-          {selectedVisualization === 'objects' && (
-            <ObjectModel2D selectedObject="commit" onObjectSelect={() => {}} />
-          )}
-          {selectedVisualization === 'workflow' && (
-            <Workflow2D activeCommand={0} onCommandChange={() => {}} />
-          )}
-          {selectedVisualization === 'branching' && (
-            <Branching2D
-              activeOperation="merge"
-              activeStrategy="merge"
-              onOperationChange={() => {}}
-              onStrategyChange={() => {}}
-            />
-          )}
-          {selectedVisualization === 'collaboration' && (
-            <Collaboration2D activeWorkflow="gitflow" onWorkflowChange={() => {}} />
-          )}
-          {selectedVisualization === 'history' && (
-            <History2D activeOperation="rebase" onOperationChange={() => {}} showAdvanced={false} />
-          )}
-        </div>
-
-        {/* Controls and Info */}
-        <div className="mt-6 grid md:grid-cols-2 gap-6">
-          <div className="bg-gray-50 rounded-lg p-4">
-            <h4 className="font-bold text-gray-900 mb-3">How to Use This Visualization</h4>
-            <ul className="space-y-2 text-sm text-gray-600">
-              <li>• Click on elements to see detailed information</li>
-              <li>• Use the step controls to advance through operations</li>
-              <li>• Hover over components to see their relationships</li>
-              <li>• Reset at any time to start over</li>
-            </ul>
+            <div className="flex gap-2">
+              <button className="flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors">
+                <RotateCcw className="w-4 h-4" />
+                <span className="text-sm">Reset</span>
+              </button>
+              <button className="flex items-center gap-2 px-4 py-2 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-lg transition-colors">
+                <BookOpen className="w-4 h-4" />
+                <span className="text-sm">Guide</span>
+              </button>
+            </div>
           </div>
 
-          <div className="bg-gray-50 rounded-lg p-4">
-            <h4 className="font-bold text-gray-900 mb-3">Learning Objectives</h4>
-            <div className="space-y-2 text-sm text-gray-600">
-              {selectedVisualization === 'architecture' && (
-                <>
-                  <div>• Understand Git's core components</div>
-                  <div>• Learn how data flows between areas</div>
-                  <div>• See the relationship between commands and state</div>
-                </>
-              )}
-              {selectedVisualization === 'threetree' && (
-                <>
-                  <div>• Master the three-tree architecture</div>
-                  <div>• Understand staging area concept</div>
-                  <div>• Learn how commits capture snapshots</div>
-                </>
-              )}
-              {selectedVisualization === 'objects' && (
-                <>
-                  <div>• Explore Git's object database</div>
-                  <div>• Understand commit, tree, and blob objects</div>
-                  <div>• See how objects reference each other</div>
-                </>
-              )}
-              {selectedVisualization === 'workflow' && (
-                <>
-                  <div>• Practice the basic Git workflow</div>
-                  <div>• Understand add, commit, push sequence</div>
-                  <div>• Learn about working directory states</div>
-                </>
-              )}
-              {selectedVisualization === 'branching' && (
-                <>
-                  <div>• Master branch creation and switching</div>
-                  <div>• Understand merge vs rebase</div>
-                  <div>• Learn conflict resolution strategies</div>
-                </>
-              )}
-              {selectedVisualization === 'collaboration' && (
-                <>
-                  <div>• Understand remote repository concepts</div>
-                  <div>• Learn team workflow patterns</div>
-                  <div>• Practice pull request workflows</div>
-                </>
-              )}
-              {selectedVisualization === 'history' && (
-                <>
-                  <div>• Master history manipulation commands</div>
-                  <div>• Understand rebase vs merge</div>
-                  <div>• Learn safe history rewriting practices</div>
-                </>
-              )}
+          {/* Visualization Component */}
+          <div className="bg-gray-50 rounded-xl p-6 min-h-[400px]">
+            {selectedVisualization === 'architecture' && (
+              <GitArchitecture2D activeDemo={0} onAnimationStateChange={() => {}} />
+            )}
+            {selectedVisualization === 'objects' && (
+              <ObjectModel2D selectedObject="commit" onObjectSelect={() => {}} />
+            )}
+            {selectedVisualization === 'workflow' && (
+              <Workflow2D activeCommand={0} onCommandChange={() => {}} />
+            )}
+            {selectedVisualization === 'branching' && (
+              <Branching2D
+                activeOperation="merge"
+                activeStrategy="merge"
+                onOperationChange={() => {}}
+                onStrategyChange={() => {}}
+              />
+            )}
+            {selectedVisualization === 'collaboration' && (
+              <Collaboration2D activeWorkflow="gitflow" onWorkflowChange={() => {}} />
+            )}
+            {selectedVisualization === 'history' && (
+              <History2D
+                activeOperation="rebase"
+                onOperationChange={() => {}}
+                showAdvanced={false}
+              />
+            )}
+          </div>
+
+          {/* Controls and Info */}
+          <div className="mt-6 grid md:grid-cols-2 gap-6">
+            <div className="bg-gray-50 rounded-lg p-4">
+              <h4 className="font-bold text-gray-900 mb-3">How to Use This Visualization</h4>
+              <ul className="space-y-2 text-sm text-gray-600">
+                <li>• Click on elements to see detailed information</li>
+                <li>• Use the step controls to advance through operations</li>
+                <li>• Hover over components to see their relationships</li>
+                <li>• Reset at any time to start over</li>
+              </ul>
+            </div>
+
+            <div className="bg-gray-50 rounded-lg p-4">
+              <h4 className="font-bold text-gray-900 mb-3">Learning Objectives</h4>
+              <div className="space-y-2 text-sm text-gray-600">
+                {selectedVisualization === 'architecture' && (
+                  <>
+                    <div>• Understand Git's core components</div>
+                    <div>• Learn how data flows between areas</div>
+                    <div>• See the relationship between commands and state</div>
+                  </>
+                )}
+                {selectedVisualization === 'objects' && (
+                  <>
+                    <div>• Explore Git's object database</div>
+                    <div>• Understand commit, tree, and blob objects</div>
+                    <div>• See how objects reference each other</div>
+                  </>
+                )}
+                {selectedVisualization === 'workflow' && (
+                  <>
+                    <div>• Practice the basic Git workflow</div>
+                    <div>• Understand add, commit, push sequence</div>
+                    <div>• Learn about working directory states</div>
+                  </>
+                )}
+                {selectedVisualization === 'branching' && (
+                  <>
+                    <div>• Master branch creation and switching</div>
+                    <div>• Understand merge vs rebase</div>
+                    <div>• Learn conflict resolution strategies</div>
+                  </>
+                )}
+                {selectedVisualization === 'collaboration' && (
+                  <>
+                    <div>• Understand remote repository concepts</div>
+                    <div>• Learn team workflow patterns</div>
+                    <div>• Practice pull request workflows</div>
+                  </>
+                )}
+                {selectedVisualization === 'history' && (
+                  <>
+                    <div>• Master history manipulation commands</div>
+                    <div>• Understand rebase vs merge</div>
+                    <div>• Learn safe history rewriting practices</div>
+                  </>
+                )}
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Additional Resources */}
       <div className="mt-8 bg-gradient-to-r from-orange-50 to-red-50 rounded-lg border border-orange-200 p-6">

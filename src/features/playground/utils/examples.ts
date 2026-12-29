@@ -6,6 +6,7 @@ import { PLAYGROUND_CODE as CALL_STACK_RECURSION_CODE } from '../../javascript/u
 import { STORY_CODE as EVENT_LOOP_STORY_CODE } from '../../javascript/utils/eventLoopStory';
 import { STORY_CODE as GARBAGE_COLLECTION_STORY_CODE } from '../../javascript/utils/garbageCollectionStory';
 import { PLAYGROUND_CODE as MEMORY_LEAKS_LISTENER_CODE } from '../../javascript/utils/memoryLeaksListenerStory';
+import { STORY_CODE as WHICH_LINKS_CHANGE_STORY_CODE } from '../../datastructures/utils/whichLinksChangeStory';
 import { sectionSamples, type SectionSample } from '../../javascript/utils/sectionSamples';
 import { STORY_CODE as STACK_HEAP_STORY_CODE } from '../../javascript/utils/stackHeapStory';
 
@@ -120,6 +121,20 @@ export const examples: Example[] = [
       kind: 'story',
       label: 'Memory Leaks: why is the removed panel still in memory?',
       href: '/javascript?section=Memory%20Leaks',
+    },
+  },
+  {
+    id: 'which-links-change-story',
+    label: 'Story: Which Links Change?',
+    description:
+      'The program from the Which Links Change? story: insert and delete in a binary search tree',
+    language: 'javascript',
+    suggestedLens: 'stack-heap',
+    code: WHICH_LINKS_CHANGE_STORY_CODE,
+    source: {
+      kind: 'story',
+      label: 'Which Links Change? Insert and delete in a binary search tree',
+      href: '/datastructures?section=Binary%20Search%20Trees',
     },
   },
   {

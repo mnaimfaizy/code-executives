@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import SectionLayout from '../../../../components/shared/SectionLayout';
 import ThemeCard from '../../../../components/shared/ThemeCard';
+import { Link } from 'react-router-dom';
 import { Play, Pause, RotateCcw, ArrowRight, Shield } from 'lucide-react';
 
 interface FlowStep {
@@ -345,6 +346,21 @@ const PKCEFlow: React.FC = () => {
           <p className="text-sm text-gray-600 mb-2">{active.description}</p>
           <p className="text-sm text-gray-700 leading-relaxed">{active.detail}</p>
         </div>
+      </ThemeCard>
+
+      <ThemeCard>
+        <h2 className="text-2xl font-bold text-gray-900 mb-2">When the Verifier Does Not Match</h2>
+        <p className="text-gray-700 mb-3">
+          Two tabs, one place for the verifier, and the first login fails. Find out why, and choose
+          a fix.
+        </p>
+        <Link
+          to="/auth?section=Visualization&scenario=the-login-that-fails-in-the-first-tab"
+          className="inline-flex items-center gap-1.5 font-semibold text-amber-800 underline hover:text-amber-900"
+        >
+          Open the scenario: The login that fails in the first tab
+          <ArrowRight className="w-4 h-4" aria-hidden />
+        </Link>
       </ThemeCard>
 
       {/* PKCE Crypto Demo */}

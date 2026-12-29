@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  FULLSCREEN_SPLIT_FROM,
   SPLIT_FROM,
   STORY_PHONE_BLEED,
   STORY_SPLIT,
+  fullscreenViewerColumnWidth,
   labelPx,
   storyContentWidth,
   viewerColumnWidth,
@@ -26,10 +28,12 @@ describe('storyLayout', () => {
     expect(viewerColumnWidth(SPLIT_FROM)).toBeCloseTo(0.62 * (1118 - 12), 5);
   });
 
-  it('splits with 2xl classes only: the code never sits beside the picture below it', () => {
+  it('splits on the page with 2xl classes only: the code never sits beside the picture below it', () => {
     expect(SPLIT_FROM).toBe(1536);
     for (const classes of Object.values(STORY_SPLIT)) {
-      const responsive = classes.split(' ').filter((c) => c.includes(':'));
+      const responsive = classes
+        .split(' ')
+        .filter((c) => c.includes(':') && !c.includes(':fullscreen'));
       // `md:` lays the code beside the narration, both above the picture.
       for (const c of responsive) expect(c).toMatch(/^(2xl|md):/);
     }
@@ -37,6 +41,24 @@ describe('storyLayout', () => {
     expect(STORY_SPLIT.row).toContain('2xl:flex-row');
     expect(STORY_SPLIT.viewer).toContain('2xl:w-[62%]');
     expect(STORY_SPLIT.aside).toContain('2xl:w-[38%]');
+  });
+
+  it('splits in full screen from xl, with the same classes as on a 2xl page', () => {
+    expect(FULLSCREEN_SPLIT_FROM).toBe(1280);
+    const after = (classes: string, prefix: string) =>
+      classes
+        .split(' ')
+        .filter((c) => c.startsWith(prefix))
+        .map((c) => c.slice(prefix.length));
+    for (const classes of Object.values(STORY_SPLIT)) {
+      const page = after(classes, '2xl:');
+      expect(page.length).toBeGreaterThan(0);
+      expect(after(classes, 'xl:in-[:fullscreen]:')).toEqual(page);
+    }
+    // So no label is smaller there than beside the code on the page.
+    expect(fullscreenViewerColumnWidth(FULLSCREEN_SPLIT_FROM)).toBeGreaterThan(
+      viewerColumnWidth(SPLIT_FROM)
+    );
   });
 
   it('shows why the split waits for 2xl: beside the code at xl the labels fall under 10px', () => {

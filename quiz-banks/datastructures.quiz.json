@@ -525,6 +525,40 @@
         "Flat set of unrelated nodes"
       ],
       "correctAnswer": 0
+    },
+    {
+      "id": "datastructures-q32",
+      "type": "single-choice",
+      "difficulty": "intermediate",
+      "scenario": "A plain binary search tree has 25 at the top. On its left is 12, a node without children. On its right is 64, with the children 38 and 80, and 38 has a right child, 45. The key 25 is deleted. When a deleted node has two children, this tree puts the node with the next larger key in its place.",
+      "prompt": "Which node takes the place of 25?",
+      "explanation": "The next larger key is the smallest one on the right side: go right once, to 64, then left as far as possible, to 38. 38 can't have a left child, or the search would have gone on, so it is easy to take out: 64 links to 45 instead. The right child, 64, would be wrong, because 38 and 45 are smaller than 64 and would have to stand on its left, next to 12. A tree that uses the next smaller key instead would take 12.",
+      "tags": ["binary-search-tree", "deletion", "successor"],
+      "references": ["Binary Search Trees"],
+      "options": [
+        "64, because it is the right child of 25",
+        "12, because it is the left child of 25",
+        "38, because it is the smallest key on the right side",
+        "80, because it is the largest key in the tree"
+      ],
+      "correctAnswer": 2
+    },
+    {
+      "id": "datastructures-q33",
+      "type": "single-choice",
+      "difficulty": "intermediate",
+      "scenario": "A plain binary search tree, without rebalancing, holds a very large number of keys. A new key that is not in the tree yet is inserted. An empty slot counts as a link that holds null.",
+      "prompt": "How many links that were already in the tree change?",
+      "explanation": "The search for the new key ends at an empty slot, and only that slot changes: from null to the new node. The search reads the links on its path, but it does not change them, and no other node moves. A tree that rebalances itself, such as an AVL tree or a red-black tree, may change more links.",
+      "tags": ["binary-search-tree", "insertion", "links"],
+      "references": ["Binary Search Trees"],
+      "options": [
+        "Every link on the path from the root to the new node",
+        "One: the empty slot where the search ended",
+        "The links to all nodes with larger keys",
+        "About half of all links, because the tree is split at the new key"
+      ],
+      "correctAnswer": 1
     }
   ]
 }

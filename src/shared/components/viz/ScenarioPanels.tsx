@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Undo2 } from 'lucide-react';
+import { TriangleAlert, Undo2 } from 'lucide-react';
 import type { ScenarioCastTag } from './ScenarioGallery';
 import type { Accent } from './StoryControls';
 import StoryCaption from './StoryCaption';
@@ -122,8 +122,25 @@ const Transcript: React.FC<{
 const BEAT_TEXT: Record<Accent, string> = {
   indigo: 'text-indigo-600',
   orange: 'text-orange-600',
-  purple: 'text-purple-600',
 };
+
+/** An ending with a wrong result differs by its heading and its icon too, not by colour alone. */
+const OUTCOME = {
+  right: {
+    heading: 'Outcome',
+    box: 'border-emerald-300 bg-emerald-50',
+    text: 'text-emerald-700',
+    primary: 'bg-emerald-600 hover:bg-emerald-700',
+    secondary: 'border-emerald-600 text-emerald-700 hover:bg-emerald-100',
+  },
+  wrong: {
+    heading: 'Outcome: the result is wrong',
+    box: 'border-rose-400 bg-rose-50',
+    text: 'text-rose-700',
+    primary: 'bg-rose-700 hover:bg-rose-800',
+    secondary: 'border-rose-700 text-rose-700 hover:bg-rose-100',
+  },
+} as const;
 
 export interface ScenarioPanelsProps {
   playback: ScenarioPlayback<ScenarioStep>;
@@ -147,6 +164,7 @@ export const ScenarioPanels: React.FC<ScenarioPanelsProps> = ({
   compactOptions,
 }) => {
   const { beat, index, atChoice, atEnding } = playback;
+  const outcome = OUTCOME[beat.outcomeWrong ? 'wrong' : 'right'];
   return (
     <div className="order-2 grid min-w-0 items-start gap-3 lg:grid-cols-2">
       <Transcript
@@ -197,12 +215,15 @@ export const ScenarioPanels: React.FC<ScenarioPanelsProps> = ({
 
       {atEnding && beat.outcome && (
         <div
-          className="rounded-xl border-2 border-emerald-300 bg-emerald-50 p-4 shadow-sm lg:col-start-1"
+          className={`rounded-xl border-2 ${outcome.box} p-4 shadow-sm lg:col-start-1`}
           role="group"
           aria-label="Outcome"
         >
-          <div className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-emerald-700">
-            Outcome
+          <div
+            className={`mb-1 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide ${outcome.text}`}
+          >
+            {beat.outcomeWrong && <TriangleAlert className="h-3.5 w-3.5" aria-hidden />}
+            {outcome.heading}
           </div>
           <p className="mb-3 text-sm leading-relaxed text-slate-800">
             <StoryCaption text={beat.outcome} />
@@ -210,7 +231,7 @@ export const ScenarioPanels: React.FC<ScenarioPanelsProps> = ({
           <button
             type="button"
             onClick={playback.tryOtherPath}
-            className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700"
+            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold text-white transition-colors ${outcome.primary}`}
           >
             <Undo2 className="h-4 w-4" />
             Try the other path
@@ -219,7 +240,7 @@ export const ScenarioPanels: React.FC<ScenarioPanelsProps> = ({
             <button
               type="button"
               onClick={playback.toFirstChoice}
-              className="mt-2 flex items-center gap-1.5 rounded-lg border border-emerald-600 bg-white px-3 py-1.5 text-sm font-semibold text-emerald-700 transition-colors hover:bg-emerald-100"
+              className={`mt-2 flex items-center gap-1.5 rounded-lg border bg-white px-3 py-1.5 text-sm font-semibold transition-colors ${outcome.secondary}`}
             >
               <Undo2 className="h-4 w-4" />
               Go back to the first choice

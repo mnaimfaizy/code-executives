@@ -66,14 +66,14 @@
       "id": "nodejs-q03",
       "type": "true-false",
       "difficulty": "expert",
-      "scenario": "A diagnostics library queues both process.nextTick callbacks and Promise.then reactions from the same synchronous function and wants deterministic ordering.",
-      "prompt": "True or false: in Node.js, a process.nextTick callback queued at the same moment as a Promise.then reaction will run first.",
+      "scenario": "Inside an fs.readFile callback, a diagnostics library first calls .then() on a promise that is already fulfilled. Then it calls process.nextTick().",
+      "prompt": "True or false: the process.nextTick callback runs before the promise callback.",
       "options": [
         "True",
         "False"
       ],
       "correctAnswer": 0,
-      "explanation": "Node.js processes the nextTick queue before ordinary Promise microtasks, which is why excessive nextTick usage can starve other work.",
+      "explanation": "When a callback ends, Node.js empties the nextTick queue first and then the promise microtasks. It doesn't matter which was queued first. The top level of an ES module is different: that code already runs as part of the microtask queue, so promise callbacks come first there.",
       "tags": [
         "microtasks",
         "process-nexttick",
@@ -89,8 +89,8 @@
       "id": "nodejs-q04",
       "type": "ordering",
       "difficulty": "expert",
-      "scenario": "You are walking a new platform engineer through the simplified visible phases of the Node.js event loop after the current script has finished executing.",
-      "prompt": "Arrange the event loop phases from earliest to latest for a normal Node.js iteration after the current script has finished.",
+      "scenario": "The main script has finished. Node.js first runs the timers that are already due, once. Then it enters the first round of the event loop.",
+      "prompt": "Arrange these steps in order, from the timers that run before the first round to the close callbacks of that round.",
       "items": [
         "Timers",
         "Pending callbacks",
@@ -105,7 +105,7 @@
         "Check",
         "Close callbacks"
       ],
-      "explanation": "In the simplified view most developers use, timers run first, then pending callbacks, then poll, then check, and finally close callbacks.",
+      "explanation": "Timers that are already due run once before the loop starts. Then the round goes through pending callbacks, poll, check and close callbacks. Since libuv 1.45, which came with Node.js 20, each round ends with timers, so after close callbacks the timers have their turn again.",
       "tags": [
         "event-loop-phases",
         "timers",
@@ -858,6 +858,54 @@
         "Buffers & Streams",
         "Memory Management",
         "Scaling"
+      ]
+    },
+    {
+      "id": "nodejs-q32",
+      "type": "single-choice",
+      "difficulty": "expert",
+      "scenario": "A script reads a small file with fs.readFile. Inside the callback, it calls setTimeout(onTimeout, 0) first and setImmediate(onImmediate) second.",
+      "prompt": "Which of the two callbacks runs first?",
+      "options": [
+        "onTimeout, because it was set first",
+        "onTimeout, but only if its delay is already over when the callback ends",
+        "onImmediate, always",
+        "It can change from run to run"
+      ],
+      "correctAnswer": 2,
+      "explanation": "The callback of fs.readFile runs in the poll phase. After poll comes check, where immediates run, and only then timers. So onImmediate always runs first, even if the timer is already due. In the main script the order isn't guaranteed, but here it is.",
+      "tags": [
+        "event-loop-phases",
+        "setimmediate",
+        "timers",
+        "poll"
+      ],
+      "references": [
+        "Event Loop"
+      ]
+    },
+    {
+      "id": "nodejs-q33",
+      "type": "single-choice",
+      "difficulty": "expert",
+      "scenario": "A server uses the default thread pool. It starts eight crypto.pbkdf2 calls at the same moment. Right after that, it calls fs.stat, and a short message arrives on a TCP socket that is already open. The main thread has nothing else to do.",
+      "prompt": "What happens to the two callbacks?",
+      "options": [
+        "Both wait until all eight hashes are done",
+        "The socket callback runs soon, but fs.stat waits for a free pool thread",
+        "The fs.stat callback runs soon, but the socket waits for a free pool thread",
+        "Both run soon, because pbkdf2 and fs.stat are asynchronous"
+      ],
+      "correctAnswer": 1,
+      "explanation": "The pool has four threads by default. The eight hashes fill all four, and four more hashes wait in line. fs.stat needs a pool thread too, so it waits behind them. Sockets don't use the pool. The operating system watches them, and the loop, which isn't blocked, runs the socket callback in the poll phase.",
+      "tags": [
+        "libuv",
+        "threadpool",
+        "sockets",
+        "latency"
+      ],
+      "references": [
+        "Event Loop"
       ]
     }
   ]

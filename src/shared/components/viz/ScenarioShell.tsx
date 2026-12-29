@@ -49,11 +49,6 @@ const THEME: Record<Accent, { frame: string; bar: string; title: string }> = {
     bar: 'from-orange-500 via-red-500 to-pink-500',
     title: 'from-orange-500 to-red-500',
   },
-  purple: {
-    frame: 'border-slate-300 bg-gradient-to-br from-slate-50 to-slate-200',
-    bar: 'from-purple-600 via-pink-400 to-purple-600',
-    title: 'from-purple-600 to-pink-500',
-  },
 };
 
 /**

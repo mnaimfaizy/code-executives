@@ -1,8 +1,7 @@
 import React, { Suspense, useState } from 'react';
 import CTASection from '../../../../components/shared/CTASection';
-import { Eye, Layers, Zap, Globe, ArrowRight } from 'lucide-react';
+import { Eye, Layers, Zap, Globe } from 'lucide-react';
 
-const RequestJourney2D = React.lazy(() => import('../visualizations/2d/RequestJourney2D'));
 const CircuitBreaker2D = React.lazy(() => import('../visualizations/2d/CircuitBreaker2D'));
 const ArchitecturePatterns2D = React.lazy(
   () => import('../visualizations/2d/ArchitecturePatterns2D')
@@ -10,7 +9,6 @@ const ArchitecturePatterns2D = React.lazy(
 const APIEvolution2D = React.lazy(() => import('../visualizations/2d/APIEvolution2D'));
 
 const vizTabs = [
-  { key: 'request', label: 'Request Lifecycle', icon: ArrowRight },
   { key: 'circuit', label: 'Circuit Breaker', icon: Zap },
   { key: 'architecture', label: 'Architecture Patterns', icon: Layers },
   { key: 'api', label: 'API Evolution', icon: Globe },
@@ -25,7 +23,7 @@ const fallback = (
 );
 
 const Visualization: React.FC = () => {
-  const [active, setActive] = useState<VizTab>('request');
+  const [active, setActive] = useState<VizTab>('circuit');
 
   return (
     <div className="space-y-8">
@@ -65,7 +63,6 @@ const Visualization: React.FC = () => {
 
       {/* Active Visualization */}
       <Suspense fallback={fallback}>
-        {active === 'request' && <RequestJourney2D />}
         {active === 'circuit' && <CircuitBreaker2D />}
         {active === 'architecture' && <ArchitecturePatterns2D />}
         {active === 'api' && <APIEvolution2D />}

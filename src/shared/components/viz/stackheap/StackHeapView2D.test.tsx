@@ -471,3 +471,60 @@ describe('StackHeapView2D in portrait', () => {
     );
   });
 });
+
+describe('what a story writes on its objects', () => {
+  const pair: PlacedSnapshot = {
+    frames: [frame('main', [{ name: 'a', refId: 'a' }])],
+    objects: [
+      object('a', 0, 0, [
+        { name: 'next', refId: 'b' },
+        { name: 'n', value: '1' },
+      ]),
+      object('b', 1, 0, [], { state: 'collected' }),
+    ],
+  };
+  const badges = new Map([
+    ['a', { count: 1, working: 0, tag: 'kept' as const }],
+    ['b', { count: 0, tag: 'freed' as const }],
+  ]);
+  const badge = (svg: SVGSVGElement, text: string) =>
+    entity(svg, text).querySelector('[data-viz-badge]')!;
+
+  it('puts the numbers and the tag on the right, inside a box that keeps its size', () => {
+    const [plain, written] = [draw(pair), draw(pair, { badges })];
+    const boxes = (svg: SVGSVGElement) =>
+      [...svg.querySelectorAll('rect')].map((r) =>
+        ['x', 'y', 'width', 'height'].map((attr) => num(r, attr))
+      );
+    expect(boxes(written)).toEqual(boxes(plain));
+    const box = entity(written, '#a').querySelector('rect')!;
+    const texts = [...badge(written, '#a').querySelectorAll('text')];
+    expect(texts.map((t) => t.textContent)).toEqual(['kept', 'count 1', 'working 0']);
+    for (const t of texts) {
+      expect(t.getAttribute('text-anchor')).toBe('end');
+      expect(num(t, 'x')).toBeLessThan(num(box, 'x') + num(box, 'width'));
+      expect(num(t, 'y')).toBeLessThan(num(box, 'y') + num(box, 'height'));
+    }
+  });
+
+  it('replaces the view\u2019s own tag, and does not fade with a freed object', () => {
+    expect(entity(draw(pair), '#b')).toHaveTextContent('RECLAIMED');
+    const freed = entity(draw(pair, { badges }), '#b');
+    expect(freed).not.toHaveTextContent('RECLAIMED');
+    expect(badge(draw(pair, { badges }), '#b')).toHaveTextContent('freedcount 0');
+    expect(freed.querySelector('[data-viz-fade] [data-viz-badge]')).toBeNull();
+  });
+
+  it('leaves out the ids, and keeps every text to a least size, only when asked', () => {
+    const sizes = (svg: SVGSVGElement) =>
+      [...svg.querySelectorAll('[font-size]')].map((t) => num(t, 'font-size'));
+    const plain = draw(pair, { orientation: 'portrait' });
+    expect(plain).toHaveTextContent('#a');
+    expect(Math.min(...sizes(plain))).toBe(10);
+    expect(plain.querySelector('[data-viz-badge]')).toBeNull();
+
+    const asked = draw(pair, { orientation: 'portrait', showIds: false, minText: 13, badges });
+    expect(asked.textContent).not.toContain('#');
+    expect(Math.min(...sizes(asked))).toBe(13);
+  });
+});

@@ -190,7 +190,8 @@ const PerformanceProfiler: React.FC<PerformanceProfilerProps> = ({
             <tr className="text-gray-600">
               <th className="py-1 pr-2 font-medium">Size</th>
               <th className="py-1 pr-2 font-medium">Operations</th>
-              <th className="py-1 font-medium">Complexity</th>
+              {/* A phone has no room for this column, and the card above shows the same value. */}
+              <th className="hidden sm:table-cell py-1 font-medium">Complexity</th>
             </tr>
           </thead>
           <tbody>
@@ -198,7 +199,7 @@ const PerformanceProfiler: React.FC<PerformanceProfilerProps> = ({
               <tr key={size} className="text-gray-800 border-t border-gray-100">
                 <td className="py-1 pr-2">{size.toLocaleString('en-US')}</td>
                 <td className="py-1 pr-2">{text}</td>
-                <td className="py-1">{algorithm.timeComplexity}</td>
+                <td className="hidden sm:table-cell py-1">{algorithm.timeComplexity}</td>
               </tr>
             ))}
           </tbody>

@@ -850,6 +850,56 @@
         "Design Principles",
         "Case Studies"
       ]
+    },
+    {
+      "id": "systemdesign-q32",
+      "type": "single-choice",
+      "difficulty": "advanced",
+      "scenario": "A ticket site answers 80 requests per second, however many arrive. Its two app servers are 30% busy. The CPU of its database is 100% busy, and every request needs the database. The team adds two more app servers.",
+      "prompt": "What happens to the number of answers per second?",
+      "options": [
+        "It doubles, because there are twice as many servers",
+        "It stays at about 80, because the database is the limit",
+        "It rises by 30%, the part of the servers that was busy",
+        "It falls to 40, because each server gets half as many requests"
+      ],
+      "correctAnswer": 1,
+      "explanation": "The app servers have time left, so they are not the bottleneck. Every request still waits for the same full database, and it can do no more than before. The new servers only share the same work, so each of them is less busy. To get more answers, the database needs more capacity or fewer queries.",
+      "tags": [
+        "bottleneck",
+        "horizontal-scaling",
+        "database-scaling",
+        "utilization"
+      ],
+      "references": [
+        "Scaling Strategies",
+        "Visualization"
+      ]
+    },
+    {
+      "id": "systemdesign-q33",
+      "type": "single-choice",
+      "difficulty": "advanced",
+      "scenario": "A news site gets 300 requests per second. Its database can answer 90 queries per second. A shared cache answers 60% of the requests. Every other request needs one query.",
+      "prompt": "Is that enough?",
+      "options": [
+        "Yes, because the cache answers more than half of the requests",
+        "Yes, because only 60 queries per second remain",
+        "No, 120 queries per second remain. At least 70% must come from the cache",
+        "No, because a cache never takes work off a database"
+      ],
+      "correctAnswer": 2,
+      "explanation": "60% of 300 are 180 requests, so 120 queries per second still reach the database, more than its 90. At 70%, 90 remain, which is just enough. A real team wants more than that, because at exactly 90 the database is full all the time and every small peak has to wait.",
+      "tags": [
+        "caching",
+        "hit-rate",
+        "capacity",
+        "database-scaling"
+      ],
+      "references": [
+        "Scaling Strategies",
+        "Visualization"
+      ]
     }
   ]
 }
