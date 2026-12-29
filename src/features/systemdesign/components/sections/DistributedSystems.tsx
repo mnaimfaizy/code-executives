@@ -103,17 +103,11 @@ const DistributedSystems: React.FC = () => {
             <h3 className="text-xl font-semibold text-gray-800 mb-4">The Impossible Triangle</h3>
             <div className="bg-gradient-to-br from-indigo-50 to-purple-50 p-6 rounded-lg">
               <p className="text-gray-700 mb-4">
-                <strong>CAP Theorem:</strong> In a distributed system, you can only guarantee two
-                out of three properties simultaneously.
+                <strong>CAP Theorem:</strong> During a network partition, a distributed store cannot
+                be both fully consistent and fully available.
               </p>
 
               <div className="space-y-3">
-                <div className="flex items-center space-x-3">
-                  <CheckCircle className="w-5 h-5 text-green-500" />
-                  <span className="text-gray-700 text-sm">
-                    <strong>CA:</strong> Traditional databases (ACID)
-                  </span>
-                </div>
                 <div className="flex items-center space-x-3">
                   <CheckCircle className="w-5 h-5 text-green-500" />
                   <span className="text-gray-700 text-sm">
@@ -424,12 +418,6 @@ const DistributedSystems: React.FC = () => {
             description="Horizontal/vertical scaling and load balancing"
             colorScheme="blue"
             onClick={() => navigateToSection('Scaling Strategies')}
-          />
-          <NavigationCard
-            title="CAP Theorem Interactive"
-            description="Explore the CAP trade-offs visually"
-            colorScheme="blue"
-            onClick={() => navigateToSection('CAP Theorem Interactive')}
           />
           <NavigationCard
             title="Design Principles"

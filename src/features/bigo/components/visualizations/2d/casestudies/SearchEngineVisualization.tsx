@@ -280,7 +280,7 @@ const SearchEngineVisualization: React.FC<SearchEngineVisualizationProps> = ({
 
   const getBarHeight = (time: number) => {
     const maxTime = Math.max(...searchResults.map((r) => r.time));
-    return maxTime > 0 ? (time / maxTime) * 150 : 0; // Max height of 150px
+    return maxTime > 0 ? (time / maxTime) * 100 : 0; // Max 100px, so bar and name fit in h-32
   };
 
   const getTimeColor = (time: number) => {
