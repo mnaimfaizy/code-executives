@@ -74,7 +74,9 @@ The session you talk to is the **architect**: it analyzes, plans, decides, and d
 | `viz-3d-builder` | The lazy R3F renderer, wired into the toggle |
 | `module-quiz-generator` | `quiz-banks/<module>.quiz.json` |
 
-Story pipeline: story writer (spec) → **owner approves the spec** → story writer (beat model) → 2D builder → 3D builder. The architect stops at the approval gate every time.
+Story pipeline: research → owner's decisions → story writer (spec) → **owner approves the spec** → story writer (beat model) → 2D builder → 3D builder. The architect stops at the approval gate every time.
+
+**Research comes before a decision.** Before asking the owner to decide anything about a story or scenario that rests on a technical fact, the architect has a research sub-agent establish that fact from primary sources (the language or web specification, official documentation, source code) and, where it can be run, by experiment. The question then says what was checked and what could not be established ([ADR 0007](docs/adr/0007-research-before-spec-decisions.md)).
 
 When dispatching a specialist, give it the module, section, story id, and the files it may touch. Each specialist returns a report of ≤ 200 words: files touched, checks run with pass/fail, open issues. Read the diff only when the report raises a doubt. Specialists work within installed dependencies; adding one is the architect's call, with the owner's approval.
 

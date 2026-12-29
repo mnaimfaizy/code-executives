@@ -100,7 +100,7 @@ Aha beats:
 
 None of the captions' claims. Notes for builders:
 
-- The research found no documented warning when you switch away and leave detached commits behind (only `advice.detachedHead` on *entering* the state). The story does not claim or show such a warning.
+- Git does warn when you switch away and leave detached commits behind: it prints `Warning: you are leaving 1 commit behind, not connected to any of your branches:`, the commits, and the `git branch` command that keeps them (run in Git 2.43 with `git switch` and `git checkout`). The research found this in no documentation page, only `advice.detachedHead` on *entering* the state. The story does not show the warning.
 - The merged-in branch staying put (beat 7) is an inference from git-merge's diagrams, as cited above, not an explicit statement.
 
 ## Open questions for the architect

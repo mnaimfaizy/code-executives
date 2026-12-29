@@ -7,6 +7,7 @@ import Viewer3DToolbar from '../../../../shared/components/viz/Viewer3DToolbar';
 import { Viewer3DHint, WheelZoomHint } from '../../../../shared/components/viz/ViewerHints';
 import StoryCodePanel from '../../../../shared/components/viz/StoryCodePanel';
 import StoryControls from '../../../../shared/components/viz/StoryControls';
+import TryInPlaygroundLink from '../../../../shared/components/viz/TryInPlaygroundLink';
 import { useStoryPlayback } from '../../../../shared/components/viz/useStoryPlayback';
 import { STORY_PHONE_BLEED, STORY_SPLIT } from '../../../../shared/components/viz/storyLayout';
 import StackHeapView2D from '../../../../shared/components/viz/stackheap/StackHeapView2D';
@@ -146,6 +147,19 @@ const GarbageCollectionStory: React.FC = () => {
             fullscreen={is3D ? undefined : viewer.fullscreen}
           />
         </div>
+      </div>
+
+      <div className="mt-3">
+        <TryInPlaygroundLink
+          example="garbage-collection-story"
+          lens="stack-heap"
+          step={beat.playgroundStep}
+        >
+          this program opens there with the Stack &amp; Heap lens, already run, at the step that
+          matches this beat. A run in the Playground marks objects that nothing can reach, but
+          cannot show them being collected. Delete line 11, or keep <code>draft.child</code> in a
+          second variable, run it again, and see which objects a root can still reach.
+        </TryInPlaygroundLink>
       </div>
     </div>
   );

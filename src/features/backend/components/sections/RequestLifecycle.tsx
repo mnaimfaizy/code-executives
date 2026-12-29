@@ -57,7 +57,7 @@ const steps: Step[] = [
     borderColor: 'border-teal-200',
     description: 'Request is routed, authenticated, and rate-limited',
     detail:
-      "The load balancer (Nginx, HAProxy, AWS ALB) distributes traffic across server instances using algorithms like round-robin, least-connections, or weighted. The API Gateway (Kong, AWS API Gateway) handles cross-cutting concerns: JWT validation (is this user authenticated?), rate limiting (max 100 req/s per user), request transformation (rename fields, add headers), and routing to the correct microservice based on URL path. Think of it as the city's security checkpoint and traffic control center combined.",
+      "The load balancer (Nginx, HAProxy, AWS ALB) distributes traffic across server instances using algorithms like round-robin, least-connections, or weighted. The API Gateway (Kong, AWS API Gateway) handles cross-cutting concerns: JWT validation (is this token valid, and is it meant for this API?), rate limiting (max 100 req/s per user), request transformation (rename fields, add headers), and routing to the correct microservice based on URL path. Think of it as the city's security checkpoint and traffic control center combined.",
     latency: '~2–10ms',
   },
   {

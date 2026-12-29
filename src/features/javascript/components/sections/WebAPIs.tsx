@@ -217,15 +217,16 @@ const apiLifecycleSteps = [
   },
   {
     step: '4',
-    label: 'Callback Queued',
+    label: 'Task Queued',
     color: 'amber',
-    description: 'On completion, the callback is pushed onto the Task Queue.',
+    description:
+      'A task is queued. For a timer, it calls the callback. For fetch(), it fulfils the promise, and the .then() callback joins the microtask queue.',
   },
   {
     step: '5',
     label: 'Event Loop',
     color: 'green',
-    description: 'The Event Loop picks up the callback when the Call Stack is empty.',
+    description: 'The Event Loop takes queued work when the Call Stack is empty.',
   },
 ];
 
@@ -240,7 +241,8 @@ const apiCategories = [
     description:
       'Provides a structured, tree-based representation of HTML/XML documents. Every element, attribute, and text node can be read and manipulated programmatically.',
     examples: ['document.querySelector()', 'element.addEventListener()', 'node.appendChild()'],
-    detail: 'Triggers synchronous rendering re-calculations; batch updates with DocumentFragment.',
+    detail:
+      'A change applies at once, but the browser draws it later. Reading offsetHeight after a change forces a layout calculation first.',
   },
   {
     id: 'network',
@@ -249,7 +251,7 @@ const apiCategories = [
     icon: <Network className="w-5 h-5" />,
     envs: ['browser', 'deno', 'node (v18+)'],
     description:
-      'Enable asynchronous HTTP communication. fetch() returns a Promise and feeds callbacks through the microtask queue when the response arrives.',
+      'Enable asynchronous HTTP communication. fetch() returns a Promise at once. When the response headers arrive, a task fulfils it, and only then do its .then() callbacks join the microtask queue. XMLHttpRequest and WebSocket fire events instead: a task calls their listeners.',
     examples: ['fetch(url)', 'XMLHttpRequest', 'WebSocket'],
     detail:
       'All network callbacks are async — the engine continues executing synchronous code while the request is in-flight.',
@@ -261,10 +263,10 @@ const apiCategories = [
     icon: <Timer className="w-5 h-5" />,
     envs: ['browser', 'node', 'deno', 'bun'],
     description:
-      'Schedule code to run after a delay or at a recurring interval. Timers are macrotasks — they always run after all pending microtasks drain.',
+      'Schedule code to run after a delay or at a recurring interval. The callback runs in a task of its own (a macrotask), after all pending microtasks drain.',
     examples: ['setTimeout(fn, ms)', 'setInterval(fn, ms)', 'clearTimeout(id)'],
     detail:
-      'Browsers enforce a minimum ~4 ms clamp even for setTimeout(fn, 0). Use queueMicrotask() for near-immediate async execution.',
+      'The delay is a minimum, not a promise. Browsers raise it to at least 4 ms only once timers are nested more than five levels deep.',
   },
   {
     id: 'storage',
@@ -402,9 +404,9 @@ const scenarios = [
 console.log('1 – before fetch');
 
 fetch('https://api.example.com/users')
-  .then(res => res.json())          // microtask when response arrives
+  .then(res => res.json())          // microtask, after a task fulfils the promise
   .then(data => {
-    console.log('3 – data:', data); // microtask (chained .then)
+    console.log('3 – data:', data); // microtask, once the body is read
   });
 
 console.log('2 – after fetch (sync continues!)');
@@ -414,7 +416,7 @@ console.log('2 – after fetch (sync continues!)');
 // 2 – after fetch (sync continues!)
 // 3 – data: [...]  ← arrives later via microtask`,
     output: ['1 – before fetch', '2 – after fetch (sync continues!)', '3 – data: [...]'],
-    note: 'fetch() immediately returns a Promise. The network I/O happens off the JS thread. .then() callbacks arrive as microtasks when the response resolves.',
+    note: 'fetch() immediately returns a Promise. The network I/O happens off the JS thread. When the response headers arrive, the browser queues a task that fulfils the promise, and only then does the first .then() callback join the microtask queue. res.json() returns another promise, so the second callback waits for the body.',
   },
   {
     id: 'timer',
@@ -507,7 +509,7 @@ const gotchas = [
     title: "setTimeout(fn, 0) isn't immediate",
     severity: 'low',
     description:
-      'A 0 ms setTimeout is still a macrotask — it runs after all pending microtasks AND after the browser has had the chance to render. In practice browsers clamp it to a minimum of ~4 ms.',
+      'A 0 ms setTimeout still queues a task (a macrotask), so its callback runs after all pending microtasks. The browser may redraw the page before it, but does not have to. Browsers raise the delay to at least 4 ms only once timers are nested more than five levels deep.',
     fix: 'Use queueMicrotask(fn) or Promise.resolve().then(fn) when you need truly near-immediate async scheduling.',
   },
 ];
@@ -961,23 +963,23 @@ const WebAPIs: React.FC = () => {
           <div>
             <h3 className="text-xl font-semibold text-gray-800 mb-4">Runtime Architecture</h3>
             <div className="bg-linear-to-r from-emerald-50 to-teal-50 rounded-xl p-5 border border-emerald-200">
-              {/* Architecture mini-diagram */}
-              <div className="flex items-stretch gap-2 text-xs">
+              {/* Architecture mini-diagram: side by side, the three boxes are wider than a phone. */}
+              <div className="flex flex-col sm:flex-row items-stretch gap-2 text-xs">
                 <div className="flex-1 bg-indigo-100 border border-indigo-300 rounded-lg p-3 text-center">
                   <div className="font-bold text-indigo-800 mb-1">JS Engine</div>
                   <div className="text-indigo-700">V8 / SpiderMonkey</div>
                   <div className="text-indigo-600 mt-1">Call Stack + Heap</div>
                 </div>
-                <div className="flex items-center text-gray-400">
-                  <ArrowRight className="w-4 h-4" />
+                <div className="flex items-center justify-center text-gray-400">
+                  <ArrowRight className="w-4 h-4 rotate-90 sm:rotate-0" />
                 </div>
                 <div className="flex-1 bg-emerald-100 border border-emerald-300 rounded-lg p-3 text-center">
                   <div className="font-bold text-emerald-800 mb-1">Web APIs</div>
                   <div className="text-emerald-700">Runtime layer</div>
                   <div className="text-emerald-600 mt-1">DOM · Fetch · Timers</div>
                 </div>
-                <div className="flex items-center text-gray-400">
-                  <ArrowRight className="w-4 h-4" />
+                <div className="flex items-center justify-center text-gray-400">
+                  <ArrowRight className="w-4 h-4 rotate-90 sm:rotate-0" />
                 </div>
                 <div className="flex-1 bg-amber-100 border border-amber-300 rounded-lg p-3 text-center">
                   <div className="font-bold text-amber-800 mb-1">Event Loop</div>
@@ -1157,7 +1159,8 @@ const WebAPIs: React.FC = () => {
             </button>
           ))}
         </div>
-        <div className="grid md:grid-cols-2 gap-6">
+        {/* One named column on a phone: without it, the longest line of code sets the page's width. */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <div className="flex items-center gap-2 mb-1">
               <BookOpen className="w-4 h-4 text-emerald-600" />

@@ -48,7 +48,7 @@ const BranchingMerging: React.FC = () => {
       whatHappens: [
         'Updates HEAD to point to target branch',
         'Updates working directory to match branch',
-        'Stages and working directory must be clean',
+        'Stops if it would overwrite changes you have not committed',
         'Can create and switch in one command with -b',
       ],
     },

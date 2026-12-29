@@ -66,16 +66,25 @@ Non-linear data structures arrange data hierarchically or as interconnected netw
 
 * Hash Tables (Maps/Dictionaries)  
   A hash table is a powerful data structure that stores key-value pairs, providing average-case constant-time (O(1)) access, insertion, and deletion operations.4 It achieves this efficiency by using a  
-  hash function to map a given key to a specific index in an internal array, known as the bucket.4 This allows for a direct jump to the memory location of the desired value. While highly efficient on average, the performance can degrade in the event of  
+  hash function to turn a given key into a number, its **hash code**. The hash code and the number of buckets together give an index in an internal array. Each place in that array is called a bucket.4 This allows for a direct jump to the memory location of the desired value. While highly efficient on average, the performance can degrade in the event of  
   collisions, where two different keys map to the same index. These collisions are typically managed using techniques like separate chaining, where a linked list is used to store multiple key-value pairs at the same index.9  
   LLM-Visualizable Example: Key-Value Lookup with Collision  
   A visualization of a hash table would demonstrate its core mechanics:  
   1. An array of empty buckets is shown.  
-  2. **Lookup**: A user requests a lookup for a key, such as "Apple". The animation shows the hash function converting this string into a numeric index, say 2\. A cursor then instantly jumps to bucket 2 to retrieve the associated value.  
-  3. **Collision**: The user then requests to add a new key, "Mango", which, after being hashed, also maps to index 2\. The animation highlights the collision and shows a small linked list structure growing out of bucket 2 to accommodate both "Apple" and "Mango", explaining how a linear traversal is now required within that specific bucket.  
+  2. **Lookup**: A user requests a lookup for the key "rice". The animation shows the hash function turning this string into the hash code 3500249. In a table with 4 buckets, `3500249 & 3` gives index 1\. A cursor then jumps to bucket 1 to retrieve the associated value.  
+  3. **Collision**: The user then requests to add a new key, "egg", whose hash code 100357 also gives index 1\. The animation highlights the collision and shows a small linked list structure growing out of bucket 1 to accommodate both "rice" and "egg", explaining how a linear traversal is now required within that specific bucket.  
+
+  **Same bucket, different hash code.** Two keys in the same bucket do not need to have the same hash code. With the formula of Java's [`String.hashCode`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html#hashCode()), "rice" is 3500249 and "egg" is 100357. With 4 buckets and the index `hash & 3`, both are in bucket 1.
+
+  **Load factor and resizing.** The load factor is the number of entries divided by the number of buckets ([NIST](https://xlinux.nist.gov/dads/HTML/loadfactor.html)). A higher load factor makes a lookup slower, so a table grows when a limit is passed. In Java's `HashMap`, the default limit is 0.75, and the table grows to about twice the number of buckets ([HashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html)).
+
+  A resize does not change a key's hash code. `HashMap` stores it in the entry and uses it again ([HashMap.java, line 282](https://github.com/openjdk/jdk21u/blob/jdk-21.0.8-ga/src/java.base/share/classes/java/util/HashMap.java#L282)). The index does depend on the number of buckets, so every entry has to be placed again. When the number of buckets is a power of two and doubles, an entry in bucket `i` goes to bucket `i` or to bucket `i` + the old number of buckets. One more binary digit of the hash code decides which ([lines 677 to 679 and 727](https://github.com/openjdk/jdk21u/blob/jdk-21.0.8-ga/src/java.base/share/classes/java/util/HashMap.java#L677)). So a resize separates two keys of one bucket only if their hash codes differ in that digit. Keys with equal hash codes always stay together.
+
+  **Open addressing.** Not every hash table uses chains. Python's `dict` uses open addressing: if a key's place is taken, it looks at other places in the table, in an order that depends on the hash code ([dictobject.c, CPython 3.13.3](https://github.com/python/cpython/blob/v3.13.3/Objects/dictobject.c#L1220)). This is also called probing.
+
 * Trees  
   A tree is a hierarchical data structure that consists of a single root node at the top, with child subnodes branching out below it.7 This structure is well-suited for representing hierarchical relationships, such as file systems, organizational charts, and XML parsers.15 A particularly important type is the  
-  **Binary Search Tree (BST)**, which maintains a specific order: for any given node, all values in its left subtree are smaller than its own value, and all values in its right subtree are larger.10 This property enables fast, logarithmic-time (O(log n)) search, insertion, and deletion operations, making BSTs and their self-balancing variants (like AVL and Red-Black Trees) ideal for database indexing and other applications that require rapid data retrieval.4  
+  **Binary Search Tree (BST)**, which maintains a specific order: for any given node, all values in its left subtree are smaller than its own value, and all values in its right subtree are larger.10 This property tells a search which way to go at every node. Search, insertion, and deletion take logarithmic time (O(log n)) only when the tree is balanced, and otherwise up to linear time (O(n)). Self-balancing variants (like AVL and Red-Black Trees) keep the tree balanced, which makes them suitable for applications that require rapid data retrieval.4  
   LLM-Visualizable Example: Binary Search Tree Traversal  
   A visualization of BST traversal would demonstrate how its property guarantees a sorted output:  
   1. A simple BST with numerical values is shown.  
@@ -83,6 +92,15 @@ Non-linear data structures arrange data hierarchically or as interconnected netw
   3. When the leaf is reached, its value is highlighted as a "print" operation, and the animation backtracks to its parent.  
   4. The parent's value is then highlighted as a "print" operation.  
   5. The animation then proceeds to the parent's right subtree and repeats the process. The final result is a display of all the tree's values in sorted order.  
+
+  **Insertion and deletion.** To insert a key, search for it. The search ends at an empty link, and that link is replaced by a link to the new node ([Sedgewick and Wayne, Algorithms, 4th edition, section 3.2](https://algs4.cs.princeton.edu/32bst/)). It is the only existing link that changes.
+
+  Deletion depends on the number of children. A node with no children or one child is removed by changing one link: the parent's link to it becomes empty, or leads to its only child. A node with two children is replaced by its **successor**, the node with the smallest key in its right subtree. The order stays correct, because no key lies between the two. The successor has no left child, so taking it out of its old place is one of the easy cases. It then gets the deleted node's children, and the link to the deleted node leads to the successor instead. In all, four links change, or two if the successor is the deleted node's right child.
+
+  Some implementations copy the successor's key and value into the node and then remove the successor's node. Java's `TreeMap` does this ([TreeMap.java, `deleteEntry`](https://github.com/openjdk/jdk21u/blob/jdk-21.0.8-ga/src/java.base/share/classes/java/util/TreeMap.java#L2655)). The keys end up in the same places, but in different nodes.
+
+  The cost of all these operations depends on the number of levels. Keys inserted in sorted order into a tree that does not balance itself give one level per key.
+
 * Heaps  
   A heap is a specialized tree-based data structure that satisfies the heap property: in a max-heap, every parent node's value is greater than or equal to its children's, and in a min-heap, every parent node's value is less than or equal to its children's.19 The root node therefore always contains the highest or lowest-priority element, which can be accessed in constant time (O(1)).20 Heaps are a highly efficient implementation of an abstract data type called a  
   **Priority Queue**, which is used in applications like task scheduling and graph algorithms like Dijkstra's.19  
@@ -120,11 +138,13 @@ A developer's first and most critical decision is to analyze the problem and ide
 | :---- | :---- | :---- | :---- | :---- |
 | Array | O(1) | O(n) | O(n) | O(n) |
 | Linked List | O(n) | O(n) | O(1) | O(1) |
-| Hash Table | O(1) | O(1) | O(1) | O(1) |
+| Hash Table (average) | None | O(1) | O(1) | O(1) |
 | Stack | O(n) | O(n) | O(1) | O(1) |
 | Queue | O(n) | O(n) | O(1) | O(1) |
-| Binary Search Tree | O(log n) | O(log n) | O(log n) | O(log n) |
+| Binary Search Tree (average) | O(log n) | O(log n) | O(log n) | O(log n) |
 | Heap | O(n) | O(n) | O(log n) | O(log n) |
+
+Average means that one operation can take longer: up to O(n) in a hash table, and in a binary search tree that is not balanced. A hash table has no access by position. For the search tree, access means finding a key.
 
 #### **Chapter 7: Data Structures on the Battlefield: LeetCode Examples**
 

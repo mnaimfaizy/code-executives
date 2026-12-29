@@ -24,13 +24,7 @@ import {
 
 type TaskType = 'script' | 'microtask' | 'macrotask' | 'animation' | 'idle';
 type TaskSource =
-  | 'script'
-  | 'promise'
-  | 'timer'
-  | 'dom-event'
-  | 'network'
-  | 'animation-frame'
-  | 'idle-callback';
+  'script' | 'promise' | 'timer' | 'dom-event' | 'network' | 'animation-frame' | 'idle-callback';
 
 type Task = {
   id: number;
@@ -49,10 +43,12 @@ type Instruction =
 
 type Compiled = { program: Instruction[] };
 
+// The order the simulation below plays. Only the first two places are fixed: the browser chooses
+// when tasks, animation frames and idle callbacks run.
 const TASK_PRIORITIES = {
   script: 1, // Immediate execution
   microtask: 2, // Promise.then(), queueMicrotask()
-  macrotask: 3, // setTimeout(), DOM events
+  macrotask: 3, // setTimeout(), user events
   animation: 4, // requestAnimationFrame()
   idle: 5, // requestIdleCallback()
 };
@@ -68,13 +64,13 @@ const TASK_COLORS = {
 const TASK_DESCRIPTIONS = {
   script: 'Synchronous JavaScript execution',
   microtask: 'Promise callbacks, queueMicrotask()',
-  macrotask: 'Timers, DOM events, I/O callbacks',
+  macrotask: 'Timers, user events, I/O',
   animation: 'requestAnimationFrame() callbacks',
   idle: 'requestIdleCallback() during browser idle time',
 };
 
-const DEFAULT_JS = `// Task Queues and Priority Demonstration
-console.log('1. Script execution (highest priority)');
+const DEFAULT_JS = `// Which work runs when
+console.log('1. Script execution');
 
 // Microtasks (Promise callbacks)
 Promise.resolve().then(() => {
@@ -87,30 +83,33 @@ queueMicrotask(() => {
 
 // Macrotasks (Timer callbacks)
 setTimeout(() => {
-  console.log('5. Macrotask: setTimeout()');
+  console.log('Later. Macrotask: setTimeout()');
 }, 0);
 
-setImmediate(() => {
-  console.log('6. Macrotask: setImmediate()');
-});
+// setImmediate() exists in Node.js only
+if (typeof setImmediate !== 'undefined') {
+  setImmediate(() => {
+    console.log('Later. Macrotask: setImmediate()');
+  });
+}
 
 // Animation frame (browser only)
 if (typeof requestAnimationFrame !== 'undefined') {
   requestAnimationFrame(() => {
-    console.log('7. Animation: requestAnimationFrame()');
+    console.log('Later. Animation: requestAnimationFrame()');
   });
 }
 
 // Idle callback (browser only)
 if (typeof requestIdleCallback !== 'undefined') {
   requestIdleCallback(() => {
-    console.log('8. Idle: requestIdleCallback()');
+    console.log('Later. Idle: requestIdleCallback()');
   });
 }
 
 console.log('2. More script execution');
 
-// Demonstrate priority: script > microtasks > macrotasks > animation > idle`;
+// 1 to 4 always come in this order. The order of the later ones is not fixed.`;
 
 const DEFAULT_DSL = `// Task Queues simulation DSL
 // queue-task <id> <type> <source> <description>
@@ -174,21 +173,21 @@ const queueCards = [
     type: 'script',
     label: 'Script / Synchronous',
     color: 'red',
-    priority: 1,
+    when: 'Runs first',
     icon: <Code2 className="w-5 h-5" />,
     description:
       'The initial execution of the script itself. All top-level synchronous code runs to completion before anything else. No queue — it runs immediately on the Call Stack.',
     sources: ['Top-level module code', 'Inline <script> tags', 'eval() calls'],
-    rule: 'Runs first, cannot be deferred or interrupted.',
+    rule: 'Runs to the end. No other callback can interrupt it.',
   },
   {
     type: 'microtask',
     label: 'Microtask Queue',
     color: 'green',
-    priority: 2,
+    when: 'Before the next task',
     icon: <Zap className="w-5 h-5" />,
     description:
-      'The highest-priority async queue. Drained completely after every synchronous task — including newly enqueued microtasks added during drainage.',
+      'The highest-priority async queue. Drained completely each time the Call Stack empties, which can be between two listeners for one click — including newly enqueued microtasks added during drainage.',
     sources: [
       'Promise.then / catch / finally',
       'await continuations',
@@ -201,15 +200,15 @@ const queueCards = [
     type: 'macrotask',
     label: 'Macrotask Queue',
     color: 'amber',
-    priority: 3,
+    when: 'One at a time',
     icon: <Clock className="w-5 h-5" />,
     description:
-      'Lower-priority queue processed one task at a time. After each macrotask, the microtask queue is fully drained again before the next macrotask begins.',
+      'Processed one task at a time. After each macrotask, the microtask queue is fully drained again before the next macrotask begins. A browser may keep several of these queues, and it chooses which one goes next.',
     sources: [
       'setTimeout / setInterval',
       'setImmediate (Node.js)',
-      'DOM event callbacks',
-      'I/O callbacks',
+      'User events (the task calls the listeners)',
+      'I/O, such as a fetch response arriving',
       'MessageChannel',
     ],
     rule: 'ONE macrotask per event loop tick, then drain microtasks again.',
@@ -218,21 +217,21 @@ const queueCards = [
     type: 'animation',
     label: 'Animation Frame Queue',
     color: 'purple',
-    priority: 4,
+    when: 'Before a redraw',
     icon: <RefreshCw className="w-5 h-5" />,
     description:
-      'Browser-only queue that fires just before the browser repaints. Ideal for smooth visual updates — tied to the display refresh rate (~60 fps).',
-    sources: ['requestAnimationFrame()', 'IntersectionObserver callbacks'],
-    rule: 'Fires once per frame after microtasks, before the browser paints.',
+      'Browser only. Runs just before the browser repaints, so it suits smooth visual updates. Usually follows the display refresh rate, often 60 times a second.',
+    sources: ['requestAnimationFrame()'],
+    rule: 'Tied to the repaint, not to the macrotasks: a waiting timer may run before it or after it.',
   },
   {
     type: 'idle',
     label: 'Idle Callback Queue',
     color: 'slate',
-    priority: 5,
+    when: 'When the browser is idle',
     icon: <Activity className="w-5 h-5" />,
     description:
-      'Lowest priority. Callbacks run only when the browser has free time between frames. Can be deferred indefinitely if the main thread stays busy.',
+      'Callbacks run only when the browser has free time. They can be deferred indefinitely if the main thread stays busy, unless you pass a timeout. Not every browser supports this.',
     sources: ['requestIdleCallback()'],
     rule: 'Only runs when the browser is idle. Do non-critical background work here.',
   },
@@ -258,21 +257,22 @@ const processingRules = [
     step: '3',
     color: 'amber',
     label: 'One Macrotask',
-    description: 'Pick exactly ONE macrotask from the queue and execute it.',
+    description: 'Take exactly ONE macrotask and run it, then drain the microtasks again.',
     icon: <Clock className="w-5 h-5" />,
   },
   {
     step: '4',
     color: 'purple',
     label: 'Animation Frames',
-    description: '(Browser) Run requestAnimationFrame callbacks before repainting.',
+    description:
+      '(Browser) If the browser decides to redraw now, run requestAnimationFrame callbacks, then paint.',
     icon: <RefreshCw className="w-5 h-5" />,
   },
   {
     step: '→',
     color: 'indigo',
     label: 'Repeat',
-    description: 'Go back to step 2 — drain microtasks again before the next macrotask.',
+    description: 'Go back to step 3 for the next macrotask.',
     icon: <GitMerge className="w-5 h-5" />,
   },
 ];
@@ -282,7 +282,7 @@ const scenarios = [
   {
     id: 'basic-priority',
     title: 'All Queue Types',
-    description: 'See all five queue types fire in priority order in a single tick.',
+    description: 'See the script, two microtasks and a timer callback run in order.',
     code: allQueueTypesSample.code,
     playground: allQueueTypesSample,
     output: [
@@ -356,22 +356,22 @@ const gotchas = [
     title: 'Infinite microtask chain = frozen UI',
     severity: 'high',
     description:
-      'If a microtask always enqueues another microtask, the event loop can never escape the microtask drain phase — the browser appears completely frozen with no rendering or input processing.',
+      'If a microtask always enqueues another microtask, the event loop can never escape the microtask drain phase — the page appears frozen: it is not redrawn, and clicks wait.',
     fix: 'Break long async chains with setTimeout(fn, 0) or requestIdleCallback() to yield control back to the browser between chunks of work.',
   },
   {
     title: 'Assuming setTimeout(fn, 0) is "immediate"',
     severity: 'medium',
     description:
-      "Zero-delay timers are macrotasks. They always run after ALL pending microtasks AND after the browser has had the chance to render. They're also subject to a minimum ~4 ms browser clamp.",
+      'Zero-delay timers queue a macrotask, so they always run after ALL pending microtasks. The browser may redraw the page before them, but does not have to. Browsers raise the delay to at least 4 ms only once timers are nested more than five levels deep.',
     fix: 'Use queueMicrotask(fn) or Promise.resolve().then(fn) for near-immediate async scheduling. Use setTimeout for genuine deferred/background work.',
   },
   {
-    title: 'DOM events fire as macrotasks',
+    title: 'A click queues a task, not your listener',
     severity: 'medium',
     description:
-      'Click, keydown, and other DOM event callbacks are macrotasks. If you queue a Promise inside a click handler, the .then() callback runs before the next DOM event — but after the current handler completes.',
-    fix: 'This ordering is usually correct, but be mindful when mixing Promises and multiple event listeners on the same element.',
+      'When a user clicks, the browser queues a task that delivers the event, and that task calls the listeners. The listener itself is never in a queue: it stays with its element. A Promise callback you schedule in a listener runs once that listener has returned.',
+    fix: 'Remember that element.click() in code is different: it calls the listeners at once, without a task. A Promise callback then waits until the calling code has finished too.',
   },
   {
     title: 'Node.js process.nextTick vs Promise',
@@ -410,7 +410,7 @@ const TaskQueues2D: React.FC<{
     ctx.fillStyle = '#1e293b';
     ctx.font = '14px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('Task Queue Priority System', width / 2, 25);
+    ctx.fillText('One Possible Order', width / 2, 25);
 
     // Draw execution flow
     const flowY = 50;
@@ -465,7 +465,7 @@ const TaskQueues2D: React.FC<{
     const queueStartY = 120;
     const queueHeight = (height - queueStartY - 100) / Object.keys(TASK_PRIORITIES).length;
 
-    Object.entries(TASK_PRIORITIES).forEach(([queueType, priority], index) => {
+    Object.keys(TASK_PRIORITIES).forEach((queueType, index) => {
       const y = queueStartY + index * queueHeight;
       const queueTasks = tasks.filter((t) => t.type === queueType);
       const isActiveQueue = currentQueue === queueType;
@@ -482,7 +482,11 @@ const TaskQueues2D: React.FC<{
       ctx.fillStyle = TASK_COLORS[queueType as TaskType];
       ctx.font = '12px sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText(`${queueType.toUpperCase()} QUEUE (Priority ${priority})`, 15, y + 15);
+      ctx.fillText(
+        queueType === 'script' ? 'SCRIPT' : `${queueType.toUpperCase()} QUEUE`,
+        15,
+        y + 15
+      );
 
       // Queue description
       ctx.fillStyle = '#64748b';
@@ -746,7 +750,7 @@ const TaskQueues: React.FC = () => {
           setProcessingTask(undefined);
         }, 1000);
       } else if (ins.type === 'show-priority') {
-        log(`Priority order: ${ins.priorities.join(' > ')}`, { kind: 'info' });
+        log(`One possible order: ${ins.priorities.join(', ')}`, { kind: 'info' });
       }
     },
     getIntervalMs: (s) => (s === 'very-slow' ? 2000 : s === 'slow' ? 1200 : 600),
@@ -808,7 +812,7 @@ const TaskQueues: React.FC = () => {
     <div className="flex h-full flex-col gap-2 p-2">
       {/* Priority Legend */}
       <div className="rounded-md border border-gray-300 p-3" style={{ height: '25%' }}>
-        <h4 className="mb-2 text-sm font-semibold">Task Priority System</h4>
+        <h4 className="mb-2 text-sm font-semibold">One Possible Order</h4>
         <div className="grid grid-cols-5 gap-1 text-xs">
           {Object.entries(TASK_PRIORITIES).map(([type, priority]) => (
             <div
@@ -826,7 +830,8 @@ const TaskQueues: React.FC = () => {
           ))}
         </div>
         <div className="mt-2 text-xs text-gray-600">
-          <strong>Event Loop Rule:</strong> Execute all microtasks before processing next macrotask
+          <strong>Event Loop Rule:</strong> Execute all microtasks before the next macrotask. The
+          browser chooses when the last three run.
         </div>
       </div>
 
@@ -851,9 +856,9 @@ const TaskQueues: React.FC = () => {
             Task Queues &amp; Priority System
           </h1>
           <p className="text-xl text-gray-700 mb-6 leading-relaxed">
-            JavaScript's concurrency model relies on multiple task queues with strict priority
-            rules. Understanding these queues — and the order the Event Loop processes them — is
-            essential for writing predictable, high-performance async code.
+            JavaScript's concurrency model relies on several queues. One rule is strict: all waiting
+            microtasks run before the next task. Much of the rest is the browser's choice. Knowing
+            which is which is essential for writing predictable, high-performance async code.
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             {[
@@ -901,19 +906,18 @@ const TaskQueues: React.FC = () => {
           <div>
             <h3 className="text-xl font-semibold text-gray-800 mb-4">The Scheduling Mechanism</h3>
             <p className="text-gray-700 mb-4 leading-relaxed">
-              When JavaScript code triggers an asynchronous operation — a timer, a network request,
-              a Promise resolution — the resulting callback doesn't execute immediately. Instead
-              it's placed in a <strong>queue</strong> based on its type.
+              A callback you hand to a timer, a Promise or an element first waits{' '}
+              <strong>outside every queue</strong>. Only when the timer ends, the Promise settles or
+              the event happens is work placed in a <strong>queue</strong>: a task or a microtask.
             </p>
             <p className="text-gray-700 leading-relaxed">
-              The Event Loop continuously checks these queues and moves callbacks onto the Call
-              Stack when it's empty. The order in which queues are checked is determined by a strict{' '}
-              <strong>priority hierarchy</strong> that JavaScript engines implement consistently
-              across browsers and runtimes.
+              The Event Loop takes work from these queues when the Call Stack is empty. Microtasks
+              always go before the next task. Beyond that, the browser chooses: the standard
+              promises no fixed order between a timer, a click and a redraw.
             </p>
           </div>
           <div>
-            <h3 className="text-xl font-semibold text-gray-800 mb-4">Priority Hierarchy</h3>
+            <h3 className="text-xl font-semibold text-gray-800 mb-4">What Runs When</h3>
             <div className="bg-linear-to-r from-amber-50 to-orange-50 rounded-xl p-5 border border-amber-200">
               <div className="space-y-2">
                 {[
@@ -929,15 +933,15 @@ const TaskQueues: React.FC = () => {
                     sub: 'ALL drain before any macrotask',
                     color: 'green',
                   },
-                  { n: '3', label: 'Macrotasks', sub: 'ONE per loop tick', color: 'amber' },
+                  { n: '3', label: 'Macrotasks', sub: 'ONE at a time', color: 'amber' },
                   {
-                    n: '4',
+                    n: '3',
                     label: 'Animation Frames',
-                    sub: 'Before browser paint',
+                    sub: 'Before a repaint, when the browser decides on one',
                     color: 'purple',
                   },
                   {
-                    n: '5',
+                    n: '3',
                     label: 'Idle Callbacks',
                     sub: 'Only when browser is free',
                     color: 'slate',
@@ -1016,7 +1020,7 @@ const TaskQueues: React.FC = () => {
                     <span
                       className={`text-xs font-bold ${c.num.replace('bg-', 'text-')} px-1.5 py-0.5 rounded ${c.bg}`}
                     >
-                      Priority {q.priority}
+                      {q.when}
                     </span>
                   </div>
                 </div>

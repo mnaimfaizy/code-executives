@@ -136,7 +136,7 @@ const AuthEvolution: React.FC = () => {
             {
               icon: <Fingerprint className="w-8 h-8 text-amber-600" />,
               title: 'FIDO2 & Passkeys (2020s)',
-              desc: 'Eliminated shared secrets entirely. Public-key credentials bound to device hardware, unlocked via biometrics — truly unphishable.',
+              desc: 'Eliminated shared secrets entirely. Public-key credentials bound to the website they were created for, unlocked via biometrics — resistant to phishing.',
             },
           ].map((item, i) => (
             <div key={i} className="bg-gray-50 rounded-xl p-5 border border-gray-100">

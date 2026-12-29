@@ -89,7 +89,6 @@ export const SKIPPED_FRAMES_ID = 'frames-not-shown';
 
 /** The value a slot shows when the entity it refers to is not in the drawing. */
 export const NOT_SHOWN = '(not shown)';
-export const NOT_RECORDED = '(not recorded)';
 
 // ---- Types --------------------------------------------------------------------------------
 
@@ -134,8 +133,6 @@ export interface LensTrace {
 }
 
 export interface LensOptions {
-  /** False when the run could not record heap objects: only frames are drawn. */
-  heapRecorded?: boolean;
   /** The view the steps are prepared for: it decides how many objects fit. Default `2d`. */
   view?: LensView;
 }
@@ -180,10 +177,9 @@ interface Selection {
  * otherwise; a heap that still does not fit, or one the tracer cut short, is not drawn at all.
  */
 export function selectStep(step: Step, options: LensOptions = {}): Selection {
-  const heapRecorded = options.heapRecorded !== false;
   const maxObjects = HEAP_LIMITS[options.view ?? '2d'].objects;
   const full = step.snapshot;
-  const all = heapRecorded ? full.objects : [];
+  const all = full.objects;
   // The roots a run holds without a frame (the global scope once the script has ended, callbacks
   // waiting in a queue) come along, or everything they hold would be drawn as unreachable.
   const roots = full.roots ? { roots: full.roots } : {};
@@ -200,7 +196,7 @@ export function selectStep(step: Step, options: LensOptions = {}): Selection {
     unreachableHidden: all.length - kept.length,
   };
 
-  const truncated = heapRecorded && step.truncated;
+  const truncated = step.truncated;
   if (truncated || kept.length > maxObjects) {
     return { counts: { ...counts, unreachableHidden: 0 }, drawn: null, truncated };
   }
@@ -208,12 +204,11 @@ export function selectStep(step: Step, options: LensOptions = {}): Selection {
   // No slot may point at something that is not drawn: both views draw `●→` for it and no arrow.
   const drawnIds = new Set([...frames.map((f) => f.id), ...kept.map((o) => o.id)]);
   const skippedIds = new Set(skipped);
-  const absent = heapRecorded ? NOT_SHOWN : NOT_RECORDED;
   const settle = (slot: Slot): Slot => {
     if (!slot.refId || drawnIds.has(slot.refId)) return slot;
     // A scope that is still on the stack, among the frames the placeholder stands for.
     if (skippedIds.has(slot.refId)) return { name: slot.name, refId: SKIPPED_FRAMES_ID };
-    return { name: slot.name, value: absent };
+    return { name: slot.name, value: NOT_SHOWN };
   };
   const settled = <T extends { slots: Slot[] }>(owner: T): T =>
     owner.slots.some((s) => settle(s) !== s) ? { ...owner, slots: owner.slots.map(settle) } : owner;
@@ -315,7 +310,7 @@ export function prepareTrace(steps: readonly Step[], options: LensOptions = {}):
 // ---- Words --------------------------------------------------------------------------------
 
 /** The one-line notes under the lens: what this step leaves out. */
-export function notesFor(lens: LensStep, options: LensOptions = {}): string[] {
+export function notesFor(lens: LensStep): string[] {
   const notes: string[] = [];
   const { framesNotShown, unreachableHidden } = lens.counts;
   // A step that is not drawn leaves nothing out of a drawing.
@@ -325,7 +320,6 @@ export function notesFor(lens: LensStep, options: LensOptions = {}): string[] {
       notes.push(`${plural(unreachableHidden, 'unreachable object')} hidden`);
     }
   }
-  if (options.heapRecorded === false) notes.push('Heap objects are not recorded for Python yet');
   return notes;
 }
 
@@ -386,8 +380,7 @@ const listed = (names: string[]) =>
 export function describeStep(
   step: Step,
   lens: LensStep,
-  position: { index: number; total: number },
-  options: LensOptions = {}
+  position: { index: number; total: number }
 ): string {
   const { frames } = step.snapshot;
   const { counts } = lens;
@@ -403,9 +396,7 @@ export function describeStep(
     parts.push(`${plural(counts.framesNotShown, 'frame')} in the middle not shown.`);
   }
 
-  if (options.heapRecorded === false) {
-    parts.push('Heap objects are not recorded for Python yet.');
-  } else if (lens.status === 'too-large') {
+  if (lens.status === 'too-large') {
     parts.push(`Heap: too large to draw. ${tooLargeMessage(lens)}`);
   } else {
     const unreachable = counts.objects - counts.reachable;

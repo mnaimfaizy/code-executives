@@ -47,8 +47,8 @@ const RealWorldApplications: React.FC = () => {
         },
         {
           name: 'Bubble Sort',
-          complexity: 'O(n²) always',
-          useCase: 'Educational purposes, nearly sorted data',
+          complexity: 'O(n²), or O(n) on sorted data if it stops early',
+          useCase: 'Educational purposes',
           pros: ['Simple to implement', 'Stable sort', 'In-place'],
           cons: ['Very slow', 'O(n²) complexity', 'Inefficient for large datasets'],
         },
@@ -61,7 +61,7 @@ const RealWorldApplications: React.FC = () => {
         },
       ],
       realWorldScenario:
-        'A database needs to sort 1 million customer records by purchase history. Quick sort is chosen for its speed, but with a random pivot to avoid worst-case performance.',
+        'Suppose a database has to sort 1 million customer records by purchase history. A quick sort would be fast, and a random pivot makes its worst case very unlikely.',
       visualization: (
         <div className="flex items-center justify-center h-48">
           <div className="text-center">
@@ -113,7 +113,7 @@ const RealWorldApplications: React.FC = () => {
         },
       ],
       realWorldScenario:
-        'A search engine indexes billions of web pages. Binary search is used on sorted indexes, while hash tables provide O(1) lookups for frequently accessed data.',
+        'Suppose a search engine has a sorted index of web pages. A binary search finds an entry in O(log n), and a hash table finds the most wanted ones in O(1) on average.',
       visualization: (
         <div className="flex items-center justify-center h-48">
           <div className="text-center">
@@ -160,14 +160,14 @@ const RealWorldApplications: React.FC = () => {
         },
         {
           name: 'Binary Search Tree',
-          complexity: 'O(log n) operations',
+          complexity: 'O(log n) if balanced, O(n) worst',
           useCase: 'Ordered data with dynamic operations',
           pros: ['Maintains order', 'Logarithmic operations', 'Dynamic'],
           cons: ['Can become unbalanced', 'Complex balancing needed'],
         },
       ],
       realWorldScenario:
-        'A social media platform stores user relationships. Hash tables provide O(1) user lookups, while graphs with adjacency lists efficiently represent friend connections.',
+        "Suppose a social media platform stores who is connected to whom. A hash table finds a user in O(1) on average, and an adjacency list holds each user's connections.",
       visualization: (
         <div className="flex items-center justify-center h-48">
           <div className="text-center">
@@ -219,7 +219,7 @@ const RealWorldApplications: React.FC = () => {
         },
       ],
       realWorldScenario:
-        'A financial trading system processes millions of transactions per second. O(n²) algorithms are replaced with O(n) or O(n log n) solutions to handle the volume.',
+        'Suppose a trading system gets more transactions every year. With an O(n) or O(n log n) algorithm in place of an O(n²) one, the work grows much more slowly than the square of the volume.',
       visualization: (
         <div className="flex items-center justify-center h-48">
           <div className="text-center">

@@ -329,6 +329,22 @@ describe('tracing the story code with the Playground tracer', () => {
     }
   );
 
+  it('has, at the step each beat links to, that beat’s line, frames and references', () => {
+    let from = 1;
+    for (const b of STORY_BEATS) {
+      expect(b.playgroundStep, `beat ${b.id}`).toBeGreaterThanOrEqual(from);
+      from = b.playgroundStep!;
+      const step = trace.steps[from - 1];
+      const shown = byShape(step.snapshot);
+      expect(step.line, `beat ${b.id}`).toBe(b.line);
+      expect(shown.frames, `beat ${b.id}`).toEqual(byShape(b).frames);
+      expect(getReferences(shown).filter((ref) => OBJECTS.includes(ref.to))).toEqual(
+        // The run keeps the objects the story sweeps, with the references between them
+        getReferences({ ...b, objects: b.objects.map((o) => ({ ...o, state: 'live' as const })) })
+      );
+    }
+  });
+
   it('leaves unreachable after line 11 exactly the two objects the story sweeps', () => {
     const step = after(11);
     const unreachable = step.objects

@@ -18,6 +18,8 @@ export interface PlaygroundStart {
   exercise: Exercise | null;
   /** The example the link loads. */
   example: Example | null;
+  /** The step, counted from 1, to open a run of the example at. Absent: nothing runs by itself. */
+  step?: number;
 }
 
 export function findExample(id: string | undefined): Example | undefined {
@@ -39,7 +41,7 @@ export function sourceOf(example: Example | null): ExampleSource | null {
 /**
  * Resolves a query string. `exercise` opens that exercise with the learner's last code for
  * it (`savedCode`), or its starter code. `example` loads that example. `lens` overrides the
- * suggested lens. An id nothing answers to falls back to the default template, silently.
+ * suggested lens, and `step` is kept for an example only. An id nothing answers to falls back to the default template, silently.
  */
 export function resolvePlaygroundStart(
   search: string,
@@ -66,6 +68,7 @@ export function resolvePlaygroundStart(
       lens: link.lens ?? example.suggestedLens,
       exercise: null,
       example,
+      ...(link.step === undefined ? {} : { step: link.step }),
     };
   }
 

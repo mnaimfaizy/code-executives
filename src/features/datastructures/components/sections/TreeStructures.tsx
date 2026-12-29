@@ -14,7 +14,11 @@ const TreeStructures: React.FC = () => {
 
   const stats = [
     { label: 'Tree Types', value: '6+', icon: <TreePine className="w-5 h-5" /> },
-    { label: 'Search Time', value: 'O(log n)', icon: <Zap className="w-5 h-5" /> },
+    {
+      label: 'Search Time (balanced search tree)',
+      value: 'O(log n)',
+      icon: <Zap className="w-5 h-5" />,
+    },
     { label: 'Space Usage', value: 'O(n)', icon: <Database className="w-5 h-5" /> },
     { label: 'Applications', value: '100+', icon: <TrendingUp className="w-5 h-5" /> },
   ];

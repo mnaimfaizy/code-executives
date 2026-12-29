@@ -8,6 +8,8 @@ import TaskQueues from './TaskQueues';
 import WebAPIs from './WebAPIs';
 import { playgroundHref } from '../../../playground/utils/playgroundLink';
 import { getSectionPathByLabel } from '../../../../shared/constants/moduleNavigation';
+import { STORY_BEATS as RECURSION_BEATS } from '../../utils/callStackRecursionStory';
+import { STORY_BEATS as LISTENER_BEATS } from '../../utils/memoryLeaksListenerStory';
 import {
   allQueueTypesSample,
   asyncAwaitOrderSample,
@@ -54,7 +56,11 @@ describe('the JavaScript sections’ links into the Playground', () => {
     expect(sampleLinks()).toHaveLength(0);
     expect(screen.getByRole('link', { name: /Try it in the Playground/ })).toHaveAttribute(
       'href',
-      playgroundHref({ example: 'call-stack-recursion-story', lens: 'stack-heap' })
+      playgroundHref({
+        example: 'call-stack-recursion-story',
+        lens: 'stack-heap',
+        step: RECURSION_BEATS[0].playgroundStep,
+      })
     );
   });
 
@@ -96,7 +102,11 @@ describe('the JavaScript sections’ links into the Playground', () => {
     expect(screen.getAllByRole('link', { name: /Try it in the Playground/ })).toHaveLength(1);
     expect(screen.getByRole('link', { name: /Try it in the Playground/ })).toHaveAttribute(
       'href',
-      playgroundHref({ example: 'memory-leaks-listener-story', lens: 'stack-heap' })
+      playgroundHref({
+        example: 'memory-leaks-listener-story',
+        lens: 'stack-heap',
+        step: LISTENER_BEATS[0].playgroundStep,
+      })
     );
     expect(sampleLinks()).toHaveLength(0);
     choose('2. Detached DOM Nodes');

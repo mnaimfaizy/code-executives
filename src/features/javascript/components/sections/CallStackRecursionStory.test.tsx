@@ -93,16 +93,28 @@ describe('CallStackRecursionStory', () => {
     }
   });
 
-  it('opens the bounded program in the Playground, with the Stack & Heap lens, in a new tab', () => {
+  it('opens the bounded program in the Playground, with the Stack & Heap lens, in a new tab', async () => {
+    const user = userEvent.setup();
     render(<CallStackRecursionStory />);
     const link = screen.getByRole('link', { name: /Try it in the Playground/ });
     expect(link).toHaveAttribute('target', '_blank');
-    const start = resolvePlaygroundStart(new URL(link.getAttribute('href')!, 'http://x').search);
+    const opens = () =>
+      resolvePlaygroundStart(new URL(link.getAttribute('href')!, 'http://x').search);
+    const start = opens();
     expect(start.example?.id).toBe('call-stack-recursion-story');
     expect(start.code).toBe(PLAYGROUND_CODE);
     expect(start.lens).toBe('stack-heap');
     expect(link.closest('p')).toHaveTextContent(
-      'this program opens there with the Stack & Heap lens. Run it and watch rest fill in as the frames pop. Then change factorial(3) to factorial(0): with Trace on, the run stops at its step limit; with Trace off, it runs until the engine reports the overflow.'
+      'the first half of this program opens there with the Stack & Heap lens, already run, at the step that matches this beat. Step through it and watch rest fill in as the frames pop. Then change factorial(3) to factorial(0): with Trace on, the run stops at its step limit; with Trace off, it runs until the engine reports the overflow.'
+    );
+    for (const [i, beat] of STORY_BEATS.entries()) {
+      if (i > 0) await user.click(next());
+      expect(opens().step, beat.id).toBe(beat.playgroundStep);
+    }
+    // The overflow is not in that program: the link opens it as it is, not yet run
+    expect(opens().step).toBeUndefined();
+    expect(link.closest('p')).toHaveTextContent(
+      'opens there with the Stack & Heap lens. Run it and watch rest fill in as the frames pop.'
     );
   });
 });
