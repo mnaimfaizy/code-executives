@@ -65,6 +65,15 @@ function StoryShell<Beat extends ShellBeat>({
   const beat = beats[index];
   const lines = (typeof code === 'string' ? code : code(beat)).split('\n');
   const { from, to } = excerpt?.of(beat) ?? { from: 1, to: lines.length };
+  // Every part of the program that some other beat shows, once
+  const otherParts = excerpt && [
+    ...new Map(
+      beats
+        .map((b) => excerpt.of(b))
+        .filter((part) => part.from !== from)
+        .map((part) => [part.from, lines.slice(part.from - 1, part.to)])
+    ).values(),
+  ];
   // The beat strip's tooltips are plain text
   const strip = beats.map((b) => ({ id: b.id, title: b.title.replaceAll('`', '') }));
 
@@ -119,6 +128,7 @@ function StoryShell<Beat extends ShellBeat>({
               lines={lines.slice(from - 1, to)}
               firstLine={from}
               minLines={excerpt?.lines}
+              otherParts={otherParts}
               activeLine={beat.line}
             />
           </div>
