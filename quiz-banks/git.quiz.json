@@ -856,6 +856,56 @@
         "Object Model",
         "History Management"
       ]
+    },
+    {
+      "id": "git-q32",
+      "type": "single-choice",
+      "difficulty": "advanced",
+      "scenario": "server.js is committed. You change it and run git add server.js. Then you change it again, do not stage the second change, and run git restore server.js without any options.",
+      "prompt": "What does server.js in your working directory hold now?",
+      "options": [
+        "The version from the last commit",
+        "The newest edit, because only the staging area changes",
+        "The staged version",
+        "The newest edit, because the command stops when a file has staged changes"
+      ],
+      "correctAnswer": 2,
+      "explanation": "Without --staged or --source, git restore copies the file from the staging area to the working directory, so you get the staged version and not the one from the last commit. The newest edit was never staged, so Git has no copy of it and cannot bring it back.",
+      "tags": [
+        "restore",
+        "index",
+        "working-directory",
+        "undo"
+      ],
+      "references": [
+        "Three-Tree Model",
+        "Core Workflow"
+      ]
+    },
+    {
+      "id": "git-q33",
+      "type": "single-choice",
+      "difficulty": "advanced",
+      "scenario": "README.md is in the last commit. One newer version of it is staged, and your working directory holds an even newer one. You run git restore --staged README.md.",
+      "prompt": "What does the command change?",
+      "options": [
+        "Only the staging area, which now matches the last commit for this file",
+        "The staging area and the working file, which both go back to the last commit",
+        "Only the working file, which gets the staged version",
+        "The last commit, which no longer contains the file"
+      ],
+      "correctAnswer": 0,
+      "explanation": "With --staged, git restore copies the file from the last commit to the staging area and touches nothing else. Your working file keeps its newest version, the file is still tracked, and the commit does not change.",
+      "tags": [
+        "restore",
+        "unstage",
+        "index",
+        "undo"
+      ],
+      "references": [
+        "Three-Tree Model",
+        "Core Workflow"
+      ]
     }
   ]
 }

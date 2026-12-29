@@ -1,10 +1,8 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { FileText, GitBranch, Database, ArrowRight, RotateCcw, CheckCircle } from 'lucide-react';
-import ThreeTree2D from '../visualizations/2d/ThreeTree2D';
+import WhichVersionIsWhereStory from './WhichVersionIsWhereStory';
 
 const ThreeTreeModel: React.FC = () => {
-  const [activeStep, setActiveStep] = useState(0);
-
   const workflowSteps = [
     {
       id: 'working',
@@ -23,7 +21,8 @@ const ThreeTreeModel: React.FC = () => {
     {
       id: 'repository',
       title: 'Repository (.git)',
-      description: 'Permanent storage of committed snapshots',
+      description:
+        'Permanent storage of committed snapshots. The story below shows one part of the repository: the last commit on your branch (HEAD).',
       icon: <Database className="w-6 h-6" />,
       color: 'bg-green-100 text-green-800',
     },
@@ -108,16 +107,8 @@ const ThreeTreeModel: React.FC = () => {
         </div>
 
         <div className="grid md:grid-cols-3 gap-6">
-          {workflowSteps.map((step, index) => (
-            <div
-              key={step.id}
-              className={`p-6 rounded-lg border-2 transition-all duration-300 cursor-pointer ${
-                activeStep === index
-                  ? 'border-orange-300 bg-white shadow-lg transform scale-105'
-                  : 'border-gray-200 bg-white/50 hover:border-orange-200'
-              }`}
-              onClick={() => setActiveStep(index)}
-            >
+          {workflowSteps.map((step) => (
+            <div key={step.id} className="p-6 rounded-lg border-2 border-gray-200 bg-white">
               <div
                 className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium mb-4 ${step.color}`}
               >
@@ -130,12 +121,9 @@ const ThreeTreeModel: React.FC = () => {
         </div>
       </div>
 
-      {/* Interactive Visualization */}
+      {/* Story: which version each command takes, and where it puts it */}
       <div className="mb-12">
-        <h2 className="text-3xl font-bold text-gray-900 mb-6">Interactive Three-Tree Flow</h2>
-        <div className="bg-white rounded-xl shadow-lg border border-gray-200 p-6">
-          <ThreeTree2D activeStep={activeStep} onStepChange={setActiveStep} />
-        </div>
+        <WhichVersionIsWhereStory />
       </div>
 
       {/* Detailed Explanations */}
