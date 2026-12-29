@@ -188,12 +188,6 @@ export interface GraphEdge {
   highlighted?: boolean;
 }
 
-export interface HashTableEntry extends DataStructureElement {
-  key: string;
-  bucket: number;
-  collisionChain?: string[];
-}
-
 // Animation and interaction types
 export type AnimationType =
   | 'slide-in'

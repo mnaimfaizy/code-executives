@@ -1,20 +1,14 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Hash, Search, Zap, Users } from 'lucide-react';
-import HashTableVisualization from '../visualizations/2d/hash/HashTableVisualization';
-import CollisionHandling from '../visualizations/2d/hash/CollisionHandling';
 import { getSectionTheme } from '../../../../utils/theme';
 import SectionLayout from '../../../../components/shared/SectionLayout';
 import ThemeCard from '../../../../components/shared/ThemeCard';
 import NavigationCard from '../../../../components/shared/NavigationCard';
 import CTASection from '../../../../components/shared/CTASection';
+import WhichBucketIsItInNowStory from './WhichBucketIsItInNowStory';
 import SectionPractice from '../../../../shared/components/practice/SectionPractice';
 
 const HashTables: React.FC = () => {
-  const [activeDemo, setActiveDemo] = useState<'basic' | 'collision'>('basic');
-  const [hashFunction, setHashFunction] = useState<'simple' | 'djb2' | 'fnv1a'>('simple');
-  const [collisionStrategy, setCollisionStrategy] = useState<
-    'chaining' | 'linear-probing' | 'quadratic-probing'
-  >('chaining');
   const theme = getSectionTheme('datastructures');
 
   // Hero content
@@ -43,96 +37,7 @@ const HashTables: React.FC = () => {
   // Main content
   const mainContent = (
     <>
-      {/* Demo Selection */}
       <ThemeCard>
-        <div className="flex justify-center mb-8">
-          <div className="bg-white border border-blue-200 rounded-xl p-2 shadow-sm">
-            <div className="flex space-x-2">
-              <button
-                onClick={() => setActiveDemo('basic')}
-                className={`px-4 py-2 rounded-lg transition-colors font-medium ${
-                  activeDemo === 'basic'
-                    ? `bg-${theme.primary}-600 text-white shadow-md`
-                    : 'text-gray-600 hover:bg-gray-100'
-                }`}
-              >
-                Basic Operations
-              </button>
-              <button
-                onClick={() => setActiveDemo('collision')}
-                className={`px-4 py-2 rounded-lg transition-colors font-medium ${
-                  activeDemo === 'collision'
-                    ? `bg-${theme.primary}-600 text-white shadow-md`
-                    : 'text-gray-600 hover:bg-gray-100'
-                }`}
-              >
-                Collision Resolution
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Hash Function & Strategy Controls */}
-        {activeDemo === 'basic' && (
-          <div className="bg-white border border-blue-200 rounded-xl p-8 mb-8 shadow-sm">
-            <h3 className="text-2xl font-bold text-gray-900 mb-6">Configuration</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label className="block font-medium text-gray-800 mb-3">Hash Function</label>
-                <select
-                  value={hashFunction}
-                  onChange={(e) => setHashFunction(e.target.value as 'simple' | 'djb2' | 'fnv1a')}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                >
-                  <option value="simple">Simple (ASCII Sum)</option>
-                  <option value="djb2">DJB2 Hash</option>
-                  <option value="fnv1a">FNV-1a Hash</option>
-                </select>
-              </div>
-              <div>
-                <label className="block font-medium text-gray-800 mb-3">Collision Strategy</label>
-                <select
-                  value={collisionStrategy}
-                  onChange={(e) =>
-                    setCollisionStrategy(
-                      e.target.value as 'chaining' | 'linear-probing' | 'quadratic-probing'
-                    )
-                  }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-900"
-                >
-                  <option value="chaining">Separate Chaining</option>
-                  <option value="linear-probing">Linear Probing</option>
-                  <option value="quadratic-probing">Quadratic Probing</option>
-                </select>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Interactive Visualization */}
-        <div className="mb-8">
-          <h3 className="text-3xl font-bold text-gray-900 mb-4">Interactive Hash Table Demo</h3>
-          <p className="text-gray-600 mb-6">
-            Explore how hash functions map keys to indices and handle collisions.
-          </p>
-
-          {activeDemo === 'basic' ? (
-            <HashTableVisualization
-              hashFunction={hashFunction}
-              collisionStrategy={collisionStrategy}
-              showHashCalculation={true}
-              tableSize={7}
-              className="w-full"
-            />
-          ) : (
-            <CollisionHandling
-              strategy={collisionStrategy}
-              onStrategyChange={setCollisionStrategy}
-              className="w-full"
-            />
-          )}
-        </div>
-
         {/* Core Concepts */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
           {/* Hash Functions */}
@@ -455,6 +360,7 @@ const HashTables: React.FC = () => {
       <SectionLayout
         section="datastructures"
         hero={heroContent}
+        fullWidth={<WhichBucketIsItInNowStory />}
         mainContent={mainContent}
         sidebar={sidebarContent}
       />
