@@ -12,6 +12,7 @@ import type { V3 } from '../../../../../shared/components/viz/viewerCamera';
 import {
   BLOCKS,
   DIRECTIONS,
+  HEAD,
   SHOTS,
   counterText,
   linkLabelsOf,
@@ -111,6 +112,20 @@ describe.each(cases)('the 3D view of %s', (_, beat, width, height) => {
         for (const [name, box] of all)
           if (name !== id && !id.split('-').includes(name))
             expect(runsThrough(project(start), project(end), box), `${id}, ${name}`).toBe(false);
+  });
+
+  it('covers no arrowhead with a label', () => {
+    for (const { id, arrows } of sceneLinksOf(beat))
+      for (const { start, end } of arrows) {
+        const [from, tip] = [project(start), project(end)];
+        const length = Math.hypot(...end.map((v, i) => v - start[i]));
+        const back = {
+          x: tip.x + ((from.x - tip.x) * HEAD.length) / length,
+          y: tip.y + ((from.y - tip.y) * HEAD.length) / length,
+        };
+        for (const [name, box] of all)
+          expect(runsThrough(back, tip, box), `${id}, ${name}`).toBe(false);
+      }
   });
 
   it('leaves both ends of a link free above and below its label', () => {

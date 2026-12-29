@@ -49,6 +49,15 @@ describe('DoesEveryRequestReachTheDatabase3D', () => {
     }
   });
 
+  it('marks the counter on the beats that are about it, as the 2D drawing does', () => {
+    const { container, rerender } = render(view(0, true));
+    const marked = STORY_BEATS.filter((_, i) => {
+      rerender(view(i, true));
+      return container.querySelector('[data-testid="counter"] [data-marked="true"]');
+    });
+    expect(marked.map(({ id }) => id)).toEqual(['database-read', 'hit', 'refill']);
+  });
+
   it('lets the hops appear in order, and counts a read with its hop', async () => {
     const last = STORY_BEATS.length - 1;
     const { container, rerender, getByTestId } = render(view(last - 1, false));

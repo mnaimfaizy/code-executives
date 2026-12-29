@@ -19,7 +19,8 @@ import {
   DIRECTIONS,
   SCENE_BOXES,
   SHOTS,
-  counterText,
+  HEAD,
+  counterParts,
   linkLabelsOf,
   sceneLinksOf,
   tierLabelsOf,
@@ -60,7 +61,6 @@ const TONE: Record<LabelLine['tone'], string> = {
   answer: 'font-semibold text-emerald-700',
 };
 
-const HEAD = { radius: 0.1, length: 0.24 };
 const BOUNDS = boundsOf(SCENE_BOXES, 1.5);
 
 const middle = (a: V3, b: V3): V3 => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
@@ -154,6 +154,8 @@ const DoesEveryRequestReachTheDatabase3D: React.FC<DoesEveryRequestReachTheDatab
   instant = false,
 }) => {
   const motion = useStoryMotion(beat, instant);
+  const [reads, time] = counterParts(motion.state);
+  const marked = isFocused(beat, 'database.reads');
   return (
     <div className="relative h-full w-full">
       <GraphCanvas label={`3D view of the tiers: ${beat.title}`} zoom={40}>
@@ -163,7 +165,13 @@ const DoesEveryRequestReachTheDatabase3D: React.FC<DoesEveryRequestReachTheDatab
         data-testid="counter"
         className="pointer-events-none absolute left-2 top-2 rounded-md border border-slate-200 bg-white/95 px-2 py-1 font-mono text-[11px] leading-4 text-slate-800 shadow-sm"
       >
-        {counterText(motion.state)}
+        <span
+          data-marked={marked}
+          className={marked ? 'rounded-sm bg-amber-100 font-bold ring-2 ring-amber-500' : ''}
+        >
+          {reads}
+        </span>
+        {time}
       </div>
     </div>
   );

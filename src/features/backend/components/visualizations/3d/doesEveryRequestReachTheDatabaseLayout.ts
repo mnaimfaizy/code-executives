@@ -41,9 +41,18 @@ const LINK_X: Record<string, [number, number]> = {
   'serverB-cache': [0.55, -0.55],
   'serverB-database': [2.1, 2.1],
 };
-/** Towards the front of its block, a server's label leaves more of the link behind it free. */
-const SERVER_LABEL_FORWARD = 0.2;
+/**
+ * How far a label stands in front of the middle of its block, so that it covers no arrowhead: an
+ * answer arrives behind it, and a request in front of it.
+ */
+const LABEL_FORWARD: Partial<Record<TierId, number>> = {
+  client: 0.5,
+  serverA: 0.15,
+  serverB: 0.12,
+};
 const LINK_Y = 0.15;
+/** The head of an arrow on a link. */
+export const HEAD = { radius: 0.1, length: 0.24 };
 /** Between a request and its answer on the same link. */
 const TWO_WAYS = 0.28;
 
@@ -80,11 +89,11 @@ export const tierLabelsOf = (beat: StoryBeat, state = beat): SceneLabel[] =>
   TIERS_IN[beat.shot].map((tier) => {
     const { x, z, size } = BLOCKS[tier];
     const old = tier === 'cache' && isOld(state);
-    const forward = tier === 'serverA' || tier === 'serverB' ? SERVER_LABEL_FORWARD : 0;
     return {
       id: tier,
-      position: [x, size[1], z + forward],
-      left: 0.5,
+      position: [x, size[1], z + (LABEL_FORWARD[tier] ?? 0)],
+      // A server's label also moves sideways, off the answer that comes from the database
+      left: tier === 'serverA' || tier === 'serverB' ? 0.6 : 0.5,
       pending: 0,
       focused: isFocused(beat, tier),
       old,
@@ -191,9 +200,12 @@ export const sceneLinksOf = (
   });
 };
 
-/** The line over the scene. */
-export const counterText = ({ reads, time }: StoryBeat): string =>
-  `database reads: ${reads} · time: ${time} s`;
+/** The line over the scene: the counter, which a beat can be about, and the time. */
+export const counterParts = ({ reads, time }: StoryBeat): [string, string] => [
+  `database reads: ${reads}`,
+  ` · time: ${time} s`,
+];
+export const counterText = (beat: StoryBeat): string => counterParts(beat).join('');
 
 // ---- Shots ----------------------------------------------------------------------------
 
