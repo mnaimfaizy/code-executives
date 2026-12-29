@@ -848,6 +848,56 @@
         "Marble Diagrams",
         "Visualization Tool"
       ]
+    },
+    {
+      "id": "rxjs-q32",
+      "type": "single-choice",
+      "difficulty": "expert",
+      "scenario": "A search box runs text$.pipe(filter(t => t.length >= 2), switchMap(t => search(t))). search answers after 300 ms. The user types ja at 0 ms and clears the box at 100 ms.",
+      "prompt": "What does the subscriber receive?",
+      "options": [
+        "Nothing, because clearing the box stops the search",
+        "The results for ja, at 300 ms",
+        "An empty list at 100 ms, then the results for ja",
+        "An error, because the search was interrupted"
+      ],
+      "correctAnswer": 1,
+      "explanation": "filter stops the empty text, so switchMap never sees it. Only a value that reaches switchMap stops the previous search. To clear the list, let the short text through and return of([]) for it inside switchMap.",
+      "tags": [
+        "filter",
+        "switchMap",
+        "search",
+        "cancellation"
+      ],
+      "references": [
+        "Operators",
+        "Advanced Operators"
+      ]
+    },
+    {
+      "id": "rxjs-q33",
+      "type": "single-choice",
+      "difficulty": "expert",
+      "scenario": "A page uses term$.pipe(switchMap(t => from(fetch('/search?q=' + t)))). A second term arrives while the first request is still running.",
+      "prompt": "What happens to the first request?",
+      "options": [
+        "switchMap aborts it, and the browser stops the download",
+        "It keeps running, but its result is ignored",
+        "It keeps running, and its result is delivered after the second one",
+        "The second request waits until it has finished"
+      ],
+      "correctAnswer": 1,
+      "explanation": "switchMap unsubscribes from the first inner Observable. A promise has no way to be cancelled, so the request goes on. fromFetch from rxjs/fetch passes an AbortSignal and aborts the request on unsubscribe.",
+      "tags": [
+        "switchMap",
+        "fetch",
+        "fromFetch",
+        "cancellation"
+      ],
+      "references": [
+        "Operators",
+        "Advanced Operators"
+      ]
     }
   ]
 }
