@@ -8,10 +8,12 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { mockScreen, restoreScreen } from '../../test/mockScreen';
 import { TABBED_QUERY } from './hooks/usePaneTabs';
 import { examples } from './utils/examples';
+import { pythonExercises } from './exercises/pythonExercises';
 import { traceSync } from './tracer';
 
 const mocks = vi.hoisted(() => ({
   execute: vi.fn(),
+  runPythonInstrumented: vi.fn(),
   reportError: vi.fn(),
   editorMounts: vi.fn(),
   entries: [] as unknown[],
@@ -54,6 +56,23 @@ vi.mock('./hooks/useSandbox', () => ({
     entries: mocks.entries,
     clearEntries: vi.fn(),
     error: null,
+  }),
+}));
+
+vi.mock('./hooks/usePyodide', () => ({
+  usePyodide: () => ({
+    runPython: vi.fn(),
+    runPythonInstrumented: mocks.runPythonInstrumented,
+    runCheck: vi.fn(),
+    reportError: vi.fn(),
+    terminate: vi.fn(),
+    loadingState: { status: 'idle' },
+    isReady: false,
+    isRunning: false,
+    entries: [],
+    clearEntries: vi.fn(),
+    error: null,
+    preload: vi.fn(),
   }),
 }));
 
@@ -167,6 +186,35 @@ describe('PlaygroundApp below 768px', () => {
     expect(mocks.execute).not.toHaveBeenCalled();
     expect(mocks.reportError).toHaveBeenCalled();
     expect(front()).toBe('Console');
+  });
+
+  it('treats a Python run the same: its steps in the Trace, or the Console without any', async () => {
+    open();
+    fireEvent.click(screen.getByRole('radio', { name: 'Python' }));
+    const trace = traceSync('const a = 1;');
+    mocks.runPythonInstrumented.mockResolvedValue({ error: null, trace });
+    await run();
+    expect(front()).toBe('Trace');
+
+    fireEvent.click(tab('Editor'));
+    mocks.runPythonInstrumented.mockResolvedValue({ error: 'SyntaxError', trace: null });
+    await run();
+    expect(front()).toBe('Console');
+  });
+
+  it('watches a check of a Python exercise in the Trace', async () => {
+    const exercise = pythonExercises[0];
+    mocks.runPythonInstrumented.mockResolvedValue({
+      error: null,
+      trace: traceSync('const a = 1;'),
+    });
+    open(`?exercise=${exercise.id}`);
+    expect(front()).toBe('Task');
+    await act(async () => {
+      fireEvent.click(screen.getAllByRole('button', { name: /^Watch check/ })[0]);
+    });
+    expect(mocks.runPythonInstrumented).toHaveBeenCalled();
+    expect(front()).toBe('Trace');
   });
 
   it('counts the errors on the Console tab while another is in front', () => {

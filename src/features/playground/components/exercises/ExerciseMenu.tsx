@@ -6,7 +6,7 @@ import PassedMark from './PassedMark';
 import { SolutionSeenContext } from './solutionSeenContext';
 
 interface ExerciseMenuProps {
-  /** The exercises, grouped by level. */
+  /** The exercises, grouped by language and level. */
   groups: ExerciseGroup[];
   /** Ids of the exercises this viewer has passed. */
   passedIds: ReadonlySet<string>;
@@ -16,7 +16,7 @@ interface ExerciseMenuProps {
 }
 
 /**
- * The toolbar's Exercises menu: a button that shows the exercises under their level.
+ * The toolbar's Exercises menu: a button that shows the exercises under their language and level.
  * A disclosure, not an ARIA menu: every exercise is a button reached with Tab, and
  * Escape closes the list and returns to the button.
  */
@@ -80,7 +80,7 @@ const ExerciseMenu: React.FC<ExerciseMenuProps> = ({
           style={{ border: '1px solid var(--pg-border)', background: 'var(--pg-bg-secondary)' }}
         >
           {groups.map((group) => (
-            <section key={group.level} aria-label={`${group.label} exercises`}>
+            <section key={group.id} aria-label={group.name}>
               <h3
                 className="px-3 py-1.5 text-[10px] uppercase tracking-wider"
                 style={{ color: 'var(--pg-text-muted)', background: 'var(--pg-bg-tertiary)' }}

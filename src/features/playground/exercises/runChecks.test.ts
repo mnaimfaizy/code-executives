@@ -19,6 +19,7 @@ import type { CheckValue, Exercise } from './types';
 const base: Exercise = {
   id: 'double',
   title: 'Double',
+  language: 'javascript',
   level: 'easy',
   task: 'Write `double(n)`.',
   starterCode: 'function double(n) {\n}\n',
@@ -89,7 +90,7 @@ describe('runChecks', () => {
     expect(run.results[0].message).toMatch(/^TypeError: /);
     expect(run.results[0].beforeCall).toBeUndefined();
     expect(run.results[1].status).toBe('pass');
-    expect(describeResult(run.results[0], 'double')).toMatch(/^Failed: double threw\. TypeError/);
+    expect(describeResult(run.results[0], base)).toMatch(/^Failed: double threw\. TypeError/);
   });
 
   it('reports an error thrown before the entry function could be called', async () => {
@@ -101,7 +102,7 @@ describe('runChecks', () => {
     if (run.kind !== 'ran') throw new Error('no check ran');
     expect(run.results[0]).toMatchObject({ status: 'threw', beforeCall: true });
     expect(run.results[0].message).toMatch(/ReferenceError/);
-    expect(describeResult(run.results[0], 'double')).toMatch(/threw before double was called/);
+    expect(describeResult(run.results[0], base)).toMatch(/threw before double was called/);
   });
 
   it('reports a missing function', async () => {
@@ -161,7 +162,7 @@ describe('runChecks', () => {
       ]);
       expect(performance.now() - startedAt).toBeLessThan(5_000);
       if (run.kind !== 'ran') return;
-      expect(describeResult(run.results[0], 'double')).toMatch(/stopped after 2,000 steps/);
+      expect(describeResult(run.results[0], base)).toMatch(/stopped after 2,000 steps/);
     });
 
     it('ends a loop that records a step on every turn', async () => {
@@ -206,7 +207,7 @@ describe('runChecks', () => {
       expect(run.results.map((result) => result.status)).toEqual(['pass', 'step-limit', 'skipped']);
       expect(run.results[2]).toEqual({ index: 2, hidden: true, status: 'skipped' });
       expect(run.passed).toBe(false);
-      expect(describeResult(run.results[2], 'double')).toMatch(/^Not run/);
+      expect(describeResult(run.results[2], base)).toMatch(/^Not run/);
     });
   });
 
@@ -355,23 +356,30 @@ function f() { return window.__seen.join(' '); }`,
     if (run.kind !== 'ran') throw new Error('no check ran');
     expect(run.results[0]).toMatchObject({ status: 'unavailable' });
     expect(run.passed).toBe(false);
-    expect(describeResult(run.results[0], 'double')).toMatch(/^Did not run/);
+    expect(describeResult(run.results[0], base)).toMatch(/^Did not run/);
   });
 });
 
 describe('formatting a check', () => {
   it('writes values as the learner would write them', () => {
-    expect(formatValue([1, 'a', null, true])).toBe('[1, "a", null, true]');
-    expect(formatValue({ val: 1, next: { val: 2, next: null } })).toBe(
+    expect(formatValue([1, 'a', null, true], 'javascript')).toBe('[1, "a", null, true]');
+    expect(formatValue({ val: 1, next: { val: 2, next: null } }, 'javascript')).toBe(
       '{ val: 1, next: { val: 2, next: null } }'
     );
-    expect(formatValue({})).toBe('{}');
-    expect(formatValue([])).toBe('[]');
+    expect(formatValue({}, 'javascript')).toBe('{}');
+    expect(formatValue([], 'javascript')).toBe('[]');
   });
 
   it('writes the call a check makes', () => {
-    expect(formatCall('twoSum', { args: [[2, 7], 9], expected: [0, 1] })).toBe('twoSum([2, 7], 9)');
-    expect(formatCall('f', { args: [], expected: 1 })).toBe('f()');
+    expect(
+      formatCall(
+        { entry: 'twoSum', language: 'javascript' },
+        { args: [[2, 7], 9], expected: [0, 1] }
+      )
+    ).toBe('twoSum([2, 7], 9)');
+    expect(formatCall({ entry: 'f', language: 'javascript' }, { args: [], expected: 1 })).toBe(
+      'f()'
+    );
   });
 });
 

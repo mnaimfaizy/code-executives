@@ -52,7 +52,7 @@ export function resolvePlaygroundStart(
   const exercise = findExercise(link.exercise);
   if (exercise) {
     return {
-      language: 'javascript',
+      language: exercise.language,
       code: savedCode(exercise.id) ?? exercise.starterCode,
       lens: link.lens ?? exercise.suggestedLens,
       exercise,

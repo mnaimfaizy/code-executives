@@ -80,7 +80,7 @@ There is exactly one Playground, at `/playground`. It is where a learner runs th
 - **Lenses.** A lens chooses which part of a snapshot is drawn: Stack & Heap or Stack & Queues. Both are drawn with the views the stories use, in 2D or 3D. The queues are the tracer's model of the specification, not the engine's own queues.
 - **Console.** What the code printed, in order.
 - **Examples.** Prebuilt code to load and watch, each with a suggested lens and no goal. A link with `?example=<id>&step=<n>` runs one and opens its trace at step n; a story's link does this for the beat it is on.
-- **Exercises.** Tasks with a goal, checks that pass or fail on the learner's code, hints and a solution. A check can be watched step by step in a lens.
+- **Exercises.** Tasks in JavaScript or Python, with a goal, checks that pass or fail on the learner's code, hints and a solution. A check can be watched step by step in a lens.
 - **Python.** Python can be selected and runs in Pyodide, loaded from a CDN on first use, in a worker that Stop can end. A traced run records its lists, dicts and instances as heap objects, so the Stack & Heap lens shows two names for one list as two arrows to it; the event loop's queues are not recorded.
 - **Links.** `?example=<id>`, `?exercise=<id>` and `&lens=<lens>` open the Playground on an example or an exercise.
 

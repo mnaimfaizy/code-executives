@@ -8,6 +8,7 @@ const cards: ExerciseCard[] = [
   {
     id: 'two-sum',
     title: 'Two Sum',
+    language: 'javascript',
     level: 'easy',
     summary: 'Find the two numbers that add up to a target.',
     href: '/playground?exercise=two-sum',
@@ -29,6 +30,7 @@ const cards: ExerciseCard[] = [
   {
     id: 'maximum-subarray',
     title: 'Maximum Subarray',
+    language: 'python',
     level: 'medium',
     summary: '',
     href: '/playground?exercise=maximum-subarray',
@@ -50,7 +52,7 @@ describe('ExerciseList', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it('shows the title, level, summary and practice link of each exercise', () => {
+  it('shows the title, level, language, summary and practice link of each exercise', () => {
     render(<ExerciseList exercises={cards} />);
 
     expect(row('two-sum').getByText('Two Sum')).toBeInTheDocument();
@@ -62,6 +64,8 @@ describe('ExerciseList', () => {
       row('two-sum').getByRole('link', { name: /Practice in the Playground: Two Sum/ })
     ).toHaveAttribute('href', '/playground?exercise=two-sum');
     expect(row('maximum-subarray').getByText('Medium')).toBeInTheDocument();
+    expect(row('two-sum').getByText('JavaScript')).toBeInTheDocument();
+    expect(row('maximum-subarray').getByText('Python')).toBeInTheDocument();
   });
 
   it('leaves the "taught in" links out unless asked for them', () => {

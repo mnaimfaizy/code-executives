@@ -2,11 +2,14 @@
  * An exercise: a task in the Playground with a goal, checks that pass or fail on the
  * learner's code, and hints (CONTEXT.md, ADR 0004 decision 5).
  *
- * Pure data. JavaScript only for now.
+ * Pure data. An exercise is in one language, and its code, its checks and its solution are too.
  */
 
 import type { LearningModuleId } from '../../../shared/constants/moduleNavigation';
-import type { VisualizationLens } from '../types';
+import type { PlaygroundLanguage, VisualizationLens } from '../types';
+
+/** The languages an exercise can be in: those `runChecks.ts` has a runner for. */
+export type ExerciseLanguage = Extract<PlaygroundLanguage, 'javascript' | 'python'>;
 
 export type ExerciseLevel = 'easy' | 'medium' | 'hard';
 
@@ -56,6 +59,8 @@ export interface Exercise {
   /** Stable, and the value of `?exercise=` in a link. Lower-case letters, digits and hyphens. */
   id: string;
   title: string;
+  /** What the learner writes it in. The editor switches to it when the exercise opens. */
+  language: ExerciseLanguage;
   level: ExerciseLevel;
   /**
    * The task in one plain sentence of at most 110 characters, for a list of exercises on a
@@ -100,20 +105,28 @@ export interface Exercise {
  * - `step-limit`: the run was stopped, most often an endless loop.
  * - `not-reached`: the code ended before the check could call the entry function.
  * - `unavailable`: the sandbox did not answer.
- * - `skipped`: not run, because an earlier check hit the step limit.
+ * - `skipped`: not run, because an earlier check did not finish: it hit the step limit or, in
+ *   Python, the time limit.
  */
 export type CheckStatus =
   'pass' | 'fail' | 'threw' | 'missing' | 'step-limit' | 'not-reached' | 'unavailable' | 'skipped';
 
-/** What the sandbox reports for one check. */
+/** What the sandbox, or Python's worker, reports for one check. */
 export interface CheckReport {
   status: CheckStatus;
-  /** What the entry function returned, as text on one line. */
+  /** What the entry function returned, as text on one line, in the exercise's language. */
   actual?: string;
   /** The error, for `threw` and `unavailable`. */
   message?: string;
   beforeCall?: boolean;
 }
+
+/**
+ * What one Python check run reports. Python finds a syntax error when it compiles the code, so
+ * the run itself says so; for JavaScript the instrumenter finds it before anything runs.
+ */
+export type PythonCheckReport =
+  CheckReport | { status: 'syntax-error'; message: string; line?: number };
 
 /** What the sandbox needs to run one check. */
 export interface SandboxCheck {

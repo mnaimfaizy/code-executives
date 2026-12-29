@@ -33,13 +33,14 @@ import {
   sourceOf,
   type PlaygroundStart,
 } from './utils/playgroundStart';
-import { exercisesByLevel } from './exercises/exercises';
+import { exerciseGroups, LANGUAGE_LABELS } from './exercises/exercises';
 import { loadProgress, useExerciseProgress } from './exercises/exerciseProgress';
 import { useMilestonesReached } from './exercises/useMilestonesReached';
 import {
   buildWatchCode,
   formatCall,
   runChecks,
+  runPythonChecks,
   CHECK_TIMEOUT_MS,
   CHECK_TRACE_LIMITS,
 } from './exercises/runChecks';
@@ -52,7 +53,7 @@ import {
 } from './components/layout/playgroundSettings';
 import './components/theme/playground-theme.css';
 
-const EXERCISE_GROUPS = exercisesByLevel();
+const EXERCISE_GROUPS = exerciseGroups();
 
 const PANE_STYLE: React.CSSProperties = {
   background: 'var(--pg-bg-surface-translucent)',
@@ -214,6 +215,29 @@ const PlaygroundApp: React.FC = () => {
     [sandbox, setExecutionState, trace, showNoSteps]
   );
 
+  /** Run Python in its worker, traced or not, and show the steps of a traced run */
+  const runPython = useCallback(
+    (
+      source: string,
+      traced: boolean,
+      options: { rateLimit?: boolean; openAt?: number } = {}
+    ): void => {
+      const { rateLimit, openAt } = options;
+      const run = traced
+        ? pyodide.runPythonInstrumented(source, { rateLimit })
+        : pyodide.runPython(source);
+      run.then((result) => {
+        setExecutionState(result.error ? 'error' : 'completed');
+        if (result.trace && result.trace.steps.length > 0) {
+          trace.loadTrace(result.trace, openAt);
+        } else if (traced) {
+          showNoSteps();
+        }
+      });
+    },
+    [pyodide, setExecutionState, trace, showNoSteps]
+  );
+
   // runEditor sets the execution state itself. An effect that copied `isRunning`
   // into it could run after a fast run had already completed (a TypeScript run
   // starts outside a click event) and leave the state stuck on 'running'.
@@ -225,15 +249,7 @@ const PlaygroundApp: React.FC = () => {
       showRun(instrumentedMode);
 
       if (language === 'python') {
-        const runFn = instrumentedMode ? pyodide.runPythonInstrumented : pyodide.runPython;
-        runFn(code).then((result) => {
-          setExecutionState(result.error ? 'error' : 'completed');
-          if (result.trace && result.trace.steps.length > 0) {
-            trace.loadTrace(result.trace, options.openAt);
-          } else {
-            showNoSteps();
-          }
-        });
+        runPython(code, instrumentedMode, options);
         return;
       }
 
@@ -260,11 +276,11 @@ const PlaygroundApp: React.FC = () => {
       language,
       code,
       sandbox,
-      pyodide,
       setExecutionState,
       instrumentedMode,
       trace,
       runJavaScript,
+      runPython,
       showRun,
       showNoSteps,
     ]
@@ -315,6 +331,9 @@ const PlaygroundApp: React.FC = () => {
 
   const { saveCode, forgetCode, markPassed, markSolutionSeen, progress } = exerciseProgress;
 
+  /** An exercise is open and the editor holds its language, so the code in it is its code */
+  const inExercise = exercise !== null && language === exercise.language;
+
   // The milestones a pass earns are worked out once the pass is stored, not here
   const { reached: milestonesReached, notePassed } = useMilestonesReached(progress);
 
@@ -332,9 +351,9 @@ const PlaygroundApp: React.FC = () => {
   const handleCodeChange = useCallback(
     (next: string): void => {
       setCode(next);
-      if (exercise && language === 'javascript') saveCode(exercise.id, next);
+      if (exercise && inExercise) saveCode(exercise.id, next);
     },
-    [setCode, exercise, language, saveCode]
+    [setCode, exercise, inExercise, saveCode]
   );
 
   /**
@@ -342,7 +361,7 @@ const PlaygroundApp: React.FC = () => {
    * template nor an example, and no exercise is keeping it.
    */
   const codeAtRisk =
-    !(exercise && language === 'javascript') &&
+    !inExercise &&
     code !== getDefaultTemplate(language) &&
     !examples.some((example) => example.code === code);
 
@@ -351,7 +370,7 @@ const PlaygroundApp: React.FC = () => {
       exerciseIdRef.current = next.id;
       setExercise(next);
       setLoadedExample(null);
-      setLanguage('javascript');
+      setLanguage(next.language);
       setCode(progress[next.id]?.code ?? next.starterCode);
       setActiveLens(next.suggestedLens);
       setHintsShown(0);
@@ -392,27 +411,27 @@ const PlaygroundApp: React.FC = () => {
   const handleLeaveExercise = useCallback((): void => {
     exerciseIdRef.current = null;
     setExercise(null);
-    if (language === 'javascript') setCode(getDefaultTemplate('javascript'));
+    if (inExercise) setCode(getDefaultTemplate(language));
     setHintsShown(0);
     setChecking(false);
     clearRun();
     showPane('console');
     showPane('editor');
     replacePlaygroundUrl({});
-  }, [language, setCode, clearRun, showPane]);
+  }, [inExercise, language, setCode, clearRun, showPane]);
 
   /** Put the starter code back, asking first when the learner has written something */
   const handleStartOver = useCallback((): void => {
     if (!exercise) return;
     const startOver = (): void => {
       setConfirmRequest(null);
-      setLanguage('javascript');
+      setLanguage(exercise.language);
       setCode(exercise.starterCode);
       forgetCode(exercise.id);
       setHintsShown(0);
       clearRun();
     };
-    if (language === 'javascript' && code !== exercise.starterCode) {
+    if (inExercise && code !== exercise.starterCode) {
       setConfirmRequest({
         title: `Start “${exercise.title}” over?`,
         body: 'It puts the starter code back and discards the code you wrote for this exercise.',
@@ -423,20 +442,27 @@ const PlaygroundApp: React.FC = () => {
     } else {
       startOver();
     }
-  }, [exercise, language, code, setLanguage, setCode, forgetCode, clearRun]);
+  }, [exercise, inExercise, code, setLanguage, setCode, forgetCode, clearRun]);
 
   /** The Check action: run every check on the code in the editor */
   const handleCheck = useCallback((): void => {
-    if (!exercise || language !== 'javascript' || checking) return;
+    if (!exercise || !inExercise || checking) return;
     const checkedExercise = exercise;
     const checked = code;
+    const python = exercise.language === 'python';
+    const { reportError } = python ? pyodide : sandbox;
     setChecking(true);
     showPane('task');
     trace.clear();
     setWatched(null);
-    runChecks(checkedExercise, checked, (instrumentedCode, check) =>
-      sandbox.runCheck(instrumentedCode, check, CHECK_TRACE_LIMITS, CHECK_TIMEOUT_MS)
-    ).then((run) => {
+    const checksDone = python
+      ? runPythonChecks(checkedExercise, checked, (wrappedCode) =>
+          pyodide.runCheck(wrappedCode, CHECK_TIMEOUT_MS)
+        )
+      : runChecks(checkedExercise, checked, (instrumentedCode, check) =>
+          sandbox.runCheck(instrumentedCode, check, CHECK_TRACE_LIMITS, CHECK_TIMEOUT_MS)
+        );
+    checksDone.then((run) => {
       // The learner opened something else while the checks ran
       if (exerciseIdRef.current !== checkedExercise.id) return;
       setChecking(false);
@@ -444,14 +470,14 @@ const PlaygroundApp: React.FC = () => {
       setCheckedCode(checked);
       // What went wrong outside a comparison also goes to the Console
       if (run.kind === 'syntax-error') {
-        sandbox.reportError(`SyntaxError: ${run.message}`, run.line);
+        reportError(`SyntaxError: ${run.message}`, run.line);
       } else if (run.kind === 'untraceable') {
-        sandbox.reportError(`${run.message}. The checks did not run.`);
+        reportError(`${run.message}. The checks did not run.`);
       } else {
         for (const result of run.results) {
           if (result.status === 'threw' && result.message) {
-            const call = formatCall(checkedExercise.entry, checkedExercise.checks[result.index]);
-            sandbox.reportError(`Check ${result.index + 1}, ${call}: ${result.message}`);
+            const call = formatCall(checkedExercise, checkedExercise.checks[result.index]);
+            reportError(`Check ${result.index + 1}, ${call}: ${result.message}`);
           }
         }
         if (run.passed) {
@@ -460,7 +486,18 @@ const PlaygroundApp: React.FC = () => {
         }
       }
     });
-  }, [exercise, language, checking, code, trace, sandbox, markPassed, notePassed, showPane]);
+  }, [
+    exercise,
+    inExercise,
+    checking,
+    code,
+    trace,
+    sandbox,
+    pyodide,
+    markPassed,
+    notePassed,
+    showPane,
+  ]);
 
   /** Run `source` plus the one call of `check`, traced, into the lens. The editor is not touched. */
   const watchCall = useCallback(
@@ -472,32 +509,33 @@ const PlaygroundApp: React.FC = () => {
       showRun(true);
       // The steps need a lens to be drawn in
       if (activeLens === 'none') setActiveLens(exercise.suggestedLens);
-      runJavaScript(buildWatchCode(source, exercise, check), true, { rateLimit: false });
+      const run = exercise.language === 'python' ? runPython : runJavaScript;
+      run(buildWatchCode(source, exercise, check), true, { rateLimit: false });
     },
-    [exercise, activeLens, trace, setExecutionState, runJavaScript, showRun]
+    [exercise, activeLens, trace, setExecutionState, runJavaScript, runPython, showRun]
   );
 
   /** Watch one check: run the learner's code plus that one call, traced, into the lens */
   const handleWatch = useCallback(
     (index: number): void => {
       const check = exercise?.checks[index];
-      if (!check || check.hidden || language !== 'javascript') return;
+      if (!check || check.hidden || !inExercise) return;
       watchCall(code, check, index);
     },
-    [exercise, language, code, watchCall]
+    [exercise, inExercise, code, watchCall]
   );
 
   /** Watch the solution run on the first visible check. The learner's code stays in the editor. */
   const handleWatchSolution = useCallback((): void => {
     const check = exercise?.checks.find((item) => !item.hidden);
-    if (!exercise || !check || language !== 'javascript') return;
+    if (!exercise || !check || !inExercise) return;
     watchCall(exercise.solution.code, check, 'solution');
-  }, [exercise, language, watchCall]);
+  }, [exercise, inExercise, watchCall]);
 
   /** Put the solution in the editor, asking first when the learner has written something */
   const handleLoadSolution = useCallback((): void => {
     // In another language the editor holds code no exercise keeps: Load is disabled there
-    if (!exercise || language !== 'javascript') return;
+    if (!exercise || !inExercise) return;
     const solution = exercise.solution.code;
     if (code === solution) return;
     const load = (): void => {
@@ -519,10 +557,10 @@ const PlaygroundApp: React.FC = () => {
     } else {
       load();
     }
-  }, [exercise, language, code, setCode, saveCode, trace]);
+  }, [exercise, inExercise, code, setCode, saveCode, trace]);
 
   const handleReset = useCallback((): void => {
-    if (exercise && language === 'javascript') {
+    if (inExercise) {
       handleStartOver();
       return;
     }
@@ -530,7 +568,7 @@ const PlaygroundApp: React.FC = () => {
     setLoadedExample(null);
     clearRun();
     if (!exercise) replacePlaygroundUrl({});
-  }, [exercise, language, handleStartOver, resetCode, clearRun]);
+  }, [exercise, inExercise, handleStartOver, resetCode, clearRun]);
 
   const handleLoadExample = useCallback(
     (example: Example): void => {
@@ -659,7 +697,6 @@ const PlaygroundApp: React.FC = () => {
       : undefined;
 
   const consoleErrors = consoleEntries.filter((entry) => entry.type === 'error').length;
-  const inExercise = exercise !== null && language === 'javascript';
 
   const sideTabs: PaneTabItem<SidePaneTab>[] = [
     { id: 'task', label: 'Task', mark: exercise ? 'exercise open' : undefined },
@@ -883,8 +920,8 @@ const PlaygroundApp: React.FC = () => {
                 checking={checking}
                 stale={checkedCode !== null && checkedCode !== code}
                 blockedReason={
-                  exercise && language !== 'javascript'
-                    ? 'Exercises run JavaScript. Switch the language back to JavaScript to check your code.'
+                  exercise && !inExercise
+                    ? `This exercise is in ${LANGUAGE_LABELS[exercise.language]}. Switch the language back to ${LANGUAGE_LABELS[exercise.language]} to check your code.`
                     : undefined
                 }
                 hintsShown={hintsShown}
