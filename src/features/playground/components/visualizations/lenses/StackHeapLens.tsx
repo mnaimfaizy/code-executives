@@ -32,8 +32,6 @@ export interface StackHeapLensProps {
   steps: readonly Step[];
   /** Index into `steps` of the step to draw. */
   index: number;
-  /** False when the run could not record heap objects (Python, for now). */
-  heapRecorded?: boolean;
   /** Called when the learner picks a view with the 2D / 3D toggle. */
   onViewChange?: (view: VizView) => void;
 }
@@ -111,25 +109,17 @@ const Message: React.FC<{ title: string; children: React.ReactNode }> = ({ title
   </div>
 );
 
-const StackHeapLens: React.FC<StackHeapLensProps> = ({
-  steps,
-  index,
-  heapRecorded,
-  onViewChange,
-}) => {
+const StackHeapLens: React.FC<StackHeapLensProps> = ({ steps, index, onViewChange }) => {
   const reducedMotion = useReducedMotion();
   const { view, webgl, chooseView } = useViewChoice(VIEW_KEY);
   const rootRef = useRef<HTMLDivElement>(null);
 
   // The whole trace is prepared once: every drawn object gets one cell, and the floor one size.
   // Each view has its own largest floor, so the 3D view gets a preparation of its own.
-  const trace2D = useMemo(
-    () => prepareTrace(steps, { heapRecorded, view: '2d' }),
-    [steps, heapRecorded]
-  );
+  const trace2D = useMemo(() => prepareTrace(steps, { view: '2d' }), [steps]);
   const trace3D = useMemo(
-    () => (view === '3d' ? prepareTrace(steps, { heapRecorded, view: '3d' }) : null),
-    [steps, heapRecorded, view]
+    () => (view === '3d' ? prepareTrace(steps, { view: '3d' }) : null),
+    [steps, view]
   );
 
   const at = Math.min(steps.length - 1, Math.max(0, Math.floor(index) || 0));
@@ -159,10 +149,10 @@ const StackHeapLens: React.FC<StackHeapLensProps> = ({
   const step = steps[at];
   const lens2D = trace2D.steps[at];
   const lens = scene3D?.lens ?? lens2D;
-  const notes = notesFor(lens, { heapRecorded });
+  const notes = notesFor(lens);
   if (shown.fellBack) notes.push(SHOWN_IN_2D_NOTE);
   const describe = (of: LensStep): string =>
-    `Stack and heap. ${describeStep(step, of, { index: at, total: steps.length }, { heapRecorded })}`;
+    `Stack and heap. ${describeStep(step, of, { index: at, total: steps.length })}`;
   const label = describe(lens);
   const drawn = lens.status === 'drawn';
 
