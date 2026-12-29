@@ -95,6 +95,12 @@ export interface Exercise {
    * the lists as collections. Set it only when the task says "in any order".
    */
   compare?: 'any-order';
+  /**
+   * The entry function returns a promise: a check waits for it and compares the value it is
+   * fulfilled with. Timers take no real time in a check, and `performance.now()` moves only with
+   * them, so a check can expect an exact number of milliseconds. JavaScript only.
+   */
+  awaits?: true;
 }
 
 /**
@@ -104,12 +110,21 @@ export interface Exercise {
  * - `missing`: the code defines no function with the entry's name.
  * - `step-limit`: the run was stopped, most often an endless loop.
  * - `not-reached`: the code ended before the check could call the entry function.
+ * - `never-settled`: the check waited for a promise, and nothing was left that could settle it.
  * - `unavailable`: the sandbox did not answer.
  * - `skipped`: not run, because an earlier check did not finish: it hit the step limit or, in
  *   Python, the time limit.
  */
 export type CheckStatus =
-  'pass' | 'fail' | 'threw' | 'missing' | 'step-limit' | 'not-reached' | 'unavailable' | 'skipped';
+  | 'pass'
+  | 'fail'
+  | 'threw'
+  | 'missing'
+  | 'step-limit'
+  | 'not-reached'
+  | 'never-settled'
+  | 'unavailable'
+  | 'skipped';
 
 /** What the sandbox, or Python's worker, reports for one check. */
 export interface CheckReport {
@@ -135,6 +150,8 @@ export interface SandboxCheck {
   args: CheckValue[];
   expected: CheckValue;
   anyOrder: boolean;
+  /** The entry function returns a promise, and the check is on what it is fulfilled with. */
+  awaits?: true;
 }
 
 /** One check's result as the task panel shows it. A hidden check keeps only pass, fail or skipped. */

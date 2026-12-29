@@ -10,6 +10,7 @@ import CTASection from '../../../../components/shared/CTASection';
 import OnlyOneLoopStory from './OnlyOneLoopStory';
 import { binarySearchLooks, powerOfTwoText } from '../../utils/operationCounts';
 import { openBigOSection } from '../../utils/sectionNavigation';
+import SectionPractice from '../../../../shared/components/practice/SectionPractice';
 
 interface ComplexityMetaphor {
   name: string;
@@ -596,6 +597,7 @@ const CommonComplexities: React.FC = () => {
         mainContent={mainContent}
         sidebar={sidebarContent}
       />
+      <SectionPractice moduleId="bigo" section="Common Complexities" />
       <CTASection
         title="Ready to Analyze Algorithms?"
         description="Learn systematic methods to analyze code complexity with step-by-step examples and practice exercises."

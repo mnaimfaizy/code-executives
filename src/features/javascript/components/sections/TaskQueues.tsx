@@ -21,6 +21,7 @@ import {
   betweenMacrotasksSample,
   microtaskStarvationSample,
 } from '../../utils/sectionSamples';
+import SectionPractice from '../../../../shared/components/practice/SectionPractice';
 
 const WEB_APIS_HREF = '/javascript?section=Web%20APIs%20%26%20Platform';
 
@@ -1182,6 +1183,8 @@ const TaskQueues: React.FC = () => {
           ))}
         </div>
       </div>
+
+      <SectionPractice moduleId="javascript" section="Task Queues & Priority" />
     </section>
   );
 };

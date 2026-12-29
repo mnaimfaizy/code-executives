@@ -30,7 +30,9 @@
  * once with the check's arguments and compares what it returns with the expected
  * value, here, in this script's own scope. The verdict travels in the report, never
  * through the Console, and the learner's code cannot read the expected value. Such a
- * run ends with its synchronous part: a check does not wait for timers or promises.
+ * run ends with its synchronous part: a check does not wait for timers or promises. The
+ * exception is a check with `awaits` set, for a function that returns a promise: the run
+ * goes on, on the tracer's virtual clock, until that promise settles or nothing is left to run.
  */
 export const SANDBOX_RUNTIME_SOURCE = String.raw`
 (function() {
@@ -77,10 +79,13 @@ export const SANDBOX_RUNTIME_SOURCE = String.raw`
   var _toString = Object.prototype.toString;
   var _stringify = JSON.stringify;
   var _parse = JSON.parse;
+  var _Promise = Promise;
+  var _promiseResolve = Promise.resolve;
+  var _promiseThen = Promise.prototype.then;
 
   /**
    * The run in progress: { id, timers, done, failed, error, checkQueued, capId, tracer,
-   * maxSteps, channel, check, checkResult, guard, stopped }
+   * maxSteps, channel, check, checkResult, awaiting, guard, stopped }
    */
   var run = null;
 
@@ -254,10 +259,41 @@ export const SANDBOX_RUNTIME_SOURCE = String.raw`
     }
   }
 
+  function compareResult(r, actual) {
+    var pass = r.check.anyOrder
+      ? sameInAnyOrder(actual, r.check.expected)
+      : sameValue(actual, r.check.expected);
+    r.checkResult = { status: pass ? 'pass' : 'fail', actual: showValue(actual) };
+  }
+
+  // A check with awaits set: the verdict comes when the returned promise settles, and ends
+  // the run. The engine's own then is called, not the tracer's, so the wait is no part of the
+  // learner's run.
+  function awaitResult(r, returned) {
+    r.awaiting = true;
+    function settled(report) {
+      return function(value) {
+        if (r.done || r.checkResult) return;
+        report(value);
+        finish(r, r.failed ? 'error' : 'result', r.error || undefined);
+      };
+    }
+    _promiseThen.call(
+      _promiseResolve.call(_Promise, returned),
+      settled(function(value) { compareResult(r, value); }),
+      settled(function(err) {
+        // The step limit may surface as a rejection: it is not an error of the learner's code
+        r.checkResult = r.tracer && r.tracer.stopped(err)
+          ? { status: 'step-limit' }
+          : { status: 'threw', message: describeError(err) };
+      })
+    );
+  }
+
   // The hook a check run's code calls with the entry function. Only its first call counts.
   function checkHook(r) {
     return function(entry) {
-      if (r.checkResult || r.done) return;
+      if (r.checkResult || r.awaiting || r.done) return;
       if (typeof entry !== 'function') {
         r.checkResult = { status: 'missing' };
         return;
@@ -275,10 +311,7 @@ export const SANDBOX_RUNTIME_SOURCE = String.raw`
         r.checkResult = { status: 'threw', message: describeError(err) };
         return;
       }
-      var pass = r.check.anyOrder
-        ? sameInAnyOrder(actual, r.check.expected)
-        : sameValue(actual, r.check.expected);
-      r.checkResult = { status: pass ? 'pass' : 'fail', actual: showValue(actual) };
+      if (r.check.awaits) awaitResult(r, actual); else compareResult(r, actual);
     };
   }
 
@@ -286,6 +319,10 @@ export const SANDBOX_RUNTIME_SOURCE = String.raw`
   function checkReport(r, trace) {
     if (r.checkResult) return r.checkResult;
     if (trace && trace.outcome === 'step-limit') return { status: 'step-limit' };
+    if (r.awaiting) {
+      // A callback threw while the check waited, or nothing was left that could settle the promise
+      return r.error ? { status: 'threw', message: r.error } : { status: 'never-settled' };
+    }
     if (r.error) return { status: 'threw', message: r.error, beforeCall: true };
     return { status: 'not-reached' };
   }
@@ -479,7 +516,8 @@ export const SANDBOX_RUNTIME_SOURCE = String.raw`
     var r = {
       id: msg.runId, timers: new Map(), done: false, failed: false, error: null,
       checkQueued: false, capId: 0, tracer: null, maxSteps: 0, channel: null,
-      check: msg.check || null, checkResult: null, guard: msg.guard || null, stopped: false
+      check: msg.check || null, checkResult: null, awaiting: false, guard: msg.guard || null,
+      stopped: false
     };
     run = r;
 
@@ -540,7 +578,7 @@ export const SANDBOX_RUNTIME_SOURCE = String.raw`
     } catch (err) {
       uncaught(r, err, 'Uncaught ');
     }
-    if (r.check) {
+    if (r.check && !r.awaiting) {
       // The verdict is in: timers and promises the code left behind are dropped
       finish(r, r.failed ? 'error' : 'result', r.error || undefined);
       return;

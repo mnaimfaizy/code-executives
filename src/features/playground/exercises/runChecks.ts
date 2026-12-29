@@ -4,7 +4,8 @@
  * In JavaScript, each check is one run in the sandbox: the learner's code, followed by one line that hands
  * the entry function to the sandbox's check hook. The sandbox calls the function with the
  * check's arguments and compares the result itself (see `sandboxRuntime.ts`), so the verdict
- * never depends on what the code printed.
+ * never depends on what the code printed. An exercise whose entry function returns a promise
+ * says so (`awaits`), and the sandbox compares what the promise is fulfilled with.
  *
  * The code runs instrumented, like a traced run, because the tracer's step limit is what
  * ends an endless loop: an untraced `while (true) {}` never yields, and nothing in the page
@@ -126,6 +127,7 @@ export function sandboxCheck(exercise: Exercise, check: ExerciseCheck): SandboxC
     args: check.args,
     expected: check.expected,
     anyOrder: exercise.compare === 'any-order',
+    ...(exercise.awaits ? { awaits: true } : {}),
   };
 }
 
@@ -234,6 +236,8 @@ export function describeResult(
       return `Failed: stopped after ${CHECK_MAX_STEPS.toLocaleString('en-US')} steps. A loop or a recursion does not end, or the code takes far more steps than this small input needs.`;
     case 'not-reached':
       return `Failed: the code ended before ${entry} could be called. Remove a top-level return.`;
+    case 'never-settled':
+      return `Failed: the promise ${entry} returned was never fulfilled or rejected. Something it waits for never happens.`;
     case 'skipped':
       return 'Not run: an earlier check was stopped before it finished.';
     case 'unavailable':

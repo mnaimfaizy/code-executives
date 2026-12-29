@@ -1,23 +1,19 @@
 /**
- * The exercises of the Playground. The JavaScript ones are here, converted from the problem set
- * of the retired old playground (ADR 0004, decision 5); the Python ones are in
- * `pythonExercises.ts`.
+ * The exercises of the Playground. The first JavaScript ones are here, converted from the problem
+ * set of the retired old playground (ADR 0004, decision 5). More on data structures and Big-O are
+ * in `structureExercises.ts`, those on closures and async code in `closureAndAsyncExercises.ts`,
+ * and the Python ones in `pythonExercises.ts`.
  *
  * Every exercise carries a reference solution with an explanation. `exercises.test.ts` and
  * `pythonExercises.test.ts` prove that the solution passes all its checks and that the starter
  * code fails at least one: write both when you add an exercise.
  */
 
-import { lesson } from './lesson';
+import { closureAndAsyncExercises } from './closureAndAsyncExercises';
+import { bigO, dataStructures } from './lesson';
 import { pythonExercises } from './pythonExercises';
-import type { Exercise, ExerciseLanguage, ExerciseLesson, ExerciseLevel } from './types';
-
-const dataStructures = (section: string): ExerciseLesson =>
-  lesson('datastructures', section, `/datastructures?section=${encodeURIComponent(section)}`);
-
-/** Big-O addresses its sections by slug. */
-const bigO = (section: string, slug: string): ExerciseLesson =>
-  lesson('bigo', section, `/bigo?section=${slug}`);
+import { structureExercises } from './structureExercises';
+import type { Exercise, ExerciseLanguage, ExerciseLevel } from './types';
 
 /**
  * The two finished functions the Linked List Cycle exercise gives the learner. A check's
@@ -40,7 +36,7 @@ function hasCycleIn(values, pos) {
 }
 `;
 
-const javaScriptExercises: Exercise[] = [
+const convertedExercises: Exercise[] = [
   {
     id: 'two-sum',
     title: 'Two Sum',
@@ -726,7 +722,12 @@ ${CYCLE_GIVEN_CODE}`,
 ];
 
 /** Every exercise, in the order the lists show them. */
-export const exercises: Exercise[] = [...javaScriptExercises, ...pythonExercises];
+export const exercises: Exercise[] = [
+  ...convertedExercises,
+  ...structureExercises,
+  ...closureAndAsyncExercises,
+  ...pythonExercises,
+];
 
 export const LANGUAGE_LABELS: Record<ExerciseLanguage, string> = {
   javascript: 'JavaScript',

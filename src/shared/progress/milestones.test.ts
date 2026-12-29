@@ -39,7 +39,13 @@ describe('milestones', () => {
     const ids = milestones()
       .filter((milestone) => milestone.kind === 'exercises')
       .map((milestone) => milestone.id);
-    expect(ids).toEqual(['exercises:datastructures', 'exercises:python', 'exercises:all']);
+    expect(ids).toEqual([
+      'exercises:javascript',
+      'exercises:datastructures',
+      'exercises:bigo',
+      'exercises:python',
+      'exercises:all',
+    ]);
   });
 
   it('counts the Python exercises: a milestone of their own, and in the one for every exercise', () => {

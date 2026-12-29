@@ -8,6 +8,7 @@ import NavigationCard from '../../../../components/shared/NavigationCard';
 import StatsGrid from '../../../../components/shared/StatsGrid';
 import CTASection from '../../../../components/shared/CTASection';
 import { openBigOSection } from '../../utils/sectionNavigation';
+import SectionPractice from '../../../../shared/components/practice/SectionPractice';
 
 interface AnalysisStep {
   title: string;
@@ -695,6 +696,7 @@ const AlgorithmAnalysis: React.FC = () => {
         mainContent={mainContent}
         sidebar={sidebarContent}
       />
+      <SectionPractice moduleId="bigo" section="Algorithm Analysis" />
       <CTASection
         title="Ready for Real-World Applications?"
         description="See Big-O analysis applied to sorting algorithms, data structures, and optimization problems."

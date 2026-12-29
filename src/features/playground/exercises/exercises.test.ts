@@ -9,8 +9,11 @@ import { exerciseCards, exerciseCardsFor } from './catalog';
 import { buildWatchCode, runChecks } from './runChecks';
 import { installSandbox, runCheckInSandbox } from './sandboxForTests';
 import { traceSync } from '../tracer';
+import { startTrace } from '../tracer/trace';
 import { describeStep, prepareTrace } from '../components/visualizations/lenses/stackHeapLensModel';
 import { getReferences } from '../../../shared/snapshot';
+import type { Trace } from '../tracer';
+import type { Exercise, ExerciseCheck } from './types';
 import { parsePlaygroundLink, playgroundHref } from '../utils/playgroundLink';
 import {
   getModuleConfigFromPathname,
@@ -24,6 +27,10 @@ const bigOSectionKeys = [...bigOPageSource.matchAll(/case '([a-z-]+)':/g)].map((
 
 /** A solution's steps stay far below the 2,000-step limit, so a learner's own way has room. */
 const SOLUTION_MAX_STEPS = 600;
+
+/** The trace of a watched check, to the end of its timers and promises. */
+const watch = (exercise: Exercise, check: ExerciseCheck): Promise<Trace> =>
+  startTrace(buildWatchCode(exercise.solution.code, exercise, check)).finished;
 
 describe('exercises', () => {
   beforeAll(installSandbox);
@@ -39,7 +46,7 @@ describe('exercises', () => {
     expect(findExercise(undefined)).toBeUndefined();
   });
 
-  it('are these fifteen, in this order', () => {
+  it('are these twenty-seven, in this order', () => {
     expect(exercises.map((exercise) => exercise.id)).toEqual([
       'two-sum',
       'contains-duplicate',
@@ -51,6 +58,18 @@ describe('exercises', () => {
       'kth-largest-element',
       'maximum-subarray',
       'linked-list-cycle',
+      'merge-two-sorted-lists',
+      'days-until-warmer',
+      'binary-tree-level-order',
+      'longest-stretch-without-repeats',
+      'binary-search',
+      'private-counter',
+      'listener-cleanup',
+      'memoize',
+      'wait-then-answer',
+      'debounce',
+      'load-together',
+      'event-loop-order',
       'python-count-words',
       'python-unique-in-order',
       'python-even-numbers-in-a-grid',
@@ -98,21 +117,34 @@ describe('exercises', () => {
       expect(titles('/datastructures?section=Stacks')).toEqual([
         'Valid Parentheses',
         'Implement Queue using Stacks',
+        'Days Until a Warmer One',
       ]);
       expect(titles('/datastructures?section=Hash%20Tables')).toEqual([
         'Two Sum',
         'Contains Duplicate',
+        'Remember the Answer',
       ]);
       expect(titles('/datastructures?section=Binary%20Trees')).toEqual([
         'Maximum Depth of Binary Tree',
         'Binary Tree Inorder Traversal',
+        'Binary Tree Level by Level',
       ]);
       expect(titles('/datastructures?section=Heaps')).toEqual(['Kth Largest Element']);
       expect(titles('/datastructures?section=Linked%20Lists')).toEqual([
         'Reverse Linked List',
         'Linked List Cycle',
+        'Merge Two Sorted Lists',
       ]);
       expect(titles('/bigo?section=real-world-applications')).toEqual(['Two Sum']);
+      expect(titles('/bigo?section=common-complexities')).toEqual([
+        'Longest Stretch Without a Repeat',
+        'Binary Search',
+      ]);
+      expect(titles('/bigo?section=algorithm-analysis')).toEqual(['Binary Search']);
+      expect(titles('/javascript?section=Web%20APIs%20%26%20Platform')).toEqual([
+        'Wait, Then Answer',
+        'Save When the Typing Stops',
+      ]);
       expect(titles('/python?section=Core%20Data%20Structures')).toEqual([
         'Count the Words',
         'Remove Duplicates, Keep the Order',
@@ -209,17 +241,18 @@ describe('exercises', () => {
         expect(run.passed).toBe(true);
       });
 
-      it('has a solution that every check can be watched to the end of, in few steps', () => {
+      it('has a solution that every check can be watched to the end of, in few steps', async () => {
         for (const check of exercise.checks) {
-          const trace = traceSync(buildWatchCode(exercise.solution.code, exercise, check));
+          const trace = await watch(exercise, check);
+          expect(trace.queuesApproximate).toBeUndefined();
           expect(trace.outcome).toBe('completed');
           expect(trace.steps.length).toBeLessThanOrEqual(SOLUTION_MAX_STEPS);
         }
       });
 
-      it('has a solution the Stack & Heap lens model takes at every step of every watched check', () => {
+      it('has a solution the Stack & Heap lens model takes at every step of every watched check', async () => {
         for (const check of exercise.checks) {
-          const { steps } = traceSync(buildWatchCode(exercise.solution.code, exercise, check));
+          const { steps } = await watch(exercise, check);
           // A step may be too large to draw; the model must still answer for it
           const lens = prepareTrace(steps);
           expect(lens.steps).toHaveLength(steps.length);
@@ -240,6 +273,159 @@ describe('exercises', () => {
       });
     }
   );
+
+  describe('the finished functions some exercises give the learner', () => {
+    /** The exercises whose checks call one, and the function the learner writes for it. */
+    const given: Record<string, string> = {
+      'binary-search': 'binarySearch(length, read, target)',
+      'private-counter': 'createCounter(start)',
+      'listener-cleanup': 'createChannel()',
+      memoize: 'memoize(fn)',
+      'wait-then-answer': 'waitFor(ms, value)',
+      debounce: 'debounce(fn, ms)',
+      'load-together': 'loadAll(loaders)',
+    };
+    const GIVEN = /\/\/ The checks call \w+\. Leave it as it is\.[\s\S]*$/;
+
+    it.each(Object.entries(given))(
+      '%s: the same in the starter code and the solution',
+      (id, own) => {
+        const exercise = findExercise(id)!;
+        const code = exercise.starterCode.match(GIVEN)?.[0];
+        expect(code).toContain(`function ${exercise.entry}(`);
+        expect(exercise.solution.code.match(GIVEN)?.[0]).toBe(code);
+        expect(exercise.task).toContain(`Write \`${own}\`.`);
+        expect(exercise.task).toContain('is already written below yours. Leave it as it is.');
+        expect(exercise.task).toContain(`The checks call \`${exercise.entry}\``);
+      }
+    );
+
+    it('covers every one of them, beside the queue whose class is described in its own words', () => {
+      const ids = exercises.filter((item) => GIVEN.test(item.starterCode)).map((item) => item.id);
+      expect(ids.sort()).toEqual([...Object.keys(given), 'implement-queue-using-stacks'].sort());
+    });
+  });
+
+  describe('a common mistake fails the check that is there for it', () => {
+    /** The statuses of the checks when the learner's part of the solution is `own`. */
+    const statusesOf = async (id: string, own: string): Promise<string[]> => {
+      const exercise = findExercise(id)!;
+      const given = exercise.starterCode.match(/\/\/ The checks call[\s\S]*$/)?.[0] ?? '';
+      const run = await runChecks(exercise, `${own}\n${given}`, runCheckInSandbox);
+      if (run.kind !== 'ran') throw new Error(`no check ran: ${run.kind}`);
+      return run.results.map((result) => result.status);
+    };
+
+    it('binary-search: reading every value in turn runs out of reads', async () => {
+      const run = await runChecks(
+        findExercise('binary-search')!,
+        findExercise('binary-search')!.starterCode.replace(
+          '  // Return the index of target, or -1 if it is not there',
+          '  for (let i = 0; i < length; i++) if (read(i) === target) return i;\n  return -1;'
+        ),
+        runCheckInSandbox
+      );
+      expect(run.kind === 'ran' && run.results[0]).toMatchObject({
+        status: 'threw',
+        message: 'Error: Too many reads: this check allows 8',
+      });
+    });
+
+    it('private-counter: a count on the object, or one shared by all counters', async () => {
+      const onObject = `function createCounter(start) {
+  return { count: start, up() { return ++this.count; }, value() { return this.count; } };
+}`;
+      expect(await statusesOf('private-counter', onObject)).not.toContain('pass');
+      const shared = `let count;
+function createCounter(start) {
+  count = start;
+  return { up: () => ++count, value: () => count };
+}`;
+      expect((await statusesOf('private-counter', shared))[1]).toBe('fail');
+    });
+
+    it('listener-cleanup: splice without a look at indexOf takes another listener off', async () => {
+      const own = `function createChannel() {
+  const all = [];
+  return {
+    listen(l) { all.push(l); return () => { all.splice(all.indexOf(l), 1); }; },
+    send(m) { for (const l of all) l(m); },
+  };
+}`;
+      expect(await statusesOf('listener-cleanup', own)).toEqual([
+        'pass',
+        'pass',
+        'fail',
+        'pass',
+        'pass',
+      ]);
+    });
+
+    it('memoize: a truthiness test forgets 0, and object keys mix 1 with "1"', async () => {
+      const truthy = `function memoize(fn) {
+  const known = new Map();
+  return (x) => { if (!known.get(x)) known.set(x, fn(x)); return known.get(x); };
+}`;
+      expect((await statusesOf('memoize', truthy))[2]).toBe('fail');
+      const object = `function memoize(fn) {
+  const known = {};
+  return (x) => { if (!(x in known)) known[x] = fn(x); return known[x]; };
+}`;
+      expect((await statusesOf('memoize', object))[4]).toBe('fail');
+    });
+
+    it('wait-then-answer: a value handed back at once, and a promise nobody fulfils', async () => {
+      const atOnce = 'function waitFor(ms, value) { return Promise.resolve(value); }';
+      expect((await statusesOf('wait-then-answer', atOnce))[0]).toBe('fail');
+      const never = 'function waitFor(ms, value) { return new Promise(() => {}); }';
+      expect((await statusesOf('wait-then-answer', never))[0]).toBe('never-settled');
+    });
+
+    it('debounce: a delay without clearTimeout saves every key', async () => {
+      const own = 'function debounce(fn, ms) { return (v) => setTimeout(() => fn(v), ms); }';
+      expect((await statusesOf('debounce', own))[0]).toBe('fail');
+    });
+
+    it('load-together: one after the other, and in the order they arrive', async () => {
+      const inTurn = `async function loadAll(loaders) {
+  const results = [];
+  for (const load of loaders) results.push(await load());
+  return results;
+}`;
+      expect((await statusesOf('load-together', inTurn))[0]).toBe('fail');
+      const asTheyCome = `async function loadAll(loaders) {
+  const results = [];
+  await Promise.all(loaders.map(async (load) => { results.push(await load()); }));
+  return results;
+}`;
+      expect((await statusesOf('load-together', asTheyCome))[1]).toBe('fail');
+    });
+
+    it('event-loop-order: one microtask per turn, or tasks first', async () => {
+      const own = `function runOrder(script) {
+  const order = [], micro = [], tasks = [script];
+  while (tasks.length + micro.length > 0) {
+    for (const queue of [tasks, micro]) {
+      const next = queue.shift();
+      if (!next) continue;
+      order.push(next.name); micro.push(...next.microtasks); tasks.push(...next.tasks);
+    }
+  }
+  return order;
+}`;
+      expect((await statusesOf('event-loop-order', own))[2]).toBe('fail');
+    });
+  });
+
+  it('has a check wait only for JavaScript, and only for a function that returns a promise', () => {
+    const waiting = exercises.filter((exercise) => exercise.awaits);
+    expect(waiting.map((exercise) => exercise.id)).toEqual([
+      'wait-then-answer',
+      'debounce',
+      'load-together',
+    ]);
+    expect(waiting.every((exercise) => exercise.language === 'javascript')).toBe(true);
+  });
 
   describe('linked-list-cycle', () => {
     const exercise = findExercise('linked-list-cycle')!;

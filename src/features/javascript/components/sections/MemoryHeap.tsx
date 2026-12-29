@@ -22,6 +22,7 @@ import {
   type HeapInstruction,
 } from '../../utils/heapProgram';
 import { colorForLabel, resetLabelColors } from '../../utils/labelColors';
+import SectionPractice from '../../../../shared/components/practice/SectionPractice';
 
 /** What the editor's source came to: the calls to play back, and the bodies to highlight. */
 type Compiled = { program: HeapInstruction[]; functions: FunctionBody[] };
@@ -400,6 +401,10 @@ const MemoryHeap: React.FC = () => {
           canvas={canvas2D}
         />
         <SandboxFrame ref={sandboxRef} />
+      </div>
+
+      <div className="mt-4">
+        <SectionPractice moduleId="javascript" section="Memory Heap & Objects" />
       </div>
     </section>
   );

@@ -184,7 +184,9 @@ src/features/playground/
 │   └── sanitize.ts                # Output limits
 ├── exercises/
 │   ├── types.ts                   # Exercise, check, check result
-│   ├── exercises.ts               # The JavaScript exercises, and the list of all of them
+│   ├── exercises.ts               # The first JavaScript exercises, and the list of all of them
+│   ├── structureExercises.ts      # JavaScript: data structures and Big-O
+│   ├── closureAndAsyncExercises.ts # JavaScript: closures, timers, promises, the event loop
 │   ├── pythonExercises.ts         # The Python exercises
 │   ├── lesson.ts                  # Builds the link to a section that teaches an exercise
 │   ├── catalog.ts                 # The exercises as cards for a module page
@@ -423,7 +425,7 @@ An exercise is a task with a goal, checks that pass or fail on the learner's cod
 
 ### The shape
 
-Add an entry to `exercises/exercises.ts`, or to `exercises/pythonExercises.ts` for one in Python (the type is `Exercise` in `exercises/types.ts`):
+Add an entry to `exercises/structureExercises.ts` (data structures, Big-O) or `exercises/closureAndAsyncExercises.ts`, or to `exercises/pythonExercises.ts` for one in Python (the type is `Exercise` in `exercises/types.ts`):
 
 ```ts
 {
@@ -460,11 +462,12 @@ Rules the data must keep:
 
 - **Checks are plain data.** `args` and `expected` are JSON values, because they cross `postMessage` into the sandbox. A list or a tree is passed as nested plain objects (`{ val: 1, next: null }`), and the task must say so. If the thing under test is a class, write a small driver function below it in the starter code, name it as the `entry`, and say in the task what it does (see `implement-queue-using-stacks`).
 - **Comparison is structural and strict**: primitives by value, arrays by position, plain objects by their own keys, no coercion (`undefined` is not `null`, `"1"` is not `1`). Set `compare: 'any-order'` only when the task says the order of the returned list is open; the list is then compared as a collection. A test fails if the task and the flag disagree.
-- **Checks are synchronous.** A check run ends with the script's synchronous part, so an `async` entry function cannot pass.
+- **Checks are synchronous, unless the exercise sets `awaits: true`.** Without it, a check run ends with the script's synchronous part, so an `async` entry function cannot pass. With it, the check waits for the promise the entry function returns and compares what it is fulfilled with. Timers run on the tracer's virtual clock: they take no real time, and `performance.now()` moves only with them, so a check can expect an exact number of milliseconds (see `load-together`). JavaScript only.
+- **A function that takes or returns functions needs a driver too.** `args` and `expected` cannot hold a function or a promise, so the driver uses the learner's code and returns what happened as plain data (see `memoize` and `debounce`). To check what an approach costs and not only its result, let the driver count: `binary-search` gives the learner a `read` that throws after too many calls.
 - **Keep the inputs small.** A check gets the same 2,000-step budget as a watched run (`CHECK_MAX_STEPS`), so a call that passes can always be watched to its end.
 - **The solution leaves room.** A test traces the solution on every check and fails above 600 steps, so a learner's slower but correct way (a full sort where a heap would do) still ends inside the budget.
 - **The summary says the task, not the technique**: one plain sentence of at most 110 characters, with no code in it. Module pages show it in their lists of exercises.
-- **`teaches` names real sections.** A lesson holds its `moduleId` and its `section` (the sidebar's label, `Hash Tables`) apart, and a full `label` made of the module's title, a colon, and that section (`Data Structures: Hash Tables`). The Playground shows the full label, because it is outside the module's own page; a module's page shows the section alone for its own lessons and the full label for another module's (`ExerciseList`'s `moduleId`). Build a lesson with the `dataStructures()` or `bigO()` helper in `exercises.ts`. Its `href` is the section's address exactly as `src/shared/constants/moduleNavigation.ts` has it (Big-O uses slugs: `/bigo?section=real-world-applications`). The first lesson is the Task panel's "Learn this first" link, the others follow as "Also taught in", and every listed section shows the exercise at its end. Leave `teaches` out when no section teaches the idea (`maximum-subarray`); nothing is shown then. A test resolves every `href` against the navigation data.
+- **`teaches` names real sections.** A lesson holds its `moduleId` and its `section` (the sidebar's label, `Hash Tables`) apart, and a full `label` made of the module's title, a colon, and that section (`Data Structures: Hash Tables`). The Playground shows the full label, because it is outside the module's own page; a module's page shows the section alone for its own lessons and the full label for another module's (`ExerciseList`'s `moduleId`). Build a lesson with the `dataStructures()`, `bigO()` or `javaScript()` helper in `lesson.ts`. Its `href` is the section's address exactly as `src/shared/constants/moduleNavigation.ts` has it (Big-O uses slugs: `/bigo?section=real-world-applications`). The first lesson is the Task panel's "Learn this first" link, the others follow as "Also taught in", and every listed section shows the exercise at its end. Leave `teaches` out when no section teaches the idea (`maximum-subarray`); nothing is shown then. A test resolves every `href` against the navigation data.
 - **Every exercise needs a solution and an explanation**, in its `solution`. `solution.code` is the whole code as it would stand in the editor (for a class exercise it includes the driver function), because the learner can load it there and watch it run. `solution.explanation` is two to four plain sentences for a learner on the idea: why it works and what it costs. Explain any term of art where it appears ("a Set, a collection that holds each value at most once"); backticks mark code, as in the task. `exercises/exercises.test.ts` runs the solution, and the starter code, through the real sandbox script: the solution must pass every check, the starter code must fail at least one, and the explanation must be two to four sentences.
 
 ### Exercises in Python
@@ -485,9 +488,9 @@ The rules above hold, with these differences:
 
 1. The learner's code gets one line appended that hands the entry function to a hook (`__pgCheck__(typeof entry === "function" ? entry : undefined)`), and the whole is instrumented like a traced run.
 2. The sandbox (`sandboxRuntime.ts`, a run with `msg.check`) passes its own hook in. The hook calls the function with a copy of the check's arguments and compares the result with the expected value **inside the sandbox script's own scope**, then reports `{ status, actual }`. The verdict never passes through the Console, the learner's code cannot read the expected value, and the comparison uses built-ins captured before any learner code ran.
-3. A check run sends no steps back and does not wait for timers.
+3. A check run sends no steps back and does not wait for timers. For an exercise with `awaits`, the hook waits for the returned promise instead, while the tracer's event loop goes on: the run ends when the promise settles, or when nothing is left to run (`never-settled`).
 
-One run per check gives each check a clean start and a full step budget. The statuses are `pass`, `fail`, `threw`, `missing` (no function with that name), `step-limit`, `not-reached` (a top-level `return`, or the hook was shadowed), `skipped` and `unavailable`. A syntax error is found by the instrumenter before anything runs and is reported once, with its line. A hidden check's result is reduced to pass, fail or skipped before it reaches the panel.
+One run per check gives each check a clean start and a full step budget. The statuses are `pass`, `fail`, `threw`, `missing` (no function with that name), `step-limit`, `not-reached` (a top-level `return`, or the hook was shadowed), `never-settled` (a check that waits for a promise nothing settles), `skipped` and `unavailable`. A syntax error is found by the instrumenter before anything runs and is reported once, with its line. A hidden check's result is reduced to pass, fail or skipped before it reaches the panel.
 
 **In Python** (`runPythonChecks`) each check is one run in Pyodide's worker. `wrapPythonCodeWithCheck` (`instrumentation/PythonInstrumenter.ts`) is the tracing wrapper with another ending: it runs the learner's code, calls the entry function, compares the result in Python and leaves the report as JSON. Its callbacks count steps as a trace does but record none, so a check is fast and still ends at the limit of a watched run. The worker sends the report back with `done`. The statuses are the same, except that `not-reached` does not occur: `exit()` is reported as `threw`. A syntax error is found when Python compiles the code, so the first check reports it and the others do not run. A check that is not answered in `CHECK_TIMEOUT_MS` (one long built-in call, or a loop in a method whose name starts with `_`) costs the worker, so the remaining checks are skipped.
 
