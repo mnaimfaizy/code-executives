@@ -4,13 +4,13 @@ import GitArchitecture2D from '../visualizations/2d/GitArchitecture2D';
 import Workflow2D from '../visualizations/2d/Workflow2D';
 import Branching2D from '../visualizations/2d/Branching2D';
 import Collaboration2D from '../visualizations/2d/Collaboration2D';
-import History2D from '../visualizations/2d/History2D';
 import ScenarioGallery, {
   type ScenarioEntry,
 } from '../../../../shared/components/viz/ScenarioGallery';
 import ShipAFeatureScenario from './ShipAFeatureScenario';
 import WhatDoesACommitWriteStory from './WhatDoesACommitWriteStory';
 import WhichVersionIsWhereStory from './WhichVersionIsWhereStory';
+import WhyTheBadCommitComesBackStory from './WhyTheBadCommitComesBackStory';
 import { SCENARIO, SCENARIO_PATHS } from '../../utils/shipAFeatureScenario';
 
 /** This page has its own p-6; on a phone a story or scenario takes it back and fills the screen. */
@@ -32,6 +32,7 @@ const GIT_SCENARIOS: ScenarioEntry[] = [
 const STORIES: Record<string, React.ComponentType> = {
   threetree: WhichVersionIsWhereStory,
   objects: WhatDoesACommitWriteStory,
+  history: WhyTheBadCommitComesBackStory,
 };
 
 const Visualization: React.FC = () => {
@@ -76,8 +77,8 @@ const Visualization: React.FC = () => {
     },
     history: {
       name: 'History Management',
-      description: 'Rebase, reset, and history manipulation',
-      component: History2D,
+      description: 'Undo a bad commit that a teammate already has',
+      component: WhyTheBadCommitComesBackStory,
       color: 'yellow',
     },
   };
@@ -226,13 +227,6 @@ const Visualization: React.FC = () => {
             {selectedVisualization === 'collaboration' && (
               <Collaboration2D activeWorkflow="gitflow" onWorkflowChange={() => {}} />
             )}
-            {selectedVisualization === 'history' && (
-              <History2D
-                activeOperation="rebase"
-                onOperationChange={() => {}}
-                showAdvanced={false}
-              />
-            )}
           </div>
 
           {/* Controls and Info */}
@@ -276,13 +270,6 @@ const Visualization: React.FC = () => {
                     <div>• Understand remote repository concepts</div>
                     <div>• Learn team workflow patterns</div>
                     <div>• Practice pull request workflows</div>
-                  </>
-                )}
-                {selectedVisualization === 'history' && (
-                  <>
-                    <div>• Master history manipulation commands</div>
-                    <div>• Understand rebase vs merge</div>
-                    <div>• Learn safe history rewriting practices</div>
                   </>
                 )}
               </div>

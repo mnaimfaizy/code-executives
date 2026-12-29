@@ -1,5 +1,5 @@
-import React from 'react';
-import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import React, { useEffect, useRef } from 'react';
+import { Link, useLocation, useNavigationType, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, GitFork, Users } from 'lucide-react';
 
 export interface ScenarioCastTag {
@@ -32,9 +32,17 @@ export const SCENARIO_PARAM = 'scenario';
  */
 const ScenarioGallery: React.FC<ScenarioGalleryProps> = ({ scenarios }) => {
   const [params, setParams] = useSearchParams();
-  const { pathname } = useLocation();
+  const { pathname, state, key } = useLocation();
+  const navigation = useNavigationType();
+  const openRef = useRef<HTMLElement>(null);
   const openId = params.get(SCENARIO_PARAM);
   const open = scenarios.find((s) => s.id === openId);
+
+  // Not on Back, Forward or a reload: there the browser sets the scroll position
+  const show = navigation !== 'POP' && state?.showScenario === true;
+  useEffect(() => {
+    if (show) openRef.current?.scrollIntoView?.({ block: 'start' });
+  }, [show, key]);
 
   const setScenario = (id: string | null) =>
     setParams((prev) => {
@@ -47,7 +55,7 @@ const ScenarioGallery: React.FC<ScenarioGalleryProps> = ({ scenarios }) => {
   if (open) {
     const Scenario = open.component;
     return (
-      <section aria-label="Scenario" className="mb-10">
+      <section ref={openRef} aria-label="Scenario" className="mb-10 scroll-mt-24">
         <button
           type="button"
           onClick={() => setScenario(null)}

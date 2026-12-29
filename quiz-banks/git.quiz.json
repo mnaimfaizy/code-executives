@@ -812,7 +812,7 @@
       "id": "git-q30",
       "type": "single-choice",
       "difficulty": "advanced",
-      "scenario": "During a workshop, you want to demonstrate how reset, rebase, cherry-pick, and reflog alter the apparent timeline of commits.",
+      "scenario": "During a workshop, you want to show why a commit that you removed with reset can come back from a teammate's copy, and how revert avoids that.",
       "prompt": "Which visualization from the module is the most relevant starting point?",
       "options": [
         "Git Architecture",
@@ -821,13 +821,13 @@
         "Professional Workflows"
       ],
       "correctAnswer": 1,
-      "explanation": "The history visualization is the one focused on timeline-altering operations such as reset, rebase, cherry-pick, and recovery workflows.",
+      "explanation": "The history visualization follows one bad commit through your copy, the server and a teammate's copy. Reset and a force push do not remove it from the teammate's copy, so their next push brings it back. Revert adds a new commit that everyone receives.",
       "tags": [
         "visualization",
         "history-management",
-        "rebase",
         "reset",
-        "cherry-pick"
+        "revert",
+        "force-push"
       ],
       "references": [
         "Visualization",
@@ -929,6 +929,30 @@
       ],
       "references": [
         "Object Model"
+      ]
+    },
+    {
+      "id": "git-q35",
+      "type": "single-choice",
+      "difficulty": "expert",
+      "scenario": "Priya pushed a commit that breaks the login page, and Marco pulled it. Priya resets main to the commit before it and runs git push --force. Marco, with Git's default settings, runs git pull, commits a new test on main and runs git push without --force.",
+      "prompt": "What is on the server's main now?",
+      "options": [
+        "Only Marco's new commit on top of the older ones, because the pull removed the broken commit from Marco's copy",
+        "The broken commit and Marco's new commit, and Git showed no error",
+        "Nothing new, because Git rejects Marco's push",
+        "Marco's new commit and a revert of the broken commit"
+      ],
+      "correctAnswer": 1,
+      "explanation": "Marco's main still had the broken commit. With default settings, a pull does not take away commits that the server no longer has, so the new commit was made on top of the broken one. The push then only moves the server's main forward, and Git accepts it. If Priya had used git revert, everyone would have received the commit that undoes the change.",
+      "tags": [
+        "reset",
+        "force-push",
+        "revert",
+        "collaboration"
+      ],
+      "references": [
+        "History Management"
       ]
     }
   ]
