@@ -5,7 +5,7 @@
  * THREE-FREE and DOM-free: the 2D view and the 3D view both read this, so an entry sits in the
  * same cell of the same region in each of them. A view only decides how large a cell is.
  */
-import type { Cell, QueueEntry, Snapshot } from '../../../snapshot';
+import type { Cell, QueueEntry, QueueSource, Snapshot, WaitingItem } from '../../../snapshot';
 import type { QueueRole } from '../../../viz/palette';
 
 /** Left to right in both views, which is also the order the loop takes work. */
@@ -67,6 +67,25 @@ export const REGION_INFO: Record<EventLoopRegion, RegionInfo> = {
 };
 
 /**
+ * A region of the 2D drawing. `waiting` stands where the timers do, in a snapshot that records it
+ * (stories only), so it is not one of the regions the 3D view and the Playground's lens read.
+ */
+export type DrawnRegion = EventLoopRegion | 'waiting';
+
+/** The waiting area: outside every queue, so it has no number, no role in the loop and no head. */
+const WAITING_INFO: RegionInfo = {
+  column: REGION_INFO.timers.column,
+  caption: 'WAITING',
+  order: null,
+  note: 'not in a queue',
+  role: null,
+  headTag: null,
+};
+
+export const regionInfo = (region: DrawnRegion): RegionInfo =>
+  region === 'waiting' ? WAITING_INFO : REGION_INFO[region];
+
+/**
  * The cell of the entry at `index` of its region. A region is one column of cells and row 0 is
  * the first to run: an entry moves up a row each time the one ahead of it leaves.
  */
@@ -117,6 +136,8 @@ export interface EventLoopExtent {
   microtasks: number;
   tasks: number;
   timers: number;
+  /** Rows of the waiting area. Absent when no snapshot has one. */
+  waiting?: number;
 }
 
 /** Every region is laid out for at least this many entries, so a quiet run is not a sliver. */
@@ -131,6 +152,7 @@ export function extentOf(
 ): EventLoopExtent {
   const extent: EventLoopExtent = { frames: 0, slotRows: 0, microtasks: 0, tasks: 0, timers: 0 };
   for (const key of EXTENT_KEYS) extent[key] = Math.max(0, Math.floor(min[key] ?? 0));
+  if (min.waiting !== undefined) extent.waiting = Math.max(0, Math.floor(min.waiting));
   for (const s of snapshots) {
     extent.frames = Math.max(extent.frames, s.frames.length);
     extent.slotRows = Math.max(
@@ -139,6 +161,9 @@ export function extentOf(
     );
     for (const region of QUEUE_REGIONS) {
       extent[region] = Math.max(extent[region], s[region]?.length ?? 0);
+    }
+    for (const { cell } of s.waiting ?? []) {
+      extent.waiting = Math.max(extent.waiting ?? 0, cell.row + 1);
     }
   }
   return extent;
@@ -151,3 +176,20 @@ export const entryRows = (extent: Pick<EventLoopExtent, QueueRegion>): number =>
 /** How an entry's second line reads: where it came from, and the delay a timer asked for. */
 export const entrySource = (entry: QueueEntry): string =>
   entry.delay === undefined ? entry.source : `${entry.source} · ${entry.delay} ms`;
+
+const BROWSER_TASKS: readonly QueueSource[] = ['networking', 'user interaction'];
+
+/** A task of the browser's own steps: its label says what it does and names no function. */
+export const isBrowserTask = (entry: Pick<QueueEntry, 'source'>): boolean =>
+  BROWSER_TASKS.includes(entry.source);
+
+const STATE_WORDS: Record<WaitingItem['kind'], Record<WaitingItem['state'], string>> = {
+  timer: { waiting: 'counting', done: 'ended' },
+  request: { waiting: 'in flight', done: 'answered' },
+  promise: { waiting: 'pending', done: 'fulfilled' },
+  element: { waiting: 'listening', done: 'removed' },
+};
+
+/** What a waiting item is doing, in one or two words. */
+export const waitingState = (item: Pick<WaitingItem, 'kind' | 'state'>): string =>
+  STATE_WORDS[item.kind][item.state];

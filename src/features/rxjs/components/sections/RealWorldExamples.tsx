@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ACTIVE_TAB } from '../../utils/activeTab';
 
 const RealWorldExamples: React.FC = () => {
   const [activeExample, setActiveExample] = useState('search');
@@ -84,20 +85,22 @@ const RealWorldExamples: React.FC = () => {
           <div className="bg-white rounded-xl p-8 border border-gray-200 shadow-sm">
             {/* Example Navigation */}
             <div className="flex flex-wrap justify-center mb-8 border-b border-gray-200">
-              {[
-                { id: 'search', label: 'Search & Autocomplete', icon: '🔍', color: 'blue' },
-                { id: 'realtime', label: 'Real-time Data', icon: '📡', color: 'green' },
-                { id: 'forms', label: 'Form Validation', icon: '📝', color: 'purple' },
-                { id: 'api', label: 'API Management', icon: '🌐', color: 'indigo' },
-                { id: 'ui', label: 'UI Interactions', icon: '🎯', color: 'orange' },
-                { id: 'state', label: 'State Management', icon: '🗄️', color: 'red' },
-              ].map((example) => (
+              {(
+                [
+                  { id: 'search', label: 'Search & Autocomplete', icon: '🔍', color: 'blue' },
+                  { id: 'realtime', label: 'Real-time Data', icon: '📡', color: 'green' },
+                  { id: 'forms', label: 'Form Validation', icon: '📝', color: 'purple' },
+                  { id: 'api', label: 'API Management', icon: '🌐', color: 'indigo' },
+                  { id: 'ui', label: 'UI Interactions', icon: '🎯', color: 'orange' },
+                  { id: 'state', label: 'State Management', icon: '🗄️', color: 'red' },
+                ] as const
+              ).map((example) => (
                 <button
                   key={example.id}
                   onClick={() => setActiveExample(example.id)}
                   className={`px-6 py-3 font-medium text-sm border-b-2 transition-colors flex items-center space-x-2 ${
                     activeExample === example.id
-                      ? `border-${example.color}-500 text-${example.color}-600`
+                      ? ACTIVE_TAB[example.color]
                       : 'border-transparent text-gray-500 hover:text-gray-700'
                   }`}
                 >
@@ -128,7 +131,8 @@ const RealWorldExamples: React.FC = () => {
                         <div className="bg-gray-900 rounded-lg p-4">
                           <pre className="text-sm text-white overflow-x-auto">
                             {`// Search service with debouncing and caching
-import { fromEvent, of, EMPTY } from 'rxjs';
+import { Observable, fromEvent, of } from 'rxjs';
+import { ajax } from 'rxjs/ajax';
 import { 
   debounceTime, 
   distinctUntilChanged, 
@@ -137,7 +141,7 @@ import {
   map,
   startWith,
   share,
-  filter
+  tap
 } from 'rxjs/operators';
 
 class SearchService {
@@ -154,20 +158,24 @@ class SearchService {
       // Only search if term changed
       distinctUntilChanged(),
       
-      // Filter out empty searches
-      filter(term => term.length >= 2),
-      
-      // Switch to new search (cancel previous)
-      switchMap(term => this.performSearch(term)),
-      
-      // Handle errors gracefully
-      catchError(error => {
-        console.error('Search error:', error);
-        return of([]);
-      }),
+      // Short terms clear the list and stop the old search
+      switchMap(term => term.length < 2
+        ? of({ results: [], isLoading: false })
+        : this.performSearch(term).pipe(
+            map(results => ({ results, isLoading: false })),
+            
+            // An error ends only this request, not the search box
+            catchError(error => {
+              console.error('Search error:', error);
+              return of({ results: [], isLoading: false });
+            }),
+            
+            startWith({ results: [], isLoading: true })
+          )
+      ),
       
       // Start with empty results
-      startWith([]),
+      startWith({ results: [], isLoading: false }),
       
       // Share subscription among multiple subscribers
       share()
@@ -182,7 +190,7 @@ class SearchService {
     
     // Perform API search
     return ajax.get(\`/api/search?q=\${encodeURIComponent(term)}\`).pipe(
-      map(response => response.data),
+      map(response => response.response),
       
       // Cache successful results
       tap(results => this.cache.set(term, results)),
@@ -221,26 +229,12 @@ const SearchComponent: React.FC = () => {
     const searchService = new SearchService();
     const search$ = searchService.createSearch(inputRef.current);
     
-    const subscription = search$.subscribe({
-      next: results => {
-        setResults(results);
-        setIsLoading(false);
-      },
-      error: error => {
-        console.error('Search failed:', error);
-        setIsLoading(false);
-      }
+    const subscription = search$.subscribe(({ results, isLoading }) => {
+      setIsLoading(isLoading);
+      if (!isLoading) setResults(results);
     });
     
-    // Show loading state
-    const inputSubscription = fromEvent(inputRef.current, 'input').pipe(
-      debounceTime(100)
-    ).subscribe(() => setIsLoading(true));
-    
-    return () => {
-      subscription.unsubscribe();
-      inputSubscription.unsubscribe();
-    };
+    return () => subscription.unsubscribe();
   }, []);
   
   return (
@@ -308,9 +302,11 @@ class AutocompleteService {
       map(e => (e.target as HTMLInputElement).value),
       debounceTime(300),
       distinctUntilChanged(),
-      filter(term => term.length >= 1),
-      switchMap(term => this.searchWithHighlighting(term)),
-      catchError(() => of([])),
+      // An empty box clears the list and stops the old search
+      switchMap(term => term.length < 1
+        ? of([])
+        : this.searchWithHighlighting(term).pipe(catchError(() => of([])))
+      ),
       share()
     );
     
@@ -319,11 +315,14 @@ class AutocompleteService {
       filter((e: KeyboardEvent) => ['ArrowUp', 'ArrowDown', 'Enter', 'Escape'].includes(e.key))
     );
     
-    // Combined interaction stream
-    return combineLatest([search$, keydown$.pipe(startWith(null))]).pipe(
-      scan((state, [results, keyEvent]) => {
+    // Combined interaction stream: each event is handled once
+    return merge(
+      search$.pipe(map(results => ({ results, keyEvent: null }))),
+      keydown$.pipe(map(keyEvent => ({ results: null, keyEvent })))
+    ).pipe(
+      scan((state, { results, keyEvent }) => {
         if (keyEvent) {
-          return this.handleKeyboardNavigation(state, keyEvent as KeyboardEvent, results);
+          return this.handleKeyboardNavigation(state, keyEvent, state.results);
         }
         return { ...state, results, selectedIndex: -1 };
       }, { results: [], selectedIndex: -1, isOpen: false })
@@ -332,7 +331,7 @@ class AutocompleteService {
   
   private searchWithHighlighting(term: string): Observable<AutocompleteItem[]> {
     return ajax.get(\`/api/autocomplete?q=\${encodeURIComponent(term)}\`).pipe(
-      map(response => response.data.map((item: any) => ({
+      map(response => response.response.map((item: any) => ({
         ...item,
         highlighted: this.highlightMatch(item.text, term)
       }))),
@@ -469,12 +468,13 @@ const AutocompleteComponent: React.FC = () => {
                     <div className="bg-gray-900 rounded-lg p-4">
                       <pre className="text-sm text-white overflow-x-auto">
                         {`// Robust WebSocket service with reconnection logic
+import { BehaviorSubject, Observable, Subject, catchError, defer, filter, interval, map, retry, share, switchMap, takeUntil, tap, timer } from 'rxjs';
+import { ajax } from 'rxjs/ajax';
 import { webSocket, WebSocketSubject } from 'rxjs/webSocket';
 
 class WebSocketService {
   private socket$!: WebSocketSubject<any>;
   private messagesSubject$ = new Subject<any>();
-  private reconnectAttempts = 0;
   private maxReconnectAttempts = 5;
   
   // Public observable for messages
@@ -492,20 +492,27 @@ class WebSocketService {
       return this.socket$;
     }).pipe(
       // Handle reconnection
-      retryWhen(errors => this.handleReconnection(errors)),
+      retry({
+        count: this.maxReconnectAttempts,
+        resetOnSuccess: true, // a message sets the count back to 0
+        delay: (error, attempt) => {
+          console.error('WebSocket error:', error);
+          this.connectionStatus$.next('reconnecting');
+          
+          // Exponential backoff with jitter
+          const delay = Math.min(1000 * Math.pow(2, attempt - 1), 30000);
+          const jitter = Math.random() * 1000;
+          return timer(delay + jitter);
+        }
+      }),
       
       // Share connection among subscribers
       share(),
       
       // Update connection status
       tap({
-        next: () => {
-          this.connectionStatus$.next('connected');
-          this.reconnectAttempts = 0;
-        },
-        error: () => {
-          this.connectionStatus$.next('disconnected');
-        }
+        next: () => this.connectionStatus$.next('connected'),
+        error: () => this.connectionStatus$.next('failed')
       })
     );
   }
@@ -526,32 +533,6 @@ class WebSocketService {
         }
       }
     });
-  }
-  
-  private handleReconnection(errors: Observable<any>): Observable<any> {
-    return errors.pipe(
-      tap(error => {
-        console.error('WebSocket error:', error);
-        this.connectionStatus$.next('reconnecting');
-      }),
-      
-      delayWhen(() => {
-        // Exponential backoff with jitter
-        const delay = Math.min(1000 * Math.pow(2, this.reconnectAttempts), 30000);
-        const jitter = Math.random() * 1000;
-        this.reconnectAttempts++;
-        
-        return timer(delay + jitter);
-      }),
-      
-      take(this.maxReconnectAttempts),
-      
-      finalize(() => {
-        if (this.reconnectAttempts >= this.maxReconnectAttempts) {
-          this.connectionStatus$.next('failed');
-        }
-      })
-    );
   }
   
   send(message: any): void {
@@ -632,7 +613,7 @@ class RealTimeDataService {
   private startPolling(): Observable<any> {
     return interval(5000).pipe(
       switchMap(() => ajax.get('/api/data')),
-      map(response => response.data),
+      map(response => response.response),
       tap(data => {
         this.dataCache$.next({
           items: data,
@@ -826,17 +807,15 @@ class FormValidationService {
       
       // Create field validation stream
       fieldObservables[fieldName] = merge(
-        // Input events for immediate feedback
-        fromEvent(field, 'input').pipe(map(() => field.value)),
+        // Input events, debounced
+        fromEvent(field, 'input').pipe(debounceTime(300), map(() => field.value)),
         
-        // Blur events for validation
+        // Blur events validate at once
         fromEvent(field, 'blur').pipe(map(() => field.value)),
         
         // Initial value
         of(field.value)
       ).pipe(
-        // Debounce input events but not blur
-        debounceTime(300),
         distinctUntilChanged(),
         
         // Perform validation
@@ -956,7 +935,7 @@ const createAsyncValidators = () => ({
     }
     
     return ajax.get(\`/api/users/check-username?username=\${username}\`).pipe(
-      map(response => response.data.available ? [] : ['Username is already taken']),
+      map(response => response.response.available ? [] : ['Username is already taken']),
       delay(500), // Simulate network delay
       timeout(5000),
       catchError(() => of(['Unable to verify username availability']))
@@ -968,7 +947,7 @@ const createAsyncValidators = () => ({
     if (!email) return of([]);
     
     return ajax.post('/api/validate-email', { email }).pipe(
-      map(response => response.data.valid ? [] : ['Invalid email address']),
+      map(response => response.response.valid ? [] : ['Invalid email address']),
       timeout(3000),
       catchError(() => of(['Email validation failed']))
     );
@@ -1261,9 +1240,9 @@ class StateManager {
                 calls.
               </p>
               <div className="bg-gray-50 rounded p-3 text-xs font-mono">
-                debounceTime(300)
+                debounceTime(300),
                 <br />
-                .pipe(switchMap(...))
+                switchMap(...)
               </div>
             </div>
 
@@ -1283,9 +1262,9 @@ class StateManager {
                 Handle transient failures gracefully with intelligent retry strategies.
               </p>
               <div className="bg-gray-50 rounded p-3 text-xs font-mono">
-                retryWhen(errors =&gt;
+                {'retry({ count: 3,'}
                 <br />
-                &nbsp;&nbsp;errors.pipe(delay(...))
+                &nbsp;&nbsp;{'delay: (error, n) => timer(1000 * 2 ** n) })'}
               </div>
             </div>
 

@@ -280,7 +280,7 @@ const SearchEngineVisualization: React.FC<SearchEngineVisualizationProps> = ({
 
   const getBarHeight = (time: number) => {
     const maxTime = Math.max(...searchResults.map((r) => r.time));
-    return maxTime > 0 ? (time / maxTime) * 150 : 0; // Max height of 150px
+    return maxTime > 0 ? (time / maxTime) * 100 : 0; // Max 100px, so bar and name fit in h-32
   };
 
   const getTimeColor = (time: number) => {
@@ -299,7 +299,7 @@ const SearchEngineVisualization: React.FC<SearchEngineVisualizationProps> = ({
       <div className="text-center mb-4">
         <h3 className="text-lg font-bold text-gray-800 mb-2">Search Engine Algorithms</h3>
         <p className="text-sm text-gray-600">
-          From O(n²) brute force to O(k) inverted index lookups
+          From reading every document to one index lookup per search word
         </p>
       </div>
 
@@ -327,7 +327,9 @@ const SearchEngineVisualization: React.FC<SearchEngineVisualizationProps> = ({
 
       {/* Performance Comparison */}
       <div className="mb-4">
-        <div className="text-sm font-medium text-gray-700 mb-2">Search Performance:</div>
+        <div className="text-sm font-medium text-gray-700 mb-2">
+          Estimated work, in made-up units:
+        </div>
         <div className="flex items-end justify-center space-x-6 h-32">
           {searchResults.map((result, index) => (
             <div key={index} className="flex flex-col items-center">
@@ -339,7 +341,7 @@ const SearchEngineVisualization: React.FC<SearchEngineVisualizationProps> = ({
                     getBarHeight(result.time) > 0 ? getTimeColor(result.time) : '#e5e7eb',
                 }}
                 onClick={() => setSelectedAlgorithm(result.algorithm)}
-                title={`${result.algorithm}: ${result.time}ms, ${result.results.length} results`}
+                title={`${result.algorithm}: ${result.time} units, ${result.results.length} results`}
               />
               <div className="text-xs text-gray-600 mt-2 text-center max-w-20 truncate">
                 {result.algorithm}
@@ -385,14 +387,6 @@ const SearchEngineVisualization: React.FC<SearchEngineVisualizationProps> = ({
         </div>
         <div>
           <strong className="text-green-600">BM25 Ranking:</strong> Sophisticated relevance scoring
-        </div>
-      </div>
-
-      {/* Real-World Impact */}
-      <div className="p-3 bg-green-50 rounded-lg">
-        <div className="text-xs text-green-800">
-          <strong>Real-World Impact:</strong> Google processes 3.5 billion searches daily. Inverted
-          indexes reduce search from hours to milliseconds - enabling the modern web!
         </div>
       </div>
     </div>

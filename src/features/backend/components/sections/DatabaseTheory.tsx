@@ -32,13 +32,13 @@ const DatabaseTheory: React.FC = () => {
           <h2 className="text-2xl font-bold text-gray-900">The CAP Theorem</h2>
         </div>
         <p className="text-gray-700 mb-6 leading-relaxed">
-          Proven by Eric Brewer in 2000 and formally proved in 2002, the CAP Theorem states that a
-          distributed data store can only guarantee <strong>two of three</strong> properties
-          simultaneously: <strong>Consistency</strong> (every read receives the most recent write),{' '}
-          <strong>Availability</strong> (every request gets a non-error response), and{' '}
+          Presented by Eric Brewer in 2000, the CAP Theorem is about three properties of a
+          distributed data store: <strong>Consistency</strong> (every read receives the most recent
+          write), <strong>Availability</strong> (every request gets a non-error response), and{' '}
           <strong>Partition Tolerance</strong> (the system continues to operate despite network
-          failures between nodes). Since network partitions are <em>inevitable</em> in any
-          distributed system, the real choice is:
+          failures between nodes). During a network partition, a distributed store cannot be both
+          fully consistent and fully available. Since network partitions are <em>inevitable</em> in
+          any distributed system, the real choice is:
           <strong> Consistency + Partition (CP)</strong> or{' '}
           <strong>Availability + Partition (AP)</strong>.
         </p>
@@ -213,9 +213,9 @@ const DatabaseTheory: React.FC = () => {
                   blocks or returns an error rather than serving potentially stale data.
                 </p>
                 <p className="text-xs">
-                  <strong>Examples:</strong> MongoDB (in replica set mode), HBase, Redis Cluster,
-                  Zookeeper, etcd. <strong>Best for:</strong> Banking transactions, payment
-                  processing, inventory counts — anywhere stale data means real money lost.
+                  <strong>Examples:</strong> MongoDB (in replica set mode), HBase, Zookeeper, etcd.{' '}
+                  <strong>Best for:</strong> Banking transactions, payment processing, inventory
+                  counts — anywhere stale data means real money lost.
                 </p>
               </div>
             ) : (

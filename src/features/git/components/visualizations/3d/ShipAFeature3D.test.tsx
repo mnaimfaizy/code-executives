@@ -12,8 +12,11 @@ import { runFrames, stubWebGL } from '../../../../../test/webgl';
 
 const CAMERA: CameraState = { preset: 'iso', hold: false, pan: false, command: null };
 
-describe('ShipAFeature3D', () => {
-  beforeEach(() => stubWebGL());
+describe.each([
+  ['a wide viewer', { width: 800, height: 500 }],
+  ['a phone', { width: 374, height: 660 }],
+])('ShipAFeature3D on %s', (_, size) => {
+  beforeEach(() => stubWebGL(size));
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
@@ -21,7 +24,7 @@ describe('ShipAFeature3D', () => {
 
   it.each(allPickSets().map((picks) => [picks.join(' > '), picks] as const))(
     'labels every commit and every ref of every beat on the route "%s"',
-    async (_, picks) => {
+    async (_route, picks) => {
       const errors = vi.spyOn(console, 'error');
       const beats = routeFor([...picks]);
       const view = (beat: ScenarioBeat) => <ShipAFeature3D beat={beat} camera={CAMERA} instant />;

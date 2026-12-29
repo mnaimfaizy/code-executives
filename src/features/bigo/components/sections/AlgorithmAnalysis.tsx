@@ -7,6 +7,7 @@ import ThemeCard from '../../../../components/shared/ThemeCard';
 import NavigationCard from '../../../../components/shared/NavigationCard';
 import StatsGrid from '../../../../components/shared/StatsGrid';
 import CTASection from '../../../../components/shared/CTASection';
+import { openBigOSection } from '../../utils/sectionNavigation';
 
 interface AnalysisStep {
   title: string;
@@ -101,13 +102,14 @@ const AlgorithmAnalysis: React.FC = () => {
         {
           title: 'Analyze Loop',
           description: 'Each iteration reduces search space by half',
-          code: 'while (left <= right) // log₂(n) iterations',
+          code: 'while (left <= right) // at most ⌊log₂ n⌋ + 1 iterations',
           explanation: 'The search space halves each time: n → n/2 → n/4 → ... → 1',
           complexity: 'log n',
         },
         {
           title: 'Determine Complexity',
-          description: 'Always O(log n) regardless of element position',
+          description:
+            'Worst case: O(log n). Best case: O(1), when the middle element is the target',
           code: '// Each iteration: O(1) work\n// Total iterations: O(log n)',
           explanation: 'Binary search has logarithmic time complexity',
           complexity: 'O(log n)',
@@ -139,15 +141,15 @@ const AlgorithmAnalysis: React.FC = () => {
         },
         {
           title: 'Calculate Total Operations',
-          description: 'Inner loop runs approximately n times per outer iteration',
-          code: 'for (let j = 0; j < arr.length - i - 1; j++) // Inner: ~n times',
+          description: 'The inner loop runs n-1 times at first, then one time less in each round',
+          code: 'for (let j = 0; j < arr.length - i - 1; j++) // Inner: n-i-1 times',
           explanation: 'Total comparisons: (n×(n-1))/2 ≈ n²/2 operations',
           complexity: 'n²',
         },
         {
           title: 'Determine Complexity',
-          description: 'Always O(n²) - quadratic time',
-          code: '// Best case: O(n) - already sorted\n// Worst case: O(n²) - reverse sorted',
+          description: 'Always n(n-1)/2 comparisons, so Θ(n²)',
+          code: '// Sorted or reversed: the same number of comparisons\n// This code never stops early',
           explanation: 'Bubble sort has quadratic time complexity',
           complexity: 'O(n²)',
         },
@@ -394,8 +396,8 @@ const AlgorithmAnalysis: React.FC = () => {
         <p>
           The steps above <strong>derive</strong> a complexity from the code. The other way to learn
           about an algorithm is to <strong>measure</strong> it: run it and time it. One timing
-          answers one question: how long this code took, on this machine, for this input size. It
-          is the right tool for comparing two implementations at the size you actually have.
+          answers one question: how long this code took, on this machine, for this input size. It is
+          the right tool for comparing two implementations at the size you actually have.
         </p>
         <p>
           One timing cannot tell you the Big-O class. Big-O describes how the work changes when n
@@ -405,14 +407,14 @@ const AlgorithmAnalysis: React.FC = () => {
         <ul className="list-disc pl-6 space-y-2">
           <li>
             <strong>Constants.</strong> Big-O drops them, but a stopwatch does not. In the table
-            below, algorithm A does 100 operations for each element and algorithm B does one
-            operation for each pair of elements. At n = 10 the O(n²) algorithm is ten times
-            faster.
+            below, algorithm A does 100 operations for each element and algorithm B does n
+            operations for each element. At n = 10 the O(n²) algorithm does a tenth of the
+            operations.
           </li>
           <li>
             <strong>Noise.</strong> The same run takes a different time each time: other programs
-            use the processor, data is or is not in the cache, and the engine may still be
-            compiling the code. A small difference between two timings can be nothing but this.
+            use the processor, data is or is not in the cache, and the engine may still be compiling
+            the code. A small difference between two timings can be nothing but this.
           </li>
         </ul>
       </div>
@@ -560,7 +562,7 @@ const AlgorithmAnalysis: React.FC = () => {
             title="Real-World Applications"
             description="See Big-O analysis applied to real algorithms and optimization problems."
             colorScheme="blue"
-            onClick={() => console.log('Navigate to Real-World Applications')}
+            onClick={() => openBigOSection('Real-World Applications')}
           />
         </ThemeCard>
 
@@ -624,8 +626,10 @@ const AlgorithmAnalysis: React.FC = () => {
         <h3 className="text-lg font-bold text-gray-900 mb-3">Complexity Patterns</h3>
         <div className="space-y-2 text-sm">
           <div className="bg-gray-50 p-2 rounded">
-            <div className="font-mono text-emerald-600 text-xs">Single loop</div>
-            <div className="text-xs text-gray-600">Usually O(n)</div>
+            <div className="font-mono text-emerald-600 text-xs">
+              Single loop, constant work inside
+            </div>
+            <div className="text-xs text-gray-600">O(n)</div>
           </div>
           <div className="bg-gray-50 p-2 rounded">
             <div className="font-mono text-blue-600 text-xs">Nested loops</div>
@@ -673,7 +677,7 @@ const AlgorithmAnalysis: React.FC = () => {
             🔹 <strong>Nested:</strong> Multiply depths
           </p>
           <p>
-            🔹 <strong>Recursion:</strong> Call tree height
+            🔹 <strong>Recursion:</strong> Add up the work of all calls
           </p>
           <p>
             🔹 <strong>Constants:</strong> Usually ignored
@@ -695,7 +699,7 @@ const AlgorithmAnalysis: React.FC = () => {
         title="Ready for Real-World Applications?"
         description="See Big-O analysis applied to sorting algorithms, data structures, and optimization problems."
         buttonText="Explore Applications"
-        onButtonClick={() => console.log('Navigate to Real-World Applications')}
+        onButtonClick={() => openBigOSection('Real-World Applications')}
         colorScheme="emerald"
       />
     </>

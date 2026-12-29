@@ -131,9 +131,17 @@ const StackHeapStory: React.FC = () => {
       </div>
 
       <div className="mt-3">
-        <TryInPlaygroundLink example="stack-heap-story" lens="stack-heap">
-          this program opens there with the Stack &amp; Heap lens chosen. Run it, then delete line 9
-          or line 11, and see which objects a root can still reach.
+        <TryInPlaygroundLink
+          example="stack-heap-story"
+          lens="stack-heap"
+          step={beat.playgroundStep}
+        >
+          this program opens there with the Stack &amp; Heap lens, already run, at the step that
+          matches this beat.{' '}
+          {beat.gcPhase &&
+            'A run in the Playground marks objects that nothing can reach, but cannot show them being collected. '}
+          Step on from there, or delete line 9 or line 11, run it again, and see which objects a
+          root can still reach.
         </TryInPlaygroundLink>
       </div>
     </div>

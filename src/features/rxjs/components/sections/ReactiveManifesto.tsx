@@ -93,11 +93,10 @@ const ReactiveManifesto: React.FC = () => {
                   <pre className="text-sm text-green-600 overflow-x-auto">
                     {`const userWithData$ = fetchUser(id).pipe(
   switchMap(user => 
-    forkJoin({
-      user: of(user),
-      posts: fetchPosts(user.id),
-      comments: fetchComments(user.posts[0].id)
-    })
+    fetchPosts(user.id).pipe(map(posts => ({ user, posts })))
+  ),
+  switchMap(({ user, posts }) => 
+    fetchComments(posts[0].id).pipe(map(comments => ({ user, posts, comments })))
   ),
   catchError(handleError)
 );`}

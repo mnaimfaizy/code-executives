@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import SectionLayout from '../../../../components/shared/SectionLayout';
 import ThemeCard from '../../../../components/shared/ThemeCard';
 import NavigationCard from '../../../../components/shared/NavigationCard';
-import StatsGrid from '../../../../components/shared/StatsGrid';
 import CTASection from '../../../../components/shared/CTASection';
 import PracticeInPlaygroundLink from '../../../../shared/components/practice/PracticeInPlaygroundLink';
 import { exerciseCards } from '../../../playground/exercises/catalog';
@@ -49,7 +48,7 @@ const Introduction: React.FC = () => {
                 : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
             }`}
           >
-            Performance Profiling
+            Growth by Size
           </button>
           <button
             onClick={() => setActiveDemo('metaphor')}
@@ -63,16 +62,6 @@ const Introduction: React.FC = () => {
           </button>
         </div>
       </div>
-
-      <StatsGrid
-        stats={[
-          { label: 'Algorithms Analyzed', value: '50+' },
-          { label: 'Performance Insights', value: '1000+' },
-          { label: 'Learning Hours Saved', value: '100+' },
-          { label: 'Complexity Classes', value: '7' },
-        ]}
-        colorScheme="blue"
-      />
     </div>
   );
 
@@ -83,35 +72,16 @@ const Introduction: React.FC = () => {
       <ThemeCard className="p-6">
         <h2 className="text-2xl font-bold text-gray-900 mb-4">Interactive Learning Tools</h2>
         <p className="text-gray-700 mb-6">
-          Experience algorithmic complexity through hands-on tools. Compare algorithms side-by-side,
-          profile performance across input sizes, and explore visual metaphors that make complexity
-          intuitive.
+          Experience algorithmic complexity through hands-on tools. Compare the counts of algorithms
+          side by side, see how one of them grows with the input, and explore visual metaphors that
+          make complexity intuitive.
         </p>
 
         <div className="bg-gray-50 rounded-lg p-6">
-          {activeDemo === 'comparer' && (
-            <AlgorithmComparer
-              isActive={true}
-              inputSize={100}
-              animationSpeed={1}
-              interactive={true}
-              onComparisonComplete={(result) => {
-                console.log('Comparison complete:', result);
-              }}
-            />
-          )}
+          {activeDemo === 'comparer' && <AlgorithmComparer inputSize={100} />}
 
           {activeDemo === 'profiler' && (
-            <PerformanceProfiler
-              isActive={true}
-              inputSizes={[10, 50, 100, 500, 1000]}
-              showGraph={true}
-              animationSpeed={1}
-              interactive={true}
-              onProfileComplete={(data) => {
-                console.log('Profiling complete:', data);
-              }}
-            />
+            <PerformanceProfiler inputSizes={[10, 50, 100, 500, 1000]} />
           )}
 
           {activeDemo === 'metaphor' && (
@@ -162,7 +132,7 @@ const Introduction: React.FC = () => {
         <ThemeCard>
           <NavigationCard
             title="Common Complexities"
-            description="Explore the seven essential complexity classes with interactive metaphors."
+            description="Explore six common complexity classes, and find a loop that hides in one line."
             colorScheme="green"
             onClick={() => openBigOSection('Common Complexities')}
           />
@@ -221,8 +191,8 @@ const Introduction: React.FC = () => {
           <div>
             <h3 className="text-lg font-semibold text-gray-800 mb-3">🚀 Performance Prediction</h3>
             <p className="text-gray-700 mb-4">
-              Big-O tells you how your algorithms will perform as data scales. A linear search that
-              works fine with 100 items becomes unusable with 1 million items.
+              Big-O tells you how your algorithms will perform as data scales. A linear search needs
+              up to 100 looks for 100 items, and up to 1 million for 1 million items.
             </p>
             <div className="bg-blue-50 p-4 rounded-lg">
               <p className="text-sm text-blue-800">
@@ -241,7 +211,7 @@ const Introduction: React.FC = () => {
             <div className="bg-green-50 p-4 rounded-lg">
               <p className="text-sm text-green-800">
                 <strong>Pro Tip:</strong> O(n log n) sorting algorithms handle millions of items
-                efficiently, while O(n²) sorts struggle with thousands.
+                efficiently, while O(n²) sorts become slow much earlier.
               </p>
             </div>
           </div>
@@ -258,7 +228,7 @@ const Introduction: React.FC = () => {
         <ul className="space-y-2 text-sm text-gray-700">
           <li className="flex items-start space-x-2">
             <span className="text-blue-500 mt-1">•</span>
-            <span>Big-O measures worst-case performance</span>
+            <span>Big-O gives an upper bound on growth</span>
           </li>
           <li className="flex items-start space-x-2">
             <span className="text-green-500 mt-1">•</span>

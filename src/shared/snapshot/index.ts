@@ -11,6 +11,7 @@ export type {
   Slot,
   Snapshot,
   StackFrame,
+  WaitingItem,
 } from './types';
 export type { CopyTrail } from './references';
 export {

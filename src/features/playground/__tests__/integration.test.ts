@@ -64,10 +64,11 @@ describe('Integration: Python instrumentation pipeline', () => {
   });
 
   it('parsePythonSteps turns what Pyodide returns into steps', () => {
-    const records = [
-      { line: 1, callStack: [], variables: [{ name: 'x', value: 42, type: 'number' }] },
-    ];
-    const steps = parsePythonSteps(JSON.stringify(records));
+    const recording = {
+      entities: [{ id: 'frame-0', name: 'global', slots: [{ name: 'x', value: '42' }] }],
+      records: [{ line: 1, frames: [0], objects: [], truncated: false }],
+    };
+    const steps = parsePythonSteps(JSON.stringify(recording));
     expect(steps).toHaveLength(1);
     expect(steps[0].snapshot.frames[0].slots).toEqual([{ name: 'x', value: '42' }]);
   });

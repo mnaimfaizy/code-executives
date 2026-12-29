@@ -70,7 +70,7 @@ Here is a look at the most common categories of operators and some of their key 
   fromEvent() transforms a DOM event, such as a user click or key press, into a stream of events that can be manipulated reactively.11  
   interval() creates an Observable that emits a value at a fixed interval of time.7  
 * **Transformation Operators:** These operators transform the values emitted by an Observable into new values. The map() operator applies a function to each value and emits the result.7 The  
-  pluck() operator is a specific type of mapping that extracts a single property from each object in the stream.5 The  
+  pluck() operator is a specific type of mapping that extracts a single property from each object in the stream.5 It is deprecated. Use map() instead. The  
   scan() operator is akin to the reduce() method for arrays, applying an accumulator function to each value and emitting each intermediate result.18  
 * **Filtering Operators:** These operators filter out unwanted values from a stream based on a given condition. The filter() operator emits only those values that pass a specified condition.7  
   debounceTime() is a powerful operator that emits a value only after a specified time period has passed without another emission, making it ideal for managing rapidly-firing events like a user's typing.11  
@@ -97,9 +97,22 @@ A common pitfall for new RxJS developers is creating nested subscriptions, a pat
 
 The most critical and often-confused of these operators are switchMap, mergeMap, and concatMap. While all three map a value from a source Observable to an inner Observable and then flatten the results, they do so with fundamentally different behaviors that are crucial to understand. The choice of which to use is an architectural decision that depends on the underlying business logic and performance requirements of the application.
 
-* **switchMap**: The cancellation operator. switchMap is characterized by its ability to unsubscribe from any previous, ongoing inner Observable as soon as a new value arrives from the source stream.11 This makes it an ideal choice for scenarios where only the result of the latest request is relevant. A prime example is an intelligent type-ahead search bar, where a new key press should always cancel the search request for the previous query. This behavior prevents "race conditions," ensuring that a slower, older request cannot return after a newer, faster one has already completed and updated the UI.11  
+* **switchMap**: The cancellation operator. switchMap is characterized by its ability to unsubscribe from any previous, ongoing inner Observable as soon as a new value reaches switchMap.11 A value that an earlier filter() stops doesn't count. This makes it an ideal choice for scenarios where only the result of the latest request is relevant. A prime example is an intelligent type-ahead search bar, where a new key press should always cancel the search request for the previous query. This behavior prevents "race conditions," ensuring that a slower, older request cannot return after a newer, faster one has already completed and updated the UI.11  
 * **mergeMap**: The concurrency operator. In contrast, mergeMap does not cancel previous subscriptions. It subscribes to all inner Observables concurrently, merging their emissions into a single output stream as they arrive.11 This is the right choice when the order of the responses does not matter and the goal is to maximize performance by running multiple asynchronous operations in parallel, such as fetching related data for a list of items from different API endpoints.11  
 * **concatMap**: The sequential operator. concatMap operates by subscribing to inner Observables one at a time, waiting for each to complete before starting the next.11 This guarantees that the order of the output stream's emissions will match the order of the source stream's emissions. It is the appropriate choice when the order of operations is critical, such as performing a sequence of dependent API calls or handling user events in a specific, non-overlapping order.11
+* **exhaustMap**: The operator that ignores. While an inner Observable is active, exhaustMap ignores every new value from the source. It doesn't keep them for later ([exhaustMap](https://rxjs.dev/api/operators/exhaustMap)). It fits a login button that is pressed twice.
+
+**What switchMap does, in order.** When a value reaches switchMap, three things happen in one synchronous call, at the same time ([switchMap.ts](https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/switchMap.ts)):
+
+1. It unsubscribes from the previous inner Observable, if one is still active.
+2. It calls the function with the new value.
+3. It subscribes to the Observable that the function returns.
+
+**When the output completes.** The output completes only when the source has completed and no inner Observable is active. An inner Observable that completes doesn't complete the output.
+
+**filter hides a value from everything after it.** If the function returns false, filter calls nothing further ([filter.ts](https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/filter.ts)). There is no error and no empty value. So in `filter(…), switchMap(…)`, a value that filter stops doesn't unsubscribe the running search. To clear a list when the box is empty, let the short text through and return `of([])` for it inside switchMap.
+
+**switchMap and writes.** Unsubscribing stops the waiting for an answer, not the work that a server has already done. A request whose connection was closed may have succeeded ([RFC 9110, 9.2.2](https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2)). So don't use switchMap for saving. concatMap sends one save after the other, in order.
 
 | Operator | Behavior | Key Use Case | When to Use |
 | :---- | :---- | :---- | :---- |
@@ -136,7 +149,7 @@ debounceTime(), which waits for a pause in typing to reduce unnecessary API call
 
 distinctUntilChanged(), which ensures a new search is only triggered if the value has actually changed 23; and finally,
 
-switchMap(), the hero of the operation. switchMap() takes the search term and calls a service to make the HTTP request. Crucially, if the user types a new character while the previous request is still in flight, switchMap() automatically cancels the old request and starts a new one, thereby preventing race conditions and ensuring that only the most recent search results are displayed.11
+switchMap(), the hero of the operation. switchMap() takes the search term and calls a service to make the HTTP request. Crucially, if the user types a new character while the previous request is still in flight, switchMap() unsubscribes from the old search and starts a new one. With ajax() or fromFetch(), this also aborts the request. A plain fetch() runs to its end, and only its result is ignored, thereby preventing race conditions and ensuring that only the most recent search results are displayed.11
 
 #### **Case Study 2: Managing Asynchronous Form Validation**
 
@@ -169,7 +182,7 @@ To help learners and developers understand and create these diagrams, several ex
 
 ThinkRx is a playground that can take an RxJS code snippet and instantly generate a corresponding marble diagram, allowing for immediate visual feedback while writing code.33 It is important to note that a service called
 
-RxViz, despite its name, is a performance marketing company that leverages fast, modular JavaScript builds, but it is not a tool for visualizing RxJS streams.34 This clarification is crucial to avoid confusion when a learner is searching for visualization tools.
+RxViz is an open-source animated playground for Rx Observables (rx-viz.vercel.app). The address rxviz.com belongs to a marketing company today.34
 
 ## **Part 5: The Challenge: A Procedure for an LLM Agent**
 
@@ -210,8 +223,8 @@ The final output should be a polished, readable visualization. The agent will re
 | :---- | :---- | :---- |
 | **Timeline** | ‘—‘ | Represents time progressing. |
 | **Marble** | ‘(x)‘ or ‘x‘ | Represents a value emitted. |
-| **Completion** | $\`\\text{ | }\`$ |
-| **Error** | $\`\\text{\#}\`$ or ‘x‘ | Represents an error terminating the stream. |
+| **Completion** | ‘\|‘ | Represents the stream completing. |
+| **Error** | ‘#‘ | Represents an error terminating the stream. |
 | **Grouping** | ‘()‘. | Represents multiple synchronous emissions. |
 | **Subscription Point** | $\`\\text{^}\`$ | The moment an Observer subscribes to a stream. |
 | **Unsubscription Point** | ‘\!‘ | The moment an Observer unsubscribes from a stream. |

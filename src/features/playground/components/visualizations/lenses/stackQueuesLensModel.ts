@@ -80,8 +80,8 @@ export interface QueueLensTrace {
 }
 
 export interface QueueLensOptions {
-  /** False when the run could not record heap objects (Python): it records no queues either. */
-  heapRecorded?: boolean;
+  /** False when the language's tracer records no queues (Python). */
+  queuesRecorded?: boolean;
 }
 
 // ---- One step -----------------------------------------------------------------------------
@@ -216,7 +216,7 @@ export function prepareQueues(steps: readonly Step[]): QueueLensTrace {
 // ---- Notes and descriptions ---------------------------------------------------------------
 
 const notRecorded = (options: QueueLensOptions) =>
-  options.heapRecorded === false
+  options.queuesRecorded === false
     ? 'The queues are not recorded for Python yet'
     : 'This run did not record the queues';
 

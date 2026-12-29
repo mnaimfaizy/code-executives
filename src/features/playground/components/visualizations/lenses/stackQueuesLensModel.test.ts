@@ -134,7 +134,7 @@ describe('stackQueuesLensModel', () => {
     const trace = prepareQueues([step([G], null), step([G, frame('main')], null)]);
     expect(trace.recorded).toBe(false);
     expect(queueNotesFor(trace.steps[0], trace)).toEqual(['This run did not record the queues']);
-    expect(queueNotesFor(trace.steps[0], trace, { heapRecorded: false })).toEqual([
+    expect(queueNotesFor(trace.steps[0], trace, { queuesRecorded: false })).toEqual([
       'The queues are not recorded for Python yet',
     ]);
     expect(prepareQueues([]).recorded).toBe(false);
