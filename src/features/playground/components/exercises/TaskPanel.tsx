@@ -358,8 +358,9 @@ const TaskPanel: React.FC<TaskPanelProps> = ({
               style={{ border: '1px solid var(--pg-border)' }}
             >
               <div className="flex items-start justify-between gap-2">
+                {/* Spaces inside a string count, so none of them may collapse */}
                 <code
-                  className="[overflow-wrap:anywhere] text-[11px]"
+                  className="whitespace-pre-wrap [overflow-wrap:anywhere] text-[11px]"
                   style={{ ...mono, color: 'var(--pg-text-primary)' }}
                 >
                   {formatCall(exercise, check)}
@@ -374,7 +375,7 @@ const TaskPanel: React.FC<TaskPanelProps> = ({
               </div>
               <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 text-[11px]">
                 <dt style={{ color: 'var(--pg-text-muted)' }}>Expected</dt>
-                <dd className="[overflow-wrap:anywhere]" style={mono}>
+                <dd className="whitespace-pre-wrap [overflow-wrap:anywhere]" style={mono}>
                   {formatValue(check.expected, exercise.language)}
                   {exercise.compare === 'any-order' && (
                     <span
@@ -389,7 +390,7 @@ const TaskPanel: React.FC<TaskPanelProps> = ({
                   <>
                     <dt style={{ color: 'var(--pg-text-muted)' }}>Returned</dt>
                     <dd
-                      className="[overflow-wrap:anywhere]"
+                      className="whitespace-pre-wrap [overflow-wrap:anywhere]"
                       style={{ ...mono, color: 'var(--pg-accent-red)' }}
                     >
                       {result.actual}

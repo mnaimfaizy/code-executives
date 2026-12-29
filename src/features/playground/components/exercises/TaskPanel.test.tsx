@@ -125,6 +125,14 @@ describe('TaskPanel', () => {
     expect(within(items[3]).queryByRole('button')).toBeNull();
   });
 
+  it('keeps every space of a call, so two in a row are seen', () => {
+    renderPanel({ exercise: exercises.find(({ id }) => id === 'python-count-words')! });
+    const call = screen.getByText("count_words('to be  or not to be')", {
+      normalizer: (text) => text,
+    });
+    expect(call).toHaveClass('whitespace-pre-wrap');
+  });
+
   it('shows each result in words, with what was returned and why it is wrong', () => {
     renderPanel({ run: mixedRun });
     const items = screen.getAllByRole('listitem').slice(0, twoSum.checks.length);
