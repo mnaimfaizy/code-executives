@@ -26,7 +26,7 @@ describe('TheNewsletterAtNoon3D', () => {
       const { container, rerender } = render(view(beats[0]));
       for (const beat of beats) {
         rerender(view(beat));
-        const labels = tierLabels(beat, beat.shot);
+        const labels = tierLabels(beat);
         await waitFor(() => {
           const drawn = [...container.querySelectorAll('[data-tier]')];
           expect(drawn).toHaveLength(labels.length);

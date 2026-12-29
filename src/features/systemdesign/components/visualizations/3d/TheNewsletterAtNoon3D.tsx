@@ -200,8 +200,8 @@ const Scene: React.FC<Required<TheNewsletterAtNoon3DProps>> = ({ beat, camera, i
   const links = links3D(beat);
   const filled = blocks(beat);
   // The database's height is part of the shot, so a new machine is framed again.
-  const shot = useMemo(() => shotOf(beat, beat.shot), [beat]);
-  const bounds = useMemo(() => boundsOf(shotOf(beat, 'overview').boxes, 2), [beat]);
+  const shot = useMemo(() => shotOf(beat), [beat]);
+  const bounds = useMemo(() => boundsOf(shot.boxes, 2), [shot]);
   return (
     <>
       {TIERS.map((id) => (
@@ -236,7 +236,7 @@ const Scene: React.FC<Required<TheNewsletterAtNoon3DProps>> = ({ beat, camera, i
         )
       )}
 
-      {tierLabels(beat, beat.shot).map(({ tier, lines, position, above }) => {
+      {tierLabels(beat).map(({ tier, lines, position, above }) => {
         const state = stateOf(beat, tier);
         return (
           <Label
@@ -270,24 +270,22 @@ const Scene: React.FC<Required<TheNewsletterAtNoon3DProps>> = ({ beat, camera, i
         );
       })}
 
-      {/* `stores` leaves the front rows out, and with them the numbers on their links. */}
-      {beat.shot !== 'stores' &&
-        links.map(
-          ({ id, label }) =>
-            label && (
-              <Label
-                key={id}
-                position={label.position}
-                anchor="translate(-50%, -50%)"
-                instant={instant}
-                className={`bg-white/95 text-indigo-700 ${LABEL}`}
-                style={{ fontFamily: MONO }}
-                attrs={{ 'data-link': id }}
-              >
-                {label.text}
-              </Label>
-            )
-        )}
+      {links.map(
+        ({ id, label }) =>
+          label && (
+            <Label
+              key={id}
+              position={label.position}
+              anchor="translate(-50%, -50%)"
+              instant={instant}
+              className={`bg-white/95 text-indigo-700 ${LABEL}`}
+              style={{ fontFamily: MONO }}
+              attrs={{ 'data-link': id }}
+            >
+              {label.text}
+            </Label>
+          )
+      )}
 
       <LabelFramer />
       <StoryCamera

@@ -199,13 +199,14 @@ export function linesOf(o: Orientation, beat: TrafficSnapshot): Line[] {
 /** The most blocks that a beat has: 200 waiting requests. */
 export const MAX_BLOCKS = 20;
 
-/** The places of all blocks, from left to right. A beat fills the first ones. */
+/** The places of all blocks, from left to right in the lane. A beat fills the first ones. */
 export function blockBoxes(o: Orientation): Box[] {
-  const { x, y, h } = boxOf(o, 'waiting');
+  const lane = boxOf(o, 'waiting');
   const { w, step } = LAYOUT[o].block;
+  const left = lane.x + (lane.w - (MAX_BLOCKS - 1) * step - w) / 2;
   return Array.from({ length: MAX_BLOCKS }, (_, i) => ({
-    x: x + i * step,
-    y: y + h - 16,
+    x: left + i * step,
+    y: lane.y + lane.h - 17,
     w,
     h: 14,
   }));
@@ -235,7 +236,12 @@ export interface LinkPath {
   label?: { text: string; box: Box };
 }
 
-/** The links of a beat, the unused ones first, so that they lie under the others. */
+/**
+ * The links of a beat, the unused ones first, so that they lie under the others.
+ *
+ * A link to the database ends at the row while requests wait. When nobody waits, it runs through
+ * the empty lane to the database, so that no arrow ends where nothing is.
+ */
 export function linkPaths(o: Orientation, beat: TrafficSnapshot): LinkPath[] {
   const { fromVisitors, toServers, aToCache, bToRow, crossing } = LAYOUT[o];
   const bottom = (place: PlaceId) => ROWS[place][1];
@@ -244,13 +250,14 @@ export function linkPaths(o: Orientation, beat: TrafficSnapshot): LinkPath[] {
     { x, y: bottom(from) },
     { x: x2, y: top(to) },
   ];
+  const queue: PlaceId = beat.waiting > 0 ? 'waiting' : 'database';
   const ends: Record<string, [Point, Point]> = {
     'visitors>balancer': down(fromVisitors, 'visitors', 'balancer'),
     'balancer>serverA': down(toServers[0], 'balancer', 'serverA'),
     'balancer>serverB': down(toServers[1], 'balancer', 'serverB'),
     'serverA>cache': down(aToCache, 'serverA', 'cache'),
-    'serverB>waiting': down(bToRow, 'serverB', 'waiting'),
-    'serverA>waiting': down(crossing[0], 'serverA', 'waiting', crossing[1]),
+    'serverB>waiting': down(bToRow, 'serverB', queue),
+    'serverA>waiting': down(crossing[0], 'serverA', queue, crossing[1]),
     'serverB>cache': down(crossing[1], 'serverB', 'cache', crossing[0]),
   };
   const used = linksOf(beat);

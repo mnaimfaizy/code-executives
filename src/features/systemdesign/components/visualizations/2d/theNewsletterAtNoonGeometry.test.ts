@@ -106,9 +106,10 @@ describe.each<Orientation>(['landscape', 'portrait'])('%s', (o) => {
           if (place === from || place === to) continue;
           // The straight link crosses the empty place of the load balancer.
           if (path.id === 'visitors>serverA' && place === 'balancer') continue;
-          // B to the cache may cut the corner of the row's place, but none of its blocks.
+          // The lane is no box: a link crosses it when nobody waits, or cuts its corner.
           const drawn =
-            place === 'waiting' && path.id === 'serverB>cache' ? blockBoxes(o) : [boxOf(o, place)];
+            place === 'waiting' ? blockBoxes(o).slice(0, filledBlocks(b)) : [boxOf(o, place)];
+          if (place === 'database' && to === 'waiting') continue;
           for (const box of drawn)
             expect(crosses(path.from, path.to, box), `${b.id} ${path.id} ${place}`).toBe(false);
         }
@@ -124,6 +125,22 @@ describe.each<Orientation>(['landscape', 'portrait'])('%s', (o) => {
     }
   });
 });
+
+it.each<Orientation>(['landscape', 'portrait'])(
+  '%s: ends every link at the edge of a place, never beside it',
+  (o) => {
+    const on = (p: Point, box: Box, y: number) =>
+      Math.abs(p.y - y) < 0.01 && p.x > box.x + 5 && p.x < box.x + box.w - 5;
+    for (const b of BEATS)
+      for (const { id, from, to } of linkPaths(o, b)) {
+        const [sender, receiver] = id.split('>') as [PlaceId, PlaceId];
+        const target = receiver === 'waiting' && b.waiting === 0 ? 'database' : receiver;
+        const [start, end] = [boxOf(o, sender), boxOf(o, target)];
+        expect(on(from, start, start.y + start.h), `${b.id} ${id} start`).toBe(true);
+        expect(on(to, end, end.y), `${b.id} ${id} end`).toBe(true);
+      }
+  }
+);
 
 describe('links', () => {
   const used = (id: string) =>

@@ -13,7 +13,6 @@ import {
   placeText,
   stateOf,
   type PlaceId,
-  type ShotId,
   type TrafficSnapshot,
 } from '../../../utils/theNewsletterAtNoonScenario';
 
@@ -69,7 +68,7 @@ export const WAITING_PAD = { x: 1.6, z: -3.9, w: 2.9, d: 0.34 };
 const LINK_Y = 0.15;
 const back = (tier: TierId) => FOOTPRINT[tier].z - FOOTPRINT[tier].d / 2;
 const front = (tier: TierId) => FOOTPRINT[tier].z + FOOTPRINT[tier].d / 2;
-/** Links to the database end at the row. */
+/** While requests wait, links to the database end at the row in front of it. */
 const ROW_FRONT = -3.7;
 
 type Ends = [x1: number, z1: number, x2: number, z2: number];
@@ -95,6 +94,13 @@ export interface Link3D {
 export function links3D(beat: TrafficSnapshot): Link3D[] {
   const used = linksOf(beat);
   const ends = { ...LINKS };
+  if (beat.waiting === 0) {
+    // Nobody waits: requests go on to the machine, so that no arrow ends on the empty floor.
+    for (const id of ['serverA>waiting', 'serverB>waiting']) {
+      const [x1, z1, x2] = LINKS[id];
+      ends[id] = [x1, z1, x2, front('database')];
+    }
+  }
   if (used.some((l) => l.from === 'visitors' && l.to === 'serverA')) {
     delete ends['visitors>balancer'];
     delete ends['balancer>serverA'];
@@ -112,14 +118,7 @@ export function links3D(beat: TrafficSnapshot): Link3D[] {
 }
 
 // ---------------------------------------------------------------------------
-// Shots
-
-/** The tiers whose labels show. */
-export const SHOT_TIERS: Record<ShotId, TierId[]> = {
-  overview: TIERS,
-  entry: ['visitors', 'balancer', 'serverA', 'serverB'],
-  stores: ['serverA', 'serverB', 'cache', 'database'],
-};
+// Camera
 
 /** The isometric preset turned toward the front, as in the story for #281. */
 export const DIRECTIONS: { iso: V3 } = { iso: [1.2, 10, 10] };
@@ -129,12 +128,17 @@ const boxOf = ({ base: [x, y, z], size: [w, h, d] }: Tier): Box3 => [
   [x + w / 2, y + h, z + d / 2],
 ];
 
-/** Room at the top for this second's numbers, and for the labels above the last row. */
-const TOP = { overview: 112, entry: 52, stores: 112 };
-
-export const shotOf = (beat: TrafficSnapshot, shot: ShotId): Shot => ({
-  boxes: SHOT_TIERS[shot].map((t) => boxOf(tierOf(beat, t))),
-  pad: { left: 18, right: 18, top: TOP[shot], bottom: 44 },
+/**
+ * Every beat shows the whole shop. A closer shot of the last two rows would cut the load balancer
+ * or the visitors, and links would come from outside the picture. The beat's focus is marked by
+ * its pads. Only the database's height changes the framing.
+ *
+ * Room at the top for this second's numbers and the labels above the last row, at the bottom for
+ * the hint.
+ */
+export const shotOf = (beat: TrafficSnapshot): Shot => ({
+  boxes: TIERS.map((t) => boxOf(tierOf(beat, t))),
+  pad: { left: 18, right: 18, top: 112, bottom: 44 },
 });
 
 // ---------------------------------------------------------------------------
@@ -148,9 +152,9 @@ export interface TierLabel {
   above: boolean;
 }
 
-/** One label for each tier in the shot. */
-export const tierLabels = (beat: TrafficSnapshot, shot: ShotId): TierLabel[] =>
-  SHOT_TIERS[shot].map((tier) => {
+/** One label for each tier. */
+export const tierLabels = (beat: TrafficSnapshot): TierLabel[] =>
+  TIERS.map((tier) => {
     const {
       base: [x, , z],
       size: [, h],

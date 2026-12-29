@@ -20,7 +20,7 @@ const beat = (id: string) => BEATS.find((b) => b.id === id)!;
 /** The toolbar's room, as `StoryCamera` adds it. */
 const GUTTER = 44;
 const framed = (id: string, w: number, h: number) => {
-  const shot = shotOf(beat(id), beat(id).shot);
+  const shot = shotOf(beat(id));
   return frameShot(
     { ...shot, pad: { ...shot.pad, right: shot.pad.right + GUTTER } },
     DIRECTIONS.iso,
@@ -75,6 +75,10 @@ const VIEWERS: [number, number][] = [
   [638, 500],
   [860, 500],
   [1117, 500],
+  // Full screen: a phone, a small and a large desktop.
+  [372, 633],
+  [1210, 540],
+  [1390, 675],
 ];
 
 describe('places', () => {
@@ -115,26 +119,93 @@ describe('links', () => {
   });
 });
 
+describe('where links end', () => {
+  it('ends every link at a machine, or at the row while requests wait', () => {
+    for (const b of BEATS) {
+      const faces = TIERS.map((t) => {
+        const { base, size } = tierOf(b, t);
+        return {
+          t,
+          x: base[0],
+          w: size[0],
+          front: base[2] + size[2] / 2,
+          back: base[2] - size[2] / 2,
+        };
+      });
+      for (const { id, arc } of links3D(b)) {
+        const where = `${b.id} ${id}`;
+        const at = (p: V3, z: (f: (typeof faces)[number]) => number) =>
+          faces.find((f) => Math.abs(z(f) - p[2]) < 1e-9 && Math.abs(p[0] - f.x) <= f.w / 2)?.t;
+        const [from, to] = id.split('>');
+        expect(
+          at(arc.start, (f) => f.back),
+          where
+        ).toBe(from);
+        if (to !== 'waiting')
+          expect(
+            at(arc.end, (f) => f.front),
+            where
+          ).toBe(to);
+        else if (b.waiting === 0)
+          expect(
+            at(arc.end, (f) => f.front),
+            where
+          ).toBe('database');
+        else {
+          const last = waitingBlock(Math.ceil(b.waiting / 10) - 1);
+          const front = last[2] + WAITING_BLOCK[2] / 2;
+          expect(arc.end[2] - front, where).toBeGreaterThan(0);
+          expect(arc.end[2] - front, where).toBeLessThan(0.2);
+          // A used link points at a block, not beside the row.
+          if (links3D(b).find((l) => l.id === id)!.used)
+            expect(arc.end[0], where).toBeLessThanOrEqual(last[0]);
+        }
+      }
+    }
+  });
+});
+
 describe('camera and labels', () => {
-  it('frames the shots as large as the spec says', () => {
+  it('frames the shop as large as the spec says', () => {
     const zoom = (id: string, w: number, h: number) => Math.round(framed(id, w, h).zoom);
     expect([zoom('ordinary-morning', 342, 420), zoom('ordinary-morning', 604, 500)]).toEqual([
       32, 42,
     ]);
     expect([zoom('thursday-up', 342, 420), zoom('thursday-up', 604, 500)]).toEqual([27, 36]);
-    expect([zoom('second-server', 342, 420), zoom('second-server', 604, 500)]).toEqual([41, 71]);
-    expect([zoom('row-grows', 342, 420), zoom('row-grows', 604, 500)]).toEqual([41, 81]);
-    expect([zoom('same-query', 342, 420), zoom('same-query', 604, 500)]).toEqual([41, 65]);
+  });
+
+  it.each(VIEWERS)('shows every machine whole in a viewer of %i × %i', (w, h) => {
+    for (const b of BEATS) {
+      const px = projector(b.id, w, h);
+      expect(tierLabels(b).map((l) => l.tier)).toEqual(TIERS);
+      for (const tier of TIERS) {
+        const {
+          base: [x, y, z],
+          size: [sx, sy, sz],
+        } = tierOf(b, tier);
+        for (const dx of [-sx / 2, sx / 2])
+          for (const dy of [0, sy])
+            for (const dz of [-sz / 2, sz / 2]) {
+              const p = px([x + dx, y + dy, z + dz]);
+              const where = `${b.id}: ${tier}`;
+              expect(p.x, where).toBeGreaterThan(0);
+              expect(p.x, where).toBeLessThan(w - GUTTER);
+              expect(p.y, where).toBeGreaterThan(42);
+              // Above the hint.
+              expect(p.y, where).toBeLessThan(h - 22);
+            }
+      }
+    }
   });
 
   it.each(VIEWERS)('keeps every label whole and apart in a viewer of %i × %i', (w, h) => {
     for (const b of BEATS) {
       const px = projector(b.id, w, h);
-      const inShot = tierLabels(b, b.shot);
+      const inShot = tierLabels(b);
       const labels = [
         ...inShot.map((l) => card(l.tier, l.lines, px(l.position), l.above)),
         ...links3D(b)
-          .filter((l) => l.label && b.shot !== 'stores')
+          .filter((l) => l.label)
           .map((l) => card(l.id, [l.label!.text], px(l.label!.position), false)),
       ];
       labels.forEach((label, i) => {

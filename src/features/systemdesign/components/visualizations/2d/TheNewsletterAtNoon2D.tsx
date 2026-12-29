@@ -86,6 +86,30 @@ const TheNewsletterAtNoon2D: React.FC<TheNewsletterAtNoon2DProps> = ({
         }
       `}</style>
 
+      {/*
+        Under the links: the lane in front of the database, and places without a machine. A link
+        that passes through one of them stays visible all the way.
+      */}
+      {PLACES.map((place) => {
+        const empty = stateOf(beat, place) === 'absent';
+        if (!empty && place !== 'waiting') return null;
+        const box = boxOf(orientation, place);
+        return (
+          <rect
+            key={place}
+            data-under={place}
+            x={box.x}
+            y={box.y}
+            width={box.w}
+            height={box.h}
+            rx={7}
+            fill="#ffffff"
+            stroke={empty ? '#94a3b8' : '#cbd5e1'}
+            strokeDasharray={empty ? '5 4' : undefined}
+          />
+        );
+      })}
+
       {links.map((link) => {
         const { id, from, to, used } = link;
         const line = { x1: from.x, y1: from.y, x2: to.x, y2: to.y };
@@ -126,8 +150,7 @@ const TheNewsletterAtNoon2D: React.FC<TheNewsletterAtNoon2DProps> = ({
                 strokeWidth={2.5}
               />
             )}
-            {/* The row has no box: its blocks stand in front of the database. */}
-            {place !== 'waiting' && (
+            {place !== 'waiting' && !empty && (
               <rect
                 className="nn-shape"
                 x={box.x}
@@ -135,12 +158,9 @@ const TheNewsletterAtNoon2D: React.FC<TheNewsletterAtNoon2DProps> = ({
                 width={box.w}
                 height={box.h}
                 rx={7}
-                fill={empty ? '#ffffff' : '#f8fafc'}
-                stroke={
-                  away ? AWAY : empty ? '#94a3b8' : inShot.includes(place) ? '#64748b' : '#cbd5e1'
-                }
-                strokeWidth={away ? 2 : inShot.includes(place) && !empty ? 1.5 : 1}
-                strokeDasharray={empty ? '5 4' : undefined}
+                fill="#f8fafc"
+                stroke={away ? AWAY : inShot.includes(place) ? '#64748b' : '#cbd5e1'}
+                strokeWidth={away ? 2 : inShot.includes(place) ? 1.5 : 1}
               />
             )}
           </g>

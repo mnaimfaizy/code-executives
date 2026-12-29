@@ -277,7 +277,7 @@ export const CELL: Record<Exclude<PlaceId, 'waiting' | 'numbers'>, { col: number
 | entry | visitors, load balancer, both servers |
 | stores | both servers, cache, database, the row |
 
-In 2D everything always shows, so a shot only decides which places get the heavier outline, together with `focus`.
+Everything always shows, in 2D and in 3D, so a shot only decides which places get the heavier outline in 2D, together with `focus`. (Changed after the first pictures: a closer 3D camera cut the load balancer at the lower edge.)
 
 ## Paths
 
@@ -466,7 +466,8 @@ A new view, `TheNewsletterAtNoon2D.tsx`, with its positions in `theNewsletterAtN
 | A block, and its distance to the next | 11.6, 13.6 | 7.8, 9.3 |
 
 - **Text** is 12 units, nothing smaller, in the code font. A line is 16 units high.
-- **The row of blocks** grows from left to right, directly above the database, so it stands in front of it. The text `200 waiting` stands above the blocks.
+- **The row of blocks** grows from left to right, directly above the database, so it stands in front of it. The text `200 waiting` stands above the blocks. A thin outline marks the row's place, also when it is empty.
+- **Links to the database** end at the row while requests wait. When nobody waits, they run on to the database, so that no arrow ends in an empty place.
 - **Cores** are boxes of 14 × 12 units in one line at the bottom of the database, 18 units apart.
 - **Without a load balancer**, the link goes from the visitors straight to server A. It crosses the empty dashed place, whose text stands at the right end.
 - **A machine that is away** has a red outline and the word. So the state never shows in colour alone.
@@ -565,17 +566,14 @@ So the two options look like what they are called: one path grows up, the other 
 - **The row** stands between the servers and the database, in front of the database, as wide as the machine.
 - An empty place is a dashed outline on the floor. A machine that is away keeps its layers, all white, with a red outline.
 
-**Links** run at y = 0.15 on the same lines as in #281. Those to the database end at the row, at z = -3.7. A request goes away from the viewer, so its arrow points up on the screen.
+**Links** run at y = 0.15 on the same lines as in #281. Those to the database end at the row, at z = -3.7, while requests wait. When nobody waits, they run on to the front of the database, at z = -4.4. A request goes away from the viewer, so its arrow points up on the screen.
 
-**Camera.** The isometric preset uses the direction `[1.2, 10, 10]`, as in #281, through the `directions` prop of `StoryCamera`. Padding: 18px left and right, 44px at the bottom, and at the top 112px, or 52px for `entry`. The camera adds 44px on the right for the toolbar. The box of the database has the height it has on this beat.
+**Camera.** The isometric preset uses the direction `[1.2, 10, 10]`, as in #281, through the `directions` prop of `StoryCamera`. Padding: 18px left and right, 44px at the bottom, and at the top 112px. Every beat shows the whole shop, so no machine is cut and no link comes from outside the picture. The camera adds 44px on the right for the toolbar. The box of the database has the height it has on this beat.
 
-| Shot | Zoom at 342 × 420 | Zoom at 604 × 500 |
+| Database | Zoom at 342 × 420 | Zoom at 604 × 500 |
 |---|---|---|
-| overview, 2 cores | 32 | 42 |
-| overview, 8 cores | 27 | 36 |
-| entry | 41 | 71 |
-| stores, 2 cores | 41 | 81 |
-| stores, 8 cores | 41 | 65 |
+| 2 cores | 32 | 42 |
+| 8 cores | 27 | 36 |
 
 **Labels** are DOM elements on the kit's `Label`, 11px in the code font, with 13px per line. 11px is the smallest size that the 3D standard allows:
 
@@ -584,9 +582,9 @@ So the two options look like what they are called: one path grows up, the other 
 - The database's label has four lines: `database, 2 cores`, `100% busy`, `50 queries`, `200 waiting`. The cache's has three: `cache`, `80 of 100`, `found`.
 - The links from the visitors and the load balancer have the same labels as in 2D.
 - This second's numbers are two DOM lines at the top left of the viewer: `in 100 · answered 50` and `errors 50 · 2.0 s per answer`.
-- On `entry` and `stores`, only the labels of the tiers in the shot show.
+- Every machine has its label on every beat.
 
-**Checked by script** (`lay3d.mjs`), with the site's own `frameShot`, all 19 beats, in viewers of 342, 357 and 372 × 420 (a phone), and 492, 597, 604, 638, 860 and 1117 × 500: 171 pictures. No label overlaps another label, the numbers, the toolbar's 44px or the hint at the bottom. No label leaves the frame or covers the row or the front of the database. Of every used link, at least 19px stay free on a phone and 35px on a desktop. The thinnest layer is 7.7px high. **Not checked:** the look, thin unused links behind labels, the front and top presets, and real text widths. The script takes 6.75px per character.
+**Checked by script** (`lay3d.mjs`), before every beat showed the whole shop, with the site's own `frameShot`, all 19 beats, in viewers of 342, 357 and 372 × 420 (a phone), and 492, 597, 604, 638, 860 and 1117 × 500: 171 pictures. No label overlaps another label, the numbers, the toolbar's 44px or the hint at the bottom. No label leaves the frame or covers the row or the front of the database. Of every used link, at least 19px stay free on a phone and 35px on a desktop. The thinnest layer is 7.7px high. **Not checked:** the look, thin unused links behind labels, the front and top presets, and real text widths. The script takes 6.75px per character.
 
 **Motion.** Dashes move along used links, as in 2D (`Arrow` with `dashed` and `marching`). The database grows from 2 to 8 layers when `night-change` appears. With reduced motion, camera, layers and blocks change at once, and nothing marches.
 
