@@ -21,13 +21,15 @@ export interface StoryControlsProps {
   /** On a scenario's open choice there is nothing to play on to. */
   playDisabled?: boolean;
   /** The module's colour. */
-  accent?: Accent;
+  accent?: ControlsAccent;
 }
 
 export type Accent = 'indigo' | 'orange';
+/** A story can have a colour that no scenario has. */
+type ControlsAccent = Accent | 'emerald';
 
 /** Written out whole: Tailwind cannot see built class names. */
-const ACCENT: Record<Accent, { primary: string; current: string; done: string }> = {
+const ACCENT: Record<ControlsAccent, { primary: string; current: string; done: string }> = {
   indigo: {
     primary: 'bg-indigo-600 text-white hover:bg-indigo-700',
     current: 'bg-indigo-600',
@@ -37,6 +39,11 @@ const ACCENT: Record<Accent, { primary: string; current: string; done: string }>
     primary: 'bg-orange-600 text-white hover:bg-orange-700',
     current: 'bg-orange-600',
     done: 'bg-orange-300',
+  },
+  emerald: {
+    primary: 'bg-emerald-700 text-white hover:bg-emerald-800',
+    current: 'bg-emerald-700',
+    done: 'bg-emerald-300',
   },
 };
 

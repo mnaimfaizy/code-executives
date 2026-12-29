@@ -833,6 +833,53 @@
         "Real-World Applications",
         "Core Concepts"
       ]
+    },
+    {
+      "id": "bigo-q32",
+      "type": "single-choice",
+      "difficulty": "advanced",
+      "scenario": "A report builds its result with result = [...result, row] inside one loop over n rows. For 100 rows, it copies 4,950 elements in total.",
+      "prompt": "About how many elements does it copy for 200 rows?",
+      "options": [
+        "Still 4,950",
+        "About 9,900",
+        "About 495,000",
+        "About 19,900"
+      ],
+      "correctAnswer": 3,
+      "explanation": "The spread copies the whole result so far, so it is a loop inside the loop. That makes 0 + 1 + ... + (n - 1) = n(n - 1)/2 copies: 4,950 for 100 rows and 19,900 for 200. Twice the rows, about four times the copies. result.push(row) copies nothing here.",
+      "tags": [
+        "hidden-loop",
+        "quadratic",
+        "arrays"
+      ],
+      "references": [
+        "Common Complexities",
+        "Algorithm Analysis"
+      ]
+    },
+    {
+      "id": "bigo-q33",
+      "type": "single-choice",
+      "difficulty": "expert",
+      "scenario": "A linear search looks at a list from the start and stops at the target. In this run, the target is the first element.",
+      "prompt": "Which statement is right?",
+      "options": [
+        "In the best case it makes 1 comparison for every n. That is O(1), and O(n) is also true, but loose",
+        "Big-O describes only the worst case, so it can't describe this run",
+        "The best case must be written with Omega, and the worst case with O",
+        "The search is now O(1) for every input"
+      ],
+      "correctAnswer": 0,
+      "explanation": "Best and worst case pick the input. O, Omega and Theta then bound how the cost grows, and each can describe any case. The best case is Theta(1), so O(1) is right, and O(n) is a true upper bound that says less. For a target that is missing, the search still makes n comparisons.",
+      "tags": [
+        "best-case",
+        "big-o",
+        "bounds"
+      ],
+      "references": [
+        "Core Concepts"
+      ]
     }
   ]
 }

@@ -8,6 +8,7 @@ import { STORY_CODE as GARBAGE_COLLECTION_STORY_CODE } from '../../javascript/ut
 import { PLAYGROUND_CODE as MEMORY_LEAKS_LISTENER_CODE } from '../../javascript/utils/memoryLeaksListenerStory';
 import { sectionSamples, type SectionSample } from '../../javascript/utils/sectionSamples';
 import { STORY_CODE as STACK_HEAP_STORY_CODE } from '../../javascript/utils/stackHeapStory';
+import { PLAYGROUND_CODE as ONLY_ONE_LOOP_CODE } from '../../bigo/utils/onlyOneLoopStory';
 
 /** Where on the site an example's code comes from, and so where its link back leads. */
 export interface ExampleSource {
@@ -120,6 +121,20 @@ export const examples: Example[] = [
       kind: 'story',
       label: 'Memory Leaks: why is the removed panel still in memory?',
       href: '/javascript?section=Memory%20Leaks',
+    },
+  },
+  {
+    id: 'only-one-loop-story',
+    label: 'Story: The Hidden Loop',
+    description:
+      'The loop inside `includes`, written out, and a Set for the same job. Both count their work.',
+    language: 'javascript',
+    suggestedLens: 'stack-heap',
+    code: ONLY_ONE_LOOP_CODE,
+    source: {
+      kind: 'story',
+      label: 'Only one loop. Why does it get so slow?',
+      href: '/bigo?section=common-complexities',
     },
   },
   {

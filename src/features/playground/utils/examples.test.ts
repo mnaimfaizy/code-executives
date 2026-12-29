@@ -9,10 +9,12 @@ import {
   STORY_CODE as MEMORY_LEAKS_LISTENER_STORY_CODE,
 } from '../../javascript/utils/memoryLeaksListenerStory';
 import { STORY_CODE as STACK_HEAP_STORY_CODE } from '../../javascript/utils/stackHeapStory';
+import { PLAYGROUND_CODE as ONLY_ONE_LOOP_CODE } from '../../bigo/utils/onlyOneLoopStory';
 import { sectionSamples } from '../../javascript/utils/sectionSamples';
 import {
   getSectionPathByLabel,
   getSectionQueryValue,
+  moduleNavigationSections,
 } from '../../../shared/constants/moduleNavigation';
 
 const byId = (id: string) => examples.find((example) => example.id === id);
@@ -46,15 +48,16 @@ describe('examples', () => {
   });
 
   it('list the stories’ programs first, named as such', () => {
-    expect(examples.slice(0, 5).map((example) => example.id)).toEqual([
+    expect(examples.slice(0, 6).map((example) => example.id)).toEqual([
       'stack-heap-story',
       'event-loop-story',
       'garbage-collection-story',
       'call-stack-recursion-story',
       'memory-leaks-listener-story',
+      'only-one-loop-story',
     ]);
-    for (const example of examples.slice(0, 5)) expect(example.label).toMatch(/^Story: /);
-    expect(examples.slice(5).every((example) => example.source?.kind !== 'story')).toBe(true);
+    for (const example of examples.slice(0, 6)) expect(example.label).toMatch(/^Story: /);
+    expect(examples.slice(6).every((example) => example.source?.kind !== 'story')).toBe(true);
   });
 
   it.each([
@@ -63,6 +66,7 @@ describe('examples', () => {
     ['garbage-collection-story', GARBAGE_COLLECTION_STORY_CODE, 'stack-heap'],
     ['call-stack-recursion-story', CALL_STACK_RECURSION_CODE, 'stack-heap'],
     ['memory-leaks-listener-story', MEMORY_LEAKS_LISTENER_CODE, 'stack-heap'],
+    ['only-one-loop-story', ONLY_ONE_LOOP_CODE, 'stack-heap'],
   ])('%s is the program its story gives the Playground, with its lens', (id, code, lens) => {
     const example = byId(id);
     expect(example?.code).toBe(code);
@@ -72,12 +76,15 @@ describe('examples', () => {
 
   it('point a story’s example back at a section that exists', () => {
     const withStory = examples.filter((example) => example.source?.kind === 'story');
-    expect(withStory).toHaveLength(5);
+    expect(withStory).toHaveLength(6);
     for (const { source } of withStory) {
-      const label = getSectionQueryValue(source!.href);
-      expect(label).toBeTruthy();
-      // The href is the section's own path, so the label is one the sidebar knows.
-      expect(getSectionPathByLabel('javascript', label!)).toBe(source!.href);
+      const [path] = source!.href.split('?');
+      // The href is a section's own path. JavaScript puts the label in it, Big-O a slug
+      const paths = moduleNavigationSections[path].flatMap((item) => [
+        item.path,
+        ...(item.subItems ?? []).map((subItem) => subItem.path),
+      ]);
+      expect(paths, path).toContain(source!.href);
       expect(source!.label).not.toBe('');
     }
   });
