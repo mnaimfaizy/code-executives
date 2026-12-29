@@ -90,14 +90,16 @@ const UnionFindVisualization: React.FC<UnionFindVisualizationProps> = ({ classNa
       setOperationLog((prev) => [...prev, `Union: Set ${rootB} → Set ${rootA} (by rank)`]);
     } else if (nodes[rootA].rank < nodes[rootB].rank) {
       setNodes((prev) =>
-        prev.map((node) => (node.id === rootA ? { ...node, parent: rootA } : node))
+        prev.map((node) => (node.id === rootA ? { ...node, parent: rootB } : node))
       );
       setOperationLog((prev) => [...prev, `Union: Set ${rootA} → Set ${rootB} (by rank)`]);
     } else {
       setNodes((prev) =>
-        prev.map((node) =>
-          node.id === rootB ? { ...node, parent: rootA, rank: node.rank + 1 } : node
-        )
+        prev.map((node) => {
+          if (node.id === rootB) return { ...node, parent: rootA };
+          if (node.id === rootA) return { ...node, rank: node.rank + 1 };
+          return node;
+        })
       );
       setOperationLog((prev) => [...prev, `Union: Set ${rootB} → Set ${rootA} (rank increased)`]);
     }

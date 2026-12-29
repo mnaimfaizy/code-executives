@@ -48,7 +48,7 @@ const Introduction: React.FC = () => {
                 : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
             }`}
           >
-            Performance Profiling
+            Growth by Size
           </button>
           <button
             onClick={() => setActiveDemo('metaphor')}
@@ -72,35 +72,16 @@ const Introduction: React.FC = () => {
       <ThemeCard className="p-6">
         <h2 className="text-2xl font-bold text-gray-900 mb-4">Interactive Learning Tools</h2>
         <p className="text-gray-700 mb-6">
-          Experience algorithmic complexity through hands-on tools. Compare algorithms side-by-side,
-          profile performance across input sizes, and explore visual metaphors that make complexity
-          intuitive.
+          Experience algorithmic complexity through hands-on tools. Compare the counts of algorithms
+          side by side, see how one of them grows with the input, and explore visual metaphors that
+          make complexity intuitive.
         </p>
 
         <div className="bg-gray-50 rounded-lg p-6">
-          {activeDemo === 'comparer' && (
-            <AlgorithmComparer
-              isActive={true}
-              inputSize={100}
-              animationSpeed={1}
-              interactive={true}
-              onComparisonComplete={(result) => {
-                console.log('Comparison complete:', result);
-              }}
-            />
-          )}
+          {activeDemo === 'comparer' && <AlgorithmComparer inputSize={100} />}
 
           {activeDemo === 'profiler' && (
-            <PerformanceProfiler
-              isActive={true}
-              inputSizes={[10, 50, 100, 500, 1000]}
-              showGraph={true}
-              animationSpeed={1}
-              interactive={true}
-              onProfileComplete={(data) => {
-                console.log('Profiling complete:', data);
-              }}
-            />
+            <PerformanceProfiler inputSizes={[10, 50, 100, 500, 1000]} />
           )}
 
           {activeDemo === 'metaphor' && (
