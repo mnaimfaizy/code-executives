@@ -839,6 +839,54 @@
         "Hooks",
         "Quiz"
       ]
+    },
+    {
+      "id": "react-q32",
+      "type": "single-choice",
+      "difficulty": "advanced",
+      "scenario": "A list renders its rows with key={index}. Each row keeps its number of likes in its own state. The rows are Ada, Ben and Cleo. Ada has 1 like, the others have 0. Then Ada is deleted from the data.",
+      "prompt": "What does the list show now?",
+      "options": [
+        "Ben with 0 likes and Cleo with 0 likes",
+        "Ben with 0 likes and Cleo with 1 like",
+        "Ben with 1 like and Cleo with 0 likes",
+        "Ada with 1 like, because React cannot delete a row that has an index as its key"
+      ],
+      "correctAnswer": 2,
+      "explanation": "Ben is now first, so his key changes from 1 to 0. Key 0 was Ada's, and its state still has 1 like. React keeps that state and shows Ben's name with it. Key 2 is no longer in the list, so React removes the last row and its state. With an id as the key, Ada's row and her like would go.",
+      "tags": [
+        "keys",
+        "lists",
+        "state-preservation",
+        "reconciliation"
+      ],
+      "references": [
+        "Reconciliation"
+      ]
+    },
+    {
+      "id": "react-q33",
+      "type": "single-choice",
+      "difficulty": "expert",
+      "scenario": "A list has four rows with stable ids as keys, in the order A, B, C, D. The new order is D, A, B, C. In React 19, you watch which <li> elements React moves on the page.",
+      "prompt": "What do you see?",
+      "options": [
+        "React moves only D, because it always finds the fewest moves",
+        "React moves A, B and C, and does not touch D",
+        "React moves nothing and writes new text into all four rows",
+        "React removes all four rows and creates them again"
+      ],
+      "correctAnswer": 1,
+      "explanation": "React goes through the new order. D comes first and can stay where it is. A, B and C were before D and now belong after it, so React moves each of them. Moving only D would also work, but React does not look for the fewest moves. Every row keeps its state, because the ids still match.",
+      "tags": [
+        "keys",
+        "lists",
+        "dom",
+        "reconciliation"
+      ],
+      "references": [
+        "Reconciliation"
+      ]
     }
   ]
 }
