@@ -198,7 +198,7 @@ const Scene: React.FC<SceneProps> = ({ beat, camera, instant, motion }) => {
 const WhichRowIsWhich3D: React.FC<WhichRowIsWhich3DProps> = ({ beat, camera, instant = false }) => {
   const motion = useStoryMotion(beat, instant);
   return (
-    <GraphCanvas label={`3D view of the list: ${beat.title}`} zoom={40}>
+    <GraphCanvas label={`3D view of the list: ${beat.title}`} description={beat.caption} zoom={40}>
       <Scene beat={beat} camera={camera} instant={instant} motion={motion} />
     </GraphCanvas>
   );

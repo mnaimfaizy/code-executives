@@ -342,6 +342,7 @@ const TheNewsletterAtNoon3D: React.FC<TheNewsletterAtNoon3DProps> = ({
   <div className="relative h-full w-full">
     <GraphCanvas
       label={`3D view of the newsletter at noon: ${beat.title}. This second: ${numbersLine(beat)}.`}
+      description={beat.caption}
       zoom={36}
     >
       <Scene beat={beat} camera={camera} instant={instant} />

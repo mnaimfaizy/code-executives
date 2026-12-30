@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
+import { useFrame } from '@react-three/fiber';
 import {
   Html,
   Line,
@@ -30,6 +30,7 @@ import { LabelFramer, StoryCamera } from '../camera';
 import type { V3 } from '../frameShot';
 import { MONO, UP, damp, labelStyle } from '../primitives';
 import { Label, RegionLabel } from '../primitives.labels';
+import { SceneCanvas, type SceneText } from '../SceneCanvas';
 import { useLabelHost } from '../useLabelHost';
 import { FrameSlab, type FrameEntry } from './FrameSlab';
 import {
@@ -76,14 +77,15 @@ import {
  * THREE.JS SIDE: load this only through a `React.lazy` renderer.
  */
 
-export type StackHeapView3DProps = StackHeapViewProps & {
-  /** The preset framing; a trace step uses `overview`. */
-  shot: StackHeapShot;
-  /** The learner's camera: view preset, Hold view, pan mode and one-shot commands. */
-  camera: CameraState;
-  /** Reduced motion: no tweening, instant camera cuts. */
-  instant?: boolean;
-};
+export type StackHeapView3DProps = StackHeapViewProps &
+  SceneText & {
+    /** The preset framing; a trace step uses `overview`. */
+    shot: StackHeapShot;
+    /** The learner's camera: view preset, Hold view, pan mode and one-shot commands. */
+    camera: CameraState;
+    /** Reduced motion: no tweening, instant camera cuts. */
+    instant?: boolean;
+  };
 
 type PlacedObject = Placed<HeapObject>;
 
@@ -573,7 +575,7 @@ const Regions: React.FC<{
 const frameKey = (e: FrameEntry) => e.frame.id;
 const objectKey = (o: PlacedObject) => o.id;
 
-const Scene: React.FC<Omit<StackHeapView3DProps, 'label'>> = ({
+const Scene: React.FC<Omit<StackHeapView3DProps, keyof SceneText>> = ({
   snapshot,
   focus,
   theme = 'light',
@@ -712,17 +714,10 @@ const Scene: React.FC<Omit<StackHeapView3DProps, 'label'>> = ({
   );
 };
 
-const StackHeapView3D: React.FC<StackHeapView3DProps> = ({ label, ...scene }) => (
-  <Canvas
-    orthographic
-    dpr={[1, 2]}
-    camera={{ position: [10, 10, 14], zoom: 40, near: -100, far: 200 }}
-    gl={{ antialias: true, powerPreference: 'high-performance' }}
-    aria-label={label}
-    role="img"
-  >
+const StackHeapView3D: React.FC<StackHeapView3DProps> = ({ label, description, ...scene }) => (
+  <SceneCanvas label={label} description={description} zoom={40}>
     <Scene {...scene} />
-  </Canvas>
+  </SceneCanvas>
 );
 
 export default StackHeapView3D;

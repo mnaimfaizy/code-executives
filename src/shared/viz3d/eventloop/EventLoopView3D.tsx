@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
+import { useFrame } from '@react-three/fiber';
 import { Html, Line, RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
 import { usePresence } from '../../hooks/usePresence';
@@ -19,6 +19,7 @@ import { LabelFramer, StoryCamera } from '../camera';
 import type { V3 } from '../frameShot';
 import { MONO, damp, labelStyle, withAlpha } from '../primitives';
 import { Label } from '../primitives.labels';
+import { SceneCanvas, type SceneText } from '../SceneCanvas';
 import { useLabelHost } from '../useLabelHost';
 import { FrameSlab, type FrameEntry, type FrameOrigin } from '../stackheap/FrameSlab';
 import { FRAME_CARD, extraLines } from '../stackheap/frameCard';
@@ -54,10 +55,11 @@ import {
  * THREE.JS SIDE: load this only through a `React.lazy` renderer.
  */
 
-export type EventLoopScene3DProps = EventLoopView3DProps & {
-  /** The preset framing, for a story beat. A trace step passes none and gets the overview. */
-  shot?: EventLoopShot;
-};
+export type EventLoopScene3DProps = EventLoopView3DProps &
+  SceneText & {
+    /** The preset framing, for a story beat. A trace step passes none and gets the overview. */
+    shot?: EventLoopShot;
+  };
 
 const DIRECTIONS = { iso: ISO };
 const NO_PLACES: ReadonlyMap<string, Place> = new Map();
@@ -372,7 +374,7 @@ const frameKey = (e: FrameEntry) => e.frame.id;
 const entryKey = (p: PlacedEntry) => p.entry.id;
 const NO_ENTRIES: PlacedEntry[] = [];
 
-const Scene: React.FC<Omit<EventLoopScene3DProps, 'label'>> = ({
+const Scene: React.FC<Omit<EventLoopScene3DProps, keyof SceneText>> = ({
   snapshot,
   focus,
   theme = 'light',
@@ -531,17 +533,10 @@ const Scene: React.FC<Omit<EventLoopScene3DProps, 'label'>> = ({
   );
 };
 
-const EventLoopView3D: React.FC<EventLoopScene3DProps> = ({ label, ...scene }) => (
-  <Canvas
-    orthographic
-    dpr={[1, 2]}
-    camera={{ position: [10, 10, 14], zoom: 40, near: -100, far: 200 }}
-    gl={{ antialias: true, powerPreference: 'high-performance' }}
-    aria-label={label}
-    role="img"
-  >
+const EventLoopView3D: React.FC<EventLoopScene3DProps> = ({ label, description, ...scene }) => (
+  <SceneCanvas label={label} description={description} zoom={40}>
     <Scene {...scene} />
-  </Canvas>
+  </SceneCanvas>
 );
 
 export default EventLoopView3D;

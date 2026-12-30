@@ -29,12 +29,13 @@ Never copy a shared view into a module. If one nearly fits, report what is missi
    - Stack: `three`, `@react-three/fiber`, `@react-three/drei` (`CameraControls`, `Html`, `QuadraticBezierLine`, `RoundedBox`).
    - Orthographic camera, isometric-style direction, one preset **shot** per `ShotId`: a world-space box plus label padding in pixels, framed by projecting the box (`frameShot` in `src/shared/viz3d/frameShot.ts`). Shots fit any viewer size.
    - Flat-shaded Lambert materials, one colour per role, amber for focus and roots.
+   - The canvas is `GraphCanvas` or `SceneCanvas` from `src/shared/viz3d/`, never R3F's own: `label` names the drawing with the beat's title, and `description` is `beat.caption`.
    - Labels are the kit's `<Label>` and `<RegionLabel>` (`primitives.labels.tsx`), ≥ 11px. A label that needs its own `<Html>` sets `zIndexRange={[10, 0]}`, `pointerEvents: none` and `portal={useLabelHost()}`. Place them where they never cover links: on region fronts, above back-row entities, in front of front-row entities.
    - Links are arcs that land on the face turned toward their source. Links inside one region stay low, beneath its labels.
    - Enter/exit animate by entity id (presence pattern); lifecycle `state` animates colour and scale. With `instant`, every change and camera move is a cut.
    - Camera and controls come from the shared kit, never your own: `<StoryCamera>` and `<LabelFramer>` from `src/shared/viz3d/` (import it only from the lazy renderer), and the section's `Viewer3DToolbar` and `useStoryViewer`. Give `StoryCamera` your shots and the scene bounds; don't hand-roll `CameraControls`, wheel handling or zoom limits.
 2. **Wire the toggle** in `sections/<Name>Story.tsx`: load the renderer with `React.lazy`; `Suspense` shows the 2D view under a "Loading 3D…" overlay; an `ErrorBoundary` falls back to 2D; the 3D option is disabled without WebGL (`canUseWebGL`); reduced motion passes `instant`; the shared toolbar (Reset view, Hold view, presets, zoom, pan, full screen) sits in the viewer's top-right corner.
-3. **Tests**: extend the section test so the toggle keeps the beat with a mocked 3D module, and the WebGL-off case falls back to 2D.
+3. **Tests**: extend the section test so the toggle keeps the beat with a mocked 3D module, and the WebGL-off case falls back to 2D. Add the section to the list in `src/shared/viz3d/viewAccess.test.tsx`.
 
 ## Rules
 

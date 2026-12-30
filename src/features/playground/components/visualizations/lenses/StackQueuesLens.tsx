@@ -12,6 +12,7 @@ import { vizPalette } from '../../../../../shared/viz/palette';
 import type { Step } from '../../../tracer';
 import { useTabbedLayout } from '../../../hooks/usePaneTabs';
 import { NARROW_3D_NOTE } from '../lensViewer';
+import SceneStop from './SceneStop';
 import {
   APPROXIMATE_NOTE,
   MIN_2D_SCALE,
@@ -62,6 +63,9 @@ const VIEWER_3D = 'min-h-[520px] min-w-[760px]';
 /** A trace without queues draws the stack alone, at about the size it has beside the queues. */
 const STACK_ONLY_WIDTH = 300;
 
+/** What the drawing is called as a stop for the Tab key, in both views. */
+const DRAWING = 'Stack and queues drawing. Scroll to see all of it.';
+
 const noStep = () => undefined;
 
 /** Holds the 2D drawing at a legible scale: it fills the pane, and scrolls when the pane is small. */
@@ -86,12 +90,7 @@ const Legible2D: React.FC<{
   }, [drawing]);
 
   return (
-    <div
-      className="h-full w-full overflow-auto"
-      tabIndex={0}
-      role="group"
-      aria-label="Stack and queues drawing. Scroll to see all of it."
-    >
+    <div className="h-full w-full overflow-auto" tabIndex={0} role="group" aria-label={DRAWING}>
       <div
         ref={inner}
         className="mx-auto h-full w-full"
@@ -225,12 +224,14 @@ const StackQueuesLens: React.FC<StackQueuesLensProps> = ({
       >
         {is3D ? (
           <View3DBoundary view2D={view2D} theme="dark">
-            <View3DComponent
-              {...drawing}
-              label={`3D view. ${label}`}
-              camera={viewer.camera}
-              instant={reducedMotion}
-            />
+            <SceneStop label={DRAWING}>
+              <View3DComponent
+                {...drawing}
+                label={`3D view. ${label}`}
+                camera={viewer.camera}
+                instant={reducedMotion}
+              />
+            </SceneStop>
           </View3DBoundary>
         ) : (
           view2D

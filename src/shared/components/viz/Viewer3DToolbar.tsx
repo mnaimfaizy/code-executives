@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Box,
   Grid2x2,
@@ -57,7 +57,13 @@ const CHROME: Record<VizTheme, { bar: string; idle: string; on: string; divider:
   },
 };
 
+/** Every control, from the top. */
+type ToolId = 'zoomIn' | 'zoomOut' | 'fit' | 'pan' | ViewPreset | 'hold' | 'reset' | 'fullscreen';
+
 const ToolButton: React.FC<{
+  /** From `stop`: which control it is, and whether Tab reaches it. */
+  'data-tool': ToolId;
+  tabIndex: number;
   label: string;
   shortcut?: string;
   keys?: string;
@@ -65,9 +71,10 @@ const ToolButton: React.FC<{
   onClick: () => void;
   pressed?: boolean;
   theme: VizTheme;
-}> = ({ label, shortcut, keys, icon: Icon, onClick, pressed, theme }) => (
+}> = ({ label, shortcut, keys, icon: Icon, onClick, pressed, theme, ...stop }) => (
   <button
     type="button"
+    {...stop}
     aria-label={label}
     title={shortcut ? `${label} (${shortcut})` : label}
     aria-keyshortcuts={keys}
@@ -86,6 +93,10 @@ const Divider: React.FC<{ theme: VizTheme }> = ({ theme }) => (
 /**
  * The viewer's camera controls: a vertical strip in the viewer's top-right corner. Place it
  * inside a `relative` viewer; it is three-free, so sections import it directly.
+ *
+ * It is one stop for the Tab key, as a toolbar should be, so the way through a story is the same
+ * in 3D as in 2D, with this one stop where the drawing is. Up and Down, Home and End move inside
+ * it. Left and Right stay the story's, and Shift + arrows the camera's.
  */
 const Viewer3DToolbar: React.FC<Viewer3DToolbarProps> = ({
   is3D,
@@ -100,16 +111,44 @@ const Viewer3DToolbar: React.FC<Viewer3DToolbarProps> = ({
   fullscreen,
   theme = 'light',
 }) => {
+  // The control that had the focus last, so that Tab comes back to it.
+  const [tabStop, setTabStop] = useState<ToolId>('zoomIn');
   // In 2D the full-screen button lives in the story's control row, where it can't cover the diagram.
   if (!is3D) return null;
+
+  const stop = (id: ToolId) => ({ 'data-tool': id, tabIndex: id === tabStop ? 0 : -1 });
+
+  const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
+    const tools = [...e.currentTarget.querySelectorAll('button')];
+    const at = tools.findIndex((tool) => tool === e.target);
+    const to = {
+      ArrowDown: (at + 1) % tools.length,
+      ArrowUp: (at - 1 + tools.length) % tools.length,
+      Home: 0,
+      End: tools.length - 1,
+    }[e.key];
+    if (at < 0 || to === undefined) return;
+    e.preventDefault();
+    // Home and End are also the Playground's keys for the first and the last step
+    e.stopPropagation();
+    tools[to].focus();
+  };
+
   return (
     <div
       role="toolbar"
       aria-label="Viewer controls"
       aria-orientation="vertical"
+      onKeyDown={onKeyDown}
+      onFocus={(e) => {
+        const { tool } = (e.target as HTMLElement).dataset;
+        if (tool) setTabStop(tool as ToolId);
+      }}
       className={`absolute right-2 top-2 z-20 flex flex-col gap-0.5 rounded-lg border p-1 shadow-sm backdrop-blur-sm ${CHROME[theme].bar}`}
     >
       <ToolButton
+        {...stop('zoomIn')}
         theme={theme}
         label="Zoom in"
         shortcut="+"
@@ -118,6 +157,7 @@ const Viewer3DToolbar: React.FC<Viewer3DToolbarProps> = ({
         onClick={() => command({ kind: 'zoomIn' })}
       />
       <ToolButton
+        {...stop('zoomOut')}
         theme={theme}
         label="Zoom out"
         shortcut="-"
@@ -125,8 +165,21 @@ const Viewer3DToolbar: React.FC<Viewer3DToolbarProps> = ({
         icon={ZoomOut}
         onClick={() => command({ kind: 'zoomOut' })}
       />
-      <ToolButton theme={theme} label="Fit" icon={Scan} onClick={() => command({ kind: 'fit' })} />
-      <ToolButton theme={theme} label="Pan mode" icon={Hand} pressed={pan} onClick={togglePan} />
+      <ToolButton
+        {...stop('fit')}
+        theme={theme}
+        label="Fit"
+        icon={Scan}
+        onClick={() => command({ kind: 'fit' })}
+      />
+      <ToolButton
+        {...stop('pan')}
+        theme={theme}
+        label="Pan mode"
+        icon={Hand}
+        pressed={pan}
+        onClick={togglePan}
+      />
       <Divider theme={theme} />
       <div role="radiogroup" aria-label="View preset" className="flex flex-col gap-0.5">
         {PRESETS.map(({ id, label, icon: Icon }) => (
@@ -134,6 +187,7 @@ const Viewer3DToolbar: React.FC<Viewer3DToolbarProps> = ({
             key={id}
             type="button"
             role="radio"
+            {...stop(id)}
             aria-checked={preset === id}
             aria-label={label}
             title={label}
@@ -146,6 +200,7 @@ const Viewer3DToolbar: React.FC<Viewer3DToolbarProps> = ({
       </div>
       <Divider theme={theme} />
       <ToolButton
+        {...stop('hold')}
         theme={theme}
         label="Hold view"
         shortcut="H"
@@ -155,6 +210,7 @@ const Viewer3DToolbar: React.FC<Viewer3DToolbarProps> = ({
         onClick={toggleHold}
       />
       <ToolButton
+        {...stop('reset')}
         theme={theme}
         label="Reset view"
         shortcut="0"
@@ -166,6 +222,7 @@ const Viewer3DToolbar: React.FC<Viewer3DToolbarProps> = ({
         <>
           <Divider theme={theme} />
           <ToolButton
+            {...stop('fullscreen')}
             theme={theme}
             label={fullscreen.isFullscreen ? 'Exit full screen' : 'Full screen'}
             shortcut="F"

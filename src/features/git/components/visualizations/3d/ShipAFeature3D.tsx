@@ -833,6 +833,7 @@ const Scene: React.FC<ShipAFeature3DProps> = ({ beat, camera, instant = false })
 const ShipAFeature3D: React.FC<ShipAFeature3DProps> = (props) => (
   <GraphCanvas
     label={`3D view of shipping a feature: ${props.beat.title}`}
+    description={props.beat.caption}
     zoom={20}
     near={-200}
     far={400}
