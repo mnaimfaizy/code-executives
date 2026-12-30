@@ -30,7 +30,7 @@ const VisualizationControls: React.FC<VisualizationControlsProps> = ({
 
   return (
     <div
-      className={`flex items-center gap-2 p-4 bg-white rounded-lg border border-gray-200 ${className}`}
+      className={`flex flex-wrap items-center gap-2 p-4 bg-white rounded-lg border border-gray-200 ${className}`}
     >
       {/* Play/Pause */}
       <button
@@ -78,7 +78,7 @@ const VisualizationControls: React.FC<VisualizationControlsProps> = ({
       </button>
 
       {/* Speed Control */}
-      <div className="flex items-center gap-2 ml-4">
+      <div className="flex items-center gap-2 sm:ml-4">
         <Zap size={16} className="text-gray-600" />
         <select
           value={speed}

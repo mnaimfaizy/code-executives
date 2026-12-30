@@ -428,8 +428,8 @@ const CAPTheorem2D: React.FC<CAPTheorem2DProps> = React.memo(({ className = '' }
               </p>
             </div>
 
-            <div className="relative w-96 h-96 mx-auto mb-6">
-              <svg viewBox="0 0 300 260" className="w-full h-full">
+            <div className="relative w-full max-w-96 mx-auto mb-6">
+              <svg viewBox="0 0 300 260" className="block w-full">
                 {/* Triangle */}
                 <polygon
                   points="150,30 30,230 270,230"
@@ -444,14 +444,24 @@ const CAPTheorem2D: React.FC<CAPTheorem2DProps> = React.memo(({ className = '' }
                   x="150"
                   y="20"
                   textAnchor="middle"
-                  className="text-lg font-bold fill-gray-800"
+                  className="text-[13px] font-bold fill-gray-800"
                 >
                   Consistency (C)
                 </text>
-                <text x="15" y="245" textAnchor="start" className="text-lg font-bold fill-gray-800">
+                <text
+                  x="15"
+                  y="245"
+                  textAnchor="start"
+                  className="text-[13px] font-bold fill-gray-800"
+                >
                   Availability (A)
                 </text>
-                <text x="285" y="245" textAnchor="end" className="text-lg font-bold fill-gray-800">
+                <text
+                  x="285"
+                  y="245"
+                  textAnchor="end"
+                  className="text-[13px] font-bold fill-gray-800"
+                >
                   Partition Tolerance (P)
                 </text>
 
@@ -492,7 +502,7 @@ const CAPTheorem2D: React.FC<CAPTheorem2DProps> = React.memo(({ className = '' }
                         }
                         stroke={isHovered ? `var(--color-${prop.color}-600)` : '#d1d5db'}
                         strokeWidth={isSelected ? '4' : '2'}
-                        className="cursor-pointer transition-all duration-300 hover:scale-110"
+                        className="cursor-pointer origin-center [transform-box:fill-box] transition-all duration-300 hover:scale-110"
                         onClick={() => handlePropertyToggle(key as 'C' | 'A' | 'P')}
                         onMouseEnter={() => setHoveredProperty(key as 'C' | 'A' | 'P')}
                         onMouseLeave={() => setHoveredProperty(null)}
@@ -517,7 +527,7 @@ const CAPTheorem2D: React.FC<CAPTheorem2DProps> = React.memo(({ className = '' }
                         textAnchor="middle"
                         className={`text-sm font-bold ${
                           isSelected
-                            ? 'fill-white'
+                            ? 'fill-gray-900'
                             : isUnavailable
                               ? 'fill-red-600'
                               : 'fill-gray-600'
@@ -533,7 +543,7 @@ const CAPTheorem2D: React.FC<CAPTheorem2DProps> = React.memo(({ className = '' }
 
             {/* Selection Status */}
             <div className="text-center mb-6">
-              <div className="inline-flex items-center space-x-4 bg-gray-50 px-6 py-3 rounded-lg">
+              <div className="inline-flex flex-wrap items-center justify-center gap-x-4 gap-y-2 bg-gray-50 px-6 py-3 rounded-lg">
                 <span className="text-sm font-medium text-gray-700">Selected:</span>
                 {selectedProperties.size === 0 ? (
                   <span className="text-gray-500">None</span>

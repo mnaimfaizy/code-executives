@@ -140,6 +140,9 @@ function flattenTree(
   return result;
 }
 
+/** From one level of the tree to the next: an opened class still leaves room for its arrows. */
+const LEVEL_HEIGHT = 220;
+
 function layoutNodes(nodes: FlatNode[], svgWidth: number): FlatNode[] {
   const levels: Map<number, FlatNode[]> = new Map();
   for (const n of nodes) {
@@ -151,7 +154,7 @@ function layoutNodes(nodes: FlatNode[], svgWidth: number): FlatNode[] {
     const spacing = svgWidth / (group.length + 1);
     group.forEach((n, i) => {
       n.x = (i + 1) * spacing;
-      n.y = 40 + depth * 180;
+      n.y = 40 + depth * LEVEL_HEIGHT;
     });
   }
   return nodes;
@@ -225,7 +228,7 @@ const InheritanceTree2D: React.FC = () => {
   const sel = selectedNode ? flatNodes.find((n) => n.name === selectedNode) : null;
 
   const maxDepth = Math.max(...flatNodes.map((n) => n.depth));
-  const svgHeight = 40 + (maxDepth + 1) * 180 + 40;
+  const svgHeight = 40 + maxDepth * LEVEL_HEIGHT + 220;
 
   return (
     <div className="space-y-5">
@@ -271,13 +274,19 @@ const InheritanceTree2D: React.FC = () => {
             if (!isNodeVisible(idx)) return null;
 
             const active = isNodeActive(idx);
+            const startY = parentNode.y + 30;
+            const endY = node.y - 20;
+            // The label stands near the child, where an opened parent doesn't cover it
+            const labelY = node.y - 28;
+            const labelX =
+              parentNode.x + ((node.x - parentNode.x) * (labelY - startY)) / (endY - startY);
             return (
               <g key={`arrow-${node.name}`}>
                 <line
                   x1={parentNode.x}
-                  y1={parentNode.y + 30}
+                  y1={startY}
                   x2={node.x}
-                  y2={node.y - 10}
+                  y2={endY}
                   stroke={active ? '#10b981' : '#6366f1'}
                   strokeWidth={active ? 3 : 2}
                   strokeDasharray={active ? '8 4' : 'none'}
@@ -294,8 +303,8 @@ const InheritanceTree2D: React.FC = () => {
                   )}
                 </line>
                 <text
-                  x={(parentNode.x + node.x) / 2 + 8}
-                  y={(parentNode.y + 30 + node.y - 10) / 2}
+                  x={labelX + 8}
+                  y={labelY}
                   fill={active ? '#10b981' : '#818cf8'}
                   fontSize="11"
                   fontWeight="600"
@@ -320,10 +329,8 @@ const InheritanceTree2D: React.FC = () => {
             const boxHeight =
               34 +
               (isSelected
-                ? (memberCount + inheritedCount) * 16 +
-                  (inheritedCount > 0 ? 20 : 0) +
-                  10
-                : 0);
+                ? (memberCount + inheritedCount) * 16 + (inheritedCount > 0 ? 20 : 0) + 20
+                : 30);
 
             return (
               <g
@@ -410,11 +417,7 @@ const InheritanceTree2D: React.FC = () => {
                           <text
                             key={`op-${i}`}
                             x="14"
-                            y={
-                              64 +
-                              (inheritedCount > 0 ? inheritedCount * 16 + 20 : 0) +
-                              i * 16
-                            }
+                            y={64 + (inheritedCount > 0 ? inheritedCount * 16 + 20 : 0) + i * 16}
                             fill={colors.text}
                             fontSize="10"
                             fontFamily="ui-monospace, monospace"
@@ -444,15 +447,13 @@ const InheritanceTree2D: React.FC = () => {
                 )}
 
                 {!isSelected && (
-                  <text
-                    x={boxWidth / 2}
-                    y={boxHeight - 6}
-                    textAnchor="middle"
-                    fill={colors.text}
-                    fontSize="10"
-                    opacity="0.7"
-                  >
-                    {memberCount} own · {inheritedCount} inherited — click to expand
+                  <text textAnchor="middle" fill={colors.text} fontSize="10" opacity="0.7">
+                    <tspan x={boxWidth / 2} y={44}>
+                      {memberCount} own · {inheritedCount} inherited
+                    </tspan>
+                    <tspan x={boxWidth / 2} y={57}>
+                      click to expand
+                    </tspan>
                   </text>
                 )}
 
@@ -551,11 +552,7 @@ const InheritanceTree2D: React.FC = () => {
             <div
               key={n.name}
               className={`w-2.5 h-2.5 rounded-full transition-all ${
-                animStep === -1
-                  ? 'bg-indigo-300'
-                  : i <= animStep
-                    ? 'bg-indigo-600'
-                    : 'bg-gray-300'
+                animStep === -1 ? 'bg-indigo-300' : i <= animStep ? 'bg-indigo-600' : 'bg-gray-300'
               } ${i === animStep ? 'scale-125' : ''}`}
               title={n.name}
             />

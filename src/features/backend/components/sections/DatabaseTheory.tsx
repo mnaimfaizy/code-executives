@@ -46,7 +46,7 @@ const DatabaseTheory: React.FC = () => {
         {/* Interactive Triangle */}
         <div className="flex justify-center mb-6">
           <svg
-            viewBox="0 0 400 360"
+            viewBox="0 -10 400 370"
             className="w-full max-w-md"
             role="img"
             aria-label="CAP Theorem triangle"

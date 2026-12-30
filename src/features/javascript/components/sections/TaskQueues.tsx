@@ -813,13 +813,13 @@ const TaskQueues: React.FC = () => {
   const canvas2D = (
     <div className="flex h-full flex-col gap-2 p-2">
       {/* Priority Legend */}
-      <div className="rounded-md border border-gray-300 p-3" style={{ height: '25%' }}>
+      <div className="shrink-0 rounded-md border border-gray-300 p-3">
         <h4 className="mb-2 text-sm font-semibold">One Possible Order</h4>
-        <div className="grid grid-cols-5 gap-1 text-xs">
+        <div className="flex flex-wrap gap-1 text-xs">
           {Object.entries(TASK_PRIORITIES).map(([type, priority]) => (
             <div
               key={type}
-              className="rounded p-2 text-center"
+              className="flex-1 whitespace-nowrap rounded p-2 text-center"
               style={{
                 backgroundColor: TASK_COLORS[type as TaskType] + '20',
                 color: TASK_COLORS[type as TaskType],
@@ -838,12 +838,19 @@ const TaskQueues: React.FC = () => {
       </div>
 
       {/* Task Queues Visualization */}
-      <div className="flex-1 rounded-md border border-gray-300">
+      <div className="flex min-h-0 flex-1 flex-col rounded-md border border-gray-300">
         <div className="p-2">
           <h4 className="text-sm font-semibold">Task Queues & Processing Order</h4>
         </div>
-        <div className="h-full">
-          <TaskQueues2D tasks={tasks} currentQueue={currentQueue} processingTask={processingTask} />
+        {/* The drawing needs this width for its labels, so a phone scrolls it sideways */}
+        <div className="min-h-0 flex-1 overflow-x-auto">
+          <div className="h-full min-w-[460px]">
+            <TaskQueues2D
+              tasks={tasks}
+              currentQueue={currentQueue}
+              processingTask={processingTask}
+            />
+          </div>
         </div>
       </div>
     </div>
@@ -904,7 +911,7 @@ const TaskQueues: React.FC = () => {
       {/* ── How task queues work ───────────────────────────────────────────── */}
       <div className="bg-white rounded-xl p-8 mb-8 shadow-lg border border-gray-200">
         <h2 className="text-3xl font-bold text-gray-900 mb-6">How Task Queues Work</h2>
-        <div className="grid md:grid-cols-2 gap-8 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
           <div>
             <h3 className="text-xl font-semibold text-gray-800 mb-4">The Scheduling Mechanism</h3>
             <p className="text-gray-700 mb-4 leading-relaxed">
@@ -1013,7 +1020,7 @@ const TaskQueues: React.FC = () => {
       {/* ── Queue types deep-dive ──────────────────────────────────────────── */}
       <div className="bg-white rounded-xl p-8 mb-8 shadow-lg border border-gray-200">
         <h2 className="text-3xl font-bold text-gray-900 mb-6">Queue Types in Detail</h2>
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {queueCards.map((q) => {
             const c = colorCls[q.color];
             return (
@@ -1080,7 +1087,7 @@ const TaskQueues: React.FC = () => {
             </button>
           ))}
         </div>
-        <div className="grid md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <div className="flex items-center gap-2 mb-1">
               <BookOpen className="w-4 h-4 text-amber-600" />
@@ -1147,7 +1154,7 @@ const TaskQueues: React.FC = () => {
           These are the task-queue pitfalls that cause subtle bugs and unexpected execution
           ordering.
         </p>
-        <div className="grid md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {gotchas.map((g) => (
             <div
               key={g.title}

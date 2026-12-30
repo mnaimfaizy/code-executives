@@ -60,7 +60,7 @@ const ClusterVsWorkerViz: React.FC<ClusterVsWorkerVizProps> = ({ className = '' 
           </button>
         </div>
 
-        <svg viewBox="0 0 640 420" preserveAspectRatio="xMidYMid meet" className="w-full h-full">
+        <svg viewBox="0 0 640 440" preserveAspectRatio="xMidYMid meet" className="w-full h-full">
           <defs>
             <filter id="scale-glow" x="-30%" y="-30%" width="160%" height="160%">
               <feGaussianBlur stdDeviation="3" result="blur" />
@@ -354,7 +354,7 @@ const ClusterVsWorkerViz: React.FC<ClusterVsWorkerVizProps> = ({ className = '' 
 
               {/* Threads */}
               {threadWorkers.map((w, i) => {
-                const threadX = 50 + i * 145;
+                const threadX = 45 + i * 140;
                 const isMain = i === 0;
                 const isActive = activeWorker === w.id;
 
@@ -493,7 +493,7 @@ const ClusterVsWorkerViz: React.FC<ClusterVsWorkerVizProps> = ({ className = '' 
 
               {/* Connection lines to shared memory */}
               {threadWorkers.map((_, i) => {
-                const threadX = 50 + i * 145 + 65;
+                const threadX = 45 + i * 140 + 65;
                 return (
                   <line
                     key={`mem-line-${i}`}
@@ -538,7 +538,7 @@ const ClusterVsWorkerViz: React.FC<ClusterVsWorkerVizProps> = ({ className = '' 
           <g>
             <rect
               x={50}
-              y={380}
+              y={402}
               width={540}
               height={30}
               rx={8}
@@ -546,7 +546,7 @@ const ClusterVsWorkerViz: React.FC<ClusterVsWorkerVizProps> = ({ className = '' 
               stroke={activeTab === 'cluster' ? 'rgba(99,102,241,0.2)' : 'rgba(16,185,129,0.2)'}
               strokeWidth="1"
             />
-            <text x={320} y={399} textAnchor="middle" fill="white" fontSize="9" fontWeight="600">
+            <text x={320} y={421} textAnchor="middle" fill="white" fontSize="9" fontWeight="600">
               {activeTab === 'cluster'
                 ? '✅ Best for: I/O-bound HTTP servers · High fault isolation · No shared state'
                 : '✅ Best for: CPU-bound tasks · Shared memory · Image/crypto/ML processing'}
