@@ -32,7 +32,7 @@ export interface Milestone {
   kind: 'exercises' | 'quiz';
   /** Absent only for `exercises:all`. */
   moduleId?: LearningModuleId;
-  /** States the act, e.g. "Passed every Data Structures exercise". */
+  /** States the act, e.g. "Passed every exercise in the Data Structures module". */
   title: string;
   /** The exercises to pass, as the set is today. Exercise milestones only. */
   exerciseIds?: string[];
@@ -90,7 +90,7 @@ export function milestones(sources: ProgressSources = defaultProgressSources()):
       id: `exercises:${moduleId}`,
       kind: 'exercises',
       moduleId,
-      title: `Passed every ${learningModuleConfigs[moduleId].title} exercise`,
+      title: `Passed every exercise in the ${learningModuleConfigs[moduleId].title} module`,
       exerciseIds: ids,
     });
   }

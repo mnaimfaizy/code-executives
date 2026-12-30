@@ -211,6 +211,101 @@ describe('runChecks', () => {
     });
   });
 
+  describe('a function that returns a promise', () => {
+    const waits: Exercise = { ...base, awaits: true };
+    const later = 'const later = (v, ms) => new Promise((r) => setTimeout(() => r(v), ms));\n';
+
+    it('is compared by what the promise is fulfilled with, however long its timers are', async () => {
+      const startedAt = performance.now();
+      const run = await runChecks(
+        waits,
+        `${later}async function double(n) { return (await later(n, 60000)) * (n === 0 ? 1 : 2) + (n === 0 ? 1 : 0); }`,
+        runCheckInSandbox
+      );
+      expect(run.kind === 'ran' && run.results).toEqual([
+        { index: 0, hidden: false, status: 'pass', actual: '4' },
+        { index: 1, hidden: false, status: 'fail', actual: '1' },
+        { index: 2, hidden: true, status: 'pass' },
+      ]);
+      expect(performance.now() - startedAt).toBeLessThan(5_000);
+    });
+
+    it('is not waited for by an exercise that does not say so', async () => {
+      const run = await runChecks(
+        base,
+        'async function double(n) { return n * 2; }',
+        runCheckInSandbox
+      );
+      expect(run.kind === 'ran' && run.results[0]).toMatchObject({
+        status: 'fail',
+        actual: 'Promise',
+      });
+    });
+
+    it('also passes with a plain value', async () => {
+      expect(await statuses(waits, 'function double(n) { return n * 2; }')).toEqual([
+        'pass',
+        'pass',
+        'pass',
+      ]);
+    });
+
+    it('reports a rejection with its message', async () => {
+      const run = await runChecks(
+        waits,
+        `${later}async function double(n) { await later(0, 5); throw new Error('no ' + n); }`,
+        runCheckInSandbox
+      );
+      expect(run.kind === 'ran' && run.results[0]).toEqual({
+        index: 0,
+        hidden: false,
+        status: 'threw',
+        message: 'Error: no 2',
+      });
+    });
+
+    it('reports an error in a callback it was waiting for, as one of the call', async () => {
+      const run = await runChecks(
+        waits,
+        'function double(n) { return new Promise(() => { setTimeout(() => { n.x.y; }, 5); }); }',
+        runCheckInSandbox
+      );
+      if (run.kind !== 'ran') throw new Error('no check ran');
+      expect(run.results[0]).toMatchObject({ status: 'threw' });
+      expect(run.results[0].beforeCall).toBeUndefined();
+      expect(describeResult(run.results[0], waits)).toMatch(/^Failed: double threw\. TypeError/);
+    });
+
+    it('says so when the promise is never settled, and runs the other checks', async () => {
+      const run = await runChecks(
+        waits,
+        'function double(n) { return n === 2 ? new Promise(() => {}) : Promise.resolve(n * 2); }',
+        runCheckInSandbox
+      );
+      if (run.kind !== 'ran') throw new Error('no check ran');
+      expect(run.results.map((result) => result.status)).toEqual(['never-settled', 'pass', 'pass']);
+      expect(describeResult(run.results[0], waits)).toMatch(
+        /^Failed: the promise double returned was never fulfilled or rejected\./
+      );
+    });
+
+    it('ends at the step limit when its loop or its interval never ends', async () => {
+      const stopped = ['step-limit', 'skipped', 'skipped'];
+      expect(
+        await statuses(waits, `${later}async function double() { while (true) await later(0, 1); }`)
+      ).toEqual(stopped);
+      expect(
+        await statuses(waits, 'async function double() { await null; while (true) {} }')
+      ).toEqual(stopped);
+      expect(
+        await statuses(
+          waits,
+          'function double() { return new Promise(() => { setInterval(() => {}, 10); }); }'
+        )
+      ).toEqual(stopped);
+    });
+  });
+
   describe('comparison', () => {
     const answer = (value: string): string => `function f() { return ${value}; }`;
     const verdict = async (

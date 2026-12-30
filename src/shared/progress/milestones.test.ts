@@ -39,7 +39,13 @@ describe('milestones', () => {
     const ids = milestones()
       .filter((milestone) => milestone.kind === 'exercises')
       .map((milestone) => milestone.id);
-    expect(ids).toEqual(['exercises:datastructures', 'exercises:python', 'exercises:all']);
+    expect(ids).toEqual([
+      'exercises:javascript',
+      'exercises:datastructures',
+      'exercises:bigo',
+      'exercises:python',
+      'exercises:all',
+    ]);
   });
 
   it('counts the Python exercises: a milestone of their own, and in the one for every exercise', () => {
@@ -49,7 +55,7 @@ describe('milestones', () => {
     const byId = new Map(milestones().map((milestone) => [milestone.id, milestone]));
     expect(python.length).toBeGreaterThanOrEqual(MILESTONE_MIN_EXERCISES);
     expect(byId.get('exercises:python')).toMatchObject({
-      title: 'Passed every Python exercise',
+      title: 'Passed every exercise in the Python module',
       exerciseIds: python,
     });
     expect(byId.get('exercises:all')?.exerciseIds).toEqual(expect.arrayContaining(python));
@@ -85,7 +91,7 @@ describe('milestones', () => {
         id: 'exercises:datastructures',
         kind: 'exercises',
         moduleId: 'datastructures',
-        title: 'Passed every Data Structures exercise',
+        title: 'Passed every exercise in the Data Structures module',
         exerciseIds: ['a', 'b', 'c'],
       },
       {

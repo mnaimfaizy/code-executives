@@ -20,3 +20,13 @@ export const lesson = (
   label: `${learningModuleConfigs[moduleId].title}: ${section}`,
   href,
 });
+
+export const dataStructures = (section: string): ExerciseLesson =>
+  lesson('datastructures', section, `/datastructures?section=${encodeURIComponent(section)}`);
+
+/** Big-O addresses its sections by slug. */
+export const bigO = (section: string, slug: string): ExerciseLesson =>
+  lesson('bigo', section, `/bigo?section=${slug}`);
+
+export const javaScript = (section: string): ExerciseLesson =>
+  lesson('javascript', section, `/javascript?section=${encodeURIComponent(section)}`);

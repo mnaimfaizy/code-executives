@@ -492,16 +492,18 @@ describe('TaskPanel', () => {
   describe('a milestone reached', () => {
     const milestone = {
       id: 'exercises:datastructures',
-      title: 'Passed every Data Structures exercise',
+      title: 'Passed every exercise in the Data Structures module',
     };
 
     it('is one quiet line that links to the progress page, in a polite live region', () => {
       renderPanel({ milestonesReached: [milestone] });
       const region = screen.getByTestId('milestones-reached');
       expect(region).toHaveAttribute('aria-live', 'polite');
-      expect(region).toHaveTextContent('Milestone reached: Passed every Data Structures exercise');
+      expect(region).toHaveTextContent(
+        'Milestone reached: Passed every exercise in the Data Structures module'
+      );
       const link = within(region).getByRole('link', {
-        name: /^Passed every Data Structures exercise/,
+        name: /^Passed every exercise in the Data Structures module/,
       });
       expect(link).toHaveAttribute('href', '/progress');
       expect(link).toHaveAttribute('target', '_blank');

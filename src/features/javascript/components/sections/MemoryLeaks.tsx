@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import MemoryLeaksListenerStory from './MemoryLeaksListenerStory';
 import TryInPlaygroundLink from '../../../../shared/components/viz/TryInPlaygroundLink';
 import { clearedTimersSolutionSample } from '../../utils/sectionSamples';
+import SectionPractice from '../../../../shared/components/practice/SectionPractice';
 
 const GARBAGE_COLLECTION_HREF = '/javascript?section=Garbage%20Collection';
 
@@ -466,6 +467,8 @@ startDataPolling();`,
             </div>
           </div>
         </div>
+
+        <SectionPractice moduleId="javascript" section="Memory Leaks" />
 
         {/* Related Topics */}
         <div className="bg-gradient-to-r from-red-600 to-pink-600 rounded-xl shadow-lg p-6 text-white">

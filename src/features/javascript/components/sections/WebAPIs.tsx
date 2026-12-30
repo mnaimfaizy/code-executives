@@ -16,6 +16,7 @@ import {
 import WhereACallbackWaitsStory from './WhereACallbackWaitsStory';
 import TryInPlaygroundLink from '../../../../shared/components/viz/TryInPlaygroundLink';
 import { timerApisSample } from '../../utils/sectionSamples';
+import SectionPractice from '../../../../shared/components/practice/SectionPractice';
 
 type RuntimeEnvironment = 'browser' | 'node' | 'deno' | 'bun';
 
@@ -727,6 +728,8 @@ const WebAPIs: React.FC = () => {
           ))}
         </div>
       </div>
+
+      <SectionPractice moduleId="javascript" section="Web APIs & Platform" />
     </section>
   );
 };

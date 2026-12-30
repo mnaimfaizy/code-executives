@@ -21,6 +21,7 @@ import {
   promiseVsTimeoutSample,
   queueMicrotaskSample,
 } from '../../utils/sectionSamples';
+import SectionPractice from '../../../../shared/components/practice/SectionPractice';
 
 // ─── Scenarios for code demonstration ────────────────────────────────────────
 const scenarios = [
@@ -561,6 +562,8 @@ const EventLoop: React.FC = () => {
           ))}
         </div>
       </div>
+
+      <SectionPractice moduleId="javascript" section="Event Loop & Coordination" />
 
       {/* ── Navigation ─────────────────────────────────────────────────────── */}
       <div className="flex flex-wrap gap-4">

@@ -802,7 +802,7 @@ describe('PlaygroundApp exercises and links', () => {
       await check();
       await waitFor(() =>
         expect(screen.getByTestId('milestones-reached')).toHaveTextContent(
-          'Milestone reached: Passed every Python exercise'
+          'Milestone reached: Passed every exercise in the Python module'
         )
       );
       expect(readStoredProgressRecord()?.milestones['exercises:python']).toBeDefined();

@@ -141,7 +141,9 @@ describe('progress in storage', () => {
       const outcome = syncProgress(DAY_ONE);
       expect(outcome.earned).toEqual([]);
       expect(Object.keys(outcome.record.milestones)).toEqual([
+        'exercises:javascript',
         'exercises:datastructures',
+        'exercises:bigo',
         'exercises:python',
         'exercises:all',
       ]);
