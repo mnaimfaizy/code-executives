@@ -4,3 +4,6 @@
  * Playground reads it here to widen the lens pane when the learner chooses 3D.
  */
 export const VIEWER_3D_MIN_WIDTH = 760;
+
+/** Said by a lens in a window too narrow for the 3D viewer, where only 2D can be chosen. */
+export const NARROW_3D_NOTE = '3D needs a wider window (768 px or more)';

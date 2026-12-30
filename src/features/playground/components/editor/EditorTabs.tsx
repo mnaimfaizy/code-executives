@@ -26,16 +26,16 @@ const EditorTabs: React.FC<EditorTabsProps> = ({
 
   return (
     <div
-      className="flex items-center shrink-0"
+      className="pg-touch-targets flex items-center shrink-0"
       style={{
-        height: '32px',
+        minHeight: '32px',
         borderBottom: '1px solid var(--pg-border)',
         background: 'var(--pg-bg-surface)',
       }}
     >
       {/* Active tab */}
       <div
-        className="flex items-center gap-2 px-3 h-full text-xs font-medium"
+        className="flex items-center gap-2 px-3 self-stretch text-xs font-medium"
         style={{
           color: 'var(--pg-text-primary)',
           borderBottom: '2px solid var(--pg-accent-blue)',
@@ -46,7 +46,7 @@ const EditorTabs: React.FC<EditorTabsProps> = ({
         <span>{filename}</span>
         <button
           onClick={onReset}
-          className="p-0.5 rounded hover:bg-white/10 transition-colors"
+          className="p-0.5 max-md:px-2.5 rounded hover:bg-white/10 transition-colors"
           aria-label={resetLabel ?? `Reset ${filename} to default template`}
           title={resetLabel ?? 'Reset to default code'}
           style={{ color: 'var(--pg-text-muted)' }}

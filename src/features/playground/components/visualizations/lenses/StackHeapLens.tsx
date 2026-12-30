@@ -9,6 +9,8 @@ import Viewer3DToolbar from '../../../../../shared/components/viz/Viewer3DToolba
 import { Viewer3DHint, WheelZoomHint } from '../../../../../shared/components/viz/ViewerHints';
 import { vizPalette } from '../../../../../shared/viz/palette';
 import type { Step } from '../../../tracer';
+import { useTabbedLayout } from '../../../hooks/usePaneTabs';
+import { NARROW_3D_NOTE } from '../lensViewer';
 import {
   MIN_2D_SCALE,
   SHOWN_IN_2D_NOTE,
@@ -111,7 +113,10 @@ const Message: React.FC<{ title: string; children: React.ReactNode }> = ({ title
 
 const StackHeapLens: React.FC<StackHeapLensProps> = ({ steps, index, onViewChange }) => {
   const reducedMotion = useReducedMotion();
-  const { view, webgl, chooseView } = useViewChoice(VIEW_KEY);
+  // 3D has no room in a narrow window. The choice is kept for a wider one, such as a turned tablet.
+  const narrow = useTabbedLayout();
+  const { view: chosenView, webgl, chooseView } = useViewChoice(VIEW_KEY);
+  const view: VizView = narrow ? '2d' : chosenView;
   const rootRef = useRef<HTMLDivElement>(null);
 
   // The whole trace is prepared once: every drawn object gets one cell, and the floor one size.
@@ -151,6 +156,7 @@ const StackHeapLens: React.FC<StackHeapLensProps> = ({ steps, index, onViewChang
   const lens = scene3D?.lens ?? lens2D;
   const notes = notesFor(lens);
   if (shown.fellBack) notes.push(SHOWN_IN_2D_NOTE);
+  if (narrow) notes.push(NARROW_3D_NOTE);
   const describe = (of: LensStep): string =>
     `Stack and heap. ${describeStep(step, of, { index: at, total: steps.length })}`;
   const label = describe(lens);
@@ -210,7 +216,13 @@ const StackHeapLens: React.FC<StackHeapLensProps> = ({ steps, index, onViewChang
               )}
             </button>
           )}
-          <ViewToggle view={view} onChange={onChooseView} webgl={webgl} theme="dark" />
+          <ViewToggle
+            view={view}
+            onChange={onChooseView}
+            webgl={webgl}
+            theme="dark"
+            disabledReason={narrow ? NARROW_3D_NOTE : undefined}
+          />
         </div>
       </div>
 
@@ -219,7 +231,7 @@ const StackHeapLens: React.FC<StackHeapLensProps> = ({ steps, index, onViewChang
         data-view={is3D ? '3d' : '2d'}
         onWheel={viewer.onViewerWheel}
         className={`relative flex-1 overflow-hidden rounded-lg border border-[#2a2a4e] ${
-          is3D ? VIEWER_3D : 'min-h-[320px]'
+          is3D ? VIEWER_3D : 'min-h-[200px] md:min-h-[320px]'
         }`}
         style={{ background: P.surface }}
       >

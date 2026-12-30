@@ -4,7 +4,9 @@ import userEvent from '@testing-library/user-event';
 import type { EventLoopView3DProps } from '../../../../../shared/components/viz/eventloop/types';
 import type { QueueEntry, Snapshot, StackFrame } from '../../../../../shared/snapshot';
 import type { Step } from '../../../tracer';
-import { VIEWER_3D_MIN_WIDTH } from '../lensViewer';
+import { NARROW_3D_NOTE, VIEWER_3D_MIN_WIDTH } from '../lensViewer';
+import { TABBED_QUERY } from '../../../hooks/usePaneTabs';
+import { mockScreen, restoreScreen } from '../../../../../test/mockScreen';
 import { APPROXIMATE_NOTE, MAX_DRAWN_ENTRIES, MODEL_NOTE } from './stackQueuesLensModel';
 
 const webgl = vi.hoisted(() => ({ available: true }));
@@ -97,7 +99,9 @@ describe('StackQueuesLens', () => {
       'Stack and queues. Step 3 of 8, line 1. Call stack: 1 frame, global() on top. Microtask queue: 1, next first: m1 callback. Task queue: empty. Timers: 1, soonest first: t1. Changed: m1 callback in microtask queue.'
     );
     // The color is the longhand. jsdom serializes the `background` shorthand with the other layers' initial values.
-    expect(container.querySelector('[data-viz-viewer]')).toHaveStyle({ backgroundColor: '#0a0a1a' });
+    expect(container.querySelector('[data-viz-viewer]')).toHaveStyle({
+      backgroundColor: '#0a0a1a',
+    });
     expect(container.querySelector('[data-viz-viewer]')).toHaveAttribute('data-view', '2d');
     expect(card(container, 'm1')).toHaveAttribute('data-viz-in', 'microtasks');
     expect(card(container, 't1')).toHaveAttribute('data-viz-in', 'timers');
@@ -111,6 +115,20 @@ describe('StackQueuesLens', () => {
     expect(screen.getByRole('radio', { name: /3d/i })).toBeEnabled();
     expect(screen.queryByRole('toolbar', { name: 'Viewer controls' })).not.toBeInTheDocument();
     expect(screen.queryByTestId('scene-3d')).not.toBeInTheDocument();
+  });
+
+  it('draws 2D, disables 3D and says why in a window below 768px', () => {
+    mockScreen({ [TABBED_QUERY]: true });
+    try {
+      window.localStorage.setItem('code-executives.playground.stack-queues.view', '3d');
+      render(<StackQueuesLens steps={DEMO} index={2} />);
+      expect(screen.getByRole('radio', { name: /3d/i })).toBeDisabled();
+      expect(notes()).toHaveTextContent(NARROW_3D_NOTE);
+      expect(screen.queryByTestId('scene-3d')).not.toBeInTheDocument();
+      expect(drawing()).toBeInTheDocument();
+    } finally {
+      restoreScreen();
+    }
   });
 
   it('always says the queues are a model, quietly', () => {

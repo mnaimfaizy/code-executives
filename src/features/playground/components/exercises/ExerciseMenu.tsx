@@ -32,16 +32,16 @@ const ExerciseMenu: React.FC<ExerciseMenuProps> = ({
   const buttonRef = useRef<HTMLButtonElement>(null);
   const listId = useId();
 
-  // Close on a click outside
+  // Close on a press outside (a pointer event: iOS sends no mouse event for a tap on plain text)
   useEffect(() => {
     if (!open) return;
-    const handler = (event: MouseEvent): void => {
+    const handler = (event: PointerEvent): void => {
       if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
         setOpen(false);
       }
     };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
+    document.addEventListener('pointerdown', handler);
+    return () => document.removeEventListener('pointerdown', handler);
   }, [open]);
 
   const handleKeyDown = (event: React.KeyboardEvent): void => {

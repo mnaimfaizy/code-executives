@@ -73,10 +73,10 @@ const ExecutionController: React.FC<ExecutionControllerProps> = ({
         <RotateCcw className="w-3.5 h-3.5" />
       </button>
 
-      {/* Running indicator */}
+      {/* Running indicator. Below md the Stop button says it alone, so the row never grows */}
       {isRunning && (
         <Loader2
-          className="w-4 h-4 animate-spin"
+          className="w-4 h-4 animate-spin max-md:hidden"
           style={{ color: 'var(--pg-accent-amber)' }}
           aria-label="Code is running"
         />
@@ -85,7 +85,7 @@ const ExecutionController: React.FC<ExecutionControllerProps> = ({
       {/* Execution state badge */}
       {executionState === 'error' && (
         <span
-          className="text-xs px-2 py-0.5 rounded"
+          className="text-xs px-2 py-0.5 rounded max-md:sr-only"
           style={{
             color: 'var(--pg-accent-red)',
             background: 'rgba(255, 68, 102, 0.1)',
@@ -96,7 +96,7 @@ const ExecutionController: React.FC<ExecutionControllerProps> = ({
       )}
       {executionState === 'completed' && (
         <span
-          className="text-xs px-2 py-0.5 rounded"
+          className="text-xs px-2 py-0.5 rounded max-md:sr-only"
           style={{
             color: 'var(--pg-accent-green)',
             background: 'rgba(0, 255, 136, 0.1)',

@@ -41,7 +41,7 @@ const ConsoleOutput: React.FC<ConsoleOutputProps> = ({ entries, onClear, showHea
         <div
           className="flex items-center justify-between px-3 shrink-0"
           style={{
-            height: '32px',
+            minHeight: '32px',
             borderBottom: '1px solid var(--pg-border)',
             background: 'var(--pg-bg-surface)',
           }}

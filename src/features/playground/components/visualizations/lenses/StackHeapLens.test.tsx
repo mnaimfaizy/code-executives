@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { StackHeapView3DProps } from '../../../../../shared/viz3d/stackheap/StackHeapView3D';
 import { STORY_CODE } from '../../../../javascript/utils/stackHeapStory';
@@ -28,7 +28,9 @@ vi.mock('../../../../../shared/viz3d/stackheap/StackHeapView3D', () => ({
 }));
 
 import StackHeapLens from './StackHeapLens';
-import { VIEWER_3D_MIN_WIDTH } from '../lensViewer';
+import { NARROW_3D_NOTE, VIEWER_3D_MIN_WIDTH } from '../lensViewer';
+import { TABBED_QUERY } from '../../../hooks/usePaneTabs';
+import { mockScreen, restoreScreen } from '../../../../../test/mockScreen';
 
 const stepsOf = (code: string): Step[] => traceSync(code).steps;
 
@@ -77,7 +79,9 @@ describe('StackHeapLens', () => {
     );
     // The dark palette's surface, and no collector phase: a run cannot observe a sweep.
     // The color is the longhand. jsdom serializes the `background` shorthand with the other layers' initial values.
-    expect(container.querySelector('[data-viz-viewer]')).toHaveStyle({ backgroundColor: '#0a0a1a' });
+    expect(container.querySelector('[data-viz-viewer]')).toHaveStyle({
+      backgroundColor: '#0a0a1a',
+    });
     expect(container.querySelector('svg')?.textContent).not.toMatch(/ROOT|UNMARKED|RECLAIMED/);
   });
 
@@ -123,6 +127,25 @@ describe('StackHeapLens', () => {
     expect(screen.getByRole('radio', { name: /3d/i })).toBeDisabled();
     expect(screen.queryByTestId('scene-3d')).not.toBeInTheDocument();
     expect(drawing()).toHaveAccessibleName(/Step 3 of /);
+  });
+
+  describe('in a window below 768px', () => {
+    afterEach(restoreScreen);
+
+    it('draws 2D, disables 3D and says why, whatever was chosen in a wide one', async () => {
+      const window3D = mockScreen({ [TABBED_QUERY]: true });
+      window.localStorage.setItem('code-executives.playground.stack-heap.view', '3d');
+      render(<StackHeapLens steps={STORY} index={2} />);
+      expect(screen.getByRole('radio', { name: /3d/i })).toBeDisabled();
+      expect(screen.getByTestId('stack-heap-lens-notes')).toHaveTextContent(NARROW_3D_NOTE);
+      expect(drawing()).toHaveAccessibleName(/Step 3 of /);
+
+      // The choice was kept: turned to landscape, a tablet is back in 3D
+      act(() => window3D.set(TABBED_QUERY, false));
+      expect(await screen.findByTestId('scene-3d')).toBeInTheDocument();
+      expect(screen.getByRole('radio', { name: /3d/i })).toBeEnabled();
+      expect(screen.getByTestId('stack-heap-lens-notes')).not.toHaveTextContent(/3D/);
+    });
   });
 
   it('falls back to 2D when the 3D view throws', async () => {

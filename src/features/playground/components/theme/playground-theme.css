@@ -87,6 +87,24 @@
   }
 }
 
+/* ─── Touch ─── */
+[data-theme='playground'] {
+  /* Tapping Next step quickly is not a double tap to zoom */
+  button,
+  label,
+  select {
+    touch-action: manipulation;
+  }
+}
+
+/* Where the panes are tabs (below md), a control is tall enough for a finger. Set on the parts
+   of the page the Playground draws, not on Monaco or the drawings. */
+@media (max-width: 767px) {
+  .pg-touch-targets :is(button, label, select, a) {
+    min-height: 40px;
+  }
+}
+
 /* ─── Monaco Editor Line Highlight ─── */
 .pg-highlight-line {
   background: rgba(0, 212, 255, 0.12);

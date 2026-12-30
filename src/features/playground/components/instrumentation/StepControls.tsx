@@ -136,7 +136,7 @@ const StepControls: React.FC<StepControlsProps> = ({
           max={stepCount - 1}
           value={index}
           onChange={handleSliderChange}
-          className="w-full h-1.5 rounded-lg appearance-none cursor-pointer"
+          className="w-full h-1.5 max-md:h-6 rounded-lg appearance-none cursor-pointer"
           style={{
             accentColor: 'var(--pg-accent-blue)',
             background: 'var(--pg-bg-panel)',
@@ -221,7 +221,7 @@ function IconButton({
       onClick={onClick}
       disabled={disabled}
       aria-label={label}
-      className="p-1.5 rounded transition-colors duration-150"
+      className="p-1.5 max-md:p-3 rounded transition-colors duration-150"
       style={{
         color: disabled
           ? 'var(--pg-text-muted)'

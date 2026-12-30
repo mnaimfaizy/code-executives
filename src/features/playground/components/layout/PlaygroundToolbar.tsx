@@ -15,6 +15,8 @@ interface PlaygroundToolbarProps {
   onLanguageChange: (lang: PlaygroundLanguage) => void;
   activeLens: VisualizationLens;
   onLensChange: (lens: VisualizationLens) => void;
+  /** False when the lenses are chosen elsewhere: in a narrow window, in the Trace tab */
+  showLens?: boolean;
   instrumentedMode: boolean;
   onInstrumentedModeChange: (on: boolean) => void;
   executionState: ExecutionState;
@@ -63,6 +65,7 @@ const PlaygroundToolbar: React.FC<PlaygroundToolbarProps> = ({
   onLanguageChange,
   activeLens,
   onLensChange,
+  showLens = true,
   instrumentedMode,
   onInstrumentedModeChange,
   executionState,
@@ -79,16 +82,17 @@ const PlaygroundToolbar: React.FC<PlaygroundToolbarProps> = ({
   const [exampleMenuOpen, setExampleMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
-  // Close menu on outside click
+  // Close the menu on a press outside (a pointer event: iOS sends no mouse event for a tap on
+  // something that is not a control)
   useEffect(() => {
     if (!exampleMenuOpen) return;
-    const handler = (e: MouseEvent): void => {
+    const handler = (e: PointerEvent): void => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
         setExampleMenuOpen(false);
       }
     };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
+    document.addEventListener('pointerdown', handler);
+    return () => document.removeEventListener('pointerdown', handler);
   }, [exampleMenuOpen]);
 
   // Close on Escape
@@ -155,9 +159,10 @@ const PlaygroundToolbar: React.FC<PlaygroundToolbarProps> = ({
 
   return (
     // Below 2xl the lens, the examples and the exercises move to a second row, so the first row
-    // (with Run at its end) always fits; from 2xl everything is one row.
+    // (with Run at its end) always fits; from 2xl everything is one row. Below md the Trace
+    // switch moves down too, and the title and the run's outcome are left out of the first row.
     <div
-      className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-1.5 shrink-0 2xl:flex-nowrap"
+      className="flex flex-wrap items-center gap-x-2 gap-y-1.5 px-2 py-1.5 shrink-0 md:gap-x-3 md:px-4 2xl:flex-nowrap"
       style={{
         minHeight: 'var(--pg-toolbar-height)',
         borderBottom: '1px solid var(--pg-border)',
@@ -167,7 +172,7 @@ const PlaygroundToolbar: React.FC<PlaygroundToolbarProps> = ({
     >
       <BackToSiteLink />
 
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="hidden items-center gap-2 shrink-0 md:flex">
         <div className="w-2 h-2 rounded-full" style={{ background: 'var(--pg-accent-green)' }} />
         <span
           className="text-sm font-semibold tracking-wide"
@@ -178,14 +183,21 @@ const PlaygroundToolbar: React.FC<PlaygroundToolbarProps> = ({
       </div>
 
       {/* Separator */}
-      <div className="w-px h-5" style={{ background: 'var(--pg-border)' }} aria-hidden="true" />
+      <div
+        className="hidden w-px h-5 md:block"
+        style={{ background: 'var(--pg-border)' }}
+        aria-hidden="true"
+      />
 
       {/* Language picker */}
       <LanguagePicker language={language} onLanguageChange={onLanguageChange} />
 
+      {/* Starts the second row below md */}
+      <div className="order-last basis-full md:hidden" aria-hidden="true" />
+
       {/* Trace toggle */}
       <label
-        className="flex items-center gap-1.5 text-xs cursor-pointer select-none shrink-0"
+        className="order-last md:order-none flex items-center gap-1.5 text-xs cursor-pointer select-none shrink-0"
         style={{ color: 'var(--pg-text-secondary)' }}
       >
         <input
@@ -197,8 +209,8 @@ const PlaygroundToolbar: React.FC<PlaygroundToolbarProps> = ({
         <span>Trace</span>
       </label>
 
-      {/* Lens, examples and exercises: a row of their own below 2xl */}
-      <div className="order-last flex basis-full items-center gap-3 min-w-0 2xl:order-none 2xl:basis-auto">
+      {/* Lens, examples and exercises: a row of their own below 2xl, shared with Trace below md */}
+      <div className="order-last flex items-center gap-2 min-w-0 md:basis-full md:gap-3 2xl:order-none 2xl:basis-auto">
         {/* Separator */}
         <div
           className="hidden w-px h-5 2xl:block"
@@ -207,13 +219,21 @@ const PlaygroundToolbar: React.FC<PlaygroundToolbarProps> = ({
         />
 
         {/* Lens selector */}
-        <LensSelector activeLens={activeLens} onLensChange={onLensChange} />
+        {showLens && (
+          <>
+            <LensSelector activeLens={activeLens} onLensChange={onLensChange} />
 
-        {/* Separator */}
-        <div className="w-px h-5" style={{ background: 'var(--pg-border)' }} aria-hidden="true" />
+            {/* Separator */}
+            <div
+              className="w-px h-5"
+              style={{ background: 'var(--pg-border)' }}
+              aria-hidden="true"
+            />
+          </>
+        )}
 
-        {/* Examples dropdown */}
-        <div ref={menuRef} className="relative" onKeyDown={handleMenuKeyDown}>
+        {/* Examples dropdown: as wide as the toolbar below md */}
+        <div ref={menuRef} className="md:relative" onKeyDown={handleMenuKeyDown}>
           <button
             onClick={() => setExampleMenuOpen((prev) => !prev)}
             className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs transition-colors duration-150"
@@ -237,7 +257,7 @@ const PlaygroundToolbar: React.FC<PlaygroundToolbarProps> = ({
             <div
               role="listbox"
               aria-label="Examples"
-              className="absolute top-full left-0 mt-1 w-72 max-w-[calc(100vw-2rem)] max-h-[70vh] overflow-y-auto rounded-lg shadow-xl z-50"
+              className="absolute top-full left-2 right-2 mt-1 max-h-[70dvh] md:left-0 md:right-auto md:w-72 overflow-y-auto rounded-lg shadow-xl z-50"
               style={{
                 border: '1px solid var(--pg-border)',
                 background: 'var(--pg-bg-secondary)',
@@ -287,7 +307,7 @@ const PlaygroundToolbar: React.FC<PlaygroundToolbarProps> = ({
       {/* Settings gear */}
       <button
         onClick={onOpenSettings}
-        className="p-1.5 rounded-md transition-colors duration-150 shrink-0"
+        className="p-1.5 max-md:p-3 rounded-md transition-colors duration-150 shrink-0"
         style={{ color: 'var(--pg-text-muted)' }}
         onMouseEnter={(e) => {
           (e.currentTarget as HTMLElement).style.color = 'var(--pg-text-primary)';

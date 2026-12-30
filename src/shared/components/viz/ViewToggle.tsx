@@ -10,7 +10,11 @@ export interface ViewToggleProps {
   webgl: boolean;
   /** Stories are light; the Playground is dark. Default `light`. */
   theme?: VizTheme;
+  /** Set to disable the 3D option for another reason than WebGL, and to say which */
+  disabledReason?: string;
 }
+
+const NO_WEBGL = '3D needs WebGL, which is unavailable in this browser';
 
 const GROUP: Record<VizTheme, string> = {
   light: 'flex rounded-lg border border-slate-300 bg-white p-0.5 shadow-sm',
@@ -26,10 +30,16 @@ const IDLE: Record<VizTheme, string> = {
 };
 
 /** The 2D/3D switch of a viewer. Switching views keeps the beat or step. */
-const ViewToggle: React.FC<ViewToggleProps> = ({ view, onChange, webgl, theme = 'light' }) => (
+const ViewToggle: React.FC<ViewToggleProps> = ({
+  view,
+  onChange,
+  webgl,
+  theme = 'light',
+  disabledReason,
+}) => (
   <div role="radiogroup" aria-label="Visualization mode" className={GROUP[theme]}>
     {(['2d', '3d'] as const).map((v) => {
-      const disabled = v === '3d' && !webgl;
+      const disabled = v === '3d' && (!webgl || disabledReason !== undefined);
       return (
         <button
           key={v}
@@ -37,7 +47,7 @@ const ViewToggle: React.FC<ViewToggleProps> = ({ view, onChange, webgl, theme = 
           role="radio"
           aria-checked={view === v}
           disabled={disabled}
-          title={disabled ? '3D needs WebGL, which is unavailable in this browser' : undefined}
+          title={disabled ? (webgl ? disabledReason : NO_WEBGL) : undefined}
           onClick={() => onChange(v)}
           className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
             view === v ? CHECKED[theme] : IDLE[theme]
