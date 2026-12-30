@@ -283,6 +283,7 @@ const StackHeapLens: React.FC<StackHeapLensProps> = ({ steps, index, onViewChang
       {table.open && (
         <StepTable
           id={tableId}
+          regionRef={table.regionRef}
           snapshot={lens.status === 'drawn' ? lens.snapshot : null}
           focus={step.focus}
           shows="heap"

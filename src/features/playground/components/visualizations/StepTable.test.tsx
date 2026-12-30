@@ -56,18 +56,37 @@ describe('StepTable', () => {
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
 
+  it('comes into view when it is opened, and stays put when it was open before', async () => {
+    const original = Element.prototype.scrollIntoView;
+    const shown: string[] = [];
+    Element.prototype.scrollIntoView = function () {
+      shown.push(this.id);
+    };
+    try {
+      const { unmount, rerender } = await open(<StackHeapLens steps={ALIAS} index={1} />);
+      expect(shown).toEqual([tables().id]);
+      rerender(<StackHeapLens steps={ALIAS} index={2} />);
+      unmount();
+      render(<StackQueuesLens steps={ALIAS} index={1} />);
+      expect(tables()).toBeInTheDocument();
+      expect(shown).toHaveLength(1);
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
+  });
+
   it('lists the frames, top first, and the heap, with what the step changed', async () => {
     const { rerender } = await open(<StackHeapLens steps={ALIAS} index={2} />);
     expect(rows(/^Call stack/)).toEqual([
       'global | a | points to Array #o1',
-      'b | points to Array #o1changed',
+      'b | points to Array #o1 changed',
       'read | ƒ',
     ]);
     expect(rows(/^Heap/)).toEqual(['Array #o1 | [0] | 1']);
 
     rerender(<StackHeapLens steps={ALIAS} index={3} />);
     expect(rows(/^Call stack/).slice(0, 2)).toEqual([
-      'read([…])changed | list | points to Array #o1',
+      'read([…]) changed | list | points to Array #o1',
       'first | not initialised yet',
     ]);
   });
@@ -84,7 +103,7 @@ describe('StepTable', () => {
     const { container } = await open(<StackHeapLens steps={steps} index={2} />);
     expect(container.querySelectorAll('[data-viz-unreachable]')).toHaveLength(1);
     expect(rows(/^Heap/)).toEqual(
-      expect.arrayContaining(['Object #o1unreachable | i | 0', 'Object #o2changed | empty'])
+      expect.arrayContaining(['Object #o1unreachable | i | 0', 'Object #o2 changed | empty'])
     );
   });
 
@@ -99,7 +118,7 @@ down(9);`).steps;
     const names = within(tables())
       .getAllByRole('rowheader')
       .map((th) => th.textContent);
-    expect(names).toEqual(['down(0)changed', 'down(1)', 'down(2)', '… 7 more frames', 'global']);
+    expect(names).toEqual(['down(0) changed', 'down(1)', 'down(2)', '… 7 more frames', 'global']);
   });
 
   it('has a line in place of the tables when the step is too large to draw', async () => {
@@ -118,14 +137,14 @@ queueMicrotask(function next() {});`).finished;
     const { rerender } = await open(<StackQueuesLens steps={steps} index={3} />);
     expect(rows(/^Queues/)).toEqual([
       'Microtask queue | soon | queueMicrotask',
-      'nextchanged | queueMicrotask',
+      'next changed | queueMicrotask',
       'Task queue | empty',
       'Timers | late | timeout · 5 ms',
     ]);
 
     const at = steps.findIndex((s: Step) => s.entryId !== undefined);
     rerender(<StackQueuesLens steps={steps} index={at} />);
-    expect(rows(/^Call stack/)).toEqual(['soon()running the microtask soonchanged | empty']);
+    expect(rows(/^Call stack/)).toEqual(['soon()running the microtask soon changed | empty']);
     expect(rows(/^Queues/)[0]).toBe('Microtask queue | next | queueMicrotask');
 
     // The script has ended and the first callback has not started: nothing is on the stack
@@ -147,6 +166,6 @@ queueMicrotask(function next() {});`).finished;
     }));
     await open(<StackQueuesLens steps={steps} index={2} queuesRecorded={false} />);
     expect(within(tables()).getAllByRole('table')).toHaveLength(1);
-    expect(rows(/^Call stack/)[1]).toBe('b | Arraychanged');
+    expect(rows(/^Call stack/)[1]).toBe('b | Array changed');
   });
 });

@@ -261,6 +261,7 @@ const StackQueuesLens: React.FC<StackQueuesLensProps> = ({
       {table.open && (
         <StepTable
           id={tableId}
+          regionRef={table.regionRef}
           snapshot={lens.snapshot}
           focus={step.focus}
           shows={trace.recorded ? 'queues' : 'stack'}

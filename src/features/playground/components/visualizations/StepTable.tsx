@@ -17,6 +17,8 @@ import { objectName, slotName, slotValue } from './stepWords';
 interface StepTableProps {
   /** For the lens's button, which names what it opens */
   id: string;
+  /** From `useStepTable`: brings the table into view when the learner opens it */
+  regionRef: React.Ref<HTMLDivElement>;
   /** What the lens draws, which can be less than the step holds. Null when it draws nothing. */
   snapshot: Snapshot | null;
   /** What the step changed: entity ids and slot keys */
@@ -43,9 +45,12 @@ const HEAD = 'px-2 py-1 text-left font-medium text-[#b8b8e0]';
 /** Marks what the step changed. The drawing's spotlight, said in a word. */
 const Changed: React.FC<{ on: boolean }> = ({ on }) =>
   on ? (
-    <span className="ml-2 rounded bg-indigo-600 px-1 font-sans text-[10px] font-semibold text-white">
-      changed
-    </span>
+    <>
+      {/* A real space: a margin alone would have a screen reader say "mainchanged" */}{' '}
+      <span className="rounded bg-indigo-600 px-1 font-sans text-[10px] font-semibold text-white">
+        changed
+      </span>
+    </>
   ) : null;
 
 const Table: React.FC<{ caption: string; heads: string[]; children: React.ReactNode }> = ({
@@ -201,9 +206,18 @@ const Queues: React.FC<Pick<StepTableProps, 'focus' | 'more'> & { snapshot: Snap
   </Table>
 );
 
-const StepTable: React.FC<StepTableProps> = ({ id, snapshot, focus, shows, more, running }) => (
+const StepTable: React.FC<StepTableProps> = ({
+  id,
+  regionRef,
+  snapshot,
+  focus,
+  shows,
+  more,
+  running,
+}) => (
   <div
     id={id}
+    ref={regionRef}
     role="region"
     aria-label="The step as a table"
     // It scrolls on its own, and by keyboard only when it can hold the focus
