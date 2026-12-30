@@ -154,6 +154,7 @@ src/features/playground/
 ├── PlaygroundApp.test.tsx
 ├── PlaygroundApp.narrow.test.tsx  # The panes as tabs, below 768px
 ├── PlaygroundApp.stepping.test.tsx # Stepping by keyboard from inside a lens, and its narration
+├── PlaygroundApp.predict.test.tsx # Predict mode, from the switch to the last answer
 ├── PlaygroundApp.exercises.test.tsx # Links, exercises and the Task tab, on the real sandbox script
 ├── types/
 │   ├── index.ts                   # Re-exports
@@ -170,7 +171,7 @@ src/features/playground/
 │   ├── usePlaygroundState.ts      # Language, code, execution state
 │   ├── useSandbox.ts              # JS/TS sandbox execution; maps a trace's lines
 │   ├── usePyodide.ts              # Python execution: checks, Console entries, the trace
-│   ├── useTrace.ts                # The trace held, the current step, auto-play
+│   ├── useTrace.ts                # The trace held, the current step, auto-play, the gate
 │   ├── useStepTable.ts            # Whether the table under the drawing is open
 │   ├── usePaneLayout.ts           # Resizable 3-pane layout; widens the lens pane for 3D
 │   └── usePaneTabs.ts             # The pane in front in a narrow window; the right pane's tab
@@ -186,9 +187,15 @@ src/features/playground/
 │   ├── pythonRunner.ts            # What the worker does with a run; the security preamble
 │   ├── pythonProtocol.ts          # The messages between the two
 │   └── fakePythonWorker.ts        # Test support: a worker the test answers for
+├── predict/                       # Predict mode (ADR 0008)
+│   ├── types.ts                   # A question as an author writes it, and as the learner gets it
+│   ├── askQuestion.ts             # Reads the answer from a run; refuses a question that doesn't fit
+│   ├── usePredict.ts              # The switch, the run's questions, the answers
+│   └── consoleAtStep.ts           # What the Console shows while a run asks questions
 ├── utils/
 │   ├── codeTemplates.ts           # Default starter code per language
-│   ├── examples.ts                # The examples
+│   ├── examples.ts                # The examples, and the questions they ask
+│   ├── entryText.ts               # A Console entry as one text
 │   ├── playgroundLink.ts          # The link contract: ?example=, ?exercise=, ?lens=, ?step=
 │   ├── playgroundStart.ts         # What a link opens; keeps the address bar in step
 │   └── sanitize.ts                # Output limits
@@ -227,6 +234,9 @@ src/features/playground/
 │   │   ├── Prose.tsx              # Task, hint and explanation text: paragraphs and `code`
 │   │   ├── solutionSeenContext.ts # Seen-solution ids for the Exercises menu
 │   │   └── ConfirmBar.tsx         # The question asked before the learner's code is replaced
+│   ├── predict/
+│   │   ├── PredictPanel.tsx       # The switch, the question and its outcome, over the step controls
+│   │   └── CodeText.tsx           # One line of text with `code` in it
 │   ├── visualizations/
 │   │   ├── VisualizationCanvas.tsx
 │   │   ├── LensSelector.tsx
@@ -450,6 +460,29 @@ console.log(x);`,
 An example that is a story's program or a section's sample imports that same string from the module's pure data, so the two cannot drift apart; a section's sample becomes an example through `fromSection`.
 
 Examples appear in the toolbar's "Examples" menu: the selected language's examples in groups (the stories' programs, then standalone programs, then each section's samples), and the other languages' examples dimmed below them. An example can be opened by a link: see [Links into the Playground](#links-into-the-playground).
+
+### Predict mode and its questions
+
+An example can ask the learner what a step will show before it is shown ([ADR 0008](adr/0008-predict-mode-asks-about-an-example.md)). Its **Predict** switch is over the step controls, only for an example with `questions`, and off until the learner turns it on.
+
+```ts
+questions: [
+  { kind: 'prints', step: 8, wrong: ['promise', 'after await', 'timeout'] },
+  { kind: 'callback', step: 10 },
+  { kind: 'holds', step: 12, name: 'ada.friends[0]', wrong: ['null', 'undefined'] },
+],
+```
+
+- **`step`** is the step that shows the answer, counted from 1 as "Step 8 of 18" is. The question is asked on the step before. Open the example with Trace on and read the number off the step controls. Leave at least one step between two questions, because the outcome is shown on the answer's own step.
+- **`prints`** asks what the Console prints next. The step must print exactly one entry. Not in Python, whose steps don't record printing.
+- **`callback`** asks which callback runs next. The choices are the callbacks that wait at that moment, so it needs three to five of them with different names, and the one that runs must be drawn first in its queue.
+- **`holds`** asks what a variable holds after the next line. `name` is a variable of a frame, the running one first, or a path from one. A variable only a closure keeps can be asked about on the step that changes it. The value must be a plain value, or a list or plain object that can be written in full.
+- **`wrong`** holds the wrong choices, written as the Playground writes values (`'text'`, `[1, 2]`, `{ name: 'Bob' }`). Take them from what a learner may believe: that a copy was made, that a callback runs at once. The answer is never written down.
+- **The code must not say the answer**, in a comment for example. Nor should it hold a random number or a date, which nobody can predict and no test can catch.
+
+`askQuestion` reads the answer from the run and refuses a question the run can't answer reliably. `predict/askQuestion.test.ts` asks every question of every example and lists each with its answer, so add yours there.
+
+**At run time** `useTrace` holds a gate in front of the next question's step, which no way of stepping passes. The Console is cleared when such a run starts and then follows the steps (`consoleAtStep`). The Stack & Queues lens and its table take a `cover`: `next` while a question about a callback is ahead (no NEXT mark, no word on the order), `entries` while it is open (the entries are counted, not drawn). Turning the switch on while steps are shown runs the example again, because they may have shown the answers. A change to the code ends the questions for that run.
 
 ---
 
@@ -681,6 +714,7 @@ npm run test:coverage                 # Coverage report
 | Exercises         | `exercises/exercises.test.ts` (every solution passes and has an explanation, every starter fails), `components/exercises/TaskPanel.test.tsx` (the panel and the solution's reveal flow), `runChecks.test.ts` (verdicts, endless loops, what cannot fool a check), `exerciseProgress.test.ts`, all on the real sandbox script |
 | Python exercises  | `exercises/pythonExercises.test.ts` and `exercises/runPythonChecks.test.ts`: the same proofs and verdicts for Python, on a real `python3`                                                                                                                                                                                    |
 | Links             | `utils/playgroundLink.test.ts`, `utils/playgroundStart.test.ts`, `PlaygroundApp.exercises.test.tsx`                                                                                                                                                                                                                          |
+| Predict mode      | `predict/askQuestion.test.ts` (every question of every example on a real run, what is refused), `predict/consoleAtStep.test.ts`, `hooks/useTrace.test.ts` (the gate), `PlaygroundApp.predict.test.tsx` (the whole flow)                                                                                                      |
 | Unit tests        | `PythonInstrumenter.test.ts`, `useSandbox.test.ts`, `sanitize.test.ts`, `codeTemplates.test.ts`, `sourceMapLines.test.ts`                                                                                                                                                                                                    |
 | Component tests   | `MonacoEditor.test.tsx`, `SandboxFrame.test.tsx`, `ConsoleOutput.test.tsx`, `StepControls.test.tsx`, `SpaceBackground.test.tsx`, `PlaygroundApp.test.tsx`                                                                                                                                                                    |
 | Integration tests | `__tests__/integration.test.ts`                                                                                                                                                                                                                                                                                              |

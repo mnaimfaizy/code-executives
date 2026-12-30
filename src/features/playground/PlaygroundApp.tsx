@@ -15,6 +15,7 @@ import { VIEWER_3D_MIN_WIDTH } from './components/visualizations/lensViewer';
 import RightPaneTabs, { type SidePaneTab } from './components/layout/RightPaneTabs';
 import PaneTabList, { type PaneTabItem } from './components/layout/PaneTabList';
 import LensSelector from './components/visualizations/LensSelector';
+import PredictPanel from './components/predict/PredictPanel';
 import TaskPanel from './components/exercises/TaskPanel';
 import ConfirmBar, { type ConfirmRequest } from './components/exercises/ConfirmBar';
 import { SolutionSeenContext } from './components/exercises/solutionSeenContext';
@@ -24,9 +25,12 @@ import { usePyodide } from './hooks/usePyodide';
 import { useTrace } from './hooks/useTrace';
 import { usePaneLayout } from './hooks/usePaneLayout';
 import { usePaneTabs, type PaneTab } from './hooks/usePaneTabs';
-import { guardLoops, instrument, resolveTraceLimits } from './tracer';
+import { usePredict } from './predict/usePredict';
+import { consoleAtStep } from './predict/consoleAtStep';
+import { guardLoops, instrument, resolveTraceLimits, type Trace } from './tracer';
 import { transpileTypeScript } from './services/transpileTypeScript';
 import { examples, type Example } from './utils/examples';
+import { entryText } from './utils/entryText';
 import { getDefaultTemplate } from './utils/codeTemplates';
 import {
   replacePlaygroundUrl,
@@ -46,7 +50,7 @@ import {
   CHECK_TRACE_LIMITS,
 } from './exercises/runChecks';
 import type { ChecksRun, Exercise, ExerciseCheck } from './exercises/types';
-import type { VisualizationLens } from './types';
+import type { ConsoleEntry, VisualizationLens } from './types';
 import {
   loadSettings,
   saveSettings,
@@ -77,7 +81,19 @@ const PlaygroundApp: React.FC = () => {
 
   const sandbox = useSandbox();
   const pyodide = usePyodide();
-  const trace = useTrace();
+
+  // The example in the editor, for the link back to its story or section, and for its questions
+  const [loadedExample, setLoadedExample] = useState<Example | null>(start.example);
+
+  // Predict mode holds the steps at each question the example asks
+  const predict = usePredict(loadedExample, code);
+  const trace = useTrace(predict.gate);
+  const openQuestion =
+    predict.next && trace.stepCount > 0 && trace.index === predict.next.at - 1
+      ? predict.next
+      : null;
+  /** Counts the times the learner is brought to the question: one way of stepping on ends there */
+  const [questionFocus, setQuestionFocus] = useState(0);
 
   // Instrumented mode toggle
   const [instrumentedMode, setInstrumentedMode] = useState(true);
@@ -97,9 +113,6 @@ const PlaygroundApp: React.FC = () => {
   const exerciseProgress = useExerciseProgress();
   /** The exercise a Check was started for: its results are dropped if another one is open by then */
   const exerciseIdRef = useRef<string | null>(start.exercise?.id ?? null);
-
-  // The example in the editor, for the link back to its story or section
-  const [loadedExample, setLoadedExample] = useState<Example | null>(start.example);
 
   // The right pane shows the Task or the Console. In a narrow window every pane is a tab.
   const paneTabs = usePaneTabs(
@@ -154,8 +167,39 @@ const PlaygroundApp: React.FC = () => {
     return () => document.removeEventListener('pointerdown', handler);
   }, [settingsOpen]);
 
-  // Determine which console entries to show based on language
-  const consoleEntries = language === 'python' ? pyodide.entries : sandbox.entries;
+  // The Console's entries, by language. While a run asks questions it follows the steps.
+  const allEntries = language === 'python' ? pyodide.entries : sandbox.entries;
+  const printedSoFar = predict.active
+    ? consoleAtStep(allEntries, {
+        running: executionState === 'running',
+        steps: trace.steps,
+        index: trace.index,
+        done: predict.next === null,
+      })
+    : allEntries;
+  /**
+   * The last entry the learner cleared while a run asked questions. The entries stay, because the
+   * steps count them and later ones are still to come; those up to this one are not shown again.
+   */
+  const [clearedId, setClearedId] = useState<string | null>(null);
+  const consoleEntries = printedSoFar.slice(
+    allEntries.findIndex((entry) => entry.id === clearedId) + 1
+  );
+  const consoleWaits =
+    predict.active && trace.stepCount > 0 && printedSoFar.length < allEntries.length
+      ? language === 'python'
+        ? 'Predict is on: what the run printed shows once every question is answered.'
+        : 'Predict is on: what the run printed shows as you step.'
+      : undefined;
+
+  /** Show the steps of a run that ended, and the questions it answers if Predict is on */
+  const showSteps = useCallback(
+    (ended: Trace, entries: ConsoleEntry[] = [], openAt?: number): void => {
+      predict.load({ trace: ended, printed: entries.map(entryText) });
+      trace.loadTrace(ended, openAt);
+    },
+    [predict, trace]
+  );
 
   /**
    * Run JavaScript in the sandbox, traced or not, and show the steps of a traced run.
@@ -197,7 +241,7 @@ const PlaygroundApp: React.FC = () => {
             setExecutionState(result.error ? 'error' : 'completed');
             // A run that stopped at the step limit or on an error keeps its steps
             if (result.trace && result.trace.steps.length > 0) {
-              trace.loadTrace(result.trace, openAt);
+              showSteps(result.trace, result.entries, openAt);
             } else {
               showNoSteps();
             }
@@ -218,7 +262,7 @@ const PlaygroundApp: React.FC = () => {
           });
       }
     },
-    [sandbox, setExecutionState, trace, showNoSteps]
+    [sandbox, setExecutionState, showSteps, showNoSteps]
   );
 
   /** Run Python in its worker, traced or not, and show the steps of a traced run */
@@ -235,27 +279,40 @@ const PlaygroundApp: React.FC = () => {
       run.then((result) => {
         setExecutionState(result.error ? 'error' : 'completed');
         if (result.trace && result.trace.steps.length > 0) {
-          trace.loadTrace(result.trace, openAt);
+          showSteps(result.trace, undefined, openAt);
         } else if (traced) {
           showNoSteps();
         }
       });
     },
-    [pyodide, setExecutionState, trace, showNoSteps]
+    [pyodide, setExecutionState, showSteps, showNoSteps]
   );
 
   // runEditor sets the execution state itself. An effect that copied `isRunning`
   // into it could run after a fast run had already completed (a TypeScript run
   // starts outside a click event) and leave the state stuck on 'running'.
   const runEditor = useCallback(
-    (options: { rateLimit?: boolean; openAt?: number } = {}): void => {
+    (
+      options: {
+        rateLimit?: boolean;
+        openAt?: number;
+        /** Set by the Predict switch, which starts a traced run of its own */
+        predictOn?: boolean;
+      } = {}
+    ): void => {
+      const traced = instrumentedMode || options.predictOn === true;
       setExecutionState('running');
       trace.clear();
       setWatched(null);
-      showRun(instrumentedMode);
+      showRun(traced);
+      // An earlier run's output would give the answers away
+      if (predict.begin(traced, options.predictOn)) {
+        sandbox.clearEntries();
+        pyodide.clearEntries();
+      }
 
       if (language === 'python') {
-        runPython(code, instrumentedMode, options);
+        runPython(code, traced, options);
         return;
       }
 
@@ -269,23 +326,25 @@ const PlaygroundApp: React.FC = () => {
             showNoSteps();
             return;
           }
-          runJavaScript(transpiled.code, instrumentedMode, {
+          runJavaScript(transpiled.code, traced, {
             ...options,
             mapLine: transpiled.mapLine,
             hiddenNames: transpiled.addedNames,
           });
         });
       } else {
-        runJavaScript(code, instrumentedMode, options);
+        runJavaScript(code, traced, options);
       }
     },
     [
       language,
       code,
       sandbox,
+      pyodide,
       setExecutionState,
       instrumentedMode,
       trace,
+      predict,
       runJavaScript,
       runPython,
       showRun,
@@ -294,6 +353,58 @@ const PlaygroundApp: React.FC = () => {
   );
 
   const handleRun = useCallback((): void => runEditor(), [runEditor]);
+
+  // ---- Predict mode ----
+
+  /**
+   * The Predict switch. The steps in the Trace pane may already have shown the answers, so turning
+   * it on runs the example again from its first step. Without steps it waits for the learner's Run.
+   */
+  const handlePredictToggle = useCallback(
+    (on: boolean): void => {
+      predict.setOn(on);
+      if (!on) return;
+      setInstrumentedMode(true);
+      if (trace.stepCount > 0) runEditor({ predictOn: true, rateLimit: false });
+    },
+    [predict, trace.stepCount, runEditor]
+  );
+
+  /**
+   * Bring the learner to the question. In a narrow window it is in the Trace tab, and a lens in
+   * full screen hides it, so full screen ends first.
+   */
+  const goToQuestion = useCallback((): void => {
+    const focus = (): void => {
+      showPane('trace');
+      setQuestionFocus((count) => count + 1);
+    };
+    if (document.fullscreenElement) document.exitFullscreen().then(focus, focus);
+    else focus();
+  }, [showPane]);
+
+  /** Answer the open question, or ask to be shown, and see the step it is about */
+  const handleAnswer = useCallback(
+    (choice: string | null): void => {
+      predict.answer(choice);
+      trace.passGate();
+      goToQuestion();
+    },
+    [predict, trace, goToQuestion]
+  );
+
+  // Every way of stepping on ends at an open question, and says so by going to it
+  const stepOn = (move: () => void) => (): void => (openQuestion ? goToQuestion() : move());
+  const nextStep = stepOn(trace.nextStep);
+  const lastStep = stepOn(trace.lastStep);
+  const play = stepOn(trace.play);
+
+  // The question is in the page, so full screen ends when one opens. The learner may go back to
+  // full screen for a look at the drawing; stepping on then leads to the question all the same.
+  const questionIsOpen = openQuestion !== null;
+  useEffect(() => {
+    if (questionIsOpen && document.fullscreenElement) void document.exitFullscreen();
+  }, [questionIsOpen]);
 
   // A link that names a step opens on a run of its example, at that step. It starts from a
   // timer, because in development StrictMode takes the sandbox's listener away and puts it back
@@ -316,13 +427,18 @@ const PlaygroundApp: React.FC = () => {
     setExecutionState('idle');
   }, [language, sandbox, pyodide, setExecutionState]);
 
+  const lastShownId = consoleEntries.at(-1)?.id;
   const handleClearConsole = useCallback((): void => {
+    if (consoleWaits) {
+      if (lastShownId !== undefined) setClearedId(lastShownId);
+      return;
+    }
     if (language === 'python') {
       pyodide.clearEntries();
     } else {
       sandbox.clearEntries();
     }
-  }, [language, sandbox, pyodide]);
+  }, [consoleWaits, lastShownId, language, sandbox, pyodide]);
 
   /** Drop everything the last run left: the Console, the steps, an exercise's results */
   const clearRun = useCallback((): void => {
@@ -652,7 +768,7 @@ const PlaygroundApp: React.FC = () => {
         }
         if (e.key === 'ArrowRight') {
           e.preventDefault();
-          trace.nextStep();
+          nextStep();
           return;
         }
         // Space → play/pause the steps
@@ -661,7 +777,7 @@ const PlaygroundApp: React.FC = () => {
           if (trace.isPlaying) {
             trace.pause();
           } else {
-            trace.play();
+            play();
           }
           return;
         }
@@ -673,7 +789,7 @@ const PlaygroundApp: React.FC = () => {
         }
         if (e.key === 'End') {
           e.preventDefault();
-          trace.lastStep();
+          lastStep();
           return;
         }
       }
@@ -695,6 +811,9 @@ const PlaygroundApp: React.FC = () => {
     handleStop,
     handleClearConsole,
     trace,
+    nextStep,
+    lastStep,
+    play,
   ]);
 
   // A watched check's call is on a line after the learner's last one: nothing to highlight there.
@@ -854,13 +973,21 @@ const PlaygroundApp: React.FC = () => {
             </div>
           )}
           {/* Visualization canvas (top portion) */}
-          <div className="flex-1 min-h-0">
+          <div className={`flex-1 min-h-0 ${openQuestion ? 'max-md:min-h-[30%]' : ''}`}>
             <VisualizationCanvas
               lens={activeLens}
               steps={trace.steps}
               index={trace.index}
               language={language}
               queuesApproximate={trace.queuesApproximate}
+              cover={
+                openQuestion?.kind === 'callback'
+                  ? 'entries'
+                  : predict.callbackAhead
+                    ? 'next'
+                    : 'none'
+              }
+              questionOpen={openQuestion !== null}
               onViewChange={handleLensViewChange}
             />
           </div>
@@ -871,6 +998,16 @@ const PlaygroundApp: React.FC = () => {
               borderTop: '1px solid var(--pg-border)',
             }}
           >
+            <PredictPanel
+              predict={predict}
+              open={openQuestion}
+              index={trace.index}
+              traced={instrumentedMode}
+              busy={executionState === 'running'}
+              onToggle={handlePredictToggle}
+              onAnswer={handleAnswer}
+              focusRequest={questionFocus}
+            />
             <StepControls
               index={trace.index}
               stepCount={trace.stepCount}
@@ -878,11 +1015,11 @@ const PlaygroundApp: React.FC = () => {
               isPlaying={trace.isPlaying}
               speed={trace.speed}
               onGoToStep={trace.goToStep}
-              onNextStep={trace.nextStep}
+              onNextStep={nextStep}
               onPrevStep={trace.prevStep}
               onFirstStep={trace.firstStep}
-              onLastStep={trace.lastStep}
-              onPlay={trace.play}
+              onLastStep={lastStep}
+              onPlay={play}
               onPause={trace.pause}
               onSetSpeed={trace.setSpeed}
               compact={activeLens !== 'none'}
@@ -956,6 +1093,7 @@ const PlaygroundApp: React.FC = () => {
                 entries={consoleEntries}
                 onClear={handleClearConsole}
                 showHeader={tabbed}
+                waiting={consoleWaits}
               />
             }
           />
@@ -963,7 +1101,16 @@ const PlaygroundApp: React.FC = () => {
       </div>
 
       {/* Outside the panes, because one behind another tab is hidden from a screen reader too */}
-      <StepNarration steps={trace.steps} index={trace.index} isPlaying={trace.isPlaying} />
+      <StepNarration
+        steps={trace.steps}
+        index={trace.index}
+        isPlaying={trace.isPlaying}
+        note={
+          openQuestion
+            ? `A question before the next step: ${openQuestion.prompt.replaceAll('`', '')}`
+            : undefined
+        }
+      />
 
       {/* Hidden sandbox iframe for JS/TS execution */}
       <SandboxFrame ref={sandbox.sandboxRef} />

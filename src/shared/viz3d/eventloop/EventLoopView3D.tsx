@@ -95,15 +95,16 @@ const EntryBlock: React.FC<{
   focused: boolean;
   /** Read once, when the entry appears: it shrinks out of this box (the frame it was). */
   enterFrom?: FrameOrigin;
+  markNext: boolean;
   layout: EventLoopLayout;
   P: VizPalette;
   instant: boolean;
-}> = ({ placed, exiting, focused, enterFrom, layout, P, instant }) => {
+}> = ({ placed, exiting, focused, enterFrom, markNext, layout, P, instant }) => {
   const { entry, region, cell, head } = placed;
   const info = REGION_INFO[region];
   const role = P[info.role!];
   const isTimer = region === 'timers';
-  const tag = head ? info.headTag : null;
+  const tag = head && markNext ? info.headTag : null;
   const target = cellPos(region, cell, layout);
 
   const group = useRef<THREE.Group>(null);
@@ -278,10 +279,11 @@ const Lane: React.FC<{
   /** Entries drawn in the lane, and entries the snapshot leaves out. */
   count: number;
   more: number;
+  markNext: boolean;
   layout: EventLoopLayout;
   P: VizPalette;
   instant: boolean;
-}> = ({ region, count, more, layout, P, instant }) => {
+}> = ({ region, count, more, markNext, layout, P, instant }) => {
   const info = REGION_INFO[region];
   const role = P[info.role!];
   const isQueue = info.headTag !== null;
@@ -311,10 +313,12 @@ const Lane: React.FC<{
       {isQueue ? (
         <>
           {/* The head cell: the one place the loop takes work from. */}
-          <mesh position={[x, 0.006, head[2]]} rotation={[-Math.PI / 2, 0, 0]}>
-            <planeGeometry args={[LANE_WIDTH, layout.rowPitch]} />
-            <meshBasicMaterial color={role.solid} transparent opacity={0.28} />
-          </mesh>
+          {markNext && (
+            <mesh position={[x, 0.006, head[2]]} rotation={[-Math.PI / 2, 0, 0]}>
+              <planeGeometry args={[LANE_WIDTH, layout.rowPitch]} />
+              <meshBasicMaterial color={role.solid} transparent opacity={0.28} />
+            </mesh>
+          )}
           {Array.from({ length: layout.rows }, (_, row) => (
             <mesh key={row} position={[x, 0.004, head[2] + (row + 0.5) * layout.rowPitch]}>
               <boxGeometry args={[LANE_WIDTH, 0.008, 0.04]} />
@@ -381,6 +385,7 @@ const Scene: React.FC<Omit<EventLoopScene3DProps, keyof SceneText>> = ({
   extent,
   more,
   running,
+  markNext = true,
   shot = 'overview',
   camera,
   instant = false,
@@ -497,6 +502,7 @@ const Scene: React.FC<Omit<EventLoopScene3DProps, keyof SceneText>> = ({
             region={region}
             count={snapshot[region]?.length ?? 0}
             more={more?.[region] ?? 0}
+            markNext={markNext}
             layout={layout}
             P={P}
             instant={instant}
@@ -514,6 +520,7 @@ const Scene: React.FC<Omit<EventLoopScene3DProps, keyof SceneText>> = ({
               exiting={exiting}
               focused={focus.includes(item.entry.id)}
               enterFrom={box && asEntry(box)}
+              markNext={markNext}
               layout={layout}
               P={P}
               instant={instant}

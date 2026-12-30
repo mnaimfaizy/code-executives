@@ -107,8 +107,16 @@ The learner's choice of which part of a snapshot the Playground draws, such as t
 _Avoid_: View, mode, visualization
 
 **Example**:
-Prebuilt code the learner can load into the Playground to run and watch, with a suggested lens and no goal.
+Prebuilt code the learner can load into the Playground to run and watch, with a suggested lens and no goal. It can carry questions for predict mode; answering them is not a goal and proves nothing.
 _Avoid_: Snippet, template, scenario, demo
+
+**Predict mode**:
+The learner's choice to be asked, before certain steps of an example's trace, what the step will show. It is off until turned on, and it keeps no score.
+_Avoid_: Quiz mode, challenge, test
+
+**Question**:
+One moment of an example's trace that an author picked for predict mode, with a few choices. The answer is read from the trace, never authored. A question outside the Playground belongs to a quiz.
+_Avoid_: Check (an exercise has checks), prompt, checkpoint
 
 **Exercise**:
 A task in the Playground with a goal, checks that pass or fail on the learner's code, and hints.

@@ -29,6 +29,8 @@ interface StepTableProps {
   more?: Record<QueueRegion, number>;
   /** The entry whose callback is on the stack */
   running?: RunningEntry;
+  /** False when the table must not say which entry runs next. Default: its caption does. */
+  markNext?: boolean;
 }
 
 const REGION_NAMES: Record<QueueRegion, string> = {
@@ -165,12 +167,13 @@ const Heap: React.FC<{ snapshot: Snapshot; focus: readonly string[] }> = ({ snap
   );
 };
 
-const Queues: React.FC<Pick<StepTableProps, 'focus' | 'more'> & { snapshot: Snapshot }> = ({
-  snapshot,
-  focus,
-  more,
-}) => (
-  <Table caption="Queues and timers, first to run first" heads={['Region', 'Callback', 'From']}>
+const Queues: React.FC<
+  Pick<StepTableProps, 'focus' | 'more' | 'markNext'> & { snapshot: Snapshot }
+> = ({ snapshot, focus, more, markNext = true }) => (
+  <Table
+    caption={markNext ? 'Queues and timers, first to run first' : 'Queues and timers'}
+    heads={['Region', 'Callback', 'From']}
+  >
     {QUEUE_REGIONS.map((region) => {
       const entries = snapshot[region] ?? [];
       const hidden = more?.[region] ?? 0;
@@ -214,6 +217,7 @@ const StepTable: React.FC<StepTableProps> = ({
   shows,
   more,
   running,
+  markNext,
 }) => (
   <div
     id={id}
@@ -228,7 +232,9 @@ const StepTable: React.FC<StepTableProps> = ({
       <>
         <Frames snapshot={snapshot} focus={focus} running={running} />
         {shows === 'heap' && <Heap snapshot={snapshot} focus={focus} />}
-        {shows === 'queues' && <Queues snapshot={snapshot} focus={focus} more={more} />}
+        {shows === 'queues' && (
+          <Queues snapshot={snapshot} focus={focus} more={more} markNext={markNext} />
+        )}
       </>
     ) : (
       <Empty>This step is too large to draw, so it has no table.</Empty>

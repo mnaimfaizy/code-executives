@@ -24,6 +24,7 @@ workflow are in [AGENTS.md](../AGENTS.md); architecture decisions are in [docs/a
 - A trace's steps and a story's beats hold the same snapshot and are drawn by the same 2D and 3D views. A lens chooses which regions are drawn; it never brings its own renderer.
 - A trace is never presented as a story: no authored captions, and no garbage-collection sweep, because a run cannot observe one.
 - JavaScript first; other languages emit the same snapshot.
+- Predict mode's questions belong to examples, never to exercises. An author gives the step, the kind and the wrong choices; the answer is read from the run ([ADR 0008](../docs/adr/0008-predict-mode-asks-about-an-example.md)). Nothing on the page may give an answer before it is asked for, and nothing about it is stored or counted.
 
 ### Progress
 - Progress is the learner's plain record; a milestone is earned on top of it ([ADR 0005](../docs/adr/0005-progress-and-milestones-not-gamification.md)). It belongs to the whole site, on one page at `/progress`. No module gets a progress or achievements section of its own.

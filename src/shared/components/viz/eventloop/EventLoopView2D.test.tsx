@@ -131,6 +131,15 @@ describe('EventLoopView2D', () => {
     );
   });
 
+  it('marks no head, in word or outline, when it must not say what runs next', () => {
+    const { container } = draw(BUSY, { markNext: false });
+    expect(container.querySelector('[data-viz-head]')).toBeNull();
+    expect(container).not.toHaveTextContent('NEXT');
+    expect(shape(container, 'm0').getAttribute('stroke-width')).toBe(
+      shape(container, 'm1').getAttribute('stroke-width')
+    );
+  });
+
   it('keeps every card inside its region and apart from the others, at 6, 4 and 5 entries', () => {
     const svg = svgOf(draw(BUSY, { more: { microtasks: 2 } }).container);
     const [, , width, height] = viewBox(svg);

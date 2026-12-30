@@ -1,4 +1,5 @@
 import type { PlaygroundLanguage, VisualizationLens } from '../types';
+import type { PredictQuestion } from '../predict/types';
 // Only code that the site already shows is imported, from pure data modules: an example that is
 // a story's program (or the version of it a run can follow), or a section's sample, is that same
 // string, so the two cannot drift apart.
@@ -31,6 +32,11 @@ export interface Example {
   code: string;
   /** The story or section this example's code is taken from. Absent for a standalone program. */
   source?: ExampleSource;
+  /**
+   * What Predict mode asks about a run of this code, in the order of its steps (ADR 0008). The
+   * answers are not here: they are read from the run.
+   */
+  questions?: readonly PredictQuestion[];
 }
 
 /** A JavaScript section's path, as `moduleNavigation.ts` builds it (a test holds the two equal). */
@@ -71,6 +77,14 @@ export const examples: Example[] = [
       label: 'Stack ↔ Heap: who keeps an object alive?',
       href: '/javascript?section=Memory%20Heap%20%26%20Objects',
     },
+    questions: [
+      {
+        kind: 'holds',
+        step: 12, // bob = null
+        name: 'ada.friends[0]',
+        wrong: ['null', 'undefined'],
+      },
+    ],
   },
   {
     id: 'event-loop-story',
@@ -84,6 +98,12 @@ export const examples: Example[] = [
       label: 'The Event Loop: what runs next?',
       href: '/javascript?section=Event%20Loop%20%26%20Coordination',
     },
+    questions: [
+      // main() waits at its await, so the script goes on
+      { kind: 'prints', step: 8, wrong: ['promise', 'after await', 'timeout'] },
+      { kind: 'callback', step: 10 },
+      { kind: 'callback', step: 13 },
+    ],
   },
   {
     id: 'garbage-collection-story',
@@ -110,6 +130,9 @@ export const examples: Example[] = [
       label: 'Recursion: what happens to each call while it waits?',
       href: '/javascript?section=Call%20Stack%20%26%20Execution',
     },
+    questions: [
+      { kind: 'holds', step: 11, name: 'rest', wrong: ['1', '3', '6'] }, // back in factorial(3)
+    ],
   },
   {
     id: 'memory-leaks-listener-story',
@@ -269,6 +292,18 @@ for (let i = 0; i < arr.length - 1; i++) {
 
 console.log("Sorted:", arr);
 `,
+    questions: [
+      {
+        kind: 'holds',
+        step: 8, // half-way through the first swap
+        name: 'arr',
+        wrong: [
+          '[34, 64, 25, 12, 22, 11, 90]',
+          '[64, 34, 25, 12, 22, 11, 90]',
+          '[64, 64, 25, 12, 22, 11, 90]',
+        ],
+      },
+    ],
   },
   {
     id: 'closure-demo',
@@ -294,13 +329,17 @@ function makeCounter(start) {
 const counter1 = makeCounter(0);
 const counter2 = makeCounter(10);
 
-counter1.increment(); // 1
-counter1.increment(); // 2
-counter2.increment(); // 11
+counter1.increment();
+counter1.increment();
+counter2.increment();
 
 console.log("Counter 1:", counter1.getCount());
 console.log("Counter 2:", counter2.getCount());
 `,
+    questions: [
+      { kind: 'holds', step: 16, name: 'count', wrong: ['0', '1'] }, // counter1, a second time
+      { kind: 'holds', step: 21, name: 'count', wrong: ['1', '3', '10'] }, // counter2
+    ],
   },
   {
     id: 'python-data-structures',
@@ -335,6 +374,18 @@ matrix = [[i * 3 + j + 1 for j in range(3)] for i in range(3)]
 for row in matrix:
     print(row)
 `,
+    questions: [
+      {
+        kind: 'holds',
+        step: 4, // fruits.insert(1, "avocado")
+        name: 'fruits',
+        wrong: [
+          "['apple', 'avocado', 'cherry', 'date']",
+          "['apple', 'banana', 'cherry', 'date', 'avocado']",
+          "['avocado', 'apple', 'banana', 'cherry', 'date']",
+        ],
+      },
+    ],
   },
   {
     id: 'python-aliasing',
@@ -344,7 +395,7 @@ for row in matrix:
     suggestedLens: 'stack-heap',
     code: `# Two names, one list
 def add_item(items, item):
-    items.append(item)      # changes the caller's list
+    items.append(item)
 
 shopping = ["milk", "eggs"]
 same_list = shopping        # a second name for the same list
@@ -357,6 +408,14 @@ print("same_list:", same_list)
 print("copied:   ", copied)
 print("same object?", same_list is shopping, copied is shopping)
 `,
+    questions: [
+      {
+        kind: 'holds',
+        step: 7, // items.append(item), inside add_item(same_list, ...)
+        name: 'shopping',
+        wrong: ["['bread', 'milk', 'eggs']", "['bread']", "['milk', 'eggs']"],
+      },
+    ],
   },
   {
     id: 'linked-list',

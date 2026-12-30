@@ -3,6 +3,9 @@
  *
  * Provides stepping and auto-play with a configurable speed. With reduced
  * motion, Play goes straight to the last step instead of advancing on a timer.
+ *
+ * A gate closes the steps from an index on: no way of stepping gets past it, until `passGate`
+ * opens it. Predict mode puts one before each step that answers a question.
  */
 
 import { useState, useCallback, useRef, useEffect } from 'react';
@@ -48,6 +51,8 @@ interface UseTraceReturn {
    * (an index). Past the end of the trace, that is the last step.
    */
   loadTrace: (trace: Trace, openAt?: number) => void;
+  /** Go to the gate's own step. The caller moves the gate, or takes it away, at the same time. */
+  passGate: () => void;
   /** Drop the trace */
   clear: () => void;
 }
@@ -58,9 +63,9 @@ const BASE_INTERVAL_MS = 500;
 const NO_STEPS: Step[] = [];
 
 /**
- * Hook for stepping through a trace.
+ * Hook for stepping through a trace. `gate` is the index of the first step that is closed.
  */
-export function useTrace(): UseTraceReturn {
+export function useTrace(gate: number | null = null): UseTraceReturn {
   const [steps, setSteps] = useState<Step[]>(NO_STEPS);
   const [index, setIndex] = useState(0);
   const [queuesApproximate, setQueuesApproximate] = useState(false);
@@ -71,6 +76,8 @@ export function useTrace(): UseTraceReturn {
 
   const stepCount = steps.length;
   const currentStep = steps[index] ?? null;
+  /** The last step that is open */
+  const lastIndex = Math.max(0, gate === null ? stepCount - 1 : Math.min(stepCount, gate) - 1);
 
   const stopInterval = useCallback((): void => {
     if (intervalRef.current !== null) {
@@ -81,15 +88,15 @@ export function useTrace(): UseTraceReturn {
 
   const goToStep = useCallback(
     (target: number): void => {
-      setIndex(Math.max(0, Math.min(target, stepCount - 1)));
+      setIndex(Math.max(0, Math.min(target, lastIndex)));
     },
-    [stepCount]
+    [lastIndex]
   );
 
   const nextStep = useCallback((): void => {
     setIndex((prev) => {
       const next = prev + 1;
-      if (next >= stepCount) {
+      if (next > lastIndex) {
         // Stop playing at end
         setIsPlaying(false);
         stopInterval();
@@ -97,7 +104,7 @@ export function useTrace(): UseTraceReturn {
       }
       return next;
     });
-  }, [stepCount, stopInterval]);
+  }, [lastIndex, stopInterval]);
 
   const prevStep = useCallback((): void => {
     setIndex((prev) => Math.max(0, prev - 1));
@@ -108,8 +115,12 @@ export function useTrace(): UseTraceReturn {
   }, []);
 
   const lastStep = useCallback((): void => {
-    setIndex(Math.max(0, stepCount - 1));
-  }, [stepCount]);
+    setIndex(lastIndex);
+  }, [lastIndex]);
+
+  const passGate = useCallback((): void => {
+    if (gate !== null) setIndex(Math.max(0, Math.min(gate, stepCount - 1)));
+  }, [gate, stepCount]);
 
   const play = useCallback((): void => {
     if (stepCount === 0) return;
@@ -137,16 +148,18 @@ export function useTrace(): UseTraceReturn {
     intervalRef.current = setInterval(() => {
       setIndex((prev) => {
         const next = prev + 1;
-        if (next >= stepCount) {
+        if (next > lastIndex) {
           setIsPlaying(false);
           return prev;
         }
+        // At a gate the learner has something to do, so playing ends on arrival
+        if (gate !== null && next === lastIndex) setIsPlaying(false);
         return next;
       });
     }, interval);
 
     return stopInterval;
-  }, [isPlaying, speed, stepCount, stopInterval]);
+  }, [isPlaying, speed, stepCount, lastIndex, gate, stopInterval]);
 
   const loadTrace = useCallback(
     (trace: Trace, openAt = 0): void => {
@@ -184,6 +197,7 @@ export function useTrace(): UseTraceReturn {
     speed,
     setSpeed,
     loadTrace,
+    passGate,
     clear,
   };
 }

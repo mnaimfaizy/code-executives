@@ -1,6 +1,7 @@
 import React, { Suspense, lazy } from 'react';
 import type { PlaygroundLanguage, VisualizationLens } from '../../types';
 import type { Step } from '../../tracer';
+import type { QueueCover } from './lenses/stackQueuesLensModel';
 
 const StackHeapLens = lazy(() => import('./lenses/StackHeapLens'));
 const StackQueuesLens = lazy(() => import('./lenses/StackQueuesLens'));
@@ -15,6 +16,10 @@ interface VisualizationCanvasProps {
   language: PlaygroundLanguage;
   /** True when the tracer's queue model could not follow the engine for this run */
   queuesApproximate?: boolean;
+  /** What Predict mode keeps the queues from showing before its question is answered */
+  cover?: QueueCover;
+  /** A question of Predict mode waits before the next step */
+  questionOpen?: boolean;
   /** Called when the learner picks 2D or 3D in a lens */
   onViewChange?: (view: '2d' | '3d') => void;
 }
@@ -81,6 +86,8 @@ const VisualizationCanvas: React.FC<VisualizationCanvasProps> = ({
   index,
   language,
   queuesApproximate,
+  cover,
+  questionOpen,
   onViewChange,
 }) => {
   // Anything but a lens that exists draws nothing, such as the id of a lens that was removed
@@ -101,10 +108,17 @@ const VisualizationCanvas: React.FC<VisualizationCanvasProps> = ({
             index={index}
             queuesRecorded={language !== 'python'}
             approximate={queuesApproximate}
+            cover={cover}
+            questionOpen={questionOpen}
             onViewChange={onViewChange}
           />
         ) : (
-          <StackHeapLens steps={steps} index={index} onViewChange={onViewChange} />
+          <StackHeapLens
+            steps={steps}
+            index={index}
+            questionOpen={questionOpen}
+            onViewChange={onViewChange}
+          />
         )}
       </Suspense>
     </div>

@@ -79,9 +79,21 @@ export interface QueueLensTrace {
   recorded: boolean;
 }
 
+/**
+ * What Predict mode covers, so that the lens does not answer a question about the callback that
+ * runs next (ADR 0008). `next`: such a question is still ahead, so nothing says which entry runs
+ * next. `entries`: it is being asked, so the entries are not drawn either; they would stand in the
+ * order they run.
+ */
+export type QueueCover = 'none' | 'next' | 'entries';
+
+/** Shown while the entries are covered. */
+export const COVERED_NOTE = 'What waits in the queues is hidden until you answer';
+
 export interface QueueLensOptions {
   /** False when the language's tracer records no queues (Python). */
   queuesRecorded?: boolean;
+  cover?: QueueCover;
 }
 
 // ---- One step -----------------------------------------------------------------------------
@@ -127,6 +139,16 @@ export function selectQueueStep(step: Step): Omit<QueueLensStep, 'running'> {
       more,
       truncated: step.queuesTruncated === true,
     },
+  };
+}
+
+/** The step with its queues' entries counted and not drawn. */
+export function coverEntries(lens: QueueLensStep): QueueLensStep {
+  if (!hasQueues(lens.snapshot)) return lens;
+  return {
+    ...lens,
+    snapshot: { ...lens.snapshot, microtasks: [], tasks: [], timers: [] },
+    counts: { ...lens.counts, more: lens.counts.entries },
   };
 }
 
@@ -229,7 +251,9 @@ export function queueNotesFor(
   const notes: string[] = [];
   const { framesNotShown, more } = lens.counts;
   if (framesNotShown > 0) notes.push(`${plural(framesNotShown, 'frame')} not shown`);
+  if (options.cover === 'entries') notes.push(COVERED_NOTE);
   for (const region of QUEUE_REGIONS) {
+    if (options.cover === 'entries') break;
     const { one, many } = REGION_WORDS[region];
     if (more[region] > 0) notes.push(`${plural(more[region], one, many)} not shown`);
   }
@@ -277,11 +301,16 @@ export function describeQueueStep(
         parts.push(`${name}: empty.`);
         continue;
       }
+      if (options.cover === 'entries') {
+        parts.push(`${name}: ${all.length}, hidden until you answer.`);
+        continue;
+      }
       const listed = all.slice(0, MAX_LISTED).map((e) => e.label);
       const rest = all.length - listed.length;
-      const lead = region === 'timers' ? 'soonest first' : 'next first';
+      const order = options.cover === 'next' ? '' : ', next first';
+      const lead = region === 'timers' ? ', soonest first' : order;
       parts.push(
-        `${name}: ${all.length}, ${lead}: ${listed.join(', ')}${rest > 0 ? ` and ${rest} more` : ''}.`
+        `${name}: ${all.length}${lead}: ${listed.join(', ')}${rest > 0 ? ` and ${rest} more` : ''}.`
       );
     }
   }

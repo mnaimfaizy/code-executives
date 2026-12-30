@@ -1,13 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { EventLoopView3DProps } from '../../../../../shared/components/viz/eventloop/types';
 import type { QueueEntry, Snapshot, StackFrame } from '../../../../../shared/snapshot';
 import type { Step } from '../../../tracer';
-import { NARROW_3D_NOTE, VIEWER_3D_MIN_WIDTH } from '../lensViewer';
+import { NARROW_3D_NOTE, QUESTION_NOTE, VIEWER_3D_MIN_WIDTH } from '../lensViewer';
 import { TABBED_QUERY } from '../../../hooks/usePaneTabs';
 import { mockScreen, restoreScreen } from '../../../../../test/mockScreen';
-import { APPROXIMATE_NOTE, MAX_DRAWN_ENTRIES, MODEL_NOTE } from './stackQueuesLensModel';
+import {
+  APPROXIMATE_NOTE,
+  COVERED_NOTE,
+  MAX_DRAWN_ENTRIES,
+  MODEL_NOTE,
+} from './stackQueuesLensModel';
 
 const webgl = vi.hoisted(() => ({ available: true }));
 const scene = vi.hoisted(() => ({ fails: false }));
@@ -23,6 +28,8 @@ vi.mock('../../../../../shared/viz3d/eventloop/EventLoopView3D', () => ({
         data-extent={JSON.stringify(props.extent)}
         data-more={JSON.stringify(props.more)}
         data-running={props.running?.entry.id ?? 'none'}
+        data-mark-next={String(props.markNext)}
+        data-entries={props.snapshot.microtasks?.length}
         data-preset={props.camera.preset}
         data-instant={String(props.instant)}
         aria-label={props.label}
@@ -107,6 +114,63 @@ describe('StackQueuesLens', () => {
     expect(card(container, 't1')).toHaveAttribute('data-viz-in', 'timers');
     expect(container.querySelectorAll('[data-viz-entity="frame"]')).toHaveLength(1);
     expect(notes()).toHaveTextContent('');
+  });
+
+  describe('while Predict mode asks which callback runs next', () => {
+    const waiting = (cover: 'next' | 'entries') => (
+      <StackQueuesLens steps={DEMO} index={4} cover={cover} />
+    );
+
+    it('says of no entry that it runs next, before the question', () => {
+      const { container, rerender } = render(<StackQueuesLens steps={DEMO} index={4} />);
+      expect(container).toHaveTextContent('NEXT');
+      expect(drawing()).toHaveAccessibleName(/next first/);
+      rerender(waiting('next'));
+      expect(container).not.toHaveTextContent('NEXT');
+      expect(card(container, 'm1')).toBeInTheDocument();
+      expect(drawing()).toHaveAccessibleName(
+        /Microtask queue: 1: m1 callback\. Task queue: 1: t1\./
+      );
+    });
+
+    it('draws no entry at the question, and says why', () => {
+      const { container } = render(waiting('entries'));
+      expect(container.querySelector('[data-viz-entry]')).toBeNull();
+      expect(container.querySelector('[data-viz-more="microtasks"]')).toHaveTextContent('+1 more');
+      expect(notes()).toHaveTextContent(COVERED_NOTE);
+      expect(drawing()).toHaveAccessibleName(
+        /Microtask queue: 1, hidden until you answer\. Task queue: 1, hidden until you answer\./
+      );
+    });
+
+    it('keeps the same from the 3D view', async () => {
+      window.localStorage.setItem('code-executives.playground.stack-queues.view', '3d');
+      const { rerender } = render(waiting('next'));
+      const scene = await screen.findByTestId('scene-3d');
+      expect(scene).toHaveAttribute('data-mark-next', 'false');
+      expect(scene).toHaveAttribute('data-entries', '1');
+      rerender(waiting('entries'));
+      expect(screen.getByTestId('scene-3d')).toHaveAttribute('data-entries', '0');
+    });
+  });
+
+  it('says in full screen, which hides the page, that a question waits there', () => {
+    Object.assign(document, { fullscreenEnabled: true });
+    Object.assign(document.documentElement, { requestFullscreen: vi.fn() });
+    try {
+      render(<StackQueuesLens steps={DEMO} index={2} questionOpen />);
+      expect(notes()).toHaveTextContent('');
+      Object.defineProperty(document, 'fullscreenElement', {
+        configurable: true,
+        value: screen.getByTestId('stack-queues-lens'),
+      });
+      fireEvent(document, new Event('fullscreenchange'));
+      expect(notes()).toHaveTextContent(QUESTION_NOTE);
+    } finally {
+      Reflect.deleteProperty(document, 'fullscreenElement');
+      Reflect.deleteProperty(document, 'fullscreenEnabled');
+      Reflect.deleteProperty(document.documentElement, 'requestFullscreen');
+    }
   });
 
   it('opens in 2D, with the switch to 3D and no viewer toolbar', () => {
