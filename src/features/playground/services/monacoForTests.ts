@@ -29,6 +29,8 @@ interface Model {
   getValue(): string;
   getLanguageId(): string;
   getPositionAt(offset: number): { lineNumber: number };
+  getLineContent(line: number): string;
+  getOffsetAt(position: { lineNumber: number; column: number }): number;
   dispose(): void;
 }
 
@@ -84,6 +86,11 @@ export function createMonacoForTests() {
           getValue: () => source,
           getLanguageId: () => language,
           getPositionAt: (offset) => ({ lineNumber: source.slice(0, offset).split('\n').length }),
+          getLineContent: (line) => source.split('\n')[line - 1],
+          getOffsetAt: ({ lineNumber, column }) =>
+            source.split('\n', lineNumber - 1).join('\n').length +
+            (lineNumber > 1 ? 1 : 0) +
+            (column - 1),
           dispose: () => {
             models.splice(models.indexOf(model), 1);
           },

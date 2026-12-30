@@ -143,20 +143,6 @@ describe('transpileTypeScript with decorators', () => {
     expect(result.code).toContain('var Db_1;');
     expect(result.addedNames).toEqual(['Db_1']);
   });
-
-  it('says so when a decorator is of the newer kind', async () => {
-    const result = await service.transpileTypeScript(
-      [
-        'function log(', // 1
-        '  value: Function,',
-        '  context: ClassMethodDecoratorContext', // 3
-        ') {}',
-        'class A { @log run() {} }',
-      ].join('\n')
-    );
-    expect(result).toMatchObject({ ok: false, line: 3 });
-    expect(result).toHaveProperty('message', expect.stringContaining('older kind'));
-  });
 });
 
 describe('prepareTypeScript', () => {

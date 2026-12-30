@@ -5,13 +5,25 @@
  * Playground needs to know three things about those calls: whether one decorates a field
  * (such code is compiled differently, see `transpileTypeScript.ts`), which lines they are on
  * (a step on one belongs to the `@` line), and which names the compiler added next to them.
+ * It also lists the decorators themselves, for `newerDecorators.ts` to tell their kind.
  */
 
 import { parseLearnerCode, type ProgramNode } from '../tracer/instrument';
 
+/** One decorator the code applies to a class or a member. Those of parameters are left out. */
+export interface DecoratorUse {
+  /** What stands behind the `@`: a name, or a call that makes the decorator */
+  decorator: ProgramNode;
+  /** `method` includes getters, setters and accessors */
+  on: 'class' | 'method' | 'field';
+  /** Emitted line it is on */
+  line: number;
+}
+
 export interface CompiledDecorators {
-  /** True when the code has any decorator */
-  any: boolean;
+  /** The parsed code; null when it has no decorator */
+  program: ProgramNode | null;
+  uses: DecoratorUse[];
   /** True when one of them is on a class field */
   onField: boolean;
   /** Emitted line of each `__decorate` call → emitted line of the first decorator in it */
@@ -39,12 +51,17 @@ function collect(node: unknown, out: CompiledDecorators): void {
   }
   const current = node as ProgramNode;
   if (isDecorateCall(current)) {
-    out.any = true;
+    const [list, , key, descriptor] = current.arguments as ProgramNode[];
     // A field has no descriptor: its fourth argument is `void 0`, a method's is `null`
-    if (current.arguments[3]?.type === 'UnaryExpression') out.onField = true;
+    const on = !key ? 'class' : descriptor?.type === 'UnaryExpression' ? 'field' : 'method';
+    if (on === 'field') out.onField = true;
     const line = current.loc?.start.line;
-    const first = current.arguments[0].elements[0]?.loc?.start.line;
+    const first = list.elements[0]?.loc?.start.line;
     if (line !== undefined && first !== undefined) out.lines.set(line, first);
+    for (const decorator of list.elements as ProgramNode[]) {
+      if (decorator.type === 'CallExpression' && decorator.callee.name === '__param') continue;
+      out.uses.push({ decorator, on, line: decorator.loc?.start.line ?? line ?? 1 });
+    }
   } else if (
     // `Db = Db_1 = __decorate([…], Db)`
     current.type === 'AssignmentExpression' &&
@@ -63,7 +80,8 @@ function collect(node: unknown, out: CompiledDecorators): void {
 /** Reads the compiler's output. Code that does not parse has nothing to report. */
 export function findCompiledDecorators(js: string): CompiledDecorators {
   const out: CompiledDecorators = {
-    any: false,
+    program: null,
+    uses: [],
     onField: false,
     lines: new Map(),
     addedNames: new Set(),
@@ -71,6 +89,8 @@ export function findCompiledDecorators(js: string): CompiledDecorators {
   // Most code has no decorator: do not parse it a second time
   if (!js.includes('__decorate')) return out;
   const parsed = parseLearnerCode(js);
-  if (parsed.ok) collect(parsed.program, out);
+  if (!parsed.ok) return out;
+  collect(parsed.program, out);
+  if (out.lines.size > 0) out.program = parsed.program;
   return out;
 }

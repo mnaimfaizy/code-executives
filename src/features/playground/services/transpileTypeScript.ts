@@ -17,6 +17,7 @@ import { loader, type Monaco } from '@monaco-editor/react';
 import type { editor, Uri } from 'monaco-editor';
 import { REFLECT_METADATA_TYPES } from '../components/execution/decoratorSupport';
 import { findCompiledDecorators, type CompiledDecorators } from './compiledDecorators';
+import { createDecoratorJudge, isTypedAsNewer } from './newerDecorators';
 import { createLineMapper } from './sourceMapLines';
 
 export type TranspileResult =
@@ -57,6 +58,10 @@ interface EmitOutput {
 interface TypeScriptWorker {
   getSyntacticDiagnostics(fileName: string): Promise<SyntaxDiagnostic[]>;
   getEmitOutput(fileName: string): Promise<EmitOutput>;
+  getQuickInfoAtPosition(
+    fileName: string,
+    offset: number
+  ): Promise<{ displayParts?: Array<{ text: string }> } | undefined>;
 }
 
 interface TypeScriptApi {
@@ -140,12 +145,6 @@ function createScratchModel(monaco: Monaco, source: string): editor.ITextModel {
   return monaco.editor.createModel(source, 'typescript', uri);
 }
 
-/**
- * A parameter typed as the context of a standard decorator. Such a decorator would be called
- * with the older arguments and fail far from the cause, so the run says it up front.
- */
-const STANDARD_DECORATOR = /:\s*(?:Class\w*)?DecoratorContext\b/;
-
 interface Emitted {
   code: string;
   mapLine: (line: number) => number;
@@ -163,6 +162,50 @@ async function emit(worker: TypeScriptWorker, fileName: string): Promise<Emitted
   // The comment that points at the map is the last line; nothing fetches it here
   const code = js.text.replace(/\r?\n?\/\/# sourceMappingURL=.*\s*$/, '\n');
   return { code, mapLine: createLineMapper(mappings), decorators: findCompiledDecorators(code) };
+}
+
+/**
+ * The source line of the first decorator that is of the newer, standard kind, or null. Such a
+ * decorator would be called with the older arguments and go wrong far from the cause, so the
+ * run says it up front instead.
+ */
+async function findNewerDecorator(
+  { mapLine, decorators }: Emitted,
+  model: editor.ITextModel,
+  worker: TypeScriptWorker
+): Promise<number | null> {
+  if (!decorators.program) return null;
+  const judge = createDecoratorJudge(decorators.program);
+  // The types are gone from the emitted code: they are asked of the worker, and only where the
+  // source could name one
+  const mayBeTyped = model.getValue().includes('DecoratorContext');
+
+  for (const use of decorators.uses) {
+    const line = mapLine(use.line);
+    const kind = judge(use);
+    if (kind === 'newer') return line;
+    if (kind === 'both' || !mayBeTyped) continue;
+
+    let callee = use.decorator;
+    let calls = 0;
+    for (; callee.type === 'CallExpression'; calls++) callee = callee.callee;
+    const name: unknown = callee.type === 'MemberExpression' ? callee.property.name : callee.name;
+    if (typeof name !== 'string') continue;
+    const written = new RegExp(
+      `@\\s*(?:[\\w$]+\\s*\\.\\s*)*${name.replaceAll('$', '\\$')}(?![\\w$])`,
+      'g'
+    );
+    for (const match of model.getLineContent(line).matchAll(written)) {
+      // The worker says nothing about a place in a comment or a string
+      const info = await worker.getQuickInfoAtPosition(
+        model.uri.toString(),
+        model.getOffsetAt({ lineNumber: line, column: match.index + match[0].length })
+      );
+      const shown = info?.displayParts?.map((part) => part.text).join('') ?? '';
+      if (isTypedAsNewer(shown, calls)) return line;
+    }
+  }
+  return null;
 }
 
 export async function transpileTypeScript(source: string): Promise<TranspileResult> {
@@ -210,14 +253,14 @@ export async function transpileTypeScript(source: string): Promise<TranspileResu
     }
 
     const { code, mapLine, decorators } = output;
-    const standard = decorators.any ? STANDARD_DECORATOR.exec(source) : null;
-    if (standard) {
+    const newer = await findNewerDecorator(output, model, worker);
+    if (newer !== null) {
       return {
         ok: false,
         message:
-          'These decorators are the newer, standard kind: (value, context). ' +
+          'This decorator is the newer, standard kind: (value, context). ' +
           'The Playground runs the older kind: (target, propertyKey, descriptor).',
-        line: model.getPositionAt(standard.index).lineNumber,
+        line: newer,
       };
     }
 
