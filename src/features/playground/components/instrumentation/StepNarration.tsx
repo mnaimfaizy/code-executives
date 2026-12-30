@@ -15,6 +15,8 @@ interface StepNarrationProps {
   index: number;
   /** While the steps play nothing is said: they pass faster than a line can be read out */
   isPlaying: boolean;
+  /** Said after the step's line: the question that waits before the next step (Predict mode) */
+  note?: string;
 }
 
 /** A key held down passes many steps. Only one that stays this long is said. */
@@ -26,8 +28,11 @@ const fullscreenLens = (): Element | null => {
   return element?.closest('[data-theme="playground"]') ? element : null;
 };
 
-const StepNarration: React.FC<StepNarrationProps> = ({ steps, index, isPlaying }) => {
-  const line = useMemo(() => narrateStep(steps, index), [steps, index]);
+const StepNarration: React.FC<StepNarrationProps> = ({ steps, index, isPlaying, note }) => {
+  const line = useMemo(
+    () => [narrateStep(steps, index), note].filter(Boolean).join(' '),
+    [steps, index, note]
+  );
   const [said, setSaid] = useState('');
   const [host, setHost] = useState(fullscreenLens);
 

@@ -32,6 +32,12 @@ describe('StepNarration', () => {
     expect(region()).toBeEmptyDOMElement();
   });
 
+  it('says a note after the step', () => {
+    render(<StepNarration steps={steps} index={2} isPlaying={false} note="A question." />);
+    wait();
+    expect(region()).toHaveTextContent('Step 3 of 4, line 2: b in global is 2. A question.');
+  });
+
   it('says the step in the same region, and clears it with the trace', () => {
     const { rerender } = render(<StepNarration steps={[]} index={0} isPlaying={false} />);
     const before = region();

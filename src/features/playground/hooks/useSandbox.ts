@@ -17,6 +17,8 @@ export interface SandboxExecuteResult {
   error: string | null;
   /** The trace of a traced run that reached the sandbox, otherwise null */
   trace: Trace | null;
+  /** What this run wrote to the Console. Absent when it did not reach the sandbox. */
+  entries?: ConsoleEntry[];
 }
 
 /** Options for one execution */
@@ -194,6 +196,7 @@ export function useSandbox(): UseSandboxReturn {
         return {
           error: result.error ?? null,
           trace: trace && mapLine ? mapTraceLines(trace, mapLine) : trace,
+          entries: resultEntries,
         };
       } catch (err) {
         const message = err instanceof Error ? err.message : 'Unknown execution error';

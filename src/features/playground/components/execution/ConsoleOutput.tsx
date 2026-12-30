@@ -1,12 +1,15 @@
 import React, { useRef, useEffect } from 'react';
 import { Trash2 } from 'lucide-react';
 import type { ConsoleEntry } from '../../types';
+import { entryText } from '../../utils/entryText';
 
 interface ConsoleOutputProps {
   entries: ConsoleEntry[];
   onClear: () => void;
   /** False when the pane's tab row already names the Console and holds its clear button */
   showHeader?: boolean;
+  /** Said under the entries while some of what the run printed is not shown yet */
+  waiting?: string;
 }
 
 const TYPE_COLORS: Record<string, string> = {
@@ -23,7 +26,12 @@ const TYPE_PREFIXES: Record<string, string> = {
   info: 'ℹ ',
 };
 
-const ConsoleOutput: React.FC<ConsoleOutputProps> = ({ entries, onClear, showHeader = true }) => {
+const ConsoleOutput: React.FC<ConsoleOutputProps> = ({
+  entries,
+  onClear,
+  showHeader = true,
+  waiting,
+}) => {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   // Auto-scroll to latest entry
@@ -78,7 +86,7 @@ const ConsoleOutput: React.FC<ConsoleOutputProps> = ({ entries, onClear, showHea
             className="flex items-center justify-center h-full text-xs"
             style={{ color: 'var(--pg-text-muted)', fontFamily: 'var(--pg-font-mono)' }}
           >
-            Run code to see what it prints here...
+            {waiting ? 'Nothing to show yet' : 'Run code to see what it prints here...'}
           </div>
         ) : (
           entries.map((entry) => (
@@ -95,13 +103,23 @@ const ConsoleOutput: React.FC<ConsoleOutputProps> = ({ entries, onClear, showHea
                 {TYPE_PREFIXES[entry.type]}
               </span>
               <pre className="whitespace-pre-wrap break-all flex-1 m-0">
-                {entry.args.map((arg) => String(arg)).join(' ')}
+                {entryText(entry)}
                 {entry.line ? ` (line ${entry.line})` : ''}
               </pre>
             </div>
           ))
         )}
       </div>
+
+      {/* Outside the log, so that a screen reader is not told it with every entry */}
+      {waiting && (
+        <p
+          className="shrink-0 px-3 py-2 text-xs"
+          style={{ borderTop: '1px solid var(--pg-border)', color: 'var(--pg-text-secondary)' }}
+        >
+          {waiting}
+        </p>
+      )}
     </div>
   );
 };

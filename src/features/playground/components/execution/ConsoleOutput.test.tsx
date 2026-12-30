@@ -26,6 +26,12 @@ describe('ConsoleOutput', () => {
     expect(screen.getByText(/Run code to see what it prints/)).toBeInTheDocument();
   });
 
+  it('says that more is to come, outside the log', () => {
+    render(<ConsoleOutput entries={[]} onClear={onClear} waiting="More to come." />);
+    expect(screen.getByText('More to come.')).toBeInTheDocument();
+    expect(screen.getByRole('log')).toHaveTextContent(/^Nothing to show yet$/);
+  });
+
   it('renders log entries', () => {
     const entries = [makeEntry('log', ['Hello world'], 'e1')];
     render(<ConsoleOutput entries={entries} onClear={onClear} />);
