@@ -617,6 +617,7 @@ export function parsePythonSteps(json: string): Step[] {
     return {
       snapshot: { frames, objects },
       line,
+      lineIsNext: true,
       focus,
       kind: 'statement',
       consoleLength: 0,

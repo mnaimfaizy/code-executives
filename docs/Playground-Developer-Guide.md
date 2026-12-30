@@ -149,6 +149,7 @@ src/features/playground/
 ├── PlaygroundApp.tsx              # Root orchestrator
 ├── PlaygroundApp.test.tsx
 ├── PlaygroundApp.narrow.test.tsx  # The panes as tabs, below 768px
+├── PlaygroundApp.stepping.test.tsx # Stepping by keyboard from inside a lens, and its narration
 ├── PlaygroundApp.exercises.test.tsx # Links, exercises and the Task tab, on the real sandbox script
 ├── types/
 │   ├── index.ts                   # Re-exports
@@ -166,6 +167,7 @@ src/features/playground/
 │   ├── useSandbox.ts              # JS/TS sandbox execution; maps a trace's lines
 │   ├── usePyodide.ts              # Python execution: checks, Console entries, the trace
 │   ├── useTrace.ts                # The trace held, the current step, auto-play
+│   ├── useStepTable.ts            # Whether the table under the drawing is open
 │   ├── usePaneLayout.ts           # Resizable 3-pane layout; widens the lens pane for 3D
 │   └── usePaneTabs.ts             # The pane in front in a narrow window; the right pane's tab
 ├── instrumentation/
@@ -208,7 +210,9 @@ src/features/playground/
 │   │   ├── PythonRunner.tsx       # Pyodide loading indicator
 │   │   └── ExecutionController.tsx
 │   ├── instrumentation/
-│   │   └── StepControls.tsx       # Step slider, playback, top frame + call stack
+│   │   ├── StepControls.tsx       # Step slider, playback, top frame + call stack
+│   │   ├── StepNarration.tsx      # The live region that says each step to a screen reader
+│   │   └── narrateStep.ts         # The line it says
 │   ├── exercises/
 │   │   ├── ExerciseMenu.tsx       # The toolbar's Exercises menu, grouped by level
 │   │   ├── TaskPanel.tsx          # The task, the checks with their results, the hints
@@ -221,6 +225,9 @@ src/features/playground/
 │   │   ├── VisualizationCanvas.tsx
 │   │   ├── LensSelector.tsx
 │   │   ├── lensViewer.ts          # The least width of a lens's 3D viewer, the note without it
+│   │   ├── StepTable.tsx          # What a lens draws of the step, as tables
+│   │   ├── TableToggle.tsx        # The button that opens it
+│   │   ├── stepWords.ts           # The names both the narration and the table use
 │   │   └── lenses/
 │   │       ├── StackHeapLens.tsx        # The stack and heap regions of the current step
 │   │       ├── stackHeapLensModel.ts    # What that lens draws: limits, placement, words
@@ -270,6 +277,12 @@ A trace has no author, so `lenses/stackHeapLensModel.ts` decides what stays legi
 
 The Stack & Queues lens has its own limit, six entries per region (`MAX_DRAWN_ENTRIES`), and no heap limit.
 
+### Steps for a screen reader and a keyboard
+
+- **The narration.** `narrateStep(steps, index)` writes one line for a step, such as `Step 3 of 9, line 2: b in global points to Array #o1.`, and `StepNarration.tsx` puts it in an `aria-live="polite"` region that is not drawn. The line is generated from the step's focus and the step before it, and says only what the trace holds: it is not a caption (ADR 0004). It names up to `MAX_NARRATED` changes and counts the rest. A Python step is recorded before its line runs (`Step.lineIsNext`), so its line reads "about to run line 3". Nothing is said while the steps play, nor for a step a held key only passes. The region stands outside the panes, because a pane behind another tab is hidden from a screen reader, and moves into the lens while the lens is in full screen, for the same reason.
+- **The table.** The **Table** button of a lens opens `StepTable.tsx` under the drawing: the frames, and the heap objects or the queues, with what the step changed marked in words. It takes the very snapshot the lens draws, so it leaves out what the drawing leaves out, and a step that is too large to draw has none. The choice is one for all lenses and is remembered (`useStepTable.ts`).
+- **The keys.** Left, Right, Home, End and Space step from anywhere but the editor, a text field and a tab, so also with the focus in the drawing, its buttons or the table. They count only without a modifier: Shift + arrows orbit the 3D view, and Alt + Left is the browser's. A screen reader in browse mode keeps the arrow keys for itself; there the step buttons are the way to step.
+
 ### The pane and the 3D view
 
 A lens's 3D viewer is at least 760 × 520 px (`VIEWER_3D_MIN_WIDTH` in `lensViewer.ts`, and the `min-w-[760px]` class in each lens), because its labels are DOM cards of a fixed size. The lens pane is narrower than that by default at common window sizes. When the learner picks 3D with the toggle, the lens calls `onViewChange`, and `PlaygroundApp` measures the pane and calls `widenMiddle` (`hooks/usePaneLayout.ts`): the pane grows to fit the viewer, taking room from the editor and from the Task and Console pane in proportion to what each can spare above its minimum (320 px and 240 px, and the 15% a drag is held to). When the two together cannot spare enough, nothing moves and the pane scrolls as before. This happens only at the moment of switching; afterwards the dividers are the learner's, and a double-click on a divider restores the defaults.
@@ -317,9 +330,11 @@ export default MyLens;
 export type VisualizationLens = 'stack-heap' | 'stack-queues' | 'my-lens' | 'none';
 ```
 
-3. **Register the lens** in `VisualizationCanvas.tsx` with `React.lazy`, next to `StackHeapLens` and `StackQueuesLens`, and pass it `onViewChange` so the pane can widen for its 3D view. Anything that is not a known lens id draws the "select a lens" placeholder.
+3. **Give it the table**: a `TableToggle` beside its `ViewToggle`, and a `StepTable` of the snapshot it draws.
 
-4. **Update `LensSelector.tsx`** (`LENS_OPTIONS`) to show the new lens in the toolbar, and `LENSES` in `utils/playgroundLink.ts` so a link can name it.
+4. **Register the lens** in `VisualizationCanvas.tsx` with `React.lazy`, next to `StackHeapLens` and `StackQueuesLens`, and pass it `onViewChange` so the pane can widen for its 3D view. Anything that is not a known lens id draws the "select a lens" placeholder.
+
+5. **Update `LensSelector.tsx`** (`LENS_OPTIONS`) to show the new lens in the toolbar, and `LENSES` in `utils/playgroundLink.ts` so a link can name it.
 
 A trace is never presented as a story: a lens adds no authored captions and never shows a garbage-collection sweep, because a run cannot observe one.
 
@@ -654,6 +669,7 @@ npm run test:coverage                 # Coverage report
 | Stop              | `SandboxFrame.test.tsx`: Stop and the timeout backstop replace the iframe, the next run waits for `ready` and goes to the new one                                                                                                                                                                                            |
 | Python limits     | `PythonInstrumenter.test.ts` (the step limit stops endless loops on a real `python3`, whatever catches it), `pythonRuntime.test.ts` (Stop and the time limit terminate the worker, the next run gets a new one), `usePyodide.test.ts`, `pythonRunner.test.ts`                                                                |
 | Python heap       | `PythonInstrumenter.test.ts` (aliasing, ids, what is drawn, that the program is not changed), `lenses/StackHeapLens.python.test.tsx` (the aliasing example in 2D and 3D)                                                                                                                                                     |
+| Narration, table  | `narrateStep.test.ts` (also every JavaScript example and a real `python3`), `StepNarration.test.tsx`, `StepTable.test.tsx`, `PlaygroundApp.stepping.test.tsx` (the keys, from inside the lens)                                                                                                                               |
 | Lenses            | `lenses/*.test.ts(x)`: limits per view, placement, the 2D fallback of a 3D step, arrows of lists and trees (`stackHeapLensArrows.test.ts`); the shared geometry in `src/shared/components/viz/stackheap/heapGeometry.test.ts` and `src/shared/viz3d/stackheap/`                                                              |
 | Layout, settings  | `hooks/usePaneLayout.test.ts` (widening for 3D), `hooks/usePaneTabs.test.ts` and `PlaygroundApp.narrow.test.tsx` (tabs below 768 px), `components/layout/playgroundSettings.test.ts` (old stored settings load)                                                                                                              |
 | Exercises         | `exercises/exercises.test.ts` (every solution passes and has an explanation, every starter fails), `components/exercises/TaskPanel.test.tsx` (the panel and the solution's reveal flow), `runChecks.test.ts` (verdicts, endless loops, what cannot fool a check), `exerciseProgress.test.ts`, all on the real sandbox script |

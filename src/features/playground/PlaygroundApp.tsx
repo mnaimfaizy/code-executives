@@ -9,6 +9,7 @@ import SandboxFrame from './components/execution/SandboxFrame';
 import ConsoleOutput from './components/execution/ConsoleOutput';
 import PythonRunner from './components/execution/PythonRunner';
 import StepControls from './components/instrumentation/StepControls';
+import StepNarration from './components/instrumentation/StepNarration';
 import VisualizationCanvas from './components/visualizations/VisualizationCanvas';
 import { VIEWER_3D_MIN_WIDTH } from './components/visualizations/lensViewer';
 import RightPaneTabs, { type SidePaneTab } from './components/layout/RightPaneTabs';
@@ -634,7 +635,10 @@ const PlaygroundApp: React.FC = () => {
         activeEl?.tagName === 'INPUT' ||
         activeEl?.getAttribute('role') === 'textbox' ||
         activeEl?.getAttribute('contenteditable') === 'true';
-      if (!inEditor && trace.stepCount > 0) {
+      // With a modifier these keys belong to the 3D view (Shift + arrows orbit it), the browser
+      // (Alt + Left goes back) or a screen reader
+      const plainKey = !mod && !e.altKey && !e.shiftKey;
+      if (!inEditor && plainKey && trace.stepCount > 0) {
         if (e.key === 'ArrowLeft') {
           e.preventDefault();
           trace.prevStep();
@@ -951,6 +955,9 @@ const PlaygroundApp: React.FC = () => {
           />
         </div>
       </div>
+
+      {/* Outside the panes, because one behind another tab is hidden from a screen reader too */}
+      <StepNarration steps={trace.steps} index={trace.index} isPlaying={trace.isPlaying} />
 
       {/* Hidden sandbox iframe for JS/TS execution */}
       <SandboxFrame ref={sandbox.sandboxRef} />
