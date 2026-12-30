@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { GitBranch, Eye, Play, RotateCcw, Download, BookOpen, Zap } from 'lucide-react';
+import { GitBranch, Eye, Play, Download, Zap } from 'lucide-react';
 import GitArchitecture2D from '../visualizations/2d/GitArchitecture2D';
 import Workflow2D from '../visualizations/2d/Workflow2D';
 import Branching2D from '../visualizations/2d/Branching2D';
@@ -211,17 +211,6 @@ const Visualization: React.FC = () => {
               <h3 className="text-2xl font-bold text-gray-900">{currentViz.name}</h3>
               <p className="text-gray-600">{currentViz.description}</p>
             </div>
-
-            <div className="flex gap-2">
-              <button className="flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors">
-                <RotateCcw className="w-4 h-4" />
-                <span className="text-sm">Reset</span>
-              </button>
-              <button className="flex items-center gap-2 px-4 py-2 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-lg transition-colors">
-                <BookOpen className="w-4 h-4" />
-                <span className="text-sm">Guide</span>
-              </button>
-            </div>
           </div>
 
           {/* Visualization Component */}
@@ -253,7 +242,9 @@ const Visualization: React.FC = () => {
                 <li>• Click on elements to see detailed information</li>
                 <li>• Use the step controls to advance through operations</li>
                 <li>• Hover over components to see their relationships</li>
-                <li>• Reset at any time to start over</li>
+                {selectedVisualization !== 'architecture' && (
+                  <li>• Reset at any time to start over</li>
+                )}
               </ul>
             </div>
 

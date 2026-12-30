@@ -4,6 +4,7 @@ import ThemeCard from '../../../../components/shared/ThemeCard';
 import NavigationCard from '../../../../components/shared/NavigationCard';
 import StatsGrid from '../../../../components/shared/StatsGrid';
 import CTASection from '../../../../components/shared/CTASection';
+import { showHeading } from '../../../../utils/showHeading';
 import RoutingFlow2D from '../visualizations/2d/RoutingFlow2D';
 import RouterComparison from '../../../../components/shared/RouterComparison';
 
@@ -115,7 +116,9 @@ const Routing: React.FC = () => {
 
       {/* Interactive Visualization */}
       <ThemeCard>
-        <h3 className="text-xl font-bold text-gray-900 mb-4">Interactive Route Mapping</h3>
+        <h3 id="route-mapping" className="scroll-mt-20 text-xl font-bold text-gray-900 mb-4">
+          Interactive Route Mapping
+        </h3>
         <p className="text-gray-700 mb-6">
           See how your file structure translates to URLs in real-time. Click on different router
           types to explore the differences.
@@ -125,7 +128,9 @@ const Routing: React.FC = () => {
 
       {/* Router Comparison Table */}
       <ThemeCard>
-        <h3 className="text-xl font-bold text-gray-900 mb-4">Feature Comparison</h3>
+        <h3 id="feature-comparison" className="scroll-mt-20 text-xl font-bold text-gray-900 mb-4">
+          Feature Comparison
+        </h3>
         <RouterComparison />
       </ThemeCard>
 
@@ -172,25 +177,25 @@ const Routing: React.FC = () => {
             title="Dynamic Routes"
             description="[id].js for parameterized URLs"
             colorScheme="blue"
-            onClick={() => {}}
+            onClick={() => showHeading('route-mapping')}
           />
           <NavigationCard
             title="API Routes"
             description="pages/api/ for backend endpoints"
             colorScheme="blue"
-            onClick={() => {}}
+            onClick={() => navigateToSection('Middleware & Route Handlers')}
           />
           <NavigationCard
             title="Middleware"
             description="Request processing and redirects"
             colorScheme="blue"
-            onClick={() => {}}
+            onClick={() => navigateToSection('Middleware & Route Handlers')}
           />
           <NavigationCard
             title="Loading States"
             description="loading.js for instant feedback"
             colorScheme="blue"
-            onClick={() => {}}
+            onClick={() => showHeading('feature-comparison')}
           />
         </div>
       </ThemeCard>

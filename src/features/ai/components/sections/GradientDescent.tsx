@@ -2,24 +2,7 @@ import React, { useState, useCallback, useRef, useEffect } from 'react';
 import SectionLayout from '../../../../components/shared/SectionLayout';
 import ThemeCard from '../../../../components/shared/ThemeCard';
 import { Play, RotateCcw, Pause, Lightbulb, SkipForward } from 'lucide-react';
-
-// Rastrigin-like loss landscape for interesting topology
-const lossAt = (x: number, y: number): number => {
-  const nx = (x - 300) / 60;
-  const ny = (y - 200) / 60;
-  return (
-    0.5 * (nx * nx + ny * ny) +
-    2 * Math.cos(2 * Math.PI * nx * 0.6) +
-    2 * Math.cos(2 * Math.PI * ny * 0.6)
-  );
-};
-
-const gradAt = (x: number, y: number): [number, number] => {
-  const eps = 0.5;
-  const dx = (lossAt(x + eps, y) - lossAt(x - eps, y)) / (2 * eps);
-  const dy = (lossAt(x, y + eps) - lossAt(x, y - eps)) / (2 * eps);
-  return [dx, dy];
-};
+import { gradAt, lossAt } from './lossLandscape';
 
 const GradientDescent: React.FC = () => {
   const [ballPos, setBallPos] = useState<{ x: number; y: number } | null>(null);
@@ -322,11 +305,11 @@ const GradientDescent: React.FC = () => {
             )}
 
             {/* Legend */}
-            <rect x={10} y={360} width={180} height={30} rx={6} fill="rgba(0,0,0,0.6)" />
+            <rect x={10} y={360} width={225} height={30} rx={6} fill="rgba(0,0,0,0.6)" />
             <text x={20} y={380} fill="#60c0de" className="text-[9px]">
               Deep Blue = Low Loss
             </text>
-            <text x={110} y={380} fill="#f0c8a0" className="text-[9px]">
+            <text x={135} y={380} fill="#f0c8a0" className="text-[9px]">
               Warm = High Loss
             </text>
           </svg>

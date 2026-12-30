@@ -3,6 +3,7 @@ import SectionLayout from '../../../../components/shared/SectionLayout';
 import ThemeCard from '../../../../components/shared/ThemeCard';
 import StatsGrid from '../../../../components/shared/StatsGrid';
 import CTASection from '../../../../components/shared/CTASection';
+import { showHeading } from '../../../../utils/showHeading';
 import RequestPipeline2D from '../visualizations/2d/RequestPipeline2D';
 import EdgeNetwork from '../visualizations/2d/EdgeNetwork';
 import HandlerFlow from '../visualizations/2d/HandlerFlow';
@@ -10,7 +11,23 @@ import MiddlewareSimulator from '../visualizations/2d/MiddlewareSimulator';
 import RouteBuilder from '../visualizations/2d/RouteBuilder';
 import PipelineViewer from '../visualizations/2d/PipelineViewer';
 
+/** The visualizations on this page, each under a heading with this id. */
+const VISUALIZATIONS = [
+  { id: 'request-pipeline', label: 'Request Pipeline' },
+  { id: 'edge-network', label: 'Edge Network' },
+  { id: 'route-handlers', label: 'Route Handlers' },
+  { id: 'middleware-simulator', label: 'Middleware Simulator' },
+  { id: 'route-builder', label: 'Route Builder' },
+  { id: 'pipeline-monitor', label: 'Pipeline Monitor' },
+];
+
 const Middleware: React.FC = () => {
+  const navigateToSection = (sectionName: string) => {
+    const baseUrl = '/nextjs?section=';
+    const encodedSection = encodeURIComponent(sectionName);
+    window.location.href = baseUrl + encodedSection;
+  };
+
   // Section statistics
   const stats = [
     {
@@ -138,7 +155,12 @@ const Middleware: React.FC = () => {
         {/* Request Pipeline Visualization */}
         <ThemeCard>
           <div className="mb-4">
-            <h3 className="text-xl font-semibold text-gray-900 mb-2">Request Pipeline Flow</h3>
+            <h3
+              id="request-pipeline"
+              className="scroll-mt-20 text-xl font-semibold text-gray-900 mb-2"
+            >
+              Request Pipeline Flow
+            </h3>
             <p className="text-gray-600 mb-4">
               Watch how requests flow through middleware layers before reaching your route handlers.
             </p>
@@ -149,7 +171,9 @@ const Middleware: React.FC = () => {
         {/* Edge Network Visualization */}
         <ThemeCard>
           <div className="mb-4">
-            <h3 className="text-xl font-semibold text-gray-900 mb-2">Global Edge Network</h3>
+            <h3 id="edge-network" className="scroll-mt-20 text-xl font-semibold text-gray-900 mb-2">
+              Global Edge Network
+            </h3>
             <p className="text-gray-600 mb-4">
               See how middleware runs at the network edge, closer to your users worldwide.
             </p>
@@ -160,7 +184,12 @@ const Middleware: React.FC = () => {
         {/* Route Handler Flow */}
         <ThemeCard>
           <div className="mb-4">
-            <h3 className="text-xl font-semibold text-gray-900 mb-2">Route Handler Execution</h3>
+            <h3
+              id="route-handlers"
+              className="scroll-mt-20 text-xl font-semibold text-gray-900 mb-2"
+            >
+              Route Handler Execution
+            </h3>
             <p className="text-gray-600 mb-4">
               Understand how API routes process requests and return responses.
             </p>
@@ -171,7 +200,12 @@ const Middleware: React.FC = () => {
         {/* Middleware Simulator */}
         <ThemeCard>
           <div className="mb-4">
-            <h3 className="text-xl font-semibold text-gray-900 mb-2">Middleware Simulator</h3>
+            <h3
+              id="middleware-simulator"
+              className="scroll-mt-20 text-xl font-semibold text-gray-900 mb-2"
+            >
+              Middleware Simulator
+            </h3>
             <p className="text-gray-600 mb-4">
               Experiment with different middleware rules and see how they affect request processing.
             </p>
@@ -182,7 +216,12 @@ const Middleware: React.FC = () => {
         {/* Route Builder */}
         <ThemeCard>
           <div className="mb-4">
-            <h3 className="text-xl font-semibold text-gray-900 mb-2">API Route Builder</h3>
+            <h3
+              id="route-builder"
+              className="scroll-mt-20 text-xl font-semibold text-gray-900 mb-2"
+            >
+              API Route Builder
+            </h3>
             <p className="text-gray-600 mb-4">
               Construct complete API routes with parameters, request bodies, and responses.
             </p>
@@ -193,7 +232,12 @@ const Middleware: React.FC = () => {
         {/* Pipeline Viewer */}
         <ThemeCard>
           <div className="mb-4">
-            <h3 className="text-xl font-semibold text-gray-900 mb-2">Request Lifecycle Monitor</h3>
+            <h3
+              id="pipeline-monitor"
+              className="scroll-mt-20 text-xl font-semibold text-gray-900 mb-2"
+            >
+              Request Lifecycle Monitor
+            </h3>
             <p className="text-gray-600 mb-4">
               Monitor the complete request lifecycle from middleware to response.
             </p>
@@ -387,24 +431,16 @@ export async function POST(request: NextRequest) {
       <ThemeCard>
         <h3 className="font-semibold text-gray-900 mb-3">Quick Navigation</h3>
         <div className="space-y-2">
-          <button className="w-full text-left px-3 py-2 rounded hover:bg-indigo-50 text-indigo-700 transition-colors">
-            Request Pipeline
-          </button>
-          <button className="w-full text-left px-3 py-2 rounded hover:bg-indigo-50 text-indigo-700 transition-colors">
-            Edge Network
-          </button>
-          <button className="w-full text-left px-3 py-2 rounded hover:bg-indigo-50 text-indigo-700 transition-colors">
-            Route Handlers
-          </button>
-          <button className="w-full text-left px-3 py-2 rounded hover:bg-indigo-50 text-indigo-700 transition-colors">
-            Middleware Simulator
-          </button>
-          <button className="w-full text-left px-3 py-2 rounded hover:bg-indigo-50 text-indigo-700 transition-colors">
-            Route Builder
-          </button>
-          <button className="w-full text-left px-3 py-2 rounded hover:bg-indigo-50 text-indigo-700 transition-colors">
-            Pipeline Monitor
-          </button>
+          {VISUALIZATIONS.map(({ id, label }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => showHeading(id)}
+              className="w-full text-left px-3 py-2 rounded hover:bg-indigo-50 text-indigo-700 transition-colors"
+            >
+              {label}
+            </button>
+          ))}
         </div>
       </ThemeCard>
 
@@ -444,8 +480,8 @@ export async function POST(request: NextRequest) {
       <CTASection
         title="Ready to Build Production-Ready APIs?"
         description="Apply middleware and route handler patterns to create scalable, secure, and performant web applications."
-        buttonText="Explore More Next.js Features"
-        onButtonClick={() => console.log('Navigate to next section')}
+        buttonText="Next: Optimization & Performance"
+        onButtonClick={() => navigateToSection('Optimization & Performance')}
         colorScheme="primary"
       />
     </>

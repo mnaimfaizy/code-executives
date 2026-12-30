@@ -4,6 +4,7 @@ import ThemeCard from '../../../../components/shared/ThemeCard';
 import NavigationCard from '../../../../components/shared/NavigationCard';
 import StatsGrid from '../../../../components/shared/StatsGrid';
 import CTASection from '../../../../components/shared/CTASection';
+import { showHeading } from '../../../../utils/showHeading';
 import DataFlow2D from '../visualizations/2d/DataFlow2D';
 import CacheVisualization from '../visualizations/2d/CacheVisualization';
 import MutationFlow from '../visualizations/2d/MutationFlow';
@@ -74,7 +75,9 @@ const DataFetching: React.FC = () => {
           <div className="w-8 h-8 bg-green-500 rounded-lg flex items-center justify-center mr-3">
             <span className="text-white font-bold text-sm">🌐</span>
           </div>
-          <h2 className="text-2xl font-bold text-gray-900">Fetch API in Server Components</h2>
+          <h2 id="server-components" className="scroll-mt-20 text-2xl font-bold text-gray-900">
+            Fetch API in Server Components
+          </h2>
         </div>
         <div className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -156,7 +159,9 @@ export default async function PostsPage() {
               </div>
 
               <div>
-                <h4 className="font-medium text-gray-900 mb-2">Error Handling</h4>
+                <h4 id="error-handling" className="scroll-mt-20 font-medium text-gray-900 mb-2">
+                  Error Handling
+                </h4>
                 <div className="bg-white p-4 rounded border text-sm font-mono overflow-x-auto">
                   {`// app/posts/error.tsx
 'use client';
@@ -201,7 +206,9 @@ export default function ErrorBoundary({
           <div className="w-8 h-8 bg-purple-500 rounded-lg flex items-center justify-center mr-3">
             <span className="text-white font-bold text-sm">⚡</span>
           </div>
-          <h2 className="text-2xl font-bold text-gray-900">Server Actions</h2>
+          <h2 id="server-actions" className="scroll-mt-20 text-2xl font-bold text-gray-900">
+            Server Actions
+          </h2>
         </div>
         <div className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -345,7 +352,9 @@ export async function likePost(postId: string) {
           <div className="w-8 h-8 bg-orange-500 rounded-lg flex items-center justify-center mr-3">
             <span className="text-white font-bold text-sm">💾</span>
           </div>
-          <h2 className="text-2xl font-bold text-gray-900">Caching Strategies</h2>
+          <h2 id="caching-strategies" className="scroll-mt-20 text-2xl font-bold text-gray-900">
+            Caching Strategies
+          </h2>
         </div>
         <div className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -495,25 +504,25 @@ export async function likePost(postId: string) {
             title="Server Components"
             description="Fetch API in server components"
             colorScheme="nextjs"
-            onClick={() => {}}
+            onClick={() => showHeading('server-components')}
           />
           <NavigationCard
             title="Server Actions"
             description="Server-side mutations"
             colorScheme="nextjs"
-            onClick={() => {}}
+            onClick={() => showHeading('server-actions')}
           />
           <NavigationCard
             title="Caching Strategies"
             description="Request memoization & ISR"
             colorScheme="nextjs"
-            onClick={() => {}}
+            onClick={() => showHeading('caching-strategies')}
           />
           <NavigationCard
             title="Error Handling"
             description="Boundaries & fallbacks"
             colorScheme="nextjs"
-            onClick={() => {}}
+            onClick={() => showHeading('error-handling')}
           />
         </div>
       </ThemeCard>

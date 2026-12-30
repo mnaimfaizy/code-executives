@@ -28,7 +28,7 @@ const Introduction: React.FC = () => {
       </div>
       <StatsGrid
         stats={[
-          { value: '2020', label: 'First stable release' },
+          { value: '2014', label: 'First stable release' },
           { value: '50%+', label: 'of JS projects use TypeScript' },
           { value: 'OOP', label: 'Full object-oriented support' },
         ]}

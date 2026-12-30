@@ -4,6 +4,7 @@ import ThemeCard from '../../../../components/shared/ThemeCard';
 import NavigationCard from '../../../../components/shared/NavigationCard';
 import StatsGrid from '../../../../components/shared/StatsGrid';
 import CTASection from '../../../../components/shared/CTASection';
+import { showHeading } from '../../../../utils/showHeading';
 import RenderingTimeline2D from '../visualizations/2d/RenderingTimeline2D';
 import StrategySelector from '../visualizations/2d/StrategySelector';
 
@@ -94,7 +95,7 @@ const RenderingStrategies: React.FC = () => {
                   <span className="text-2xl">🌐</span>
                 </div>
                 <div>
-                  <h4 className="text-lg font-semibold text-gray-900">
+                  <h4 id="csr" className="scroll-mt-20 text-lg font-semibold text-gray-900">
                     Client-Side Rendering (CSR)
                   </h4>
                   <p className="text-sm text-gray-600">Traditional React approach</p>
@@ -179,7 +180,7 @@ const RenderingStrategies: React.FC = () => {
                   <span className="text-2xl">📦</span>
                 </div>
                 <div>
-                  <h4 className="text-lg font-semibold text-gray-900">
+                  <h4 id="ssg" className="scroll-mt-20 text-lg font-semibold text-gray-900">
                     Static Site Generation (SSG)
                   </h4>
                   <p className="text-sm text-gray-600">Pre-built for instant delivery</p>
@@ -222,7 +223,7 @@ const RenderingStrategies: React.FC = () => {
                   <span className="text-2xl">🔄</span>
                 </div>
                 <div>
-                  <h4 className="text-lg font-semibold text-gray-900">
+                  <h4 id="isr" className="scroll-mt-20 text-lg font-semibold text-gray-900">
                     Incremental Static Regeneration (ISR)
                   </h4>
                   <p className="text-sm text-gray-600">Static with smart updates</p>
@@ -377,25 +378,25 @@ const RenderingStrategies: React.FC = () => {
             title="CSR vs SSR"
             description="Client vs Server rendering"
             colorScheme="blue"
-            onClick={() => {}}
+            onClick={() => showHeading('csr')}
           />
           <NavigationCard
             title="Static Generation"
             description="Build-time optimization"
             colorScheme="blue"
-            onClick={() => {}}
+            onClick={() => showHeading('ssg')}
           />
           <NavigationCard
             title="Incremental Regeneration"
             description="Hybrid approach benefits"
             colorScheme="blue"
-            onClick={() => {}}
+            onClick={() => showHeading('isr')}
           />
           <NavigationCard
             title="Core Web Vitals"
             description="Performance metrics impact"
             colorScheme="blue"
-            onClick={() => {}}
+            onClick={() => navigateToSection('Optimization & Performance')}
           />
         </div>
       </ThemeCard>
