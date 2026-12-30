@@ -29,6 +29,7 @@ export type PredictQuestion =
 
 /** A question that fits its run, ready to be put to the learner. `backticks` mark code. */
 export interface AskedQuestion {
+  kind: PredictQuestion['kind'];
   /** Index of the step that holds the answer: it stays closed until the question is answered */
   at: number;
   prompt: string;

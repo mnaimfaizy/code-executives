@@ -13,7 +13,7 @@ import { useTabbedLayout } from '../../../hooks/usePaneTabs';
 import { useStepTable } from '../../../hooks/useStepTable';
 import StepTable from '../StepTable';
 import TableToggle from '../TableToggle';
-import { NARROW_3D_NOTE } from '../lensViewer';
+import { NARROW_3D_NOTE, QUESTION_NOTE } from '../lensViewer';
 import SceneStop from './SceneStop';
 import {
   MIN_2D_SCALE,
@@ -38,6 +38,8 @@ export interface StackHeapLensProps {
   steps: readonly Step[];
   /** Index into `steps` of the step to draw. */
   index: number;
+  /** A question of Predict mode waits in the page before the next step. */
+  questionOpen?: boolean;
   /** Called when the learner picks a view with the 2D / 3D toggle. */
   onViewChange?: (view: VizView) => void;
 }
@@ -118,7 +120,12 @@ const Message: React.FC<{ title: string; children: React.ReactNode }> = ({ title
   </div>
 );
 
-const StackHeapLens: React.FC<StackHeapLensProps> = ({ steps, index, onViewChange }) => {
+const StackHeapLens: React.FC<StackHeapLensProps> = ({
+  steps,
+  index,
+  questionOpen = false,
+  onViewChange,
+}) => {
   const reducedMotion = useReducedMotion();
   // 3D has no room in a narrow window. The choice is kept for a wider one, such as a turned tablet.
   const narrow = useTabbedLayout();
@@ -166,6 +173,7 @@ const StackHeapLens: React.FC<StackHeapLensProps> = ({ steps, index, onViewChang
   const notes = notesFor(lens);
   if (shown.fellBack) notes.push(SHOWN_IN_2D_NOTE);
   if (narrow) notes.push(NARROW_3D_NOTE);
+  if (questionOpen && fullscreen.isFullscreen) notes.unshift(QUESTION_NOTE);
   const describe = (of: LensStep): string =>
     `Stack and heap. ${describeStep(step, of, { index: at, total: steps.length })}`;
   const label = describe(lens);

@@ -112,6 +112,7 @@ function askPrints(
   if (!answer) return misfit('what the step prints is empty or missing');
   return withChoices(
     {
+      kind: 'prints',
       at,
       prompt: 'What does the Console print next?',
       answer,
@@ -134,6 +135,7 @@ function askCallback(at: number, { trace }: AskableRun): AskResult {
   const labels = [...microtasks, ...tasks, ...timers].map(({ label }) => label);
   return withChoices(
     {
+      kind: 'callback',
       at,
       prompt: 'Which callback runs next?',
       answer: next.label,
@@ -173,6 +175,7 @@ function askHolds(
   const what = owner && shared > 1 ? `\`${name}\` in \`${owner.name}\`` : `\`${name}\``;
   return withChoices(
     {
+      kind: 'holds',
       at,
       prompt: `Line ${line} is next: \`${lineOf(code, line)}\`. What does ${what} hold after it?`,
       answer,

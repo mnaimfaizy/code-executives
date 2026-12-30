@@ -14,7 +14,7 @@ import { useTabbedLayout } from '../../../hooks/usePaneTabs';
 import { useStepTable } from '../../../hooks/useStepTable';
 import StepTable from '../StepTable';
 import TableToggle from '../TableToggle';
-import { NARROW_3D_NOTE } from '../lensViewer';
+import { NARROW_3D_NOTE, QUESTION_NOTE } from '../lensViewer';
 import SceneStop from './SceneStop';
 import {
   APPROXIMATE_NOTE,
@@ -23,6 +23,8 @@ import {
   describeQueueStep,
   prepareQueues,
   queueNotesFor,
+  coverEntries,
+  type QueueCover,
 } from './stackQueuesLensModel';
 
 type View3D = React.ComponentType<EventLoopView3DProps>;
@@ -45,6 +47,10 @@ export interface StackQueuesLensProps {
   queuesRecorded?: boolean;
   /** True when the tracer's queue model could not follow the engine for this run. */
   approximate?: boolean;
+  /** What Predict mode keeps from being seen before its question is answered. */
+  cover?: QueueCover;
+  /** A question waits in the page before the next step. */
+  questionOpen?: boolean;
   /** The 3D renderer. Default: the lens's own, loaded on demand. */
   view3D?: View3D;
   /** Called when the learner picks a view with the 2D / 3D toggle. */
@@ -119,6 +125,8 @@ const StackQueuesLens: React.FC<StackQueuesLensProps> = ({
   index,
   queuesRecorded,
   approximate = false,
+  cover = 'none',
+  questionOpen = false,
   view3D: View3DComponent = EventLoopView3D,
   onViewChange,
 }) => {
@@ -150,10 +158,12 @@ const StackQueuesLens: React.FC<StackQueuesLensProps> = ({
 
   const at = Math.min(steps.length - 1, Math.max(0, Math.floor(index) || 0));
   const step = steps[at];
-  const lens = trace.steps[at];
-  const options = { queuesRecorded };
+  const lens = cover === 'entries' ? coverEntries(trace.steps[at]) : trace.steps[at];
+  const markNext = cover === 'none';
+  const options = { queuesRecorded, cover };
   const notes = queueNotesFor(lens, trace, options);
   if (narrow) notes.push(NARROW_3D_NOTE);
+  if (questionOpen && fullscreen.isFullscreen) notes.unshift(QUESTION_NOTE);
   const label = `Stack and queues. ${describeQueueStep(step, lens, { index: at, total: steps.length }, trace, options)}`;
 
   const drawing = {
@@ -163,6 +173,7 @@ const StackQueuesLens: React.FC<StackQueuesLensProps> = ({
     extent: trace.extent,
     more: lens.counts.more,
     running: lens.running,
+    markNext,
   };
 
   const view2D = (
@@ -268,6 +279,7 @@ const StackQueuesLens: React.FC<StackQueuesLensProps> = ({
           shows={trace.recorded ? 'queues' : 'stack'}
           more={lens.counts.more}
           running={lens.running}
+          markNext={markNext}
         />
       )}
 

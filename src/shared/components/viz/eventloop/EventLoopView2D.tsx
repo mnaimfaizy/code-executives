@@ -164,6 +164,7 @@ const EventLoopView2D: React.FC<EventLoopView2DProps> = ({
   extent,
   more,
   running,
+  markNext = true,
   emphasis,
   orientation = 'landscape',
   label,
@@ -340,7 +341,7 @@ const EventLoopView2D: React.FC<EventLoopView2DProps> = ({
         const colors = P[info.role!];
         const { x, y } = at.cardAt(placed);
         const on = focused(entry.id);
-        const tag = head ? info.headTag : null;
+        const tag = head && markNext ? info.headTag : null;
         return (
           <g
             key={entry.id}

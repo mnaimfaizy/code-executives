@@ -169,7 +169,7 @@ const PlaygroundApp: React.FC = () => {
 
   // The Console's entries, by language. While a run asks questions it follows the steps.
   const allEntries = language === 'python' ? pyodide.entries : sandbox.entries;
-  const consoleEntries = predict.active
+  const printedSoFar = predict.active
     ? consoleAtStep(allEntries, {
         running: executionState === 'running',
         steps: trace.steps,
@@ -177,8 +177,16 @@ const PlaygroundApp: React.FC = () => {
         done: predict.next === null,
       })
     : allEntries;
+  /**
+   * The last entry the learner cleared while a run asked questions. The entries stay, because the
+   * steps count them and later ones are still to come; those up to this one are not shown again.
+   */
+  const [clearedId, setClearedId] = useState<string | null>(null);
+  const consoleEntries = printedSoFar.slice(
+    allEntries.findIndex((entry) => entry.id === clearedId) + 1
+  );
   const consoleWaits =
-    predict.active && trace.stepCount > 0 && consoleEntries.length < allEntries.length
+    predict.active && trace.stepCount > 0 && printedSoFar.length < allEntries.length
       ? language === 'python'
         ? 'Predict is on: what the run printed shows once every question is answered.'
         : 'Predict is on: what the run printed shows as you step.'
@@ -356,10 +364,17 @@ const PlaygroundApp: React.FC = () => {
     [predict, trace.stepCount, runEditor]
   );
 
-  /** Bring the learner to the question. In a narrow window it is in the Trace tab. */
+  /**
+   * Bring the learner to the question. In a narrow window it is in the Trace tab, and a lens in
+   * full screen hides it, so full screen ends first.
+   */
   const goToQuestion = useCallback((): void => {
-    showPane('trace');
-    setQuestionFocus((count) => count + 1);
+    const focus = (): void => {
+      showPane('trace');
+      setQuestionFocus((count) => count + 1);
+    };
+    if (document.fullscreenElement) document.exitFullscreen().then(focus, focus);
+    else focus();
   }, [showPane]);
 
   /** Answer the open question, or ask to be shown, and see the step it is about */
@@ -378,7 +393,8 @@ const PlaygroundApp: React.FC = () => {
   const lastStep = stepOn(trace.lastStep);
   const play = stepOn(trace.play);
 
-  // The question is in the page: a lens in full screen would hide it
+  // The question is in the page, so full screen ends when one opens. The learner may go back to
+  // full screen for a look at the drawing; stepping on then leads to the question all the same.
   const questionIsOpen = openQuestion !== null;
   useEffect(() => {
     if (questionIsOpen && document.fullscreenElement) void document.exitFullscreen();
@@ -405,13 +421,18 @@ const PlaygroundApp: React.FC = () => {
     setExecutionState('idle');
   }, [language, sandbox, pyodide, setExecutionState]);
 
+  const lastShownId = consoleEntries.at(-1)?.id;
   const handleClearConsole = useCallback((): void => {
+    if (consoleWaits) {
+      if (lastShownId !== undefined) setClearedId(lastShownId);
+      return;
+    }
     if (language === 'python') {
       pyodide.clearEntries();
     } else {
       sandbox.clearEntries();
     }
-  }, [language, sandbox, pyodide]);
+  }, [consoleWaits, lastShownId, language, sandbox, pyodide]);
 
   /** Drop everything the last run left: the Console, the steps, an exercise's results */
   const clearRun = useCallback((): void => {
@@ -953,6 +974,14 @@ const PlaygroundApp: React.FC = () => {
               index={trace.index}
               language={language}
               queuesApproximate={trace.queuesApproximate}
+              cover={
+                openQuestion?.kind === 'callback'
+                  ? 'entries'
+                  : predict.callbackAhead
+                    ? 'next'
+                    : 'none'
+              }
+              questionOpen={openQuestion !== null}
               onViewChange={handleLensViewChange}
             />
           </div>
@@ -967,6 +996,7 @@ const PlaygroundApp: React.FC = () => {
               predict={predict}
               open={openQuestion}
               index={trace.index}
+              traced={instrumentedMode}
               busy={executionState === 'running'}
               onToggle={handlePredictToggle}
               onAnswer={handleAnswer}

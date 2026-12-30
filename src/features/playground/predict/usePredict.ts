@@ -43,6 +43,8 @@ export interface Predict {
   gate: number | null;
   /** The question to answer next, open or still ahead */
   next: AskedQuestion | null;
+  /** One of the questions not answered yet is about the callback that runs next */
+  callbackAhead: boolean;
   /** Questions of this run, and how many are answered */
   total: number;
   answered: readonly AnsweredQuestion[];
@@ -101,6 +103,7 @@ export function usePredict(example: Example | null, code: string): Predict {
     load,
     gate: next?.at ?? null,
     next,
+    callbackAhead: asked.slice(answers.length).some(({ kind }) => kind === 'callback'),
     total: asked.length,
     answered: answers.map((picked, index) => ({ question: asked[index], picked })),
     answer,

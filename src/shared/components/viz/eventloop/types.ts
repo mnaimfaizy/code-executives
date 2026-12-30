@@ -42,6 +42,8 @@ export interface EventLoopViewProps {
   more?: Partial<Record<QueueRegion, number>>;
   /** The entry whose callback is on the stack, when that is known. */
   running?: RunningEntry;
+  /** False leaves out the mark on the entry that runs next. Default: each queue's head has it. */
+  markNext?: boolean;
   /**
    * 2D only: the regions the current beat is about, drawn with a heavier outline. A story
    * derives it from the beat's shot; a trace has no shots and leaves it out, which draws every

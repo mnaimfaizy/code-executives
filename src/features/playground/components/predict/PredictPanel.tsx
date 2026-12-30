@@ -15,6 +15,8 @@ interface PredictPanelProps {
   open: AskedQuestion | null;
   /** Index of the step shown */
   index: number;
+  /** The next run records steps. Without them there is nothing to ask about. */
+  traced: boolean;
   /** A run is going, so the switch can't start another */
   busy: boolean;
   onToggle: (on: boolean) => void;
@@ -132,6 +134,7 @@ const PredictPanel: React.FC<PredictPanelProps> = ({
   predict,
   open,
   index,
+  traced,
   busy,
   onToggle,
   onAnswer,
@@ -169,7 +172,9 @@ const PredictPanel: React.FC<PredictPanelProps> = ({
         <span className="text-xs" style={{ color: 'var(--pg-text-secondary)' }}>
           {edited
             ? 'Off for code you changed: the questions are about the example as it was.'
-            : `Stops before ${countOf(questionCount, 'step')} and asks what happens.`}
+            : on && !traced && !active
+              ? 'Trace is off, so nothing is asked. Turn Trace on, then run.'
+              : `Stops before ${countOf(questionCount, 'step')} and asks what happens.`}
         </span>
       </div>
       {showBody && (

@@ -20,7 +20,7 @@ The first five were chosen by the owner.
 4. **A Predict switch, off until the learner turns it on, and a "Show me" button on every question.** No time limit, no second try, and nothing is stored or counted.
 5. **The learner picks from three to five choices.**
 6. **A question is a gate.** Its step stays closed, whichever way the learner steps, plays or drags, until the question is answered or shown. Every way of stepping on leads to the question.
-7. **Nothing on the page gives the answer first.** While a run asks questions, the Console shows only what was printed up to the current step. Python's steps don't record printing, so there it waits for the last answer. The narration and the step table never look ahead.
+7. **Nothing on the page gives the answer first.** While a run asks questions, the Console shows only what was printed up to the current step. Python's steps don't record printing, so there it waits for the last answer. The narration and the step table never look ahead. While a question about the callback that runs next is still to be answered, nothing marks an entry as next, and at the question itself the entries of the queues are covered, because they stand in the order they run. Stepping back shows them.
 8. **A change to the code ends the questions for that run.** They are about the example as it was.
 
 The question and its result are words of the interface about the run, made from the trace. They explain nothing the trace doesn't hold, so they are not captions.

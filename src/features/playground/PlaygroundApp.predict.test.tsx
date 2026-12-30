@@ -182,6 +182,56 @@ describe('Predict mode', () => {
     expect(screen.queryByText(/Predict is on/)).not.toBeInTheDocument();
   });
 
+  it('shows nothing that says which callback runs next until that is answered', async () => {
+    const user = await open('?example=event-loop-story');
+    await user.click(predictSwitch());
+    await run(user);
+    const lens = await screen.findByTestId('stack-queues-lens');
+    await user.click(within(lens).getByRole('button', { name: 'Table' }));
+    const givesAway = /NEXT|next first|first to run first/;
+    const names = /onResolved|onTimeout|onQueued/;
+    const drawing = () => within(lens).getByRole('img');
+    const queues = () => within(lens).getByRole('table', { name: /^Queues and timers/ });
+    /** Everything the lens shows, or tells a screen reader */
+    const expectCovered = (): void => {
+      expect(lens).not.toHaveTextContent(givesAway);
+      expect(drawing()).not.toHaveAccessibleName(givesAway);
+    };
+
+    await press('End');
+    expectCovered();
+    expect(queues()).toHaveTextContent('onResolved');
+    await user.click(screen.getByRole('button', { name: 'Show me' }));
+    expectCovered();
+
+    // Which callback, first time: the queues are covered, and one step back they are not
+    await press('End');
+    expect(position()).toBe('Step 9 of 18');
+    expectCovered();
+    expect(lens).not.toHaveTextContent(names);
+    expect(drawing()).not.toHaveAccessibleName(names);
+    expect(lens).toHaveTextContent('What waits in the queues is hidden until you answer');
+    await waitFor(() => expect(said()).toHaveTextContent(/^Step 9 of 18/));
+    expect(said()).not.toHaveTextContent(names);
+    await press('ArrowLeft');
+    expect(queues()).toHaveTextContent('onResolved');
+    expectCovered();
+    await press('ArrowRight');
+    await user.click(screen.getByRole('button', { name: 'Show me' }));
+
+    // Second time
+    await press('End');
+    expect(position()).toBe('Step 12 of 18');
+    expectCovered();
+    expect(queues()).not.toHaveTextContent(/main|onQueued|onTimeout/);
+    await user.click(screen.getByRole('button', { name: 'Show me' }));
+
+    // Nothing left to ask, so nothing left to cover
+    expect(lens).toHaveTextContent('NEXT');
+    expect(queues()).toHaveAccessibleName('Queues and timers, first to run first');
+    expect(queues()).toHaveTextContent('onQueued');
+  });
+
   it('is not passed by any way of stepping: each one leads to the question', async () => {
     const user = await open('?example=event-loop-story');
     await user.click(predictSwitch());
@@ -259,6 +309,37 @@ describe('Predict mode', () => {
     expect(screen.getByRole('checkbox', { name: 'Trace' })).toBeChecked();
   });
 
+  it('says that nothing is asked when Trace is turned off again', async () => {
+    const user = await open('?example=event-loop-story');
+    await user.click(predictSwitch());
+    expect(screen.getByText(/^Stops before 3 steps/)).toBeInTheDocument();
+    await user.click(screen.getByRole('checkbox', { name: 'Trace' }));
+    expect(screen.getByText(/^Trace is off, so nothing is asked\./)).toBeInTheDocument();
+    expect(screen.queryByText(/^Stops before/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('checkbox', { name: 'Trace' }));
+    expect(screen.getByText(/^Stops before 3 steps/)).toBeInTheDocument();
+  });
+
+  it('still shows what is printed after the Console was cleared partway', async () => {
+    const user = await open('?example=event-loop-story');
+    await user.click(predictSwitch());
+    await run(user);
+    await press('End');
+    expect(log()).toHaveTextContent(/^before await$/);
+    await user.click(screen.getByRole('button', { name: 'Clear console' }));
+    expect(log()).toHaveTextContent(/^Nothing to show yet$/);
+    await user.click(screen.getByRole('button', { name: 'Show me' }));
+    expect(log()).toHaveTextContent(/^script end$/);
+    // What was cleared stays cleared, on the way back and with Predict off
+    await press('ArrowLeft');
+    expect(log()).toHaveTextContent(/^Nothing to show yet$/);
+    await user.click(predictSwitch());
+    expect(log()).toHaveTextContent(/^script end.*timeout$/);
+    // At the end nothing is to come, and the Console is empty as always
+    await user.click(screen.getByRole('button', { name: 'Clear console' }));
+    expect(log()).toHaveTextContent(/^Run code to see/);
+  });
+
   it('turned off, opens every step and the whole Console', async () => {
     const user = await open('?example=event-loop-story');
     await user.click(predictSwitch());
@@ -321,6 +402,12 @@ describe('Predict mode', () => {
     expect(exitFullscreen).not.toHaveBeenCalled();
     await press('End');
     expect(exitFullscreen).toHaveBeenCalledOnce();
+
+    // Back in full screen for a look at the drawing: stepping on goes to the question
+    act(() => (document.activeElement as HTMLElement).blur());
+    await press('ArrowRight');
+    expect(exitFullscreen).toHaveBeenCalledTimes(2);
+    expect(question(/Question 1 of 3/)).toHaveFocus();
     Reflect.deleteProperty(document, 'fullscreenElement');
     Reflect.deleteProperty(document, 'exitFullscreen');
   });

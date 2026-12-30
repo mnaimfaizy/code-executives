@@ -152,6 +152,19 @@ queueMicrotask(function next() {});`).finished;
     expect(tables()).toHaveTextContent('Call stack: empty');
   });
 
+  it('keeps what Predict mode asks about: the order first, then the entries', async () => {
+    const { steps } = traceSync(`queueMicrotask(function one() {});
+queueMicrotask(function two() {});`);
+    const at = steps.findIndex((s) => s.snapshot.microtasks?.length === 2);
+    const { rerender } = await open(<StackQueuesLens steps={steps} index={at} />);
+    expect(rows(/^Queues and timers, first to run first$/)[1]).toMatch(/^two/);
+    rerender(<StackQueuesLens steps={steps} index={at} cover="next" />);
+    expect(rows(/^Queues and timers$/)[1]).toMatch(/^two/);
+    rerender(<StackQueuesLens steps={steps} index={at} cover="entries" />);
+    expect(rows(/^Queues and timers$/)[0]).toBe('Microtask queue | +2 more');
+    expect(tables()).not.toHaveTextContent(/one|two/);
+  });
+
   it('counts the entries the drawing leaves out', async () => {
     const { steps } = traceSync(`for (let i = 0; i < 8; i++) queueMicrotask(() => {});`);
     const at = steps.findLastIndex((s) => s.snapshot.microtasks?.length === 8);

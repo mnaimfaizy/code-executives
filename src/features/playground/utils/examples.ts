@@ -395,7 +395,7 @@ for row in matrix:
     suggestedLens: 'stack-heap',
     code: `# Two names, one list
 def add_item(items, item):
-    items.append(item)      # changes the caller's list
+    items.append(item)
 
 shopping = ["milk", "eggs"]
 same_list = shopping        # a second name for the same list

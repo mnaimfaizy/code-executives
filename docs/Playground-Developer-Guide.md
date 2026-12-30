@@ -476,7 +476,7 @@ questions: [
 
 `askQuestion` reads the answer from the run and refuses a question the run can't answer reliably. `predict/askQuestion.test.ts` asks every question of every example and lists each with its answer, so add yours there.
 
-**At run time** `useTrace` holds a gate in front of the next question's step, which no way of stepping passes. The Console is cleared when such a run starts and then follows the steps (`consoleAtStep`). Turning the switch on while steps are shown runs the example again, because they may have shown the answers. A change to the code ends the questions for that run.
+**At run time** `useTrace` holds a gate in front of the next question's step, which no way of stepping passes. The Console is cleared when such a run starts and then follows the steps (`consoleAtStep`). The Stack & Queues lens and its table take a `cover`: `next` while a question about a callback is ahead (no NEXT mark, no word on the order), `entries` while it is open (the entries are counted, not drawn). Turning the switch on while steps are shown runs the example again, because they may have shown the answers. A change to the code ends the questions for that run.
 
 ---
 
