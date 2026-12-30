@@ -48,33 +48,32 @@ const Question: React.FC<{
         if (picked !== null) onAnswer(picked);
       }}
     >
-      <fieldset className="min-w-0">
-        <legend id={titleId} className="mb-1 text-xs leading-relaxed">
-          <span className="mr-1.5" style={{ color: 'var(--pg-text-secondary)' }}>
-            {heading}
-          </span>
-          <span className="font-semibold">
-            <CodeText text={question.prompt} />
-          </span>
-        </legend>
-        {question.choices.map((choice) => (
-          <label
-            key={choice}
-            className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-xs hover:bg-white/5"
-            style={{ fontFamily: 'var(--pg-font-mono)' }}
-          >
-            <input
-              type="radio"
-              name={name}
-              value={choice}
-              checked={picked === choice}
-              onChange={() => setPicked(choice)}
-              className="shrink-0 accent-blue-500"
-            />
-            <span className="min-w-0 break-words whitespace-pre-wrap">{choice}</span>
-          </label>
-        ))}
-      </fieldset>
+      {/* No fieldset: the group around this form has the same name, which would be read twice */}
+      <p id={titleId} className="mb-1 text-xs leading-relaxed">
+        <span className="mr-1.5" style={{ color: 'var(--pg-text-secondary)' }}>
+          {heading}
+        </span>
+        <span className="font-semibold">
+          <CodeText text={question.prompt} />
+        </span>
+      </p>
+      {question.choices.map((choice) => (
+        <label
+          key={choice}
+          className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-xs hover:bg-white/5"
+          style={{ fontFamily: 'var(--pg-font-mono)' }}
+        >
+          <input
+            type="radio"
+            name={name}
+            value={choice}
+            checked={picked === choice}
+            onChange={() => setPicked(choice)}
+            className="shrink-0 accent-blue-500"
+          />
+          <span className="min-w-0 break-words whitespace-pre-wrap">{choice}</span>
+        </label>
+      ))}
       <div className="mt-1.5 flex items-center gap-2">
         <button
           type="submit"
