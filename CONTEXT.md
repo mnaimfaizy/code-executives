@@ -94,6 +94,10 @@ _Avoid_: Story, timeline, recording, execution
 One moment of a trace: the snapshot recorded when one statement ran, with the line that ran.
 _Avoid_: Beat, snapshot (the snapshot is the state a step holds)
 
+**Narration**:
+The one line, generated from a step, that tells a screen reader what the step changed. It is not drawn and nobody wrote it.
+_Avoid_: Caption (a caption is authored, for a beat), description
+
 **Console**:
 What the learner's code printed during a run, in order. It has no cast and no clock times, so it is not a transcript.
 _Avoid_: Transcript, output, log

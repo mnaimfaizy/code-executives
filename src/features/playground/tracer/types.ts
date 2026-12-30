@@ -18,10 +18,18 @@ import type { Snapshot } from '../../../shared/snapshot';
 export type StepKind = 'statement' | 'call' | 'return';
 
 export interface Step {
-  /** Everything as it was once `line` had run. Never changed by what the run does later. */
+  /**
+   * Everything as it was once `line` had run, or just before it ran with `lineIsNext`. Never
+   * changed by what the run does later.
+   */
   snapshot: Snapshot;
   /** 1-based line in the learner's own source. */
   line: number;
+  /**
+   * True when the step was recorded just before `line` ran, so what it changed is the work of the
+   * lines before it (Python). Absent when `line` had run.
+   */
+  lineIsNext?: true;
   /** Entity ids this step created and slot keys (`slotKey`) it changed, derived, never authored. */
   focus: string[];
   kind: StepKind;

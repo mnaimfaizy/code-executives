@@ -1,4 +1,4 @@
-import React, { lazy, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { lazy, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Maximize2, Minimize2 } from 'lucide-react';
 import { useReducedMotion, useStoryViewer } from '../../../../../shared/hooks';
 import { useViewChoice, type VizView } from '../../../../../shared/hooks/useViewChoice';
@@ -10,6 +10,9 @@ import { Viewer3DHint, WheelZoomHint } from '../../../../../shared/components/vi
 import { vizPalette } from '../../../../../shared/viz/palette';
 import type { Step } from '../../../tracer';
 import { useTabbedLayout } from '../../../hooks/usePaneTabs';
+import { useStepTable } from '../../../hooks/useStepTable';
+import StepTable from '../StepTable';
+import TableToggle from '../TableToggle';
 import { NARROW_3D_NOTE } from '../lensViewer';
 import SceneStop from './SceneStop';
 import {
@@ -122,6 +125,8 @@ const StackHeapLens: React.FC<StackHeapLensProps> = ({ steps, index, onViewChang
   const { view: chosenView, webgl, chooseView } = useViewChoice(VIEW_KEY);
   const view: VizView = narrow ? '2d' : chosenView;
   const rootRef = useRef<HTMLDivElement>(null);
+  const table = useStepTable();
+  const tableId = useId();
 
   // The whole trace is prepared once: every drawn object gets one cell, and the floor one size.
   // Each view has its own largest floor, so the 3D view gets a preparation of its own.
@@ -205,6 +210,7 @@ const StackHeapLens: React.FC<StackHeapLensProps> = ({ steps, index, onViewChang
           {notes.join(' · ')}
         </p>
         <div className="flex items-center gap-2">
+          <TableToggle open={table.open} onToggle={table.toggle} controls={tableId} />
           {!is3D && fullscreen.supported && (
             <button
               type="button"
@@ -279,6 +285,16 @@ const StackHeapLens: React.FC<StackHeapLensProps> = ({ steps, index, onViewChang
           fullscreen={fullscreen}
         />
       </div>
+
+      {table.open && (
+        <StepTable
+          id={tableId}
+          regionRef={table.regionRef}
+          snapshot={lens.status === 'drawn' ? lens.snapshot : null}
+          focus={step.focus}
+          shows="heap"
+        />
+      )}
     </div>
   );
 };
