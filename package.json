@@ -24,14 +24,14 @@
     "check:3d-chunk": "node .agents/skills/verify-viz/scripts/check-lazy-chunk.mjs"
   },
   "dependencies": {
-    "@dr.pogodin/react-helmet": "3.3.3",
+    "@dr.pogodin/react-helmet": "3.3.4",
     "@monaco-editor/react": "4.7.0",
     "@react-three/drei": "10.7.9",
     "@react-three/fiber": "9.8.2",
     "@tailwindcss/vite": "4.3.5",
     "acorn": "8.19.2",
     "astring": "1.9.0",
-    "lucide-react": "1.94.0",
+    "lucide-react": "1.95.0",
     "monaco-editor": "0.58.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
