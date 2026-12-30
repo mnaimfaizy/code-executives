@@ -158,7 +158,11 @@ const DoesEveryRequestReachTheDatabase3D: React.FC<DoesEveryRequestReachTheDatab
   const marked = isFocused(beat, 'database.reads');
   return (
     <div className="relative h-full w-full">
-      <GraphCanvas label={`3D view of the tiers: ${beat.title}`} zoom={40}>
+      <GraphCanvas
+        label={`3D view of the tiers: ${beat.title}`}
+        description={beat.caption}
+        zoom={40}
+      >
         <Scene beat={beat} camera={camera} instant={instant} motion={motion} />
       </GraphCanvas>
       <div

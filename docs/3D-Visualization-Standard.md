@@ -75,6 +75,14 @@ Every 3D story uses the shared toolbar and camera (`src/shared/components/viz/Vi
 - Full screen covers the whole story section, so the caption and controls stay visible.
 - Labels that leave the frame while the learner moves the camera are hidden and tagged `data-viz-offframe`. Label checks run on the preset shots from the isometric preset; views the learner chooses are not checked.
 
+## Without sight or a mouse
+
+Every 3D view keeps these. `src/shared/viz3d/viewAccess.test.tsx` checks them on each section with a 3D view: **add a new section to its list**.
+
+- **Name and description.** The canvas is one image. Its name says what is drawn and the beat's title; its description is the beat's caption, word for word. `SceneCanvas` (and `GraphCanvas`, which uses it) takes them as `label` and `description`; never use R3F's `Canvas` directly. A Playground step has no caption, so its `label` says the whole step.
+- **Focus order.** Tab goes through the same stops in 3D as in 2D. The toolbar is one more, where the drawing is.
+- **The toolbar is one stop.** ↑ and ↓, Home and End move inside it, Enter or Space presses a button. ← and → still step the story.
+
 ## Review checklist (pass/fail)
 
 1. From the 3D view alone, a learner can explain the story's key insight (for Stack ↔ Heap: *why Bob survives `bob = null`*).
@@ -83,6 +91,7 @@ Every 3D story uses the shared toolbar and camera (`src/shared/components/viz/Vi
 4. Switching views mid-story keeps the beat.
 5. With no WebGL or with reduced motion on, it falls back correctly.
 6. It meets the look and feel of the references above.
+7. It passes [without sight or a mouse](#without-sight-or-a-mouse).
 
 ## Shipped 3D views
 

@@ -11,6 +11,7 @@ import { vizPalette } from '../../../../../shared/viz/palette';
 import type { Step } from '../../../tracer';
 import { useTabbedLayout } from '../../../hooks/usePaneTabs';
 import { NARROW_3D_NOTE } from '../lensViewer';
+import SceneStop from './SceneStop';
 import {
   MIN_2D_SCALE,
   SHOWN_IN_2D_NOTE,
@@ -48,6 +49,9 @@ const P = vizPalette.dark;
  * because Tailwind cannot see a class name built at runtime.
  */
 const VIEWER_3D = 'min-h-[520px] min-w-[760px]';
+
+/** What the drawing is called as a stop for the Tab key, in both views. */
+const DRAWING = 'Stack and heap drawing. Scroll to see all of it.';
 
 const noStep = () => undefined;
 
@@ -89,7 +93,7 @@ const Legible2D: React.FC<{
       className="h-full w-full overflow-auto"
       tabIndex={0}
       role="group"
-      aria-label="Stack and heap drawing. Scroll to see all of it."
+      aria-label={DRAWING}
     >
       <div
         ref={inner}
@@ -242,17 +246,19 @@ const StackHeapLens: React.FC<StackHeapLensProps> = ({ steps, index, onViewChang
           </Message>
         ) : scene3D ? (
           <View3DBoundary view2D={view2D} theme="dark">
-            <StackHeapView3D
-              snapshot={scene3D.lens.snapshot}
-              focus={step.focus}
-              theme="dark"
-              markUnreachable
-              grid={scene3D.trace.grid}
-              shot="overview"
-              label={`3D view. ${label}`}
-              camera={viewer.camera}
-              instant={reducedMotion}
-            />
+            <SceneStop label={DRAWING}>
+              <StackHeapView3D
+                snapshot={scene3D.lens.snapshot}
+                focus={step.focus}
+                theme="dark"
+                markUnreachable
+                grid={scene3D.trace.grid}
+                shot="overview"
+                label={`3D view. ${label}`}
+                camera={viewer.camera}
+                instant={reducedMotion}
+              />
+            </SceneStop>
           </View3DBoundary>
         ) : (
           view2D

@@ -217,7 +217,11 @@ const Scene: React.FC<HowManyPagesDoesItRead3DProps> = ({ beat, camera, instant 
 };
 
 const HowManyPagesDoesItRead3D: React.FC<HowManyPagesDoesItRead3DProps> = (props) => (
-  <GraphCanvas label={`3D view of the pages: ${props.beat.title}`} zoom={40}>
+  <GraphCanvas
+    label={`3D view of the pages: ${props.beat.title}`}
+    description={props.beat.caption}
+    zoom={40}
+  >
     <Scene {...props} />
   </GraphCanvas>
 );

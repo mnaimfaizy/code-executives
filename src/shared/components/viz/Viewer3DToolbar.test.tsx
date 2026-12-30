@@ -51,6 +51,41 @@ describe('Viewer3DToolbar', () => {
     expect(screen.queryByRole('toolbar')).not.toBeInTheDocument();
   });
 
+  it('is one stop for Tab, and the arrow keys, Home and End move inside it', async () => {
+    const user = userEvent.setup();
+    const props = setup();
+    const tool = (name: string) => screen.getByLabelText(name);
+
+    await user.tab();
+    expect(tool('Zoom in')).toHaveFocus();
+    await user.keyboard('{ArrowUp}');
+    expect(tool('Full screen')).toHaveFocus();
+    await user.keyboard('{ArrowDown}{ArrowDown}');
+    expect(tool('Zoom out')).toHaveFocus();
+    await user.keyboard('{End}');
+    expect(tool('Full screen')).toHaveFocus();
+    await user.keyboard('{Home}{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}');
+    // Moving to a view preset does not choose it
+    expect(tool('Front view')).toHaveFocus();
+    expect(props.setPreset).not.toHaveBeenCalled();
+    await user.keyboard('{Enter}');
+    expect(props.setPreset).toHaveBeenCalledWith('front');
+
+    await user.tab();
+    expect(document.body).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(tool('Front view')).toHaveFocus();
+  });
+
+  it('leaves the keys that step the story and turn the camera alone', async () => {
+    const user = userEvent.setup();
+    const props = setup();
+    await user.tab();
+    await user.keyboard('{ArrowRight}{ArrowLeft}{Shift>}{ArrowDown}{/Shift}');
+    expect(screen.getByLabelText('Zoom in')).toHaveFocus();
+    expect(props.command).not.toHaveBeenCalled();
+  });
+
   it('fires commands and toggles', async () => {
     const user = userEvent.setup();
     const props = setup({ hold: true });

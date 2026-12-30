@@ -534,7 +534,11 @@ const Scene: React.FC<BranchPointers3DProps> = ({ beat, camera, instant = false 
 };
 
 const BranchPointers3D: React.FC<BranchPointers3DProps> = (props) => (
-  <GraphCanvas label={`3D view of branch pointers: ${props.beat.title}`} zoom={30}>
+  <GraphCanvas
+    label={`3D view of branch pointers: ${props.beat.title}`}
+    description={props.beat.caption}
+    zoom={30}
+  >
     <Scene {...props} />
   </GraphCanvas>
 );

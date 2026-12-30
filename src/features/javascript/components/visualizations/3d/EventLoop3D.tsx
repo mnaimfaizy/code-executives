@@ -25,6 +25,7 @@ const EventLoop3D: React.FC<EventLoop3DProps> = ({ beat, camera, instant }) => (
     {...drawingOf(beat)}
     shot={beat.shot}
     label={`3D view of the event loop: ${beat.title}`}
+    description={beat.caption}
     camera={camera}
     instant={instant}
   />

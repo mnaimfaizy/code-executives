@@ -17,7 +17,7 @@ const LOOK: CommitBlockStyle = {
 };
 
 const scene = (children: React.ReactNode) => (
-  <GraphCanvas label="3D view of a graph" zoom={30}>
+  <GraphCanvas label="3D view of a graph" description="A graph." zoom={30}>
     {children}
   </GraphCanvas>
 );

@@ -124,6 +124,7 @@ const GenerationalCollectionStory: React.FC = () => {
                   gcPhase={beat.gcPhase}
                   shot={beat.shot}
                   label={`3D view of the stack and heap: ${beat.title}`}
+                  description={beat.caption}
                   camera={viewer.camera}
                   instant={reducedMotion}
                 />

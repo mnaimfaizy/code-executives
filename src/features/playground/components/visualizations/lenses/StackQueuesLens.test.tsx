@@ -305,3 +305,29 @@ describe('StackQueuesLens', () => {
     });
   });
 });
+
+describe('StackQueuesLens, by keyboard', () => {
+  it('has the drawing as a stop between the switch and the toolbar in 3D, as in 2D', async () => {
+    window.localStorage.clear();
+    webgl.available = true;
+    scene.fails = false;
+    const user = userEvent.setup();
+    render(<StackQueuesLens steps={DEMO} index={2} />);
+    const stop = () => screen.getByRole('group', { name: /^Stack and queues drawing/ });
+    const chosen = screen.getByRole('radio', { name: '3D' });
+
+    chosen.focus();
+    await user.tab();
+    expect(stop()).toHaveFocus();
+
+    await user.click(chosen);
+    expect(stop()).toContainElement(await screen.findByTestId('scene-3d'));
+    chosen.focus();
+    await user.tab();
+    expect(stop()).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Zoom in' })).toHaveFocus();
+    await user.tab();
+    expect(document.body).toHaveFocus();
+  });
+});
