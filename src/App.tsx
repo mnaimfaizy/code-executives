@@ -9,6 +9,7 @@ import { SuspenseRoute } from './shared/components/routing';
 import { SkipLinks } from './shared/components/accessibility';
 import { ToastProvider } from './shared/components/feedback/Toast';
 import { Breadcrumbs } from './shared/components/navigation/Breadcrumbs';
+import { ScrollToTop } from './shared/components/navigation/ScrollToTop';
 import { UIProvider, ThemeProvider, AppProvider } from './shared/contexts';
 import { PerformanceDashboard } from './shared/components/performance';
 import analyticsService from './shared/services/analytics';
@@ -56,6 +57,7 @@ const App: React.FC = () => {
           <ThemeProvider>
             <UIProvider>
               <ToastProvider>
+                <ScrollToTop />
                 {isPlayground ? (
                   /* Standalone route — no Header, Sidebar, or Footer */
                   <Routes>
