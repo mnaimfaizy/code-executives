@@ -1,7 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
+import type { WhichRowIsWhich3DProps } from '../visualizations/3d/WhichRowIsWhich3D';
 
 const motion = vi.hoisted(() => ({ reduced: false }));
+const webgl = vi.hoisted(() => ({ available: true }));
+vi.mock('../../../../shared/utils/webgl', () => ({ canUseWebGL: () => webgl.available }));
+vi.mock('../visualizations/3d/WhichRowIsWhich3D', () => ({
+  default: ({ beat, instant }: WhichRowIsWhich3DProps) => (
+    <div data-testid="scene-3d" data-beat={beat.id} data-instant={String(Boolean(instant))} />
+  ),
+}));
 vi.mock('../../../../shared/hooks/useReducedMotion', () => ({
   useReducedMotion: () => motion.reduced,
   default: () => motion.reduced,
@@ -32,6 +40,8 @@ const page = () =>
 
 beforeEach(() => {
   motion.reduced = true;
+  webgl.available = true;
+  window.localStorage.clear();
 });
 
 describe('WhichRowIsWhichStory', () => {
@@ -119,6 +129,37 @@ describe('WhichRowIsWhichStory', () => {
       expect(screen.getByText(text)).toBeInTheDocument();
     expect(container.textContent).toContain('Without a key, React uses the index.');
     expect(container.textContent).not.toContain('`');
+  });
+});
+
+describe('the 3D view', () => {
+  const choose = (name: string) => fireEvent.click(screen.getByRole('radio', { name }));
+
+  it('keeps the beat when the view changes, and lists the changes only when there are some', async () => {
+    render(<WhichRowIsWhichStory />);
+    expect(drawing()).toBeInTheDocument();
+    stepTo('mark-moves');
+    choose('3D');
+    const scene = await screen.findByTestId('scene-3d');
+    expect(scene).toHaveAttribute('data-beat', 'mark-moves');
+    expect(scene).toHaveAttribute('data-instant', 'true');
+    expect(screen.queryByTestId('page-changes')).not.toBeInTheDocument();
+    next();
+    expect(scene).toHaveAttribute('data-beat', 'two-moves');
+    expect(screen.getByTestId('page-changes')).toHaveTextContent(
+      'changes to the page1. move <li> A to the end2. move <li> B to the end'
+    );
+    choose('2D');
+    expect(screen.getByText(`Beat 10 / ${COUNT}`)).toBeInTheDocument();
+    expect(drawing()).toBeInTheDocument();
+  });
+
+  it('is off without WebGL, and 2D shows', () => {
+    webgl.available = false;
+    window.localStorage.setItem('code-executives.which-row-is-which-story.view', '3d');
+    render(<WhichRowIsWhichStory />);
+    expect(screen.getByRole('radio', { name: '3D' })).toBeDisabled();
+    expect(drawing()).toBeInTheDocument();
   });
 });
 

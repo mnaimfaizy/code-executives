@@ -1,7 +1,12 @@
-import React from 'react';
+import React, { lazy } from 'react';
 import StoryShell from '../../../../shared/components/viz/StoryShell';
 import WhichRowIsWhich2D from '../visualizations/2d/WhichRowIsWhich2D';
-import { STORY_BEATS, codeFor, partLabel } from '../../utils/whichRowIsWhichStory';
+import { STORY_BEATS, codeFor, operationText, partLabel } from '../../utils/whichRowIsWhichStory';
+
+// three.js + R3F only download when the learner switches to 3D.
+const WhichRowIsWhich3D = lazy(() => import('../visualizations/3d/WhichRowIsWhich3D'));
+
+const VIEW_KEY = 'code-executives.which-row-is-which-story.view';
 
 /** The Which Row Is Which? story: the same move with the index as key, and with an id. */
 const WhichRowIsWhichStory: React.FC = () => (
@@ -13,6 +18,28 @@ const WhichRowIsWhichStory: React.FC = () => (
     code={codeFor}
     codeLabel={partLabel}
     draw={(beat, orientation) => <WhichRowIsWhich2D beat={beat} orientation={orientation} />}
+    view3D={{
+      storageKey: VIEW_KEY,
+      draw: (beat, camera, instant) => (
+        <WhichRowIsWhich3D beat={beat} camera={camera} instant={instant} />
+      ),
+      overlayAt: 'bottom',
+      // The same list as in 2D, on the beats that change the page
+      overlay: (beat) =>
+        beat.operations.length === 0 ? null : (
+          <div
+            data-testid="page-changes"
+            className="rounded-md border border-slate-200 bg-white/95 px-2 py-1 font-mono text-[11px] leading-4 text-slate-800 shadow-sm"
+          >
+            <div className="font-bold text-slate-600">changes to the page</div>
+            {beat.operations.map((operation, i) => (
+              <div key={operation.li}>
+                {i + 1}. {operationText(beat, operation)}
+              </div>
+            ))}
+          </div>
+        ),
+    }}
   >
     <p className="rounded-lg border-l-4 border-indigo-500 bg-white p-3 text-slate-900">
       A key tells React which row is which. State stays with the key, not with the text on the

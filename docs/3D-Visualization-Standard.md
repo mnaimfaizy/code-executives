@@ -97,6 +97,7 @@ Every 3D story uses the shared toolbar and camera (`src/shared/components/viz/Vi
 | Database › Indexing & Optimization | [How Many Pages Does It Read?](stories/database/how-many-pages-does-it-read.md) | `HowManyPagesDoesItRead3D.tsx` |
 | Backend › Request Lifecycle | [Does Every Request Reach the Database?](stories/backend/does-every-request-reach-the-database.md) | `DoesEveryRequestReachTheDatabase3D.tsx` |
 | System Design › Visualization (scenario) | [The newsletter at noon](stories/systemdesign/the-newsletter-at-noon.md) | `TheNewsletterAtNoon3D.tsx` |
+| React › Reconciliation | [Which Row Is Which?](stories/react/which-row-is-which.md) | `WhichRowIsWhich3D.tsx` |
 
 `StackHeapView3D` and `EventLoopView3D` are shared views in `src/shared/viz3d/`. The Playground's lenses draw traces with the same two ([ADR 0004](adr/0004-playground-traces-share-the-snapshot.md)).
 
