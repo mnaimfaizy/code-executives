@@ -248,7 +248,7 @@ A new view, `WhichPartsRenderAgain2D.tsx`, with its positions in `whichPartsRend
 | Things, call 1: x, width × height | 144, 136 × 42 | 24, 150 × 42 |
 | Things, call 2: x, width × height | 318, 136 × 42 | 236, 150 × 42 |
 | Top of the four rows: y | 32, 94, 156, 218 | 132, 194, 256, 318 |
-| Page: x, y, width × height | 476, 32, 110 × 100 | 290, 24, 116 × 88 |
+| Page: x, y, width × height | 476, 32, 110 × 100 | 290, 24, 116 × 78 |
 | Headings: baseline | 15 | 15, and 122 above the things |
 | The check, question and answer: baseline | 286, on one line | 386 and 405 |
 | "Change to the page": baseline | 308 | 427 |

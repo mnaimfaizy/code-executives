@@ -74,7 +74,7 @@ export const LAYOUTS: Record<Orientation, Layout> = {
     counter: { x: 4, y: 24, w: 122, h: 58 },
     tips: { x: 138, y: 24, w: 122, h: 58 },
     things: { x: [24, 236], w: 150, top: 132, heading: 122 },
-    page: { x: 290, y: 24, w: 116, h: 88 },
+    page: { x: 290, y: 24, w: 116, h: 78 },
     question: { x: 4, y: 386 },
     answer: { x: 4, y: 405 },
     change: { x: 4, y: 427 },

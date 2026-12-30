@@ -70,6 +70,14 @@ describe.each(cases)('the %s drawing of %s', (orientation, _, beat, drawing) => 
     );
   });
 
+  it('leaves room between a text and the thick outline of a marked box', () => {
+    for (const [name, box] of boxes) {
+      const outlined = { x: box.x - 3, y: box.y - 3, w: box.w + 6, h: box.h + 6 };
+      for (const [text, textBounds] of texts)
+        expect(apart(outlined, textBounds), `${name}, ${text}`).toBe(true);
+    }
+  });
+
   it('fits every text in its box', () => {
     for (const { lines, w } of [...drawing.components, ...drawing.things])
       for (const text of lines) expect(width(text), text).toBeLessThanOrEqual(w - 2 * PAD);
