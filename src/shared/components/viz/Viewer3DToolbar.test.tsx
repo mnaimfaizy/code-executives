@@ -77,6 +77,22 @@ describe('Viewer3DToolbar', () => {
     expect(tool('Front view')).toHaveFocus();
   });
 
+  it('keeps the keys it moves with from the page, where Home and End jump through a run', async () => {
+    const user = userEvent.setup();
+    const onPage = vi.fn((e: KeyboardEvent) => e.key);
+    window.addEventListener('keydown', onPage);
+    try {
+      setup();
+      screen.getByLabelText('Zoom in').focus();
+      await user.keyboard('{End}{Home}{ArrowDown}{ArrowUp}');
+      expect(onPage).not.toHaveBeenCalled();
+      await user.keyboard('{ArrowRight}');
+      expect(onPage).toHaveReturnedWith('ArrowRight');
+    } finally {
+      window.removeEventListener('keydown', onPage);
+    }
+  });
+
   it('leaves the keys that step the story and turn the camera alone', async () => {
     const user = userEvent.setup();
     const props = setup();

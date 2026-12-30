@@ -130,6 +130,8 @@ const Viewer3DToolbar: React.FC<Viewer3DToolbarProps> = ({
     }[e.key];
     if (at < 0 || to === undefined) return;
     e.preventDefault();
+    // Home and End are also the Playground's keys for the first and the last step
+    e.stopPropagation();
     tools[to].focus();
   };
 
