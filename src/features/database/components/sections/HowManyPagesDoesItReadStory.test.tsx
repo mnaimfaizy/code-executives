@@ -1,7 +1,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
+import type { HowManyPagesDoesItRead3DProps } from '../visualizations/3d/HowManyPagesDoesItRead3D';
 
 const motion = vi.hoisted(() => ({ reduced: false }));
+const webgl = vi.hoisted(() => ({ available: true }));
+vi.mock('../../../../shared/utils/webgl', () => ({ canUseWebGL: () => webgl.available }));
+vi.mock('../visualizations/3d/HowManyPagesDoesItRead3D', () => ({
+  default: ({ beat, camera, instant }: HowManyPagesDoesItRead3DProps) => (
+    <div
+      data-testid="scene-3d"
+      data-beat={beat.id}
+      data-preset={camera.preset}
+      data-instant={String(Boolean(instant))}
+    />
+  ),
+}));
 vi.mock('../../../../shared/hooks/useReducedMotion', () => ({
   useReducedMotion: () => motion.reduced,
   default: () => motion.reduced,
@@ -25,6 +38,8 @@ const all = (selector: string) => [...drawing().querySelectorAll<SVGElement>(sel
 
 beforeEach(() => {
   motion.reduced = true;
+  webgl.available = true;
+  window.localStorage.clear();
 });
 
 describe('HowManyPagesDoesItReadStory', () => {
@@ -127,6 +142,43 @@ describe('HowManyPagesDoesItReadStory', () => {
       '/database?section=Query%20Processor'
     );
     expect(container.textContent).not.toContain('`');
+  });
+});
+
+describe('the 3D view', () => {
+  const choose = (name: string) => fireEvent.click(screen.getByRole('radio', { name }));
+
+  it('keeps the beat when the view changes, and shows the counter over the scene', async () => {
+    render(<HowManyPagesDoesItReadStory />);
+    stepTo('fetch-row');
+    choose('3D');
+    const scene = await screen.findByTestId('scene-3d');
+    expect(scene).toHaveAttribute('data-beat', 'fetch-row');
+    expect(scene).toHaveAttribute('data-instant', 'true');
+    expect(screen.getByTestId('page-counter')).toHaveTextContent('pages read: 4full scan: 12');
+    expect(screen.getByRole('toolbar', { name: 'Viewer controls' })).toBeInTheDocument();
+    next();
+    expect(scene).toHaveAttribute('data-beat', 'range');
+    choose('2D');
+    expect(screen.getByText(`Beat 9 / ${COUNT}`)).toBeInTheDocument();
+    expect(drawing()).toBeInTheDocument();
+    expect(screen.queryByTestId('page-counter')).not.toBeInTheDocument();
+  });
+
+  it('has no counter on the last beat, which has no pages', async () => {
+    render(<HowManyPagesDoesItReadStory />);
+    choose('3D');
+    await screen.findByTestId('scene-3d');
+    stepTo('growth');
+    expect(screen.queryByTestId('page-counter')).not.toBeInTheDocument();
+  });
+
+  it('is off without WebGL, and 2D shows', () => {
+    webgl.available = false;
+    window.localStorage.setItem('code-executives.how-many-pages-does-it-read-story.view', '3d');
+    render(<HowManyPagesDoesItReadStory />);
+    expect(screen.getByRole('radio', { name: '3D' })).toBeDisabled();
+    expect(drawing()).toBeInTheDocument();
   });
 });
 
