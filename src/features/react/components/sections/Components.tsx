@@ -138,7 +138,8 @@ const Components: React.FC = () => {
             <div className="bg-blue-50 border-l-4 border-blue-400 p-4 rounded-r-lg">
               <h4 className="font-semibold text-blue-800 mb-2">🔄 Updating Phase</h4>
               <p className="text-sm text-blue-700">
-                Component re-renders due to props or state changes. This can happen many times. Use{' '}
+                Component re-renders when its state changes. By default, it also re-renders when its
+                parent does, even if its props are the same. This can happen many times. Use{' '}
                 <code className="bg-blue-100 px-1 rounded">useEffect(() =&gt; ..., [deps])</code>{' '}
                 for side effects.
               </p>

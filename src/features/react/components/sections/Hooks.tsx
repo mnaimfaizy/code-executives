@@ -113,8 +113,9 @@ const Hooks: React.FC = () => {
           <div className="bg-pink-50 border border-pink-200 rounded-lg p-4">
             <h4 className="font-semibold text-pink-800 mb-2">useCallback</h4>
             <p className="text-sm text-pink-700 mb-2">
-              Returns a memoized callback function. Prevents unnecessary re-renders of child
-              components.
+              Returns the same function until a dependency changes. This can save a re-render of a
+              child, but only if the child is wrapped in memo. It also helps when another hook
+              depends on the function.
             </p>
             <div className="bg-pink-100 p-2 rounded text-xs font-mono text-pink-900">
               const memoizedCallback = useCallback(() =&gt; doSomething(a, b), [a, b]);

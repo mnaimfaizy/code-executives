@@ -10,7 +10,7 @@
       "id": "react-q01",
       "type": "single-choice",
       "difficulty": "advanced",
-      "scenario": "A product page renders a heavy price calculator component. The parent rerenders every time analytics state updates, even when the calculator inputs are unchanged. The calculator receives a config object literal and an inline callback as props.",
+      "scenario": "A product page renders a heavy price calculator component. The parent rerenders every time analytics state updates, even when the calculator inputs are unchanged. The calculator receives a config object literal and an inline callback as props. The project does not use the React Compiler.",
       "prompt": "What change is most likely to reduce unnecessary rerenders of the calculator without changing its behavior?",
       "options": [
         "Wrap the calculator in React.memo and stabilize the object and callback props",
@@ -19,7 +19,7 @@
         "Force the calculator to update only inside useEffect"
       ],
       "correctAnswer": 0,
-      "explanation": "React.memo only helps when prop identities remain stable. If the parent recreates object literals and callbacks on every render, the memoized child still rerenders. Stabilizing those props addresses the root cause.",
+      "explanation": "React.memo only helps when prop identities remain stable. If the parent recreates object literals and callbacks on every render, the memoized child still rerenders. Stabilizing those props addresses the root cause. The React Compiler can do this work when the app is built, but this project does not use it.",
       "tags": [
         "components",
         "performance",

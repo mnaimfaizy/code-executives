@@ -164,6 +164,138 @@ Props, short for properties, are the mechanism for passing data from a parent co
 
 However, the very principle that gives React its predictability can lead to a new problem in larger, more complex applications. As an application scales, it is common for multiple, unrelated components to need access to the same shared data, such as a user's login status or a theme preference. The only way for this data to flow from a high-level parent to a deeply nested child is to pass it down through every component in between, a problem commonly known as "prop drilling".27 This architectural issue demonstrated that while React's core principles were sound for managing local component state, a more robust, centralized solution was needed to manage global application state. This is why a new category of state management libraries emerged as a critical extension of the React ecosystem.
 
+#### **7.4. Rendering Again, Memoization and the React Compiler**
+
+**Children render again by default.** When a component renders again, React also calls its children ([useMemo](https://react.dev/reference/react/useMemo)). A child without props is no exception: each call of the parent makes a new element with a new props object, and React compares these objects by reference ([ReactFiberBeginWork.js](https://github.com/react/react/blob/main/packages/react-reconciler/src/ReactFiberBeginWork.js)). If the parent returns the same element as last time, and the child has no change of its own, React skips the child. Rendering is not the same as changing the page: the DOM changes only where the results differ.
+
+**By hand.** `memo` lets React skip a child whose props are the same ([memo](https://react.dev/reference/react/memo)). `useCallback` keeps a function the same between renders. It saves a child's render only if the child is wrapped in `memo` ([useCallback](https://react.dev/reference/react/useCallback)). An arrow function around it, `onReset={() => handleReset()}`, is new on each render and undoes it.
+
+**The React Compiler** is a build-time tool that memoizes components and hooks. It is optional, and version 1.0 came out on 7 October 2025 ([blog](https://react.dev/blog/2025/10/07/react-compiler-1), [Introduction](https://react.dev/learn/react-compiler/introduction)). It is not the step that turns JSX into function calls (10.2). A compiled parent keeps the elements that did not change, so React can skip these children without `memo`.
+
+**Limits.** With default settings, the compiler leaves a component as it is when it finds a broken Rule of React or code that it does not support ([lint rules](https://react.dev/reference/eslint-plugin-react-hooks)). It cannot find every broken rule, and then the compiled component may behave differently ([Debugging](https://react.dev/learn/react-compiler/debugging)). `"use no memo"` switches it off for one component, as a temporary measure ([directive](https://react.dev/reference/react-compiler/directives/use-no-memo)). `useMemo` and `useCallback` stay useful for precise control, for example for a value that an effect depends on.
+
+**Measured on 30 December 2026** with React 19.3.0, babel-plugin-react-compiler 1.0.0, @babel/core 7.29.21, Node 26.12.1 and jsdom, without Strict Mode. Development and production gave the same numbers. Calls in total, after the first render and 3 clicks:
+
+| Code | `Counter` | `Tips`, without the compiler | `Tips`, with the compiler |
+|---|---|---|---|
+| The story: `Tips` without props | 4 | 4 | 1 |
+| `memo` on `Tips`, and `useCallback` | 4 | 1 | 1 |
+| The same, with `onReset={() => handleReset()}` | 4 | 4 | 1 |
+| `useCallback`, but no `memo` on `Tips` | 4 | 4 | 1 |
+| `"use no memo"` in `Counter` | 4 | 4 | 4 |
+| `"use no memo"` in `Tips` | 4 | 4 | 1 |
+| `Counter` writes a ref while it renders | 4 | 4 | 4 |
+
+On each click of the story, the button's text was the only change to the page, and the `<p>` stayed the same DOM node, in all runs. With the compiler, `Counter` returned a new click function, button element and div element, and the same `<Tips />` element.
+
+**The code of the run.** `compiler-run.mjs` needs `babel-plugin-react-compiler` 1.0.0 and `@babel/core` 7.29.21 beside it, in a folder outside this repository. Its argument is a folder with React, jsdom and esbuild in `node_modules`, such as this repository.
+
+```js
+// node compiler-run.mjs [folder with react, react-dom, jsdom and esbuild in node_modules]
+import { createRequire } from 'node:module';
+import babel from '@babel/core';
+
+const folder = process.argv[2] ?? process.cwd();
+const need = createRequire(`${folder}/package.json`);
+const { JSDOM } = need('jsdom');
+const { window } = new JSDOM('<body></body>');
+Object.assign(globalThis, { window, document: window.document, IS_REACT_ACT_ENVIRONMENT: true });
+
+const TIPS = `function Tips() {
+  return <p>Tips</p>;
+}`;
+const COUNTER = `function Counter() {
+  const [count, setCount] = useState(0);
+  return (
+    <div>
+      <button onClick={() => setCount(count + 1)}>
+        Clicks: {count}
+      </button>
+      <Tips />
+    </div>
+  );
+}`;
+const first = (component, line) => component.replace('{\n', `{\n  ${line}\n`);
+const BUTTON = `function Tips({ onReset }) {
+  return <button onClick={onReset}>Reset</button>;
+}`;
+const reset = (prop) =>
+  first(COUNTER, 'const handleReset = useCallback(() => setCount(0), []);')
+    .replace(/( +const handleReset.*\n)( +const \[count.*\n)/, '$2$1')
+    .replace('<Tips />', `<Tips onReset={${prop}} />`);
+const memo = (component) => `const Tips = memo(${component});`;
+const CASES = {
+  story: [TIPS, COUNTER],
+  'memo + useCallback': [memo(BUTTON), reset('handleReset')],
+  'memo + useCallback, arrow': [memo(BUTTON), reset('() => handleReset()')],
+  'useCallback, no memo': [BUTTON, reset('handleReset')],
+  '"use no memo" in Counter': [TIPS, first(COUNTER, "'use no memo';")],
+  '"use no memo" in Tips': [first(TIPS, "'use no memo';"), COUNTER],
+  'Counter writes a ref in render': [TIPS, first(COUNTER, 'const seen = useRef(0); seen.current += 1;')],
+};
+
+async function run(code, compiler, env) {
+  const events = [];
+  const logEvent = (_, { kind, fnName }) => events.push(fnName ? `${kind} ${fnName}` : kind);
+  if (compiler)
+    ({ code } = babel.transformSync(code, {
+      babelrc: false, configFile: false, filename: 'run.jsx', parserOpts: { plugins: ['jsx'] },
+      plugins: [['babel-plugin-react-compiler', { logger: { logEvent } }]],
+    }));
+  // Added after compiling, so that the compiler never sees them.
+  code = code.replace(/function (Counter|Tips)\([^)]*\) \{/g, (head, name) => `${head} call('${name}');`);
+  const [from, to] = [code.lastIndexOf('return ') + 7, code.lastIndexOf(';')];
+  code = `${code.slice(0, from)}result(${code.slice(from, to)})${code.slice(to)}`;
+  const { outputFiles } = await need('esbuild').build({
+    stdin: { loader: 'jsx', resolveDir: folder, contents: `
+      import { useState, useCallback, useRef, memo } from 'react';\n${code}
+      export { Counter }; export { act, createElement } from 'react';
+      export { createRoot } from 'react-dom/client'; export { flushSync } from 'react-dom';` },
+    jsx: 'automatic', bundle: true, format: 'cjs', write: false,
+    define: { 'process.env.NODE_ENV': `"${env}"` },
+  });
+  const box = document.body.appendChild(document.createElement('div'));
+  const [calls, results, clicks, module] = [[], [], [], { exports: {} }];
+  const call = (name) => calls.push(`${name} (page: ${box.textContent || 'empty'})`);
+  const result = (element) => (results.push(element), element);
+  new Function('module', 'call', 'result', outputFiles[0].text)(module, call, result);
+  const React = module.exports;
+  const act = env === 'development' ? React.act : async (work) => React.flushSync(work);
+  let changes = [];
+  const observer = new window.MutationObserver((records) => changes.push(...records));
+  await act(async () => React.createRoot(box).render(React.createElement(React.Counter)));
+  clicks.push(calls.join(', '));
+  const paragraph = box.querySelector('p');
+  observer.observe(box, { subtree: true, childList: true, characterData: true,
+    characterDataOldValue: true, attributes: true });
+  for (let i = 0; i < 3; i += 1) {
+    const before = calls.length;
+    changes = [];
+    const event = new window.MouseEvent('click', { bubbles: true });
+    await act(async () => box.querySelector('button').dispatchEvent(event));
+    await new Promise((done) => setTimeout(done, 20));
+    const texts = changes.map(({ type, oldValue, target }) => `${type} ${oldValue} -> ${target.data}`);
+    const [a, b] = results.slice(-2).map(({ props: { children: [button, tips] }, ...div }) => ({
+      'click function': button.props.onClick, button, Tips: tips, 'Tips props': tips.props }));
+    const kept = Object.keys(a).filter((key) => a[key] === b[key]);
+    if (results.at(-1) === results.at(-2)) kept.push('div');
+    clicks.push(`${calls.slice(before).join(', ')} | changed: ${texts.join(', ')} | same <p>: ${
+      paragraph === box.querySelector('p')} | kept: ${kept.join(', ') || 'none'}`);
+  }
+  const total = (name) => calls.filter((entry) => entry.startsWith(name)).length;
+  return { clicks, events, totals: `Counter ${total('Counter')}, Tips ${total('Tips')}` };
+}
+
+for (const [name, parts] of Object.entries(CASES))
+  for (const env of ['development', 'production'])
+    for (const compiler of [false, true]) {
+      const { clicks, events, totals } = await run(parts.join('\n'), compiler, env);
+      console.log(`${name} | ${env} | compiler ${compiler} | ${totals} | ${events.join(', ')}`);
+      if (name === 'story') console.log(clicks.map((line) => `  ${line}`).join('\n'));
+    }
+process.exit(0);
+```
+
 ## **Part IV: The React Ecosystem and Modern Features**
 
 ### **8\. The Essential Libraries: An Ecosystem Overview**
