@@ -8,6 +8,7 @@ import Reconciliation from './components/sections/Reconciliation';
 import Components from './components/sections/Components';
 import StateProps from './components/sections/StateProps';
 import Hooks from './components/sections/Hooks';
+import ReactCompiler from './components/sections/ReactCompiler';
 import JSX from './components/sections/JSX';
 
 const Quiz = () => <ModuleQuizSection moduleId="react" />;
@@ -20,6 +21,7 @@ const sectionComponents: Record<string, React.ComponentType> = {
   Components,
   'State & Props': StateProps,
   Hooks,
+  'React Compiler': ReactCompiler,
   JSX,
   Quiz,
 };

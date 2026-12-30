@@ -887,6 +887,54 @@
       "references": [
         "Reconciliation"
       ]
+    },
+    {
+      "id": "react-q34",
+      "type": "single-choice",
+      "difficulty": "advanced",
+      "scenario": "A Counter component shows a button with a click count, and a <Tips /> child without props. The app is built with the React Compiler. After a click, React calls Counter again, but it does not call Tips.",
+      "prompt": "Why does React skip Tips?",
+      "options": [
+        "Tips has no props, and React never renders a child without props again",
+        "React sees that the text of Tips on the page is already right",
+        "The compiler changed Tips so that React cannot call it twice",
+        "The compiled Counter returns the same <Tips /> element as last time"
+      ],
+      "correctAnswer": 3,
+      "explanation": "The compiled Counter remembers the <Tips /> element and returns the same one again. React sees the same element, and Tips has no change of its own, so React does not call it. Having no props is not enough: without the compiler, Counter makes a new element on each call, and React calls Tips every time. Tips does not even have to be compiled itself.",
+      "tags": [
+        "memoization",
+        "rendering",
+        "components",
+        "react-compiler"
+      ],
+      "references": [
+        "React Compiler"
+      ]
+    },
+    {
+      "id": "react-q35",
+      "type": "single-choice",
+      "difficulty": "expert",
+      "scenario": "A Counter component shows a button with a click count, and a <Tips /> child without props. The app is built with the React Compiler. To look for a bug, a developer writes \"use no memo\" on the first line of Counter. Tips is still compiled.",
+      "prompt": "Which components does React call after a click?",
+      "options": [
+        "Counter and Tips, because Counter makes a new <Tips /> element again",
+        "Only Counter, because Tips is still compiled",
+        "Only Counter, because Tips has no props",
+        "Only Tips, because \"use no memo\" stops Counter from rendering"
+      ],
+      "correctAnswer": 0,
+      "explanation": "\"use no memo\" tells the compiler to leave Counter as it is. So Counter no longer remembers the <Tips /> element and makes a new one on each call. React sees a different element and calls Tips. That Tips is compiled does not help: the parent decides whether the element is the same. The directive is meant as a temporary measure.",
+      "tags": [
+        "memoization",
+        "rendering",
+        "debugging",
+        "react-compiler"
+      ],
+      "references": [
+        "React Compiler"
+      ]
     }
   ]
 }

@@ -10,4 +10,5 @@ export { default as Reconciliation } from './components/sections/Reconciliation'
 export { default as Components } from './components/sections/Components';
 export { default as StateProps } from './components/sections/StateProps';
 export { default as Hooks } from './components/sections/Hooks';
+export { default as ReactCompiler } from './components/sections/ReactCompiler';
 export { default as JSX } from './components/sections/JSX';
