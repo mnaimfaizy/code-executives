@@ -259,6 +259,7 @@ const sidebarSections: Record<string, Array<SidebarItem>> = {
     { label: 'Components', path: '/react?section=Components' },
     { label: 'State & Props', path: '/react?section=State%20%26%20Props' },
     { label: 'Hooks', path: '/react?section=Hooks' },
+    { label: 'React Compiler', path: '/react?section=React%20Compiler' },
     { label: 'DOM Fundamentals', path: '/react?section=DOM%20Fundamentals' },
     { label: 'Virtual DOM', path: '/react?section=Virtual%20DOM' },
     { label: 'Reconciliation', path: '/react?section=Reconciliation' },

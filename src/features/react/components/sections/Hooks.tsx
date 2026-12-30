@@ -1,6 +1,8 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import SectionLayout from '../../../../components/shared/SectionLayout';
 import ThemeCard from '../../../../components/shared/ThemeCard';
+import StoryCaption from '../../../../shared/components/viz/StoryCaption';
 import HooksVisualization from '../visualizations/2d/HooksVisualization';
 
 const Hooks: React.FC = () => {
@@ -132,6 +134,17 @@ const Hooks: React.FC = () => {
             </div>
           </div>
         </div>
+        <p className="mt-4 text-gray-700">
+          <StoryCaption text="For new code, React's documentation recommends the React Compiler for this kind of work. It does most of what `useMemo` and `useCallback` do, when your app is built." />{' '}
+          See{' '}
+          <Link
+            to="/react?section=React%20Compiler"
+            className="font-semibold text-blue-700 underline"
+          >
+            React Compiler
+          </Link>
+          .
+        </p>
       </ThemeCard>
 
       {/* Custom Hooks */}
