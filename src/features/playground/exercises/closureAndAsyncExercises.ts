@@ -15,10 +15,16 @@ import { dataStructures, javaScript } from './lesson';
 import type { Exercise } from './types';
 
 const COUNTER_GIVEN_CODE = `// The checks call runCounters. Leave it as it is.
-// It makes two counters and calls their functions: runCounters(0, 10, [["first", "up"]]).
+// It makes two counters, makes sure they hold only up and value, and calls their functions:
+// runCounters(0, 10, [["first", "up"]]).
 function runCounters(firstStart, secondStart, calls) {
   const first = createCounter(firstStart);
   const second = createCounter(secondStart);
+  for (const counter of [first, second]) {
+    for (const key in counter) {
+      if (key !== 'up' && key !== 'value') throw new Error('Other code can reach ' + key);
+    }
+  }
   const results = [];
   for (const [counter, name] of calls) {
     const call = counter === 'first' ? first[name] : second[name];
@@ -114,7 +120,7 @@ export const closureAndAsyncExercises: Exercise[] = [
 
 Keep the count in a variable of \`createCounter\`, not in the object, so that only \`up\` and \`value\` can reach it. Each call of \`createCounter\` makes a counter of its own.
 
-\`runCounters(firstStart, secondStart, calls)\` is already written below yours. Leave it as it is. The checks call \`runCounters\`: it makes two counters, calls their functions in the given order and returns what each call returned. It takes a function out of the object before it calls it, so \`this\` does not lead to the counter.`,
+\`runCounters(firstStart, secondStart, calls)\` is already written below yours. Leave it as it is. The checks call \`runCounters\`: it makes two counters, makes sure that each holds only \`up\` and \`value\`, calls their functions in the given order and returns what each call returned. It takes a function out of the object before it calls it, so \`this\` does not lead to the counter.`,
     starterCode: `function createCounter(start) {
   // Return { up, value }, two functions that share one count
 }
@@ -381,7 +387,7 @@ ${WAIT_GIVEN_CODE}`,
         explanation: 'Any value can be passed on. The time comes from ms.',
       },
       { args: [30, 0], expected: { value: 0, ms: 30 }, hidden: true },
-      { args: [0, 'now'], expected: { value: 'now', ms: 0 }, hidden: true },
+      { args: [1, 'now'], expected: { value: 'now', ms: 1 }, hidden: true },
     ],
     hints: [
       '`setTimeout` returns at once, and so does your function. What it returns is a promise: a stand-in for a value that comes later.',

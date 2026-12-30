@@ -336,6 +336,12 @@ describe('exercises', () => {
   return { count: start, up() { return ++this.count; }, value() { return this.count; } };
 }`;
       expect(await statusesOf('private-counter', onObject)).not.toContain('pass');
+      // Without `this` the functions work, and other code can still set the count
+      const reachable = `function createCounter(start) {
+  const counter = { count: start, up: () => ++counter.count, value: () => counter.count };
+  return counter;
+}`;
+      expect(await statusesOf('private-counter', reachable)).not.toContain('pass');
       const shared = `let count;
 function createCounter(start) {
   count = start;
@@ -379,6 +385,18 @@ function createCounter(start) {
       expect((await statusesOf('wait-then-answer', atOnce))[0]).toBe('fail');
       const never = 'function waitFor(ms, value) { return new Promise(() => {}); }';
       expect((await statusesOf('wait-then-answer', never))[0]).toBe('never-settled');
+    });
+
+    it('wait-then-answer: an interval that is cleared is as good as a timeout', async () => {
+      const own = `function waitFor(ms, value) {
+  return new Promise((resolve) => {
+    const timer = setInterval(() => {
+      clearInterval(timer);
+      resolve(value);
+    }, ms);
+  });
+}`;
+      expect(new Set(await statusesOf('wait-then-answer', own))).toEqual(new Set(['pass']));
     });
 
     it('debounce: a delay without clearTimeout saves every key', async () => {
