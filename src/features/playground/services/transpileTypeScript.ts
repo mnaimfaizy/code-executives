@@ -6,10 +6,17 @@
  * Monaco the editor uses. The emit does not down-level (target and module are
  * ESNext, no helpers), and it comes with a source map so that every line reported
  * for the emitted code can be turned back into a line of the TypeScript source.
+ *
+ * Decorators are the exception: no browser runs them as written, so the compiler turns them
+ * into calls of helpers the sandbox has (`decoratorSupport.ts`). They are the older kind that
+ * TypeScript calls experimental, `(target, propertyKey, descriptor)`, because that is the
+ * kind the Decorators lesson teaches and the frameworks it names use.
  */
 
 import { loader, type Monaco } from '@monaco-editor/react';
 import type { editor, Uri } from 'monaco-editor';
+import { REFLECT_METADATA_TYPES } from '../components/execution/decoratorSupport';
+import { findCompiledDecorators, type CompiledDecorators } from './compiledDecorators';
 import { createLineMapper } from './sourceMapLines';
 
 export type TranspileResult =
@@ -19,6 +26,8 @@ export type TranspileResult =
       code: string;
       /** Turns a line of `code` into the line of the TypeScript source (both 1-based) */
       mapLine: (line: number) => number;
+      /** Variables in `code` that the compiler added: the steps leave them out */
+      addedNames: string[];
     }
   | {
       ok: false;
@@ -56,25 +65,38 @@ interface TypeScriptApi {
   typescriptDefaults: {
     getCompilerOptions(): Record<string, unknown>;
     setCompilerOptions(options: Record<string, unknown>): void;
+    addExtraLib(content: string, filePath?: string): unknown;
   };
   getTypeScriptWorker(): Promise<(...uris: Uri[]) => Promise<TypeScriptWorker>>;
 }
 
-function getTypeScriptApi(monaco: Monaco): TypeScriptApi {
+function findTypeScriptApi(monaco: Monaco): TypeScriptApi | undefined {
   const candidates = [
     (monaco as unknown as { typescript?: Partial<TypeScriptApi> }).typescript,
-    (monaco.languages as unknown as { typescript?: Partial<TypeScriptApi> }).typescript,
+    (monaco.languages as unknown as { typescript?: Partial<TypeScriptApi> } | undefined)
+      ?.typescript,
   ];
   const api = candidates.find((candidate) => typeof candidate?.getTypeScriptWorker === 'function');
-  if (!api) throw new Error('the editor has no TypeScript support');
-  return api as TypeScriptApi;
+  return api as TypeScriptApi | undefined;
 }
 
-let compilerOptionsSet = false;
+/** How the worker is set to compile class fields; null until its options are set */
+let fieldsAre: 'defined' | 'assigned' | null = null;
 
-/** Ask for an emit that keeps the code as written, with a source map. Done once. */
-function ensureCompilerOptions(ts: TypeScriptApi): void {
-  if (compilerOptionsSet) return;
+/**
+ * Ask for an emit that keeps the code as written, with a source map.
+ *
+ * Class fields stay fields ('defined'), except in code that decorates one. A decorator can
+ * only put an accessor on the prototype, and a real field would hide it on every instance;
+ * projects that use these decorators have the compiler assign fields in the constructor
+ * instead ('assigned'). Changing the options restarts the worker, so they are only set when
+ * they differ.
+ */
+function setCompilerOptions(ts: TypeScriptApi, fields: 'defined' | 'assigned'): void {
+  if (fieldsAre === fields) return;
+  if (fieldsAre === null) {
+    ts.typescriptDefaults.addExtraLib(REFLECT_METADATA_TYPES, 'file:///reflect-metadata.d.ts');
+  }
   ts.typescriptDefaults.setCompilerOptions({
     ...ts.typescriptDefaults.getCompilerOptions(),
     target: ts.ScriptTarget.ESNext,
@@ -83,8 +105,19 @@ function ensureCompilerOptions(ts: TypeScriptApi): void {
     noEmitHelpers: true,
     importHelpers: false,
     removeComments: false,
+    experimentalDecorators: true,
+    useDefineForClassFields: fields === 'defined',
   });
-  compilerOptionsSet = true;
+  fieldsAre = fields;
+}
+
+/**
+ * Give the editor the options a run compiles with before it checks any code, so that it does
+ * not underline a decorator that runs.
+ */
+export function prepareTypeScript(monaco: Monaco): void {
+  const ts = findTypeScriptApi(monaco);
+  if (ts && fieldsAre === null) setCompilerOptions(ts, 'defined');
 }
 
 /**
@@ -107,20 +140,47 @@ function createScratchModel(monaco: Monaco, source: string): editor.ITextModel {
   return monaco.editor.createModel(source, 'typescript', uri);
 }
 
+/**
+ * A parameter typed as the context of a standard decorator. Such a decorator would be called
+ * with the older arguments and fail far from the cause, so the run says it up front.
+ */
+const STANDARD_DECORATOR = /:\s*(?:Class\w*)?DecoratorContext\b/;
+
+interface Emitted {
+  code: string;
+  mapLine: (line: number) => number;
+  decorators: CompiledDecorators;
+}
+
+/** The compiler's JavaScript for a file, or null when it emitted none */
+async function emit(worker: TypeScriptWorker, fileName: string): Promise<Emitted | null> {
+  const output = await worker.getEmitOutput(fileName);
+  const js = output.outputFiles.find((file) => file.name.endsWith('.js'));
+  const map = output.outputFiles.find((file) => file.name.endsWith('.js.map'));
+  if (output.emitSkipped || !js) return null;
+
+  const mappings = map ? (JSON.parse(map.text) as { mappings?: string }).mappings : null;
+  // The comment that points at the map is the last line; nothing fetches it here
+  const code = js.text.replace(/\r?\n?\/\/# sourceMappingURL=.*\s*$/, '\n');
+  return { code, mapLine: createLineMapper(mappings), decorators: findCompiledDecorators(code) };
+}
+
 export async function transpileTypeScript(source: string): Promise<TranspileResult> {
   let scratch: editor.ITextModel | undefined;
 
   try {
     const monaco = await loader.init();
-    const ts = getTypeScriptApi(monaco);
-    ensureCompilerOptions(ts);
+    const ts = findTypeScriptApi(monaco);
+    if (!ts) throw new Error('the editor has no TypeScript support');
+    prepareTypeScript(monaco);
 
     const model: editor.ITextModel =
       findEditorModel(monaco, source) ?? (scratch = createScratchModel(monaco, source));
 
-    const getWorker = await ts.getTypeScriptWorker();
-    const worker = await getWorker(model.uri);
     const fileName = model.uri.toString();
+    const startWorker = async (): Promise<TypeScriptWorker> =>
+      (await ts.getTypeScriptWorker())(model.uri);
+    let worker = await startWorker();
 
     const syntaxErrors = await worker.getSyntacticDiagnostics(fileName);
     if (syntaxErrors.length > 0) {
@@ -134,22 +194,39 @@ export async function transpileTypeScript(source: string): Promise<TranspileResu
       };
     }
 
-    const output = await worker.getEmitOutput(fileName);
-    const js = output.outputFiles.find((file) => file.name.endsWith('.js'));
-    const map = output.outputFiles.find((file) => file.name.endsWith('.js.map'));
-    if (output.emitSkipped || !js) {
+    let output = await emit(worker, fileName);
+    // The emit itself says whether the code decorates a field
+    const fields = output?.decorators.onField ? 'assigned' : 'defined';
+    if (output && fields !== fieldsAre) {
+      setCompilerOptions(ts, fields);
+      worker = await startWorker();
+      output = await emit(worker, fileName);
+    }
+    if (!output) {
       return {
         ok: false,
         message: 'TypeScript could not be compiled: the compiler emitted nothing',
       };
     }
 
-    const mappings = map ? (JSON.parse(map.text) as { mappings?: string }).mappings : null;
+    const { code, mapLine, decorators } = output;
+    const standard = decorators.any ? STANDARD_DECORATOR.exec(source) : null;
+    if (standard) {
+      return {
+        ok: false,
+        message:
+          'These decorators are the newer, standard kind: (value, context). ' +
+          'The Playground runs the older kind: (target, propertyKey, descriptor).',
+        line: model.getPositionAt(standard.index).lineNumber,
+      };
+    }
+
     return {
       ok: true,
-      // The comment that points at the map is the last line; nothing fetches it here
-      code: js.text.replace(/\r?\n?\/\/# sourceMappingURL=.*\s*$/, '\n'),
-      mapLine: createLineMapper(mappings),
+      code,
+      // A step on a decorator call is a step on the learner's `@` line
+      mapLine: (line) => mapLine(decorators.lines.get(line) ?? line),
+      addedNames: [...decorators.addedNames],
     };
   } catch (err) {
     const reason = err instanceof Error ? err.message : String(err);

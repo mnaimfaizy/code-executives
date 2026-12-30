@@ -63,6 +63,10 @@ With Trace off the same sandbox runs the code with no tracer: `guardLoops()` (`t
 - **JavaScript.** With Trace on, `PlaygroundApp` calls `instrument()` and sends the result to the sandbox together with `runtimeSource` (the tracer runtime as a string) and the limits from `resolveTraceLimits()`. The sandbox script builds the tracer, runs the code with it, waits for pending timers, and posts the trace back with its report.
 - **JavaScript, Trace off.** `PlaygroundApp` calls `guardLoops()` and sends the guarded code with its `guard` (`{ name, limit, message }`). See [Runs, Stop and Limits](#runs-stop-and-limits).
 - **TypeScript.** `services/transpileTypeScript.ts` strips the types first, and the JavaScript it emits takes the same path as JavaScript, traced or guarded. Its `mapLine` is applied to every step's `line`, to `trace.error.line` (`mapTraceLines` in `useSandbox.ts`) and to the line of an uncaught error in the Console.
+  - **Decorators** are the older kind, `(target, propertyKey, descriptor)`, which the Decorators lesson teaches (`experimentalDecorators`). Code typed for the newer standard kind (`ClassMethodDecoratorContext` and the like) is refused with a message.
+  - The compiler turns `@log` into `__decorate([log], …)`. It does not write that helper into the code, where it would show up as steps; the sandbox has it (`components/execution/decoratorSupport.ts`), together with `Reflect.defineMetadata` and `Reflect.getMetadata` in place of the `reflect-metadata` package.
+  - `services/compiledDecorators.ts` finds those calls, so that a step on one highlights the `@` line, and names the variables the compiler added (`Db_1`), which `instrument()` keeps out of the frames (`hiddenNames`).
+  - Class fields stay fields, except in code that decorates a field: there the compiler assigns them in the constructor (`useDefineForClassFields: false`), because a real field would hide the accessor its decorator defines. Switching restarts Monaco's TypeScript worker, so it happens only when needed.
 - **Python.** The code runs in a worker: `usePyodide` hands it to `services/pythonRuntime.ts` (the page's side), which posts it to `services/pythonWorker.ts`. With Trace on it is wrapped first: `PythonInstrumenter.ts` records a line, the call stack, every frame's variables and the objects they reach with `sys.monitoring`; `parsePythonSteps` turns that into `Step[]`. See [What a Python trace records](#what-a-python-trace-records).
 
 ### What a Python trace records
@@ -173,6 +177,7 @@ src/features/playground/
 ├── instrumentation/
 │   └── PythonInstrumenter.ts      # Python sys.monitoring wrapper → Step[]
 ├── services/
+│   ├── compiledDecorators.ts      # Finds what the compiler made of decorators
 │   ├── transpileTypeScript.ts     # Strips types with Monaco's TypeScript worker
 │   ├── sourceMapLines.ts          # Emitted line → source line
 │   ├── pythonRuntime.ts           # The page's side of Python: owns the worker, Stop, the time limit

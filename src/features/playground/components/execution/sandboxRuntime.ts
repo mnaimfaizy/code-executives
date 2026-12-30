@@ -34,6 +34,9 @@
  * exception is a check with `awaits` set, for a function that returns a promise: the run
  * goes on, on the tracer's virtual clock, until that promise settles or nothing is left to run.
  */
+
+import { decoratorSupportSource } from './decoratorSupport';
+
 export const SANDBOX_RUNTIME_SOURCE = String.raw`
 (function() {
   'use strict';
@@ -61,6 +64,9 @@ export const SANDBOX_RUNTIME_SOURCE = String.raw`
   try { Object.defineProperty(window, 'parent', { get: function() { return window; }, configurable: false }); } catch(e) {}
   try { Object.defineProperty(window, 'top', { get: function() { return window; }, configurable: false }); } catch(e) {}
   try { Object.defineProperty(window, 'opener', { get: function() { return null; }, configurable: false }); } catch(e) {}
+
+  // What compiled TypeScript decorators call (decoratorSupport.ts)
+  (${decoratorSupportSource})(window);
 
   // The real timer functions. The learner's code gets the tracking wrappers below.
   var _setTimeout = window.setTimeout.bind(window);

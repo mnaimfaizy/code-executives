@@ -166,11 +166,16 @@ const PlaygroundApp: React.FC = () => {
     (
       js: string,
       traced: boolean,
-      options: { mapLine?: (line: number) => number; rateLimit?: boolean; openAt?: number } = {}
+      options: {
+        mapLine?: (line: number) => number;
+        hiddenNames?: string[];
+        rateLimit?: boolean;
+        openAt?: number;
+      } = {}
     ): void => {
-      const { mapLine, rateLimit, openAt } = options;
+      const { mapLine, hiddenNames, rateLimit, openAt } = options;
       if (traced) {
-        const instrumented = instrument(js);
+        const instrumented = instrument(js, { hiddenNames });
         if (!instrumented.ok) {
           // Nothing runs, so the Console says why there are no steps: a syntax error
           // has a line, code the tracer cannot rewrite has none
@@ -267,6 +272,7 @@ const PlaygroundApp: React.FC = () => {
           runJavaScript(transpiled.code, instrumentedMode, {
             ...options,
             mapLine: transpiled.mapLine,
+            hiddenNames: transpiled.addedNames,
           });
         });
       } else {

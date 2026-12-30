@@ -2,6 +2,7 @@ import { useRef, useCallback } from 'react';
 import type { editor } from 'monaco-editor';
 import type { Monaco } from '@monaco-editor/react';
 import { playgroundTokens } from '../components/theme/tokens';
+import { prepareTypeScript } from '../services/transpileTypeScript';
 import type { PlaygroundLanguage } from '../types';
 
 /**
@@ -136,7 +137,7 @@ function clearOtherLanguagesMarkers(editor: editor.IStandaloneCodeEditor, monaco
 }
 
 interface UseMonacoReturn {
-  /** Call on Monaco's beforeMount to register our theme */
+  /** Call on Monaco's beforeMount to register our theme and set up TypeScript */
   handleBeforeMount: (monaco: Monaco) => void;
   /** Call on Monaco's onMount to store the editor reference */
   handleEditorMount: (editor: editor.IStandaloneCodeEditor, monaco: Monaco) => void;
@@ -154,6 +155,7 @@ export function useMonaco(onExecute?: () => void): UseMonacoReturn {
   const handleBeforeMount = useCallback((monaco: Monaco): void => {
     // Register space dark theme
     monaco.editor.defineTheme(PLAYGROUND_THEME, createSpaceTheme());
+    prepareTypeScript(monaco);
   }, []);
 
   const handleEditorMount = useCallback(

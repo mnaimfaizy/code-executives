@@ -45,6 +45,13 @@ interface Context {
   className?: string;
   /** A variable name not used before in this program. */
   fresh: () => string;
+  /** Names no frame or block scope shows. */
+  hidden: ReadonlySet<string>;
+}
+
+export interface InstrumentOptions {
+  /** Variables a compiler added to the learner's code: they run, but no step shows them. */
+  hiddenNames?: Iterable<string>;
 }
 
 const T = TRACER_NAME;
@@ -165,8 +172,10 @@ const headNames = (declaration: Node | null | undefined): string[] =>
     : [];
 
 /** Source of `[["a", () => a], ...]`: one live reader per variable. */
-function gettersSource(names: string[], withThis = false): string {
-  const entries = [...new Set(names)].map((name) => `[${JSON.stringify(name)},()=>${name}]`);
+function gettersSource(names: string[], hidden: ReadonlySet<string>, withThis = false): string {
+  const entries = [...new Set(names)]
+    .filter((name) => !hidden.has(name))
+    .map((name) => `[${JSON.stringify(name)},()=>${name}]`);
   if (withThis) entries.push('["this",()=>this]');
   return `[${entries.join(',')}]`;
 }
@@ -224,7 +233,7 @@ function instrumentBlock(
   // The getters are created inside the `try` block, where the block's own declarations are
   // in scope. `let` outside it keeps the handle visible to `finally`.
   const wrapper = statement(
-    `{ let ${scope}; try { ${scope} = ${T}.block(${ctx.frame}, ${gettersSource(names)}, ${ctx.scope}${isLoopBody ? ', true' : ''}); }` +
+    `{ let ${scope}; try { ${scope} = ${T}.block(${ctx.frame}, ${gettersSource(names, ctx.hidden)}, ${ctx.scope}${isLoopBody ? ', true' : ''}); }` +
       ` finally { ${T}.unblock(${scope}); } }`
   );
   wrapper.body[1].block.body.push(...instrumentList(statements, { ...ctx, scope }));
@@ -270,7 +279,7 @@ function transformFunction(node: Node, ctx: Context, name: string, withThis: boo
   };
   const wrapper = statement(
     `{ let ${frame}; try { ${frame} = ${T}.enter(${JSON.stringify(name)}, ${line}, ` +
-      `${gettersSource(names, withThis)}, ${ctx.scope}, ${shownArguments(node.params)}` +
+      `${gettersSource(names, ctx.hidden, withThis)}, ${ctx.scope}, ${shownArguments(node.params)}` +
       `${isAsync ? `, ${promise}` : ''}); }` +
       ` catch (__e) { throw ${T}.thrown(__e, ${frame}); } finally { ${T}.leave(${frame}); } }`
   );
@@ -507,11 +516,11 @@ function visit(node: Node | null | undefined, ctx: Context, hint?: string): Node
   }
 }
 
-function rewrite(program: Node): void {
+function rewrite(program: Node, hidden: ReadonlySet<string>): void {
   let count = 0;
   const fresh = () => `__s${count++}`;
   const frame = fresh();
-  const ctx: Context = { frame, scope: frame, inFunction: false, fresh };
+  const ctx: Context = { frame, scope: frame, inFunction: false, fresh, hidden };
   const [directives, statements] = splitDirectives(program.body);
   const names = [...lexicalNames(statements), ...hoistedVars(statements)];
   const first = statements.find((node) => !NO_STEP.has(node.type));
@@ -524,7 +533,7 @@ function rewrite(program: Node): void {
   shell.expression.callee.object.body.body[0].argument.callee.object.body.body = [
     ...directives,
     statement(
-      `const ${frame} = ${T}.start(${first ? lineOf(first) : 1}, ${gettersSource(names)});`
+      `const ${frame} = ${T}.start(${first ? lineOf(first) : 1}, ${gettersSource(names, hidden)});`
     ),
     ...instrumentList(statements, ctx),
     statement(`${T}.done(${frame});`),
@@ -565,12 +574,12 @@ export function parseLearnerCode(
  * with the runtime in scope as `__t`; it takes its timers, `Promise` and clock from the runtime. Line numbers reported to the runtime are lines of
  * `code` itself. A syntax error is reported with its line and nothing is rewritten.
  */
-export function instrument(code: string): InstrumentResult {
+export function instrument(code: string, options: InstrumentOptions = {}): InstrumentResult {
   const parsed = parseLearnerCode(code);
   if (!parsed.ok) return parsed;
   const program = parsed.program;
   try {
-    rewrite(program);
+    rewrite(program, new Set(options.hiddenNames));
     const instrumented = generate(program as unknown as Parameters<typeof generate>[0]);
     // The rewrite moves a function's statements into a block, which a few legal programs
     // do not survive (a `var` and a function declaration sharing a name). Check, don't guess.
