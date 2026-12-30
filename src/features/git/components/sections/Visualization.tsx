@@ -8,10 +8,12 @@ import ScenarioGallery, {
   type ScenarioEntry,
 } from '../../../../shared/components/viz/ScenarioGallery';
 import ShipAFeatureScenario from './ShipAFeatureScenario';
+import TheFixThatDisappearedScenario from './TheFixThatDisappearedScenario';
 import WhatDoesACommitWriteStory from './WhatDoesACommitWriteStory';
 import WhichVersionIsWhereStory from './WhichVersionIsWhereStory';
 import WhyTheBadCommitComesBackStory from './WhyTheBadCommitComesBackStory';
-import { SCENARIO, SCENARIO_PATHS } from '../../utils/shipAFeatureScenario';
+import * as shipAFeature from '../../utils/shipAFeatureScenario';
+import * as theFixThatDisappeared from '../../utils/theFixThatDisappearedScenario';
 
 /** This page has its own p-6; on a phone a story or scenario takes it back and fills the screen. */
 const ShipAFeatureOnThisPage: React.FC = () => (
@@ -20,11 +22,25 @@ const ShipAFeatureOnThisPage: React.FC = () => (
   </div>
 );
 
+const TheFixThatDisappearedOnThisPage: React.FC = () => (
+  <div className="max-sm:-mx-6">
+    <TheFixThatDisappearedScenario />
+  </div>
+);
+
+const choicePoints = (paths: { beats: { choice?: unknown }[] }[]) =>
+  paths.filter((p) => p.beats[p.beats.length - 1].choice).length;
+
 const GIT_SCENARIOS: ScenarioEntry[] = [
   {
-    ...SCENARIO,
-    choicePoints: SCENARIO_PATHS.filter((p) => p.beats[p.beats.length - 1].choice).length,
+    ...shipAFeature.SCENARIO,
+    choicePoints: choicePoints(shipAFeature.SCENARIO_PATHS),
     component: ShipAFeatureOnThisPage,
+  },
+  {
+    ...theFixThatDisappeared.SCENARIO,
+    choicePoints: choicePoints(theFixThatDisappeared.SCENARIO_PATHS),
+    component: TheFixThatDisappearedOnThisPage,
   },
 ];
 

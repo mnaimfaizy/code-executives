@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { SHOW_SCENARIO } from '../../../../shared/components/viz/scenarioLink';
 import {
+  ArrowRight,
   AlertTriangle,
   CheckCircle,
   HelpCircle,
@@ -8,13 +11,32 @@ import {
   GitBranch,
   Lock,
   Zap,
+  type LucideIcon,
 } from 'lucide-react';
+
+interface Issue {
+  problem: string;
+  symptoms: string[];
+  cause: string;
+  solution: string[];
+  commands: string[];
+  prevention: string;
+  /** A scenario or story that shows this problem. */
+  link?: { label: string; to: string };
+}
+
+interface Category {
+  name: string;
+  icon: LucideIcon;
+  color: string;
+  issues: Issue[];
+}
 
 const Troubleshooting: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState('conflicts');
   const [searchTerm, setSearchTerm] = useState('');
 
-  const troubleshootingCategories = {
+  const troubleshootingCategories: Record<string, Category> = {
     conflicts: {
       name: 'Merge Conflicts',
       icon: AlertTriangle,
@@ -96,6 +118,33 @@ const Troubleshooting: React.FC = () => {
             'git reset --hard HEAD@{2} # Reset to reflog entry',
           ],
           prevention: 'Create backup branches before dangerous operations',
+        },
+        {
+          problem: 'Commits missing after leaving a detached HEAD',
+          symptoms: [
+            'Your fix is not in git log, not even with --all',
+            'Warning: you are leaving 1 commit behind, not connected to any of your branches',
+          ],
+          cause:
+            'You committed after checking out a tag or a commit instead of a branch. When you switched away, no branch led to the new commit.',
+          solution: [
+            'Run git reflog and find the line with your commit message',
+            'Copy the id at the start of that line',
+            'To keep the commit where it was made, put a new branch on it',
+            'To get its change on your current branch, cherry-pick it',
+            'If the reflog no longer lists the commit, try git fsck --lost-found: as long as Git has not removed the commit, it can print its id after the words "dangling commit"',
+          ],
+          commands: [
+            'git reflog # Find the id of the lost commit',
+            'git branch my-fix <id> # Put a new branch on it',
+            'git cherry-pick <id> # Or copy its change onto the current branch',
+            'git fsck --lost-found # If the reflog no longer lists it',
+          ],
+          prevention: 'Create a branch before you commit on a tag: git switch -c my-fix v1.0',
+          link: {
+            label: 'See it step by step: The fix that disappeared',
+            to: '/git?section=Visualization&scenario=the-fix-that-disappeared',
+          },
         },
       ],
     },
@@ -183,14 +232,18 @@ const Troubleshooting: React.FC = () => {
     },
   };
 
-  const currentCategory =
-    troubleshootingCategories[selectedCategory as keyof typeof troubleshootingCategories];
+  const query = searchTerm.trim().toLowerCase();
 
-  const filteredIssues = currentCategory.issues.filter(
-    (issue) =>
-      issue.problem.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      issue.symptoms.some((symptom) => symptom.toLowerCase().includes(searchTerm.toLowerCase()))
-  );
+  /** The selected category, or with a search the matches in all of them, under their category. */
+  const shownIssues: { issue: Issue; category?: string }[] = query
+    ? Object.values(troubleshootingCategories).flatMap(({ name, issues }) =>
+        issues
+          .filter((issue) =>
+            [issue.problem, ...issue.symptoms].some((text) => text.toLowerCase().includes(query))
+          )
+          .map((issue) => ({ issue, category: name }))
+      )
+    : troubleshootingCategories[selectedCategory].issues.map((issue) => ({ issue }));
 
   const getCategoryColor = (color: string) => {
     const colors = {
@@ -231,7 +284,10 @@ const Troubleshooting: React.FC = () => {
           return (
             <button
               key={key}
-              onClick={() => setSelectedCategory(key)}
+              onClick={() => {
+                setSelectedCategory(key);
+                setSearchTerm('');
+              }}
               className={`flex items-center gap-2 px-4 py-3 rounded-lg border-2 transition-all ${
                 selectedCategory === key
                   ? getCategoryColor(category.color) + ' ring-2 ring-orange-300'
@@ -292,20 +348,26 @@ const Troubleshooting: React.FC = () => {
 
       {/* Issues List */}
       <div className="space-y-6">
-        {filteredIssues.length === 0 ? (
+        {shownIssues.length === 0 ? (
           <div className="text-center py-12">
             <HelpCircle className="w-12 h-12 text-gray-400 mx-auto mb-4" />
             <h3 className="text-lg font-medium text-gray-600 mb-2">No issues found</h3>
             <p className="text-gray-500">Try a different search term or browse other categories.</p>
           </div>
         ) : (
-          filteredIssues.map((issue, index) => (
-            <div key={index} className="bg-white rounded-lg border border-gray-200 shadow-sm">
+          shownIssues.map(({ issue, category }) => (
+            <div
+              key={issue.problem}
+              className="bg-white rounded-lg border border-gray-200 shadow-sm"
+            >
               <div className="p-6">
                 {/* Problem Header */}
                 <div className="flex items-start gap-4 mb-4">
                   <AlertTriangle className="w-6 h-6 text-red-500 flex-shrink-0 mt-1" />
                   <div className="flex-1">
+                    {category && (
+                      <p className="mb-1 text-sm font-medium text-gray-500">{category}</p>
+                    )}
                     <h3 className="text-xl font-bold text-gray-900 mb-2">{issue.problem}</h3>
                     <p className="text-gray-600 mb-3">
                       <strong>Cause:</strong> {issue.cause}
@@ -353,6 +415,17 @@ const Troubleshooting: React.FC = () => {
                     </div>
                   </div>
                 </div>
+
+                {issue.link && (
+                  <Link
+                    to={issue.link.to}
+                    state={SHOW_SCENARIO}
+                    className="mt-6 inline-flex items-center gap-1.5 font-semibold text-orange-700 underline hover:text-orange-800"
+                  >
+                    {issue.link.label}
+                    <ArrowRight className="h-4 w-4" aria-hidden />
+                  </Link>
+                )}
 
                 {/* Prevention */}
                 <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">

@@ -954,6 +954,31 @@
       "references": [
         "History Management"
       ]
+    },
+    {
+      "id": "git-q36",
+      "type": "single-choice",
+      "difficulty": "advanced",
+      "scenario": "Nadia checked out the tag v2.3, committed a security fix there and switched back to main. Now git log --all does not list the fix, but git reflog does. Customers on version 2.3 need the fix, without the newer work on main.",
+      "prompt": "How can Nadia give those customers the fix?",
+      "options": [
+        "Cherry-pick the lost commit onto main, and release from main",
+        "Release the newest commit that git log --all lists",
+        "Write the fix again on main, because Git deleted the commit",
+        "Put a new branch on the lost commit, and release from that branch"
+      ],
+      "correctAnswer": 3,
+      "explanation": "The lost commit was made on top of version 2.3, so a branch on it contains that release and the fix, and nothing else. A cherry-pick onto main would bring the newer work along. git log --all starts from branches, tags and HEAD, and none of them leads to the fix. Git did not delete the commit: the reflog still lists it.",
+      "tags": [
+        "detached-head",
+        "reflog",
+        "branches",
+        "recovery"
+      ],
+      "references": [
+        "Troubleshooting",
+        "Branching & Merging"
+      ]
     }
   ]
 }
