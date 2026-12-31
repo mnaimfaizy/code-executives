@@ -185,7 +185,7 @@ const APIEvolution2D: React.FC<APIEvolution2DProps> = ({ className = '' }) => {
 
       {/* Timeline */}
       <div className="relative mb-8">
-        <div className="flex items-center justify-between max-w-3xl mx-auto px-4">
+        <div className="flex items-center justify-between max-w-3xl mx-auto sm:px-4">
           {timeline.map((key, i) => {
             const a = apis[key];
             const isActive = selected === key;
@@ -203,7 +203,7 @@ const APIEvolution2D: React.FC<APIEvolution2DProps> = ({ className = '' }) => {
                   }`}
                 >
                   <div
-                    className={`w-12 h-12 rounded-full flex items-center justify-center border-2 transition-all duration-300 shadow ${
+                    className={`w-9 h-9 sm:w-12 sm:h-12 rounded-full flex items-center justify-center border-2 transition-all duration-300 shadow ${
                       isActive
                         ? `${a.accentBg} text-white border-transparent ring-4 ${a.borderColor}`
                         : isPast
@@ -240,7 +240,7 @@ const APIEvolution2D: React.FC<APIEvolution2DProps> = ({ className = '' }) => {
       </div>
 
       {/* Controls */}
-      <div className="flex justify-center gap-3 mb-8">
+      <div className="flex flex-wrap justify-center gap-3 mb-8">
         <button
           onClick={isPlaying ? () => setIsPlaying(false) : startTimeline}
           className={`flex items-center gap-2 px-5 py-2.5 rounded-full font-medium text-white shadow-lg transition-all ${
@@ -264,9 +264,11 @@ const APIEvolution2D: React.FC<APIEvolution2DProps> = ({ className = '' }) => {
       </div>
 
       {/* Detail Grid */}
-      <div className="grid lg:grid-cols-2 gap-8 max-w-5xl mx-auto">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-5xl mx-auto">
         {/* Overview */}
-        <div className={`rounded-xl border-2 ${api.borderColor} ${api.bgColor} p-6 shadow-lg`}>
+        <div
+          className={`rounded-xl border-2 ${api.borderColor} ${api.bgColor} p-4 shadow-lg sm:p-6`}
+        >
           <div className="flex items-center gap-4 mb-4">
             <div
               className={`w-14 h-14 ${api.accentBg} rounded-xl flex items-center justify-center shadow-lg`}
@@ -283,13 +285,13 @@ const APIEvolution2D: React.FC<APIEvolution2DProps> = ({ className = '' }) => {
           </p>
           <p className="text-sm text-gray-700 leading-relaxed">{api.mechanism}</p>
 
-          <div className="grid grid-cols-3 gap-3 mt-5">
+          <div className="grid grid-cols-3 gap-2 mt-5 sm:gap-3">
             {[
               { label: 'Format', value: api.format },
               { label: 'Speed', value: api.speed },
               { label: 'Flexibility', value: api.flexibility },
             ].map((stat) => (
-              <div key={stat.label} className="bg-white/70 rounded-lg p-3 text-center">
+              <div key={stat.label} className="bg-white/70 rounded-lg p-1.5 text-center sm:p-3">
                 <div className="text-[10px] text-gray-500 font-medium">{stat.label}</div>
                 <div className={`text-xs font-bold ${api.textColor}`}>{stat.value}</div>
               </div>

@@ -252,8 +252,8 @@ const DataFlow2D: React.FC<DataFlow2DProps> = ({
   return (
     <div className={`space-y-4 ${className}`}>
       {/* Controls */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center space-x-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <button
             onClick={togglePlay}
             className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors flex items-center space-x-2"
@@ -277,7 +277,7 @@ const DataFlow2D: React.FC<DataFlow2DProps> = ({
       {/* Cache Status */}
       {showCache && cacheStrategy !== 'none' && (
         <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2 sm:flex-nowrap sm:gap-0">
             <div className="flex items-center space-x-3">
               <div
                 className={`w-3 h-3 rounded-full ${
@@ -307,7 +307,7 @@ const DataFlow2D: React.FC<DataFlow2DProps> = ({
       )}
 
       {/* Flow Visualization */}
-      <div className="relative bg-white border border-gray-200 rounded-lg p-6">
+      <div className="relative bg-white border border-gray-200 rounded-lg p-3 sm:p-6">
         {/* Flow steps */}
         <div className="space-y-4">
           {steps.map((step, index) => {
@@ -318,7 +318,7 @@ const DataFlow2D: React.FC<DataFlow2DProps> = ({
             return (
               <div
                 key={step.id}
-                className={`flex items-center space-x-4 p-4 rounded-lg border-2 transition-all duration-300 ${
+                className={`flex items-center gap-3 p-3 rounded-lg border-2 sm:gap-4 sm:p-4 transition-all duration-300 ${
                   isCurrent
                     ? 'border-blue-500 bg-blue-50 shadow-md'
                     : isCompleted
@@ -354,7 +354,7 @@ const DataFlow2D: React.FC<DataFlow2DProps> = ({
 
                 {/* Step content */}
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between mb-1">
+                  <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-1 sm:flex-nowrap sm:gap-0">
                     <h3
                       className={`font-semibold transition-colors ${
                         isActive ? 'text-gray-900' : 'text-gray-500'

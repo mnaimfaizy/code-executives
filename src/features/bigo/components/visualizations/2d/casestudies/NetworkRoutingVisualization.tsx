@@ -475,7 +475,7 @@ const NetworkRoutingVisualization: React.FC<NetworkRoutingVisualizationProps> = 
 
   return (
     <div
-      className={`relative w-full h-96 bg-white rounded-lg border-2 border-gray-200 p-4 ${className}`}
+      className={`relative w-full min-h-96 sm:h-96 bg-white rounded-lg border-2 border-gray-200 p-4 ${className}`}
     >
       {/* Title */}
       <div className="text-center mb-4">
@@ -489,7 +489,7 @@ const NetworkRoutingVisualization: React.FC<NetworkRoutingVisualizationProps> = 
       <div className="mb-4">{renderNetwork()}</div>
 
       {/* Controls */}
-      <div className="flex justify-center items-center space-x-4 mb-4">
+      <div className="flex flex-wrap justify-center items-center gap-x-4 gap-y-2 mb-4 sm:flex-nowrap">
         <div className="flex items-center space-x-2">
           <label className="text-sm font-medium text-gray-700">From:</label>
           <select
@@ -532,11 +532,11 @@ const NetworkRoutingVisualization: React.FC<NetworkRoutingVisualizationProps> = 
         <div className="text-sm font-medium text-gray-700 mb-2">
           Estimated work, in made-up units:
         </div>
-        <div className="flex items-end justify-center space-x-4 h-24">
+        <div className="flex items-end justify-center space-x-1 h-24 sm:space-x-4">
           {routingResults.map((result, index) => (
             <div key={index} className="flex flex-col items-center">
               <div
-                className="w-12 bg-gradient-to-t rounded-t cursor-pointer transition-all hover:opacity-80"
+                className="w-10 sm:w-12 bg-gradient-to-t rounded-t cursor-pointer transition-all hover:opacity-80"
                 style={{
                   height: `${getBarHeight(result.time)}px`,
                   backgroundColor:
@@ -545,7 +545,7 @@ const NetworkRoutingVisualization: React.FC<NetworkRoutingVisualizationProps> = 
                 onClick={() => setSelectedAlgorithm(result.algorithm)}
                 title={`${result.algorithm}: ${result.time} units, cost: ${result.totalCost}`}
               />
-              <div className="text-xs text-gray-600 mt-2 text-center max-w-16 truncate">
+              <div className="text-xs text-gray-600 mt-2 text-center max-w-11 truncate sm:max-w-16">
                 {result.algorithm}
               </div>
             </div>

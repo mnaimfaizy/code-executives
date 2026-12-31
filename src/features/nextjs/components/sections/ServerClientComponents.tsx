@@ -50,7 +50,7 @@ const ServerClientComponents: React.FC = () => {
     <>
       {/* Introduction */}
       <ThemeCard>
-        <div className="p-6">
+        <div className="sm:p-6">
           <h2 className="text-2xl font-bold text-gray-900 mb-4">
             Understanding Server vs Client Components
           </h2>
@@ -93,7 +93,7 @@ const ServerClientComponents: React.FC = () => {
 
       {/* Component Tree Visualization */}
       <ThemeCard>
-        <div className="p-6">
+        <div className="sm:p-6">
           <h2 className="text-2xl font-bold text-gray-900 mb-4">Component Hierarchy</h2>
           <p className="text-gray-600 mb-6">
             See how server and client components work together in a typical Next.js application.
@@ -104,7 +104,7 @@ const ServerClientComponents: React.FC = () => {
 
       {/* Hydration Flow */}
       <ThemeCard>
-        <div className="p-6">
+        <div className="sm:p-6">
           <h2 className="text-2xl font-bold text-gray-900 mb-4">Hydration Process</h2>
           <p className="text-gray-600 mb-6">
             Watch how server-rendered HTML becomes interactive through the hydration process.
@@ -115,7 +115,7 @@ const ServerClientComponents: React.FC = () => {
 
       {/* Composition Patterns */}
       <ThemeCard>
-        <div className="p-6">
+        <div className="sm:p-6">
           <h2 className="text-2xl font-bold text-gray-900 mb-4">Composition Patterns</h2>
           <p className="text-gray-600 mb-6">
             Learn the correct and incorrect ways to combine server and client components.
@@ -126,7 +126,7 @@ const ServerClientComponents: React.FC = () => {
 
       {/* Interactive Explorer */}
       <ThemeCard>
-        <div className="p-6">
+        <div className="sm:p-6">
           <h2 className="text-2xl font-bold text-gray-900 mb-4">Interactive Explorer</h2>
           <p className="text-gray-600 mb-6">
             Experiment with different component combinations and see the generated code.
@@ -137,7 +137,7 @@ const ServerClientComponents: React.FC = () => {
 
       {/* Code Splitting */}
       <ThemeCard>
-        <div className="p-6">
+        <div className="sm:p-6">
           <h2 className="text-2xl font-bold text-gray-900 mb-4">Code Splitting</h2>
           <p className="text-gray-600 mb-6">
             Understand how Next.js automatically splits your code between server and client bundles.
@@ -148,7 +148,7 @@ const ServerClientComponents: React.FC = () => {
 
       {/* RSC Payload */}
       <ThemeCard>
-        <div className="p-6">
+        <div className="sm:p-6">
           <h2 className="text-2xl font-bold text-gray-900 mb-4">RSC Payload Inspection</h2>
           <p className="text-gray-600 mb-6">
             Explore the React Server Components protocol and see how data flows between server and
@@ -160,7 +160,7 @@ const ServerClientComponents: React.FC = () => {
 
       {/* Best Practices */}
       <ThemeCard>
-        <div className="p-6">
+        <div className="sm:p-6">
           <h2 className="text-2xl font-bold text-gray-900 mb-4">Best Practices</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>

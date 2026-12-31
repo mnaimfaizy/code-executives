@@ -118,7 +118,7 @@ const Observables: React.FC = () => {
                   <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold text-sm z-10">
                     1
                   </div>
-                  <div className="flex-1">
+                  <div className="min-w-0 flex-1">
                     <h3 className="text-xl font-bold text-gray-900 mb-2">Creation</h3>
                     <p className="text-gray-600 mb-4">
                       Observable is created with a producer function that defines how values will be
@@ -141,7 +141,7 @@ const Observables: React.FC = () => {
                   <div className="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center text-white font-bold text-sm z-10">
                     2
                   </div>
-                  <div className="flex-1">
+                  <div className="min-w-0 flex-1">
                     <h3 className="text-xl font-bold text-gray-900 mb-2">Subscription</h3>
                     <p className="text-gray-600 mb-4">
                       Observer subscribes to the Observable. This triggers the execution of the
@@ -164,7 +164,7 @@ const Observables: React.FC = () => {
                   <div className="w-8 h-8 bg-purple-500 rounded-full flex items-center justify-center text-white font-bold text-sm z-10">
                     3
                   </div>
-                  <div className="flex-1">
+                  <div className="min-w-0 flex-1">
                     <h3 className="text-xl font-bold text-gray-900 mb-2">Execution</h3>
                     <p className="text-gray-600 mb-4">
                       The Observable pushes values to the observer over time. Can be synchronous or
@@ -185,7 +185,7 @@ const Observables: React.FC = () => {
                   <div className="w-8 h-8 bg-red-500 rounded-full flex items-center justify-center text-white font-bold text-sm z-10">
                     4
                   </div>
-                  <div className="flex-1">
+                  <div className="min-w-0 flex-1">
                     <h3 className="text-xl font-bold text-gray-900 mb-2">Disposal</h3>
                     <p className="text-gray-600 mb-4">
                       Subscription can be unsubscribed to stop receiving values and clean up

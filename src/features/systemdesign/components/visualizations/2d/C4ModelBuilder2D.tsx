@@ -352,7 +352,7 @@ const C4ModelBuilder2D: React.FC<C4ModelBuilder2DProps> = React.memo(({ classNam
 
   return (
     <div
-      className={`relative w-full min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50 rounded-2xl p-8 ${className}`}
+      className={`relative w-full min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50 rounded-2xl p-4 sm:p-8 ${className}`}
     >
       {/* Header */}
       <div className="text-center mb-8">
@@ -365,7 +365,7 @@ const C4ModelBuilder2D: React.FC<C4ModelBuilder2DProps> = React.memo(({ classNam
 
       {/* Level Navigation */}
       <div className="flex justify-center mb-8">
-        <div className="bg-white rounded-2xl p-2 shadow-xl flex space-x-2 border border-gray-200">
+        <div className="bg-white rounded-2xl p-2 shadow-xl flex flex-col gap-2 border border-gray-200 sm:flex-row">
           {Object.entries(levelConfigs).map(([level, config]) => {
             const IconComponent = config.icon;
             const isActive = selectedLevel === level;
@@ -394,15 +394,15 @@ const C4ModelBuilder2D: React.FC<C4ModelBuilder2DProps> = React.memo(({ classNam
 
       {/* Current Level Info */}
       <div
-        className={`${currentLevelConfig.bgColor} ${currentLevelConfig.borderColor} border-2 rounded-xl p-6 mb-6 shadow-lg`}
+        className={`${currentLevelConfig.bgColor} ${currentLevelConfig.borderColor} border-2 rounded-xl p-4 mb-6 shadow-lg sm:p-6`}
       >
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-y-4 sm:flex-nowrap">
           <div className="flex items-center space-x-4">
             <div className={`p-3 rounded-lg bg-${currentLevelConfig.color}-100`}>
               <currentLevelConfig.icon className={`w-8 h-8 text-${currentLevelConfig.color}-600`} />
             </div>
             <div>
-              <h3 className={`text-2xl font-bold ${currentLevelConfig.textColor}`}>
+              <h3 className={`text-xl font-bold sm:text-2xl ${currentLevelConfig.textColor}`}>
                 {currentLevelConfig.name} Level
               </h3>
               <p className="text-gray-600 mt-1">{currentLevelConfig.description}</p>
@@ -428,7 +428,7 @@ const C4ModelBuilder2D: React.FC<C4ModelBuilder2DProps> = React.memo(({ classNam
         </div>
       </div>
 
-      <div className="grid lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         {/* Toolbar */}
         <div className="space-y-4">
           {/* Element Palette */}
@@ -546,7 +546,7 @@ const C4ModelBuilder2D: React.FC<C4ModelBuilder2DProps> = React.memo(({ classNam
           <div className="bg-white border-2 border-gray-200 rounded-xl shadow-lg overflow-hidden">
             {/* Canvas Header */}
             <div className="bg-gray-50 px-6 py-4 border-b border-gray-200">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-y-2 sm:flex-nowrap">
                 <div className="flex items-center space-x-3">
                   <Layers className="w-5 h-5 text-gray-600" />
                   <span className="font-semibold text-gray-900">

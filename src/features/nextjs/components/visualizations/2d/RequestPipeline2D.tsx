@@ -245,8 +245,8 @@ const RequestPipeline2D: React.FC<RequestPipeline2DProps> = ({
   return (
     <div className={`space-y-4 ${className}`}>
       {/* Controls */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center space-x-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <button
             onClick={togglePlay}
             className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors flex items-center space-x-2"
@@ -262,7 +262,7 @@ const RequestPipeline2D: React.FC<RequestPipeline2DProps> = ({
             <span>Reset</span>
           </button>
         </div>
-        <div className="flex items-center space-x-4 text-sm">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
           <div className="flex items-center space-x-2">
             <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
             <span>Middleware</span>
@@ -280,8 +280,8 @@ const RequestPipeline2D: React.FC<RequestPipeline2DProps> = ({
 
       {/* Request Info */}
       <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:flex-nowrap sm:gap-0">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:flex-nowrap">
             <div className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium">
               {requestData.method}
             </div>
@@ -307,7 +307,7 @@ const RequestPipeline2D: React.FC<RequestPipeline2DProps> = ({
         </div>
 
         {/* Pipeline Steps */}
-        <div className="p-6 space-y-4">
+        <div className="p-3 space-y-4 sm:p-6">
           {steps.map((step, index) => {
             const isActive = index === currentStep;
             const isCompleted = index < currentStep;
@@ -316,7 +316,7 @@ const RequestPipeline2D: React.FC<RequestPipeline2DProps> = ({
             return (
               <div
                 key={step.id}
-                className={`flex items-center space-x-4 p-4 rounded-lg border-2 transition-all duration-300 ${
+                className={`flex items-center gap-3 p-3 rounded-lg border-2 sm:gap-4 sm:p-4 transition-all duration-300 ${
                   isActive
                     ? 'border-blue-500 bg-blue-50 shadow-md'
                     : isCompleted
@@ -348,7 +348,7 @@ const RequestPipeline2D: React.FC<RequestPipeline2DProps> = ({
 
                 {/* Step content */}
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between mb-1">
+                  <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-1 sm:flex-nowrap sm:gap-0">
                     <h4
                       className={`font-semibold transition-colors ${
                         isActive || isCompleted ? 'text-gray-900' : 'text-gray-500'
@@ -356,7 +356,7 @@ const RequestPipeline2D: React.FC<RequestPipeline2DProps> = ({
                     >
                       {step.label}
                     </h4>
-                    <div className="flex items-center space-x-2">
+                    <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
                       <span
                         className={`px-2 py-1 rounded-full text-xs font-medium ${
                           step.type === 'middleware'
@@ -387,7 +387,7 @@ const RequestPipeline2D: React.FC<RequestPipeline2DProps> = ({
                   )}
 
                   {showCode && step.code && (
-                    <div className="mt-2 p-2 bg-gray-100 rounded text-xs font-mono text-gray-800">
+                    <div className="mt-2 p-2 bg-gray-100 rounded text-xs font-mono text-gray-800 break-words">
                       {step.code}
                     </div>
                   )}

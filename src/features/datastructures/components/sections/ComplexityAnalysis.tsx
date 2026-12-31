@@ -248,7 +248,7 @@ const ComplexityAnalysis: React.FC = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto p-6 space-y-12">
+    <div className="max-w-7xl mx-auto py-6 sm:px-6 space-y-12">
       {/* Header */}
       <div className="text-center space-y-4">
         <div className="flex items-center justify-center space-x-2 text-red-600">
@@ -264,7 +264,7 @@ const ComplexityAnalysis: React.FC = () => {
       </div>
 
       {/* Big-O Growth Curves */}
-      <div className="bg-white rounded-xl p-8 shadow-sm border border-gray-200">
+      <div className="bg-white rounded-xl p-5 sm:p-8 shadow-sm border border-gray-200">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center space-x-3">
             <div className="w-8 h-8 bg-red-100 rounded-lg flex items-center justify-center">
@@ -353,7 +353,7 @@ const ComplexityAnalysis: React.FC = () => {
 
         {/* Animation Controls */}
         <div className="space-y-4 mb-6">
-          <div className="flex items-center space-x-4">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:flex-nowrap">
             <button
               onClick={startAnimation}
               disabled={isAnimating || animationProgress === 100}
@@ -388,7 +388,7 @@ const ComplexityAnalysis: React.FC = () => {
           </div>
 
           {/* Animation Speed Control */}
-          <div className="flex items-center space-x-3">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 sm:flex-nowrap">
             <label className="text-sm font-medium text-gray-700">Animation Speed:</label>
             <div className="flex space-x-2">
               {[0.5, 1, 2].map((speed) => (
@@ -412,10 +412,10 @@ const ComplexityAnalysis: React.FC = () => {
         </div>
 
         {/* Growth Curves Chart */}
-        <div className="bg-gray-50 rounded-lg p-6">
+        <div className="bg-gray-50 rounded-lg p-4 sm:p-6">
           {/* Live Operation Counters */}
           {currentN > 0 && (
-            <div className="mb-4 grid grid-cols-5 gap-2">
+            <div className="mb-4 grid grid-cols-2 sm:grid-cols-5 gap-2">
               {['O(1)', 'O(log n)', 'O(n)', 'O(n log n)', 'O(n²)'].map((complexity) => {
                 const operations = Math.round(calculateComplexity(complexity, currentN));
                 return (
@@ -545,7 +545,7 @@ const ComplexityAnalysis: React.FC = () => {
       </div>
 
       {/* Interactive Complexity Calculator */}
-      <div className="bg-white rounded-xl p-8 shadow-sm border border-gray-200">
+      <div className="bg-white rounded-xl p-5 sm:p-8 shadow-sm border border-gray-200">
         <div className="flex items-center space-x-3 mb-6">
           <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
             <Calculator className="w-4 h-4 text-blue-600" />
@@ -684,7 +684,7 @@ const ComplexityAnalysis: React.FC = () => {
       </div>
 
       {/* Data Structure Complexity Comparison */}
-      <div className="bg-white rounded-xl p-8 shadow-sm border border-gray-200">
+      <div className="bg-white rounded-xl p-5 sm:p-8 shadow-sm border border-gray-200">
         <div className="flex items-center space-x-3 mb-6">
           <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
             <Clock className="w-4 h-4 text-green-600" />
@@ -700,7 +700,7 @@ const ComplexityAnalysis: React.FC = () => {
         </div>
 
         {/* Time vs Space toggle */}
-        <div className="flex items-center space-x-4 mb-6">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-6 sm:flex-nowrap">
           <button
             onClick={() => setActiveComparison('time')}
             className={`px-4 py-2 rounded-lg font-medium transition-colors ${

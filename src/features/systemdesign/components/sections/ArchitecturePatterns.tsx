@@ -120,7 +120,9 @@ const ArchitecturePatterns: React.FC = () => {
             <Server className="w-8 h-8 text-gray-600" />
           </div>
           <div>
-            <h2 className="text-3xl font-bold text-gray-900">Monolithic Architecture</h2>
+            <h2 className="text-2xl font-bold text-gray-900 sm:text-3xl">
+              Monolithic Architecture
+            </h2>
             <p className="text-gray-600">The traditional approach - single unified application</p>
           </div>
         </div>
@@ -184,7 +186,9 @@ const ArchitecturePatterns: React.FC = () => {
             <Zap className="w-8 h-8 text-green-600" />
           </div>
           <div>
-            <h2 className="text-3xl font-bold text-gray-900">Microservices Architecture</h2>
+            <h2 className="text-2xl font-bold text-gray-900 sm:text-3xl">
+              Microservices Architecture
+            </h2>
             <p className="text-gray-600">Decoupled services that can evolve independently</p>
           </div>
         </div>

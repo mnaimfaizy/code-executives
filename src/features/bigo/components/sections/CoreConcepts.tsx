@@ -666,7 +666,7 @@ const CoreConcepts: React.FC = () => {
       {/* Tab Navigation */}
       <ThemeCard className="p-6">
         <div className="flex justify-center">
-          <div className="flex space-x-1 bg-gray-100 p-1 rounded-lg">
+          <div className="flex flex-col gap-1 bg-gray-100 p-1 rounded-lg sm:flex-row">
             {[
               { id: 'notation', label: 'Asymptotic Notation', icon: '📐' },
               { id: 'analysis', label: 'Analysis Methods', icon: '🔍' },

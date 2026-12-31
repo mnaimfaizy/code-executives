@@ -508,7 +508,7 @@ const GitArchitecture2D: React.FC<GitArchitecture2DProps> = ({
     <div className="w-full max-w-6xl mx-auto">
       {/* Architecture Visualization */}
       <div className="bg-gray-50 rounded-lg p-4 mb-6">
-        <div className="flex justify-between items-center mb-4">
+        <div className="flex flex-wrap justify-between items-center gap-2 mb-4 sm:flex-nowrap sm:gap-0">
           <h3 className="text-lg font-semibold text-gray-800">{getDemoTitle()}</h3>
           <div className="flex items-center space-x-4">
             <div className="text-sm">

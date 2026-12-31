@@ -52,11 +52,11 @@ const BinaryTrees: React.FC = () => {
     <>
       <ThemeCard>
         <div className="space-y-6">
-          <div className="flex items-start space-x-4">
+          <div className="flex flex-wrap items-start gap-4 sm:flex-nowrap">
             <div className="bg-blue-100 p-3 rounded-lg">
               <TreePine className="w-6 h-6 text-blue-600" />
             </div>
-            <div className="flex-1">
+            <div className="w-full min-w-0 sm:w-auto sm:flex-1">
               <h3 className="text-xl font-bold text-gray-900 mb-2">Binary Tree Properties</h3>
               <p className="text-gray-700 mb-4">
                 Understanding the fundamental characteristics that define binary trees and their
@@ -87,11 +87,11 @@ const BinaryTrees: React.FC = () => {
 
       <ThemeCard>
         <div className="space-y-6">
-          <div className="flex items-start space-x-4">
+          <div className="flex flex-wrap items-start gap-4 sm:flex-nowrap">
             <div className="bg-indigo-100 p-3 rounded-lg">
               <Code className="w-6 h-6 text-indigo-600" />
             </div>
-            <div className="flex-1">
+            <div className="w-full min-w-0 sm:w-auto sm:flex-1">
               <h3 className="text-xl font-bold text-gray-900 mb-2">Tree Traversal Methods</h3>
               <p className="text-gray-700 mb-4">
                 Different ways to visit nodes in a binary tree, each serving specific purposes.
@@ -129,11 +129,11 @@ const BinaryTrees: React.FC = () => {
 
       <ThemeCard>
         <div className="space-y-6">
-          <div className="flex items-start space-x-4">
+          <div className="flex flex-wrap items-start gap-4 sm:flex-nowrap">
             <div className="bg-green-100 p-3 rounded-lg">
               <Zap className="w-6 h-6 text-green-600" />
             </div>
-            <div className="flex-1">
+            <div className="w-full min-w-0 sm:w-auto sm:flex-1">
               <h3 className="text-xl font-bold text-gray-900 mb-2">Interactive Binary Tree</h3>
               <p className="text-gray-700 mb-4">
                 Explore binary tree operations with this interactive visualization.
@@ -152,11 +152,11 @@ const BinaryTrees: React.FC = () => {
 
       <ThemeCard>
         <div className="space-y-6">
-          <div className="flex items-start space-x-4">
+          <div className="flex flex-wrap items-start gap-4 sm:flex-nowrap">
             <div className="bg-purple-100 p-3 rounded-lg">
               <BookOpen className="w-6 h-6 text-purple-600" />
             </div>
-            <div className="flex-1">
+            <div className="w-full min-w-0 sm:w-auto sm:flex-1">
               <h3 className="text-xl font-bold text-gray-900 mb-2">Common Applications</h3>
               <p className="text-gray-700 mb-4">
                 Real-world uses of binary trees in software development and computer science.

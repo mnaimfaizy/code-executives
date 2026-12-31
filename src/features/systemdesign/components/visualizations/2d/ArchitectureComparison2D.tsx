@@ -155,7 +155,7 @@ const ArchitectureComparison2D: React.FC<ArchitectureComparison2DProps> = ({ cla
 
   return (
     <div
-      className={`relative w-full min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100 rounded-2xl p-8 ${className}`}
+      className={`relative w-full min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100 rounded-2xl p-4 sm:p-8 ${className}`}
     >
       {/* Header Section */}
       <div className="text-center mb-8">
@@ -170,7 +170,7 @@ const ArchitectureComparison2D: React.FC<ArchitectureComparison2DProps> = ({ cla
 
       {/* Architecture Selector */}
       <div className="flex justify-center mb-8">
-        <div className="bg-white rounded-2xl p-2 shadow-xl flex space-x-2 border border-gray-200">
+        <div className="bg-white rounded-2xl p-2 shadow-xl flex flex-col gap-2 border border-gray-200 sm:flex-row">
           {Object.entries(architectures).map(([key, arch]) => (
             <button
               key={key}
@@ -188,12 +188,12 @@ const ArchitectureComparison2D: React.FC<ArchitectureComparison2DProps> = ({ cla
         </div>
       </div>
 
-      <div className="grid lg:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Left Side - Visual Architecture */}
         <div className="space-y-6">
           {/* Main Architecture Visualization */}
           <div
-            className={`${currentArch.bgColor} ${currentArch.borderColor} border-2 rounded-2xl p-8 shadow-lg`}
+            className={`${currentArch.bgColor} ${currentArch.borderColor} border-2 rounded-2xl p-4 shadow-lg sm:p-8`}
           >
             <div className="text-center mb-6">
               <div
@@ -215,7 +215,7 @@ const ArchitectureComparison2D: React.FC<ArchitectureComparison2DProps> = ({ cla
                 {currentArchitecture === 'monolithic' && (
                   <div className="relative">
                     {/* Castle/Fortress */}
-                    <div className="relative w-64 h-48 bg-gradient-to-b from-stone-600 to-stone-800 rounded-lg shadow-2xl">
+                    <div className="relative w-48 h-48 sm:w-64 bg-gradient-to-b from-stone-600 to-stone-800 rounded-lg shadow-2xl">
                       {/* Castle towers */}
                       <div className="absolute -top-6 left-4 w-8 h-12 bg-stone-700 rounded-t-lg"></div>
                       <div className="absolute -top-6 right-4 w-8 h-12 bg-stone-700 rounded-t-lg"></div>
@@ -243,7 +243,7 @@ const ArchitectureComparison2D: React.FC<ArchitectureComparison2DProps> = ({ cla
                 {currentArchitecture === 'microservices' && (
                   <div className="relative">
                     {/* City of Services */}
-                    <div className="flex justify-center space-x-4">
+                    <div className="flex justify-center space-x-2 sm:space-x-4">
                       {/* Service buildings */}
                       {[
                         { icon: Users, label: 'Auth', color: 'bg-blue-500' },
@@ -253,7 +253,7 @@ const ArchitectureComparison2D: React.FC<ArchitectureComparison2DProps> = ({ cla
                       ].map((service, index) => (
                         <div key={service.label} className="flex flex-col items-center">
                           <div
-                            className={`w-12 h-12 ${service.color} rounded-lg shadow-lg flex items-center justify-center mb-2 animate-bounce`}
+                            className={`w-10 h-10 sm:w-12 sm:h-12 ${service.color} rounded-lg shadow-lg flex items-center justify-center mb-2 animate-bounce`}
                             style={{ animationDelay: `${index * 0.2}s` }}
                           >
                             <service.icon className="w-5 h-5 text-white" />
@@ -330,7 +330,7 @@ const ArchitectureComparison2D: React.FC<ArchitectureComparison2DProps> = ({ cla
                       </div>
 
                       {/* Event triggers */}
-                      <div className="absolute -left-8 top-4 flex flex-col space-y-2">
+                      <div className="absolute -left-4 top-4 sm:-left-8 flex flex-col space-y-2">
                         <div className="bg-blue-500 text-white text-xs px-2 py-1 rounded shadow">
                           User Login
                         </div>
@@ -339,7 +339,7 @@ const ArchitectureComparison2D: React.FC<ArchitectureComparison2DProps> = ({ cla
                         </div>
                       </div>
 
-                      <div className="absolute -right-8 top-8 flex flex-col space-y-2">
+                      <div className="absolute -right-4 top-8 sm:-right-8 flex flex-col space-y-2">
                         <div className="bg-purple-500 text-white text-xs px-2 py-1 rounded shadow">
                           File Upload
                         </div>
@@ -356,7 +356,7 @@ const ArchitectureComparison2D: React.FC<ArchitectureComparison2DProps> = ({ cla
             {/* Evolution Timeline */}
             <div className="mt-6">
               <h4 className="text-lg font-semibold text-gray-800 mb-4">Evolution Path</h4>
-              <div className="flex justify-between items-center">
+              <div className="flex justify-between items-center gap-2 sm:gap-0">
                 {currentArch.evolution.map((stage, index) => (
                   <div key={stage} className="flex flex-col items-center">
                     <div
@@ -365,7 +365,7 @@ const ArchitectureComparison2D: React.FC<ArchitectureComparison2DProps> = ({ cla
                       }`}
                     ></div>
                     <div
-                      className={`text-xs text-center font-medium ${
+                      className={`text-[10px] text-center font-medium sm:text-xs ${
                         index <= animationStep ? currentArch.textColor : 'text-gray-400'
                       }`}
                     >
@@ -402,9 +402,9 @@ const ArchitectureComparison2D: React.FC<ArchitectureComparison2DProps> = ({ cla
         {/* Right Side - Metrics & Details */}
         <div className="space-y-6">
           {/* Key Metrics */}
-          <div className="bg-white rounded-xl p-6 shadow-lg">
+          <div className="bg-white rounded-xl p-4 shadow-lg sm:p-6">
             <h3 className="text-xl font-bold text-gray-900 mb-6">Architecture Metrics</h3>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {Object.entries(currentMetrics).map(([key, metric]) => (
                 <div
                   key={key}

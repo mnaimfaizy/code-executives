@@ -40,7 +40,7 @@ const AdvancedConcepts: React.FC = () => {
           Explore amortized analysis techniques and the fascinating world of NP-completeness.
           Understanding these concepts separates proficient developers from algorithmic masters.
         </p>
-        <div className="flex justify-center space-x-4 mb-8">
+        <div className="flex flex-wrap justify-center gap-x-4 gap-y-2 mb-8 sm:flex-nowrap">
           <button
             onClick={() => setActiveDemo('amortized')}
             className={`px-4 py-2 rounded-lg font-medium transition-colors ${
@@ -108,7 +108,7 @@ const AdvancedConcepts: React.FC = () => {
           bounds suggest.
         </p>
 
-        <div className="bg-gray-50 rounded-lg p-6">
+        <div className="bg-gray-50 rounded-lg p-3 sm:p-6">
           {activeDemo === 'amortized' && (
             <div className="space-y-6">
               <div>
@@ -144,7 +144,7 @@ const AdvancedConcepts: React.FC = () => {
 
           {activeDemo === 'casestudies' && (
             <div className="space-y-6">
-              <div className="flex justify-center space-x-2 mb-4">
+              <div className="flex flex-wrap justify-center gap-2 mb-4 sm:flex-nowrap">
                 <button
                   onClick={() => setActiveCaseStudy('database')}
                   className={`px-3 py-1 rounded text-sm font-medium transition-colors ${

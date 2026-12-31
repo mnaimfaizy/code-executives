@@ -299,7 +299,7 @@ const VisualizationTool: React.FC = () => {
           <div className="inline-flex rounded-lg bg-white shadow-sm p-1">
             <button
               onClick={() => setViewMode('tutorial')}
-              className={`px-6 py-3 rounded-md text-sm font-medium transition-colors ${
+              className={`px-3 sm:px-6 py-3 rounded-md text-sm font-medium transition-colors ${
                 viewMode === 'tutorial'
                   ? 'bg-blue-600 text-white shadow-sm'
                   : 'text-gray-500 hover:text-gray-700'
@@ -309,7 +309,7 @@ const VisualizationTool: React.FC = () => {
             </button>
             <button
               onClick={() => setViewMode('marble')}
-              className={`px-6 py-3 rounded-md text-sm font-medium transition-colors ${
+              className={`px-3 sm:px-6 py-3 rounded-md text-sm font-medium transition-colors ${
                 viewMode === 'marble'
                   ? 'bg-blue-600 text-white shadow-sm'
                   : 'text-gray-500 hover:text-gray-700'
@@ -319,7 +319,7 @@ const VisualizationTool: React.FC = () => {
             </button>
             <button
               onClick={() => setViewMode('reference')}
-              className={`px-6 py-3 rounded-md text-sm font-medium transition-colors ${
+              className={`px-3 sm:px-6 py-3 rounded-md text-sm font-medium transition-colors ${
                 viewMode === 'reference'
                   ? 'bg-blue-600 text-white shadow-sm'
                   : 'text-gray-500 hover:text-gray-700'

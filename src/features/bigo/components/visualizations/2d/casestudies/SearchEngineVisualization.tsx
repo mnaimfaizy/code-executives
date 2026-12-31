@@ -293,7 +293,7 @@ const SearchEngineVisualization: React.FC<SearchEngineVisualizationProps> = ({
 
   return (
     <div
-      className={`relative w-full h-96 bg-white rounded-lg border-2 border-gray-200 p-4 ${className}`}
+      className={`relative w-full min-h-96 sm:h-96 bg-white rounded-lg border-2 border-gray-200 p-4 ${className}`}
     >
       {/* Title */}
       <div className="text-center mb-4">
@@ -304,7 +304,7 @@ const SearchEngineVisualization: React.FC<SearchEngineVisualizationProps> = ({
       </div>
 
       {/* Search Controls */}
-      <div className="flex justify-center items-center space-x-4 mb-4">
+      <div className="flex flex-wrap justify-center items-center gap-x-4 gap-y-2 mb-4 sm:flex-nowrap">
         <div className="flex items-center space-x-2">
           <label className="text-sm font-medium text-gray-700">Query:</label>
           <input
@@ -330,11 +330,11 @@ const SearchEngineVisualization: React.FC<SearchEngineVisualizationProps> = ({
         <div className="text-sm font-medium text-gray-700 mb-2">
           Estimated work, in made-up units:
         </div>
-        <div className="flex items-end justify-center space-x-6 h-32">
+        <div className="flex items-end justify-center space-x-2 h-32 sm:space-x-6">
           {searchResults.map((result, index) => (
             <div key={index} className="flex flex-col items-center">
               <div
-                className="w-16 bg-gradient-to-t rounded-t cursor-pointer transition-all hover:opacity-80"
+                className="w-12 sm:w-16 bg-gradient-to-t rounded-t cursor-pointer transition-all hover:opacity-80"
                 style={{
                   height: `${getBarHeight(result.time)}px`,
                   backgroundColor:
@@ -343,7 +343,7 @@ const SearchEngineVisualization: React.FC<SearchEngineVisualizationProps> = ({
                 onClick={() => setSelectedAlgorithm(result.algorithm)}
                 title={`${result.algorithm}: ${result.time} units, ${result.results.length} results`}
               />
-              <div className="text-xs text-gray-600 mt-2 text-center max-w-20 truncate">
+              <div className="text-xs text-gray-600 mt-2 text-center max-w-14 truncate sm:max-w-20">
                 {result.algorithm}
               </div>
             </div>
@@ -377,7 +377,7 @@ const SearchEngineVisualization: React.FC<SearchEngineVisualizationProps> = ({
       )}
 
       {/* Algorithm Explanations */}
-      <div className="grid grid-cols-3 gap-2 text-xs text-gray-600 mb-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-gray-600 mb-4">
         <div>
           <strong className="text-red-600">Linear Scan:</strong> Simple but slow for large datasets
         </div>

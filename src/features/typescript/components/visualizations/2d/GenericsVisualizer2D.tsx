@@ -161,7 +161,7 @@ const GenericsVisualizer2D: React.FC = () => {
       </div>
 
       {/* Type parameter selector */}
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3 sm:flex-nowrap">
         <span className="text-sm font-medium text-gray-700">
           Choose type for{' '}
           <code className="bg-indigo-50 px-1.5 py-0.5 rounded text-indigo-700 font-mono text-xs">
@@ -169,7 +169,7 @@ const GenericsVisualizer2D: React.FC = () => {
           </code>
           :
         </span>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2 sm:flex-nowrap">
           {CONCRETE_TYPES.map((ct, i) => (
             <button
               key={ct.label}

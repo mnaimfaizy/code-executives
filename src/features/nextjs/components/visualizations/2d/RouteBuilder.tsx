@@ -240,14 +240,14 @@ const RouteBuilder: React.FC<RouteBuilderProps> = ({
       {!previewMode ? (
         <>
           {/* Tabs */}
-          <div className="flex space-x-1 bg-gray-100 p-1 rounded-lg">
+          <div className="grid grid-cols-2 gap-1 bg-gray-100 p-1 rounded-lg sm:flex sm:flex-wrap">
             {tabs.map((tab) => (
               <button
                 key={tab.id}
                 onClick={() =>
                   setActiveTab(tab.id as 'basic' | 'parameters' | 'request' | 'responses')
                 }
-                className={`flex-1 px-4 py-2 rounded-md text-sm font-medium transition-colors flex items-center justify-center space-x-2 ${
+                className={`flex-1 px-1 py-2 sm:px-4 rounded-md text-sm font-medium transition-colors flex items-center justify-center space-x-2 ${
                   activeTab === tab.id
                     ? 'bg-white text-gray-900 shadow-sm'
                     : 'text-gray-600 hover:text-gray-900'

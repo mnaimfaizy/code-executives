@@ -170,7 +170,7 @@ const CacheVisualization: React.FC<CacheVisualizationProps> = ({
     <div className={`space-y-4 ${className}`}>
       {/* Cache Header */}
       <div className="bg-white border border-gray-200 rounded-lg p-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:flex-nowrap sm:gap-0">
           <div className="flex items-center space-x-3">
             <div className="text-2xl">{getCacheIcon(cacheType)}</div>
             <div>
@@ -185,7 +185,7 @@ const CacheVisualization: React.FC<CacheVisualizationProps> = ({
 
           {/* Current Operation */}
           <div
-            className={`px-3 py-1 rounded-lg border text-sm font-medium transition-all duration-300 ${
+            className={`min-h-8 sm:min-h-0 px-3 py-1 rounded-lg border text-sm font-medium transition-all duration-300 ${
               currentOperation === 'idle' ? 'opacity-0' : getOperationColor(currentOperation)
             }`}
           >
@@ -200,7 +200,7 @@ const CacheVisualization: React.FC<CacheVisualizationProps> = ({
       </div>
 
       {/* Cache Visualization */}
-      <div className="bg-white border border-gray-200 rounded-lg p-6">
+      <div className="bg-white border border-gray-200 rounded-lg p-3 sm:p-6">
         <div className="mb-4">
           <h4 className="font-semibold text-gray-900 mb-2">Cache Contents</h4>
           <div className="text-sm text-gray-600">
@@ -226,7 +226,7 @@ const CacheVisualization: React.FC<CacheVisualizationProps> = ({
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <div className="flex-1">
+                  <div className="min-w-0 flex-1">
                     <div className="flex items-center space-x-3">
                       <code className="font-mono text-sm bg-white px-2 py-1 rounded border">
                         {key}
@@ -234,7 +234,7 @@ const CacheVisualization: React.FC<CacheVisualizationProps> = ({
                       <span className="text-sm text-gray-600 truncate max-w-xs">{entry.value}</span>
                     </div>
 
-                    <div className="flex items-center space-x-4 mt-2 text-xs text-gray-500">
+                    <div className="flex flex-wrap items-center gap-x-4 mt-2 text-xs text-gray-500">
                       <span>Hits: {entry.hits}</span>
                       <span>Age: {Math.round((Date.now() - entry.timestamp) / 1000)}s</span>
                       {entry.ttl && <span>TTL: {Math.round(entry.ttl / 1000)}s</span>}

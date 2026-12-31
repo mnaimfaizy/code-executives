@@ -52,11 +52,11 @@ const RedBlackTrees: React.FC = () => {
     <>
       <ThemeCard>
         <div className="space-y-6">
-          <div className="flex items-start space-x-4">
+          <div className="flex flex-wrap items-start gap-4 sm:flex-nowrap">
             <div className="bg-red-100 p-3 rounded-lg">
               <Palette className="w-6 h-6 text-red-600" />
             </div>
-            <div className="flex-1">
+            <div className="w-full min-w-0 sm:w-auto sm:flex-1">
               <h3 className="text-xl font-bold text-gray-900 mb-2">Red-Black Properties</h3>
               <p className="text-gray-700 mb-4">
                 Five fundamental rules that every red-black tree must satisfy to maintain balance.
@@ -111,11 +111,11 @@ const RedBlackTrees: React.FC = () => {
 
       <ThemeCard>
         <div className="space-y-6">
-          <div className="flex items-start space-x-4">
+          <div className="flex flex-wrap items-start gap-4 sm:flex-nowrap">
             <div className="bg-green-100 p-3 rounded-lg">
               <Zap className="w-6 h-6 text-green-600" />
             </div>
-            <div className="flex-1">
+            <div className="w-full min-w-0 sm:w-auto sm:flex-1">
               <h3 className="text-xl font-bold text-gray-900 mb-2">Interactive Red-Black Tree</h3>
               <p className="text-gray-700 mb-4">
                 Explore how red-black trees maintain their properties through color changes and
@@ -131,11 +131,11 @@ const RedBlackTrees: React.FC = () => {
 
       <ThemeCard>
         <div className="space-y-6">
-          <div className="flex items-start space-x-4">
+          <div className="flex flex-wrap items-start gap-4 sm:flex-nowrap">
             <div className="bg-purple-100 p-3 rounded-lg">
               <TrendingUp className="w-6 h-6 text-purple-600" />
             </div>
-            <div className="flex-1">
+            <div className="w-full min-w-0 sm:w-auto sm:flex-1">
               <h3 className="text-xl font-bold text-gray-900 mb-2">Red-Black vs AVL Trees</h3>
               <p className="text-gray-700 mb-4">
                 Understanding the trade-offs between these two popular balanced tree
@@ -186,11 +186,11 @@ const RedBlackTrees: React.FC = () => {
 
       <ThemeCard>
         <div className="space-y-6">
-          <div className="flex items-start space-x-4">
+          <div className="flex flex-wrap items-start gap-4 sm:flex-nowrap">
             <div className="bg-blue-100 p-3 rounded-lg">
               <BookOpen className="w-6 h-6 text-blue-600" />
             </div>
-            <div className="flex-1">
+            <div className="w-full min-w-0 sm:w-auto sm:flex-1">
               <h3 className="text-xl font-bold text-gray-900 mb-2">Real-World Usage</h3>
               <p className="text-gray-700 mb-4">
                 Red-black trees power many critical systems and programming language
@@ -229,11 +229,11 @@ const RedBlackTrees: React.FC = () => {
 
       <ThemeCard>
         <div className="space-y-6">
-          <div className="flex items-start space-x-4">
+          <div className="flex flex-wrap items-start gap-4 sm:flex-nowrap">
             <div className="bg-orange-100 p-3 rounded-lg">
               <ArrowRight className="w-6 h-6 text-orange-600" />
             </div>
-            <div className="flex-1">
+            <div className="w-full min-w-0 sm:w-auto sm:flex-1">
               <h3 className="text-xl font-bold text-gray-900 mb-2">Implementation Strategies</h3>
               <p className="text-gray-700 mb-4">
                 Key techniques for implementing efficient red-black trees.

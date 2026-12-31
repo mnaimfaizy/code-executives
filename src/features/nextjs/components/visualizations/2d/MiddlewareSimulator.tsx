@@ -273,8 +273,8 @@ const MiddlewareSimulator: React.FC<MiddlewareSimulatorProps> = ({
   return (
     <div className={`space-y-4 ${className}`}>
       {/* Controls */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center space-x-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <button
             onClick={toggleSimulation}
             className={`px-4 py-2 rounded-lg transition-colors flex items-center space-x-2 ${
@@ -296,7 +296,7 @@ const MiddlewareSimulator: React.FC<MiddlewareSimulatorProps> = ({
             </button>
           )}
         </div>
-        <div className="flex items-center space-x-4 text-sm">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
           <div className="flex items-center space-x-2">
             <div className="w-3 h-3 bg-green-500 rounded-full"></div>
             <span>Allowed</span>
@@ -319,7 +319,7 @@ const MiddlewareSimulator: React.FC<MiddlewareSimulatorProps> = ({
           {activeRules.map((rule) => (
             <div
               key={rule.id}
-              className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
+              className="flex flex-wrap items-center justify-between gap-2 p-3 bg-gray-50 rounded-lg sm:flex-nowrap sm:gap-0"
             >
               <div className="flex items-center space-x-3">
                 <div
@@ -363,7 +363,7 @@ const MiddlewareSimulator: React.FC<MiddlewareSimulatorProps> = ({
                     currentRequest?.id === request.id ? 'ring-2 ring-blue-500 shadow-md' : ''
                   } ${getStatusColor(request.status)}`}
                 >
-                  <div className="flex items-center justify-between mb-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2 sm:flex-nowrap sm:gap-0">
                     <div className="flex items-center space-x-2">
                       <span className="px-2 py-1 bg-gray-800 text-white text-xs font-mono rounded">
                         {request.method}

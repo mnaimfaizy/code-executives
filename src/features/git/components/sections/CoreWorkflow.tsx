@@ -134,7 +134,7 @@ const CoreWorkflow: React.FC = () => {
   const activeStep = workflowSteps[activeCommand];
 
   return (
-    <div className="p-6 max-w-7xl mx-auto">
+    <div className="px-2 py-6 max-w-7xl mx-auto sm:p-6">
       <div className="mb-8">
         <h1 className="text-4xl font-bold text-gray-900 mb-4">Core Git Workflow</h1>
         <p className="text-xl text-gray-600 leading-relaxed mb-6">
@@ -145,7 +145,7 @@ const CoreWorkflow: React.FC = () => {
       </div>
 
       {/* Command Overview */}
-      <div className="bg-gradient-to-r from-orange-50 to-red-50 rounded-xl p-8 mb-12 border border-orange-200">
+      <div className="bg-gradient-to-r from-orange-50 to-red-50 rounded-xl p-4 mb-12 border border-orange-200 sm:p-8">
         <div className="flex items-center mb-6">
           <div className="bg-orange-500 rounded-full p-3 mr-4">
             <Terminal className="w-8 h-8 text-white" />
@@ -182,7 +182,7 @@ const CoreWorkflow: React.FC = () => {
       {/* Interactive Workflow Visualization */}
       <div className="mb-12">
         <h2 className="text-3xl font-bold text-gray-900 mb-6">Workflow Visualization</h2>
-        <div className="bg-white rounded-xl shadow-lg border border-gray-200 p-6">
+        <div className="bg-white rounded-xl shadow-lg border border-gray-200 p-4 sm:p-6">
           <Workflow2D activeCommand={activeCommand} onCommandChange={setActiveCommand} />
         </div>
       </div>

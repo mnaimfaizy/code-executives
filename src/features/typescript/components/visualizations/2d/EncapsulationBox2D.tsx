@@ -187,7 +187,7 @@ const EncapsulationBox2D: React.FC = () => {
           </p>
         </div>
         {/* Example tabs */}
-        <div className="flex gap-1.5">
+        <div className="flex flex-wrap gap-1.5 sm:flex-nowrap">
           {EXAMPLES.map((e, i) => (
             <button
               key={e.label}
@@ -370,7 +370,7 @@ const EncapsulationBox2D: React.FC = () => {
       </div>
 
       {/* Toggle bar */}
-      <div className="flex items-center justify-center gap-3 px-5 pb-5">
+      <div className="flex flex-wrap items-center justify-center gap-3 px-5 pb-5">
         {(['public', 'protected', 'private'] as Vis[]).map((v) => {
           const meta = VIS_META[v];
           return (

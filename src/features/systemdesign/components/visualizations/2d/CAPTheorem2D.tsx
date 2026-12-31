@@ -392,7 +392,7 @@ const CAPTheorem2D: React.FC<CAPTheorem2DProps> = React.memo(({ className = '' }
 
       {/* Navigation Tabs */}
       <div className="flex justify-center mb-8">
-        <div className="bg-white rounded-2xl p-2 shadow-xl flex space-x-2 border border-gray-200">
+        <div className="bg-white rounded-2xl p-2 shadow-xl flex flex-col gap-2 border border-gray-200 sm:flex-row">
           {[
             { id: 'basics', label: 'CAP Basics', icon: Target },
             { id: 'metaphors', label: 'Metaphors', icon: Lightbulb },
@@ -589,8 +589,8 @@ const CAPTheorem2D: React.FC<CAPTheorem2DProps> = React.memo(({ className = '' }
 
             {/* Property Details */}
             {hoveredProperty && (
-              <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-6 rounded-xl border border-blue-200">
-                <div className="flex items-start space-x-4">
+              <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-4 rounded-xl border border-blue-200 sm:p-6">
+                <div className="flex flex-col items-start gap-4 sm:flex-row">
                   <div className={`p-3 rounded-lg bg-${properties[hoveredProperty].color}-100`}>
                     {React.createElement(properties[hoveredProperty].icon, {
                       className: 'w-8 h-8 text-white',
@@ -687,8 +687,8 @@ const CAPTheorem2D: React.FC<CAPTheorem2DProps> = React.memo(({ className = '' }
           </div>
 
           {/* Interactive Scenarios */}
-          <div className="bg-white rounded-xl p-8 shadow-lg">
-            <div className="flex items-center justify-between mb-6">
+          <div className="bg-white rounded-xl p-4 shadow-lg sm:p-8">
+            <div className="flex flex-wrap items-center justify-between gap-y-4 mb-6 sm:flex-nowrap">
               <div>
                 <h3 className="text-2xl font-bold text-gray-900 mb-2">Interactive Scenarios</h3>
                 <p className="text-gray-600">See CAP theorem in action with real-world examples</p>
@@ -713,7 +713,7 @@ const CAPTheorem2D: React.FC<CAPTheorem2DProps> = React.memo(({ className = '' }
 
             {/* Scenario Selector */}
             <div className="flex justify-center mb-6">
-              <div className="bg-gray-100 rounded-lg p-1 flex space-x-1">
+              <div className="bg-gray-100 rounded-lg p-1 flex flex-col gap-1 sm:flex-row">
                 {Object.entries(scenarios).map(([key, scenario]) => (
                   <button
                     key={key}
@@ -849,13 +849,13 @@ const CAPTheorem2D: React.FC<CAPTheorem2DProps> = React.memo(({ className = '' }
           </div>
 
           {/* CP Databases */}
-          <div className="bg-white rounded-xl p-8 shadow-lg">
+          <div className="bg-white rounded-xl p-4 shadow-lg sm:p-8">
             <div className="flex items-center space-x-3 mb-6">
               <div className="p-3 bg-blue-100 rounded-lg">
                 <Shield className="w-8 h-8 text-blue-600" />
               </div>
               <div>
-                <h4 className="text-2xl font-bold text-gray-900">
+                <h4 className="text-xl font-bold text-gray-900 sm:text-2xl">
                   CP Databases (Consistency + Partition Tolerance)
                 </h4>
                 <p className="text-gray-600">
@@ -877,13 +877,13 @@ const CAPTheorem2D: React.FC<CAPTheorem2DProps> = React.memo(({ className = '' }
           </div>
 
           {/* AP Databases */}
-          <div className="bg-white rounded-xl p-8 shadow-lg">
+          <div className="bg-white rounded-xl p-4 shadow-lg sm:p-8">
             <div className="flex items-center space-x-3 mb-6">
               <div className="p-3 bg-green-100 rounded-lg">
                 <Activity className="w-8 h-8 text-green-600" />
               </div>
               <div>
-                <h4 className="text-2xl font-bold text-gray-900">
+                <h4 className="text-xl font-bold text-gray-900 sm:text-2xl">
                   AP Databases (Availability + Partition Tolerance)
                 </h4>
                 <p className="text-gray-600">
@@ -905,13 +905,13 @@ const CAPTheorem2D: React.FC<CAPTheorem2DProps> = React.memo(({ className = '' }
           </div>
 
           {/* CA Databases */}
-          <div className="bg-white rounded-xl p-8 shadow-lg">
+          <div className="bg-white rounded-xl p-4 shadow-lg sm:p-8">
             <div className="flex items-center space-x-3 mb-6">
               <div className="p-3 bg-purple-100 rounded-lg">
                 <Database className="w-8 h-8 text-purple-600" />
               </div>
               <div>
-                <h4 className="text-2xl font-bold text-gray-900">
+                <h4 className="text-xl font-bold text-gray-900 sm:text-2xl">
                   CA Databases (Consistency + Availability)
                 </h4>
                 <p className="text-gray-600">
@@ -969,7 +969,7 @@ const CAPTheorem2D: React.FC<CAPTheorem2DProps> = React.memo(({ className = '' }
             </p>
           </div>
 
-          <div className="bg-white rounded-xl p-8 shadow-lg">
+          <div className="bg-white rounded-xl p-4 shadow-lg sm:p-8">
             <div className="text-center mb-8">
               <div className="inline-block bg-gradient-to-r from-purple-100 to-blue-100 px-8 py-4 rounded-2xl border border-purple-200">
                 <h4 className="text-2xl font-bold text-purple-800 mb-2">PACELC</h4>
@@ -979,7 +979,7 @@ const CAPTheorem2D: React.FC<CAPTheorem2DProps> = React.memo(({ className = '' }
 
             <div className="grid md:grid-cols-2 gap-8">
               <div className="space-y-6">
-                <div className="bg-red-50 border border-red-200 rounded-lg p-6">
+                <div className="bg-red-50 border border-red-200 rounded-lg p-4 sm:p-6">
                   <h5 className="text-lg font-bold text-red-800 mb-3 flex items-center">
                     <Network className="w-5 h-5 mr-2" />
                     During Partition (P)
@@ -988,17 +988,21 @@ const CAPTheorem2D: React.FC<CAPTheorem2DProps> = React.memo(({ className = '' }
                     When a network partition occurs, you must choose between:
                   </p>
                   <div className="space-y-3">
-                    <div className="flex items-center space-x-3">
-                      <Shield className="w-5 h-5 text-blue-600" />
-                      <span className="font-medium text-blue-800">Consistency (C)</span>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 sm:flex-nowrap">
+                      <div className="flex items-center gap-3">
+                        <Shield className="w-5 h-5 text-blue-600" />
+                        <span className="font-medium text-blue-800">Consistency (C)</span>
+                      </div>
                       <span className="text-sm text-blue-600">or</span>
-                      <Activity className="w-5 h-5 text-green-600" />
-                      <span className="font-medium text-green-800">Availability (A)</span>
+                      <div className="flex items-center gap-3">
+                        <Activity className="w-5 h-5 text-green-600" />
+                        <span className="font-medium text-green-800">Availability (A)</span>
+                      </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="bg-green-50 border border-green-200 rounded-lg p-6">
+                <div className="bg-green-50 border border-green-200 rounded-lg p-4 sm:p-6">
                   <h5 className="text-lg font-bold text-green-800 mb-3 flex items-center">
                     <Zap className="w-5 h-5 mr-2" />
                     Else (E) - Normal Operation
@@ -1007,12 +1011,16 @@ const CAPTheorem2D: React.FC<CAPTheorem2DProps> = React.memo(({ className = '' }
                     During normal operation (no partitions), you must choose between:
                   </p>
                   <div className="space-y-3">
-                    <div className="flex items-center space-x-3">
-                      <Clock className="w-5 h-5 text-orange-600" />
-                      <span className="font-medium text-orange-800">Latency (L)</span>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 sm:flex-nowrap">
+                      <div className="flex items-center gap-3">
+                        <Clock className="w-5 h-5 text-orange-600" />
+                        <span className="font-medium text-orange-800">Latency (L)</span>
+                      </div>
                       <span className="text-sm text-orange-600">or</span>
-                      <Shield className="w-5 h-5 text-blue-600" />
-                      <span className="font-medium text-blue-800">Consistency (C)</span>
+                      <div className="flex items-center gap-3">
+                        <Shield className="w-5 h-5 text-blue-600" />
+                        <span className="font-medium text-blue-800">Consistency (C)</span>
+                      </div>
                     </div>
                   </div>
                 </div>

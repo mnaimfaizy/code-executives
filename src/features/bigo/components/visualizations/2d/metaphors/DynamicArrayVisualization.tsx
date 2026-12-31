@@ -87,7 +87,7 @@ const DynamicArrayVisualization: React.FC<DynamicArrayVisualizationProps> = ({
 
   return (
     <div
-      className={`relative w-full h-96 bg-white rounded-lg border-2 border-gray-200 p-4 ${className}`}
+      className={`relative w-full min-h-96 sm:h-96 bg-white rounded-lg border-2 border-gray-200 p-4 ${className}`}
     >
       {/* Title */}
       <div className="text-center mb-4">
@@ -100,7 +100,7 @@ const DynamicArrayVisualization: React.FC<DynamicArrayVisualizationProps> = ({
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-4 gap-4 mb-4 text-sm">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-4 text-sm">
         <div className="text-center">
           <div className="font-semibold text-blue-600">{size}</div>
           <div className="text-gray-600">Size</div>
@@ -123,7 +123,7 @@ const DynamicArrayVisualization: React.FC<DynamicArrayVisualizationProps> = ({
       <div className="mb-4">
         <div className="flex items-center justify-center space-x-2 mb-2">
           <span className="text-sm font-medium text-gray-700">Array:</span>
-          <div className="flex space-x-1">
+          <div className="flex min-w-0 flex-wrap gap-1">
             {Array.from({ length: capacity }, (_, i) => (
               <div
                 key={i}
@@ -154,7 +154,7 @@ const DynamicArrayVisualization: React.FC<DynamicArrayVisualizationProps> = ({
       {/* Cost Visualization */}
       <div className="mb-4">
         <div className="text-sm font-medium text-gray-700 mb-2">Operation Costs:</div>
-        <div className="flex space-x-1">
+        <div className="flex space-x-1 overflow-x-auto">
           {costs.slice(0, 20).map((cost, i) => {
             return (
               <div

@@ -542,7 +542,7 @@ const PolymorphismFlow2D: React.FC = () => {
       </div>
 
       {/* Controls */}
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
         <button
           onClick={play}
           disabled={isPlaying}

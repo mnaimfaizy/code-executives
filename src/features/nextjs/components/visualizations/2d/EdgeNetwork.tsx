@@ -323,8 +323,8 @@ const EdgeNetwork: React.FC<EdgeNetworkProps> = ({ region = 'global', className 
   return (
     <div className={`space-y-4 ${className}`}>
       {/* Controls */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center space-x-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <button
             onClick={toggleSimulation}
             className={`px-4 py-2 rounded-lg transition-colors flex items-center space-x-2 ${
@@ -337,7 +337,7 @@ const EdgeNetwork: React.FC<EdgeNetworkProps> = ({ region = 'global', className 
             <span>{isSimulating ? 'Stop Simulation' : 'Start Simulation'}</span>
           </button>
         </div>
-        <div className="flex items-center space-x-4 text-sm">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
           <div className="flex items-center space-x-2">
             <div className="w-3 h-3 bg-green-500 rounded-full"></div>
             <span>Active</span>

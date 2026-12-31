@@ -198,7 +198,7 @@ const CircuitBreaker2D: React.FC<CircuitBreaker2DProps> = ({ className = '' }) =
         </p>
       </div>
 
-      <div className="grid lg:grid-cols-5 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
         {/* State Machine Visualization (left 3 cols) */}
         <div className="lg:col-span-3 space-y-6">
           {/* State Diagram */}
@@ -429,7 +429,7 @@ const CircuitBreaker2D: React.FC<CircuitBreaker2DProps> = ({ className = '' }) =
               <StateIcon className="w-7 h-7 text-white" />
             </div>
             <div className="flex-1">
-              <div className="flex items-center gap-3 mb-1">
+              <div className="flex flex-wrap items-center gap-x-3 mb-1">
                 <span className={`font-bold text-lg ${meta.color}`}>{meta.label}</span>
                 {cbState === 'open' && cooldownRemaining > 0 && (
                   <span className="text-sm text-red-500 flex items-center gap-1">
@@ -438,7 +438,7 @@ const CircuitBreaker2D: React.FC<CircuitBreaker2DProps> = ({ className = '' }) =
                 )}
               </div>
               <p className="text-gray-600 text-sm">{meta.desc}</p>
-              <div className="flex gap-4 mt-3 text-xs">
+              <div className="flex flex-wrap gap-x-4 gap-y-1 mt-3 text-xs">
                 <span className="text-red-600 flex items-center gap-1">
                   <XCircle className="w-3.5 h-3.5" /> Failures: {failureCount}/{FAILURE_THRESHOLD}
                 </span>
@@ -458,7 +458,7 @@ const CircuitBreaker2D: React.FC<CircuitBreaker2DProps> = ({ className = '' }) =
           {/* Controls */}
           <div className="bg-white rounded-xl border border-gray-200 shadow-lg p-5">
             <h3 className="text-sm font-bold text-gray-900 mb-4">Simulation Controls</h3>
-            <div className="flex items-center gap-3 mb-4">
+            <div className="flex flex-wrap items-center gap-3 mb-4">
               <button
                 onClick={() => setIsSimulating((p) => !p)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-full font-medium text-white shadow transition-all ${

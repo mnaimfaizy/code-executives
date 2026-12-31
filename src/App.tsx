@@ -83,7 +83,7 @@ const App: React.FC = () => {
                         <Sidebar />
                         <main
                           id="main-content"
-                          className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8"
+                          className="mx-auto w-full min-w-0 max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8"
                           role="main"
                           aria-label="Main content"
                         >

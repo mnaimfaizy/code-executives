@@ -263,9 +263,9 @@ export const StackVisualization: React.FC<StackVisualizationProps> = ({
   const elementPositions = getElementPositions();
 
   return (
-    <div className={`bg-white border border-blue-200 rounded-xl p-8 shadow-sm ${className}`}>
+    <div className={`bg-white border border-blue-200 rounded-xl p-4 sm:p-8 shadow-sm ${className}`}>
       {/* Header */}
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-0 mb-8">
         <div>
           <h3 className="text-2xl font-bold text-gray-900">Stack Visualization</h3>
           <p className="text-gray-600 mt-1">

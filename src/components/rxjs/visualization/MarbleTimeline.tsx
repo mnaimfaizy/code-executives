@@ -21,7 +21,7 @@ export const MarbleTimeline: React.FC<MarbleTimelineProps> = ({
       {showName && <div className="text-sm font-medium text-gray-700 mb-2">{stream.name}</div>}
 
       <div
-        className="relative"
+        className="relative overflow-x-auto px-5 pb-6 sm:overflow-visible sm:px-0 sm:pb-0"
         role="img"
         aria-label={`${stream.name} stream: ${describeStream(stream)}`}
       >

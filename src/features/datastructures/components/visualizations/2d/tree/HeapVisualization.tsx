@@ -16,12 +16,7 @@ interface HeapNode {
 }
 
 type AnimationState =
-  | 'idle'
-  | 'inserting'
-  | 'bubbling-up'
-  | 'bubbling-down'
-  | 'comparing'
-  | 'extracting';
+  'idle' | 'inserting' | 'bubbling-up' | 'bubbling-down' | 'comparing' | 'extracting';
 type HeapType = 'min' | 'max';
 
 interface HeapVisualizationProps extends BaseVisualizationProps {
@@ -701,7 +696,7 @@ const HeapVisualization: React.FC<HeapVisualizationProps> = ({
     <div className={`heap-visualization ${className}`}>
       {/* Controls */}
       <div className="flex flex-wrap gap-4 mb-6">
-        <div className="flex items-center space-x-2">
+        <div className="flex flex-wrap items-center gap-2">
           <input
             type="number"
             placeholder="Value to insert"
@@ -809,7 +804,7 @@ const HeapVisualization: React.FC<HeapVisualizationProps> = ({
             : 'bg-gradient-to-br from-green-50 via-white to-green-50 border-green-200'
         }`}
       >
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:flex-nowrap sm:gap-0">
           <div className="text-sm">
             <span
               className={`font-bold text-lg ${
@@ -835,7 +830,7 @@ const HeapVisualization: React.FC<HeapVisualizationProps> = ({
       </div>
 
       {/* Heap Visualization */}
-      <div className="relative bg-gradient-to-br from-gray-50 via-white to-gray-50 rounded-2xl border-2 border-gray-200 shadow-xl p-6 mb-6">
+      <div className="relative bg-gradient-to-br from-gray-50 via-white to-gray-50 rounded-2xl border-2 border-gray-200 shadow-xl p-2 sm:p-6 mb-6">
         <svg
           width={SVG_WIDTH}
           height={SVG_HEIGHT}
@@ -888,7 +883,7 @@ const HeapVisualization: React.FC<HeapVisualizationProps> = ({
         </svg>
 
         {heap.length === 0 && (
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+          <div className="flex items-center justify-center pointer-events-none sm:absolute sm:inset-0">
             <div
               className={`text-center p-8 rounded-2xl border-2 border-dashed backdrop-blur-sm bg-white/80 shadow-xl ${
                 currentHeapType === 'max' ? 'border-red-300' : 'border-green-300'
@@ -946,7 +941,7 @@ const HeapVisualization: React.FC<HeapVisualizationProps> = ({
           <span className="mr-2">🎨</span>
           Node State Legend
         </h4>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
           <div className="flex items-center space-x-3">
             <div className="w-10 h-10 rounded-full bg-gradient-to-br from-red-500 to-red-600 shadow-md flex items-center justify-center">
               <span className="text-white text-xs font-bold">MAX</span>
@@ -1019,18 +1014,18 @@ const HeapVisualization: React.FC<HeapVisualizationProps> = ({
 
       {/* Heap Statistics */}
       <div className="mt-6 grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
-        <div className="bg-gradient-to-br from-blue-50 to-indigo-50 border-2 border-blue-200 rounded-xl p-4 shadow-md">
+        <div className="bg-gradient-to-br from-blue-50 to-indigo-50 border-2 border-blue-200 rounded-xl px-2 py-4 sm:px-4 shadow-md">
           <div className="text-2xl font-bold text-blue-700">{heap.length}</div>
           <div className="text-sm font-medium text-blue-600 mt-1">Total Nodes</div>
         </div>
-        <div className="bg-gradient-to-br from-purple-50 to-pink-50 border-2 border-purple-200 rounded-xl p-4 shadow-md">
+        <div className="bg-gradient-to-br from-purple-50 to-pink-50 border-2 border-purple-200 rounded-xl px-2 py-4 sm:px-4 shadow-md">
           <div className="text-2xl font-bold text-purple-700">
             {heap.length > 0 ? Math.floor(Math.log2(heap.length)) + 1 : 0}
           </div>
           <div className="text-sm font-medium text-purple-600 mt-1">Height</div>
         </div>
         <div
-          className={`bg-gradient-to-br rounded-xl p-4 shadow-md border-2 ${
+          className={`bg-gradient-to-br rounded-xl px-2 py-4 sm:px-4 shadow-md border-2 ${
             currentHeapType === 'max'
               ? 'from-red-50 to-orange-50 border-red-200'
               : 'from-green-50 to-teal-50 border-green-200'
@@ -1052,7 +1047,7 @@ const HeapVisualization: React.FC<HeapVisualizationProps> = ({
           </div>
         </div>
         <div
-          className={`bg-gradient-to-br rounded-xl p-4 shadow-md border-2 ${
+          className={`bg-gradient-to-br rounded-xl px-2 py-4 sm:px-4 shadow-md border-2 ${
             isValidHeap()
               ? 'from-emerald-50 to-green-50 border-emerald-200'
               : 'from-red-50 to-rose-50 border-red-200'

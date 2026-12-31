@@ -59,14 +59,14 @@ const HooksVisualization: React.FC = () => {
       code: `const [count, setCount] = useState(0);`,
       visual: (
         <div className="space-y-4">
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 sm:gap-4">
             <button
               onClick={() => setCounter((prev) => prev - 1)}
               className="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600"
             >
               -1
             </button>
-            <span className="text-2xl font-bold text-gray-900">Count: {counter}</span>
+            <span className="text-lg sm:text-2xl font-bold text-gray-900">Count: {counter}</span>
             <button
               onClick={() => setCounter((prev) => prev + 1)}
               className="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600"
@@ -143,7 +143,7 @@ const HooksVisualization: React.FC = () => {
       code: `const ref = useRef(initialValue);`,
       visual: (
         <div className="space-y-4">
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2 sm:flex-nowrap">
             <button
               onClick={startTimer}
               className="px-4 py-2 bg-indigo-500 text-white rounded-lg hover:bg-indigo-600"
@@ -206,7 +206,9 @@ const HooksVisualization: React.FC = () => {
           <div className="p-4 bg-gray-50 rounded-lg">
             <h4 className="text-lg font-bold text-gray-900 mb-2">{currentHook.name}</h4>
             <p className="text-gray-700 mb-3">{currentHook.description}</p>
-            <div className="bg-white p-3 rounded border font-mono text-sm">{currentHook.code}</div>
+            <div className="bg-white p-3 rounded border font-mono text-sm overflow-x-auto">
+              {currentHook.code}
+            </div>
           </div>
 
           {/* Hook Lifecycle Visualization */}

@@ -226,7 +226,7 @@ const BundleAnalyzer2D: React.FC<BundleAnalyzer2DProps> = ({
   return (
     <div className={`space-y-4 ${className}`}>
       {/* Controls */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center space-x-4">
           <div className="flex items-center space-x-2">
             <button
@@ -251,7 +251,7 @@ const BundleAnalyzer2D: React.FC<BundleAnalyzer2DProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center space-x-4 text-sm">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
           <div className="flex items-center space-x-2">
             <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
             <span>Core</span>

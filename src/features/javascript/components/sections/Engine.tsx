@@ -170,13 +170,13 @@ const Engine: React.FC = () => {
 
       {/* Interactive Engine Pipeline Visualization */}
       <div className="bg-white rounded-xl p-8 mb-8 shadow-lg border border-gray-200">
-        <div className="flex justify-between items-center mb-6">
+        <div className="mb-6 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-0">
           <h2 className="text-3xl font-bold text-gray-900">Interactive Engine Pipeline</h2>
-          <div className="flex items-center space-x-4">
+          <div className="flex w-full items-center space-x-4 sm:w-auto">
             <select
               value={activeDemo}
               onChange={(e) => setActiveDemo(Number(e.target.value))}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full sm:w-auto px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             >
               {engineComponents.map((component) => (
                 <option key={component.id} value={component.id}>
@@ -219,7 +219,7 @@ const Engine: React.FC = () => {
         <div className="grid gap-6">
           {/* Parser & AST */}
           <div className="border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow">
-            <div className="flex items-start justify-between">
+            <div className="flex flex-col items-start sm:flex-row sm:justify-between">
               <div className="flex-1">
                 <h3 className="text-xl font-semibold text-gray-800 mb-3 flex items-center gap-2">
                   <span className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
@@ -252,7 +252,7 @@ const Engine: React.FC = () => {
               </div>
               <button
                 onClick={() => navigateToSubSection('Parser & AST')}
-                className="ml-4 bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-sm transition-colors"
+                className="sm:ml-4 bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-sm transition-colors"
               >
                 Explore →
               </button>
@@ -261,7 +261,7 @@ const Engine: React.FC = () => {
 
           {/* Ignition Interpreter */}
           <div className="border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow">
-            <div className="flex items-start justify-between">
+            <div className="flex flex-col items-start sm:flex-row sm:justify-between">
               <div className="flex-1">
                 <h3 className="text-xl font-semibold text-gray-800 mb-3 flex items-center gap-2">
                   <span className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
@@ -294,7 +294,7 @@ const Engine: React.FC = () => {
               </div>
               <button
                 onClick={() => navigateToSubSection('Ignition Interpreter')}
-                className="ml-4 bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg text-sm transition-colors"
+                className="sm:ml-4 bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg text-sm transition-colors"
               >
                 Explore →
               </button>
@@ -303,7 +303,7 @@ const Engine: React.FC = () => {
 
           {/* TurboFan Optimizer */}
           <div className="border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow">
-            <div className="flex items-start justify-between">
+            <div className="flex flex-col items-start sm:flex-row sm:justify-between">
               <div className="flex-1">
                 <h3 className="text-xl font-semibold text-gray-800 mb-3 flex items-center gap-2">
                   <span className="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center flex-shrink-0">
@@ -336,7 +336,7 @@ const Engine: React.FC = () => {
               </div>
               <button
                 onClick={() => navigateToSubSection('TurboFan Optimizer')}
-                className="ml-4 bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-lg text-sm transition-colors"
+                className="sm:ml-4 bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-lg text-sm transition-colors"
               >
                 Explore →
               </button>
@@ -345,7 +345,7 @@ const Engine: React.FC = () => {
 
           {/* Memory Architecture */}
           <div className="border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow">
-            <div className="flex items-start justify-between">
+            <div className="flex flex-col items-start sm:flex-row sm:justify-between">
               <div className="flex-1">
                 <h3 className="text-xl font-semibold text-gray-800 mb-3 flex items-center gap-2">
                   <span className="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center flex-shrink-0">
@@ -378,7 +378,7 @@ const Engine: React.FC = () => {
               </div>
               <button
                 onClick={() => navigateToSubSection('Memory Architecture')}
-                className="ml-4 bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-lg text-sm transition-colors"
+                className="sm:ml-4 bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-lg text-sm transition-colors"
               >
                 Explore →
               </button>

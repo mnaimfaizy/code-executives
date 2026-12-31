@@ -264,40 +264,74 @@ const MetricsTracker: React.FC<MetricsTrackerProps> = ({
 
     return (
       <div className="relative">
-        <svg width={chartWidth} height={chartHeight} className="border border-gray-200 rounded">
-          {/* Grid */}
-          <defs>
-            <pattern id="grid" width="40" height="20" patternUnits="userSpaceOnUse">
-              <path d="M 40 0 L 0 0 0 20" fill="none" stroke="#f3f4f6" strokeWidth="1" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#grid)" />
+        <div className="overflow-x-auto">
+          <svg width={chartWidth} height={chartHeight} className="border border-gray-200 rounded">
+            {/* Grid */}
+            <defs>
+              <pattern id="grid" width="40" height="20" patternUnits="userSpaceOnUse">
+                <path d="M 40 0 L 0 0 0 20" fill="none" stroke="#f3f4f6" strokeWidth="1" />
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#grid)" />
 
-          {/* Threshold lines */}
-          {selectedConfigs.map((config) => {
-            const y =
-              chartHeight -
-              margin.bottom -
-              (config.good / maxValues[config.key]) * (chartHeight - margin.top - margin.bottom);
-            return (
-              <line
-                key={`threshold-${config.key}`}
-                x1={margin.left}
-                y1={y}
-                x2={chartWidth - margin.right}
-                y2={y}
-                stroke={config.color}
-                strokeWidth="1"
-                strokeDasharray="5,5"
-                opacity="0.5"
-              />
-            );
-          })}
+            {/* Threshold lines */}
+            {selectedConfigs.map((config) => {
+              const y =
+                chartHeight -
+                margin.bottom -
+                (config.good / maxValues[config.key]) * (chartHeight - margin.top - margin.bottom);
+              return (
+                <line
+                  key={`threshold-${config.key}`}
+                  x1={margin.left}
+                  y1={y}
+                  x2={chartWidth - margin.right}
+                  y2={y}
+                  stroke={config.color}
+                  strokeWidth="1"
+                  strokeDasharray="5,5"
+                  opacity="0.5"
+                />
+              );
+            })}
 
-          {/* Data lines */}
-          {selectedConfigs.map((config) => {
-            const points = metrics
-              .map((metric, index) => {
+            {/* Data lines */}
+            {selectedConfigs.map((config) => {
+              const points = metrics
+                .map((metric, index) => {
+                  const value = metric[config.key];
+                  if (value === undefined) return null;
+
+                  const x =
+                    margin.left +
+                    (index / Math.max(metrics.length - 1, 1)) *
+                      (chartWidth - margin.left - margin.right);
+                  const y =
+                    chartHeight -
+                    margin.bottom -
+                    (value / maxValues[config.key]) * (chartHeight - margin.top - margin.bottom);
+
+                  return `${index === 0 ? 'M' : 'L'} ${x} ${y}`;
+                })
+                .filter(Boolean)
+                .join(' ');
+
+              if (!points) return null;
+
+              return (
+                <path
+                  key={config.key}
+                  d={points}
+                  stroke={config.color}
+                  strokeWidth="2"
+                  fill="none"
+                />
+              );
+            })}
+
+            {/* Data points */}
+            {selectedConfigs.map((config) =>
+              metrics.map((metric, index) => {
                 const value = metric[config.key];
                 if (value === undefined) return null;
 
@@ -310,42 +344,16 @@ const MetricsTracker: React.FC<MetricsTrackerProps> = ({
                   margin.bottom -
                   (value / maxValues[config.key]) * (chartHeight - margin.top - margin.bottom);
 
-                return `${index === 0 ? 'M' : 'L'} ${x} ${y}`;
+                return (
+                  <circle key={`${config.key}-${index}`} cx={x} cy={y} r="3" fill={config.color} />
+                );
               })
-              .filter(Boolean)
-              .join(' ');
-
-            if (!points) return null;
-
-            return (
-              <path key={config.key} d={points} stroke={config.color} strokeWidth="2" fill="none" />
-            );
-          })}
-
-          {/* Data points */}
-          {selectedConfigs.map((config) =>
-            metrics.map((metric, index) => {
-              const value = metric[config.key];
-              if (value === undefined) return null;
-
-              const x =
-                margin.left +
-                (index / Math.max(metrics.length - 1, 1)) *
-                  (chartWidth - margin.left - margin.right);
-              const y =
-                chartHeight -
-                margin.bottom -
-                (value / maxValues[config.key]) * (chartHeight - margin.top - margin.bottom);
-
-              return (
-                <circle key={`${config.key}-${index}`} cx={x} cy={y} r="3" fill={config.color} />
-              );
-            })
-          )}
-        </svg>
+            )}
+          </svg>
+        </div>
 
         {/* Legend */}
-        <div className="absolute top-4 right-4 bg-white border border-gray-200 rounded-lg p-3 shadow-lg">
+        <div className="mt-4 bg-white border border-gray-200 rounded-lg p-3 shadow-lg sm:absolute sm:top-4 sm:right-4 sm:mt-0">
           <div className="space-y-2">
             {selectedConfigs.map((config) => (
               <div key={config.key} className="flex items-center space-x-2">
@@ -435,7 +443,7 @@ const MetricsTracker: React.FC<MetricsTrackerProps> = ({
 
       {/* Controls */}
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center space-x-4">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <button
             onClick={toggleTracking}
             className={`px-6 py-2 rounded-lg font-medium transition-colors flex items-center space-x-2 ${
@@ -485,7 +493,7 @@ const MetricsTracker: React.FC<MetricsTrackerProps> = ({
 
       {/* Status */}
       <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:flex-nowrap sm:gap-0">
           <div className="flex items-center space-x-4">
             <div
               className={`w-3 h-3 rounded-full ${isTracking ? 'bg-green-500' : 'bg-gray-400'}`}

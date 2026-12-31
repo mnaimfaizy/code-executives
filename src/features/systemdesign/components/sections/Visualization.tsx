@@ -246,7 +246,9 @@ const Visualization: React.FC = () => {
             <FileText className="w-8 h-8 text-blue-600" />
           </div>
           <div>
-            <h2 className="text-3xl font-bold text-gray-900">Diagramming Best Practices</h2>
+            <h2 className="text-2xl font-bold text-gray-900 sm:text-3xl">
+              Diagramming Best Practices
+            </h2>
             <p className="text-gray-600">Creating effective, maintainable architectural diagrams</p>
           </div>
         </div>
@@ -363,7 +365,9 @@ const Visualization: React.FC = () => {
             <MessageSquare className="w-8 h-8 text-green-600" />
           </div>
           <div>
-            <h2 className="text-3xl font-bold text-gray-900">Stakeholder Communication</h2>
+            <h2 className="text-2xl font-bold text-gray-900 sm:text-3xl">
+              Stakeholder Communication
+            </h2>
             <p className="text-gray-600">
               Tailoring your message for different audiences and contexts
             </p>

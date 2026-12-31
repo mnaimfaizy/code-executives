@@ -96,9 +96,9 @@ export const MarbleDiagramTool: React.FC<MarbleDiagramToolProps> = ({
 
       <div className="bg-white rounded-lg shadow-lg p-6">
         {/* Header */}
-        <div className="flex justify-between items-center mb-6">
+        <div className="mb-6 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-0">
           <h3 className="text-xl font-semibold text-gray-800">Marble Diagram Tool</h3>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2 sm:flex-nowrap">
             <button
               type="button"
               onClick={() => loadExample('basic')}

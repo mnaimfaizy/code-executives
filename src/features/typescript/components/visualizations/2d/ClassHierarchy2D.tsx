@@ -390,7 +390,7 @@ const ClassHierarchy2D: React.FC = () => {
       </div>
 
       {/* Controls */}
-      <div className="flex items-center gap-3 px-5 pt-4">
+      <div className="flex flex-wrap items-center gap-3 px-5 pt-4">
         <button
           onClick={expandAll}
           className="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-100 text-indigo-700 hover:bg-indigo-200 transition-colors"
@@ -425,7 +425,7 @@ const ClassHierarchy2D: React.FC = () => {
       {/* Selected member detail */}
       {selected && (
         <div className="mx-5 mb-5 bg-indigo-50 border border-indigo-200 rounded-xl p-4">
-          <div className="flex items-center gap-2 mb-1">
+          <div className="flex flex-wrap items-center gap-2 mb-1">
             <span className="font-bold text-indigo-700 text-sm">{selected.cls}</span>
             <span className="text-gray-400 text-xs">→</span>
             <span className="font-mono font-bold text-gray-900 text-sm">

@@ -112,9 +112,11 @@ const PipelineViewer: React.FC<PipelineViewerProps> = ({
   const [requestFlow, setRequestFlow] = useState<RequestFlowStep[]>(
     initialFlow.length > 0 ? initialFlow : DEFAULT_FLOW
   );
-  const [selectedStep, setSelectedStep] = useState<RequestFlowStep | null>(null);
+  const [selectedStepId, setSelectedStepId] = useState<string | null>(null);
   const [isPlaying, setIsPlaying] = useState(autoPlay);
 
+  // Read from the flow, so that the details follow the step's status while it plays
+  const selectedStep = requestFlow.find((step) => step.id === selectedStepId);
   const metrics = calculateMetrics(requestFlow);
 
   // Auto-play functionality
@@ -146,7 +148,7 @@ const PipelineViewer: React.FC<PipelineViewerProps> = ({
 
   // Handle step selection
   const handleStepClick = (step: RequestFlowStep) => {
-    setSelectedStep(step);
+    setSelectedStepId(step.id);
     onStepSelect?.(step);
   };
 
@@ -161,7 +163,7 @@ const PipelineViewer: React.FC<PipelineViewerProps> = ({
   // Reset pipeline
   const resetPipeline = () => {
     setRequestFlow(DEFAULT_FLOW.map((step) => ({ ...step, status: 'pending' as const })));
-    setSelectedStep(null);
+    setSelectedStepId(null);
     setIsPlaying(false);
   };
 
@@ -214,8 +216,8 @@ const PipelineViewer: React.FC<PipelineViewerProps> = ({
   return (
     <div className={`space-y-4 ${className}`}>
       {/* Controls */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center space-x-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <button
             onClick={togglePlay}
             className={`px-4 py-2 rounded-lg transition-colors flex items-center space-x-2 ${
@@ -236,7 +238,7 @@ const PipelineViewer: React.FC<PipelineViewerProps> = ({
           </button>
         </div>
 
-        <div className="flex items-center space-x-4 text-sm">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
           <div className="flex items-center space-x-2">
             <div className="w-3 h-3 bg-green-500 rounded-full"></div>
             <span>Completed</span>

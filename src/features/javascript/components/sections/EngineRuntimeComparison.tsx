@@ -654,9 +654,9 @@ const EngineRuntimeComparison: React.FC = () => {
 
       {/* Interactive Comparison */}
       <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-sm mb-8">
-        <div className="flex items-center justify-between mb-6">
+        <div className="mb-6 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-0">
           <h2 className="text-2xl font-bold text-gray-900">Interactive Comparison</h2>
-          <div className="flex space-x-3">
+          <div className="flex flex-wrap gap-3 sm:flex-nowrap">
             <button
               onClick={startAnimation}
               disabled={animationState.isPlaying}
