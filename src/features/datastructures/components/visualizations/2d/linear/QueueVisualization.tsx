@@ -406,7 +406,7 @@ export const QueueVisualization: React.FC<QueueVisualizationProps> = ({
               {/* Front pointer */}
               <text
                 x={elementPositions[queue[0].id]?.x + 30 || 0}
-                y="170"
+                y="132"
                 className="text-sm font-mono fill-blue-600"
                 textAnchor="middle"
               >
@@ -414,9 +414,9 @@ export const QueueVisualization: React.FC<QueueVisualizationProps> = ({
               </text>
               <line
                 x1={elementPositions[queue[0].id]?.x + 30 || 0}
-                y1="175"
+                y1="137"
                 x2={elementPositions[queue[0].id]?.x + 30 || 0}
-                y2="180"
+                y2="157"
                 className="stroke-blue-600 stroke-2"
                 markerEnd="url(#frontArrow)"
               />

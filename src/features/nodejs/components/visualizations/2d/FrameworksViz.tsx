@@ -10,7 +10,7 @@ const FrameworksViz: React.FC<FrameworksVizProps> = ({ className = '' }) => {
   const frameworks = {
     express: {
       color: '#f5f5f5',
-      accentColor: '#333333',
+      accentColor: '#d4d4d4',
       label: 'Express.js',
       icon: '🚂',
       type: 'Minimalist / Unopinionated',
@@ -66,11 +66,11 @@ const FrameworksViz: React.FC<FrameworksVizProps> = ({ className = '' }) => {
         'TypeScript first',
         'Microservices built-in',
       ],
-      code: '@Get() findAll(): string[] { return this.service.findAll() }',
+      code: '@Get() findAll() { return this.service.findAll() }',
     },
     koa: {
       color: '#F5F5F5',
-      accentColor: '#6c6c6c',
+      accentColor: '#a3a3a3',
       label: 'Koa',
       icon: '🍃',
       type: 'Modern Minimalist',
@@ -316,7 +316,13 @@ const FrameworksViz: React.FC<FrameworksVizProps> = ({ className = '' }) => {
             {/* Features */}
             <g>
               {fw.features.map((f, i) => (
-                <text key={i} x={45} y={182 + i * 12} fill="rgba(255,255,255,0.4)" fontSize="7">
+                <text
+                  key={i}
+                  x={45 + (i % 2) * 140}
+                  y={180 + Math.floor(i / 2) * 13}
+                  fill="rgba(255,255,255,0.4)"
+                  fontSize="7"
+                >
                   ✓ {f}
                 </text>
               ))}
@@ -354,7 +360,7 @@ const FrameworksViz: React.FC<FrameworksVizProps> = ({ className = '' }) => {
               opacity={0.6}
               style={{ transition: 'width 0.4s' }}
             />
-            <text x={590} y={109} textAnchor="end" fill="rgba(255,255,255,0.5)" fontSize="7">
+            <text x={608} y={108} textAnchor="end" fill="rgba(255,255,255,0.5)" fontSize="7">
               {fw.performance}%
             </text>
 
@@ -373,7 +379,7 @@ const FrameworksViz: React.FC<FrameworksVizProps> = ({ className = '' }) => {
               opacity={0.6}
               style={{ transition: 'width 0.4s' }}
             />
-            <text x={590} y={139} textAnchor="end" fill="rgba(255,255,255,0.5)" fontSize="7">
+            <text x={608} y={138} textAnchor="end" fill="rgba(255,255,255,0.5)" fontSize="7">
               {fw.learning}%
             </text>
 
@@ -392,7 +398,7 @@ const FrameworksViz: React.FC<FrameworksVizProps> = ({ className = '' }) => {
               opacity={0.6}
               style={{ transition: 'width 0.4s' }}
             />
-            <text x={590} y={169} textAnchor="end" fill="rgba(255,255,255,0.5)" fontSize="7">
+            <text x={608} y={168} textAnchor="end" fill="rgba(255,255,255,0.5)" fontSize="7">
               {fw.flexibility}%
             </text>
           </g>
@@ -417,7 +423,7 @@ const FrameworksViz: React.FC<FrameworksVizProps> = ({ className = '' }) => {
               {
                 fw: 'Express',
                 use: 'Quick prototypes, learning, APIs',
-                color: '#999',
+                color: '#d4d4d4',
                 icon: '🚂',
                 perf: '★★★☆☆',
               },
@@ -438,7 +444,7 @@ const FrameworksViz: React.FC<FrameworksVizProps> = ({ className = '' }) => {
               {
                 fw: 'Koa',
                 use: 'Clean async APIs, Express alternative',
-                color: '#6c6c6c',
+                color: '#a3a3a3',
                 icon: '🍃',
                 perf: '★★★★☆',
               },

@@ -1451,7 +1451,7 @@ console.log(${arrayName}.length); // ${currentData.length}`;
                   value={newValue}
                   onChange={(e) => setNewValue(e.target.value)}
                   placeholder="Val"
-                  className="flex-1 px-2 py-1 text-xs border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="min-w-0 flex-1 px-2 py-1 text-xs border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                   disabled={!!currentOperation}
                 />
                 {arrayType === '2d' ? (
@@ -1518,7 +1518,7 @@ console.log(${arrayName}.length); // ${currentData.length}`;
                     placeholder="Row"
                     min={0}
                     max={rows - 1}
-                    className="flex-1 px-1 py-1 text-xs border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="min-w-0 flex-1 px-1 py-1 text-xs border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                     disabled={!!currentOperation}
                   />
                   <input
@@ -1528,7 +1528,7 @@ console.log(${arrayName}.length); // ${currentData.length}`;
                     placeholder="Col"
                     min={0}
                     max={cols - 1}
-                    className="flex-1 px-1 py-1 text-xs border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="min-w-0 flex-1 px-1 py-1 text-xs border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                     disabled={!!currentOperation}
                   />
                 </div>

@@ -130,10 +130,10 @@ const SVG_H = 420;
 const BASE_Y = 50;
 const BASE_W = 200;
 const BASE_H = 70;
-const IMPL_W = 200;
-const IMPL_H = 90;
+const IMPL_W = 210;
+const IMPL_H = 108;
 const IMPL_START_Y = 180;
-const IMPL_GAP = 30;
+const IMPL_GAP = 15;
 
 /* ------------------------------------------------------------------ */
 /*  Component                                                          */
@@ -350,8 +350,8 @@ const PolymorphismFlow2D: React.FC = () => {
                   style={{ transition: 'stroke 0.3s, stroke-width 0.3s' }}
                 />
                 <text
-                  x={(fromX + toX) / 2 + (i === 0 ? -20 : i === totalSteps - 1 ? 20 : 0)}
-                  y={(fromY + toY) / 2}
+                  x={(fromX + toX) / 2 + (i === 0 ? -34 : 34)}
+                  y={(fromY + toY) / 2 - 4}
                   textAnchor="middle"
                   fill={active ? '#fbbf24' : 'rgba(255,255,255,0.5)'}
                   fontSize="10"
@@ -444,29 +444,39 @@ const PolymorphismFlow2D: React.FC = () => {
                   {impl.className}
                 </text>
 
-                {/* Signature */}
+                {/* Method name, with its signature on the next line */}
                 <text
-                  x={pos.x + 10}
-                  y={pos.y + 48}
+                  x={pos.x + 8}
+                  y={pos.y + 45}
                   fill="#374151"
                   fontSize="10"
                   fontWeight="600"
                   fontFamily="ui-monospace, monospace"
                   opacity={active ? 1 : 0.5}
                 >
-                  {example.baseMethod.replace('()', impl.signature)}
+                  {example.baseMethod.replace('()', '')}
+                </text>
+                <text
+                  x={pos.x + 8}
+                  y={pos.y + 60}
+                  fill="#374151"
+                  fontSize="9"
+                  fontFamily="ui-monospace, monospace"
+                  opacity={active ? 1 : 0.5}
+                >
+                  {impl.signature}
                 </text>
 
                 {/* Body */}
                 <text
-                  x={pos.x + 10}
-                  y={pos.y + 66}
+                  x={pos.x + 8}
+                  y={pos.y + 78}
                   fill="#6b7280"
-                  fontSize="9.5"
+                  fontSize="9"
                   fontFamily="ui-monospace, monospace"
                   opacity={active ? 0.8 : 0.4}
                 >
-                  {impl.body.length > 28 ? impl.body.substring(0, 28) + '...' : impl.body}
+                  {impl.body}
                 </text>
 
                 {/* Override badge */}

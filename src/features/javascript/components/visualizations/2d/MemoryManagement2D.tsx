@@ -79,7 +79,7 @@ const MemoryManagement2D: React.FC<MemoryManagement2DProps> = ({
         generation: 'young',
         marked: false,
         reachable: true,
-        x: 50,
+        x: 35,
         y: 100,
         age: 0,
       },
@@ -90,7 +90,7 @@ const MemoryManagement2D: React.FC<MemoryManagement2DProps> = ({
         generation: 'young',
         marked: false,
         reachable: true,
-        x: 120,
+        x: 105,
         y: 100,
         age: 0,
       },
@@ -101,7 +101,7 @@ const MemoryManagement2D: React.FC<MemoryManagement2DProps> = ({
         generation: 'young',
         marked: false,
         reachable: true,
-        x: 190,
+        x: 175,
         y: 100,
         age: 0,
       },
@@ -112,7 +112,7 @@ const MemoryManagement2D: React.FC<MemoryManagement2DProps> = ({
         generation: 'young',
         marked: false,
         reachable: false,
-        x: 260,
+        x: 245,
         y: 100,
         age: 0,
       },
@@ -123,7 +123,7 @@ const MemoryManagement2D: React.FC<MemoryManagement2DProps> = ({
         generation: 'young',
         marked: false,
         reachable: false,
-        x: 330,
+        x: 315,
         y: 100,
         age: 0,
       },
@@ -171,7 +171,7 @@ const MemoryManagement2D: React.FC<MemoryManagement2DProps> = ({
         generation: 'large',
         marked: false,
         reachable: true,
-        x: 400,
+        x: 415,
         y: 200,
         age: 1,
       },
@@ -249,7 +249,7 @@ const MemoryManagement2D: React.FC<MemoryManagement2DProps> = ({
         .filter((obj) => obj.generation === 'large')
         .map((obj, index) => ({
           ...obj,
-          x: 400 + index * 140,
+          x: 415 + index * 140,
           y: 200,
         }));
 
@@ -265,6 +265,9 @@ const MemoryManagement2D: React.FC<MemoryManagement2DProps> = ({
     if (obj.generation === 'large') return '#F59E0B'; // amber
     return '#6B7280'; // gray
   };
+
+  /** Larger objects are wider, and the smallest one still holds the word "function". */
+  const objectWidth = (obj: MemoryObject) => 36 + obj.size * 0.6;
 
   const getObjectOpacity = (obj: MemoryObject) => {
     if (currentPhase === 'sweeping' && !obj.marked && !obj.reachable) return 0.3;
@@ -344,21 +347,21 @@ const MemoryManagement2D: React.FC<MemoryManagement2DProps> = ({
           <g>
             <rect
               x="20"
-              y="10"
-              width="60"
-              height="30"
+              y="4"
+              width="70"
+              height="28"
               fill="#DC2626"
               stroke="#991B1B"
               strokeWidth="2"
               rx="4"
             />
-            <text x="25" y="30" className="text-xs font-semibold" fill="white">
+            <text x="25" y="22" className="text-xs font-semibold" fill="white">
               GC Roots
             </text>
             {gcRoots.map((root, index) => (
               <g key={root}>
-                <circle cx={30 + index * 20} cy={45} r="3" fill="#DC2626" />
-                <text x={20 + index * 20} y={58} className="text-xs" fill="#DC2626">
+                <circle cx={105 + index * 60} cy={18} r="3" fill="#DC2626" />
+                <text x={112 + index * 60} y={22} className="text-xs" fill="#DC2626">
                   {root}
                 </text>
               </g>
@@ -371,7 +374,7 @@ const MemoryManagement2D: React.FC<MemoryManagement2DProps> = ({
               <rect
                 x={obj.x}
                 y={obj.y}
-                width={Math.max(obj.size, 30)}
+                width={objectWidth(obj)}
                 height="30"
                 fill={getObjectColor(obj)}
                 stroke={obj.marked ? '#10B981' : '#374151'}
@@ -381,10 +384,10 @@ const MemoryManagement2D: React.FC<MemoryManagement2DProps> = ({
                 style={{ transition: 'all 0.8s ease-in-out' }}
               />
               <text
-                x={obj.x + Math.max(obj.size, 30) / 2}
+                x={obj.x + objectWidth(obj) / 2}
                 y={obj.y + 20}
                 textAnchor="middle"
-                className="text-xs font-semibold"
+                className="text-[10px] font-semibold"
                 fill="white"
                 opacity={getObjectOpacity(obj)}
               >
@@ -394,9 +397,9 @@ const MemoryManagement2D: React.FC<MemoryManagement2DProps> = ({
               {/* Reference lines for reachable objects */}
               {obj.reachable && currentPhase === 'marking' && (
                 <line
-                  x1={30}
-                  y1={45}
-                  x2={obj.x + Math.max(obj.size, 30) / 2}
+                  x1={55}
+                  y1={32}
+                  x2={obj.x + objectWidth(obj) / 2}
                   y2={obj.y}
                   stroke="#10B981"
                   strokeWidth="2"
@@ -408,8 +411,8 @@ const MemoryManagement2D: React.FC<MemoryManagement2DProps> = ({
               {/* Age indicator */}
               {obj.age > 0 && (
                 <circle
-                  cx={obj.x + Math.max(obj.size, 30) - 8}
-                  cy={obj.y + 8}
+                  cx={obj.x + objectWidth(obj) - 2}
+                  cy={obj.y}
                   r="6"
                   fill="#F59E0B"
                   stroke="white"
@@ -418,8 +421,8 @@ const MemoryManagement2D: React.FC<MemoryManagement2DProps> = ({
               )}
               {obj.age > 0 && (
                 <text
-                  x={obj.x + Math.max(obj.size, 30) - 8}
-                  y={obj.y + 12}
+                  x={obj.x + objectWidth(obj) - 2}
+                  y={obj.y + 4}
                   textAnchor="middle"
                   className="text-xs font-bold"
                   fill="white"

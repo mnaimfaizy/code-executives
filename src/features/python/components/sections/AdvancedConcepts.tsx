@@ -38,7 +38,7 @@ const AdvancedConcepts: React.FC = () => {
         <h2 className="text-3xl font-bold text-gray-900 mb-6 text-center">
           📊 2D Interactive Visualizations
         </h2>
-        <div className="grid gap-8">
+        <div className="grid grid-cols-1 gap-8">
           {/* Execution Flow */}
           <ThemeCard className="p-6">
             <div className="mb-4">

@@ -106,7 +106,7 @@ const RealTimeCommunication: React.FC = () => {
       </div>
 
       {/* Channel Selector */}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {channels.map((c) => (
           <button
             key={c.id}
@@ -133,22 +133,22 @@ const RealTimeCommunication: React.FC = () => {
       {/* Direction Visualization */}
       <ThemeCard>
         <h2 className="text-2xl font-bold text-gray-900 mb-6">Data Flow Pattern</h2>
-        <div className="flex items-center justify-center space-x-12">
+        <div className="flex items-center justify-center gap-3 sm:gap-12">
           {/* Client */}
           <div className="text-center">
-            <div className="w-24 h-24 bg-blue-100 rounded-2xl flex items-center justify-center mb-3 mx-auto border-2 border-blue-200">
+            <div className="w-16 h-16 sm:w-24 sm:h-24 bg-blue-100 rounded-2xl flex items-center justify-center mb-3 mx-auto border-2 border-blue-200">
               <div className="text-3xl">🖥️</div>
             </div>
             <div className="text-sm font-semibold text-gray-700">Client</div>
           </div>
 
           {/* Arrows */}
-          <div className="flex flex-col items-center space-y-2">
+          <div className="flex min-w-0 flex-col items-center space-y-2 text-center">
             {activeChannel === 'webhooks' && (
               <>
                 <div className="text-xs text-gray-400 mb-1">Server pushes events</div>
                 <div className={`flex items-center space-x-2 ${channel.color}`}>
-                  <div className="w-32 h-0.5 bg-current"></div>
+                  <div className="w-16 h-0.5 bg-current sm:w-32"></div>
                   <ArrowDown className="w-5 h-5 rotate-[-90deg]" />
                 </div>
               </>
@@ -160,13 +160,13 @@ const RealTimeCommunication: React.FC = () => {
                 </div>
                 <div className={`flex items-center space-x-1 ${channel.color}`}>
                   <Zap className="w-4 h-4" />
-                  <div className="w-24 h-1 bg-current rounded animate-pulse"></div>
+                  <div className="w-12 h-1 bg-current rounded animate-pulse sm:w-24"></div>
                   <Zap className="w-4 h-4" />
                 </div>
                 <div className={`flex items-center space-x-1 ${channel.color} opacity-50`}>
                   <Zap className="w-4 h-4" />
                   <div
-                    className="w-24 h-1 bg-current rounded animate-pulse"
+                    className="w-12 h-1 bg-current rounded animate-pulse sm:w-24"
                     style={{ animationDelay: '0.5s' }}
                   ></div>
                   <Zap className="w-4 h-4" />
@@ -177,7 +177,7 @@ const RealTimeCommunication: React.FC = () => {
               <>
                 <div className="text-xs text-gray-400 mb-1">Server streams events</div>
                 <div className={`flex items-center space-x-2 ${channel.color}`}>
-                  <div className="w-32 h-0.5 bg-current"></div>
+                  <div className="w-16 h-0.5 bg-current sm:w-32"></div>
                   <ArrowDown className="w-5 h-5 rotate-[-90deg]" />
                 </div>
                 <div className="text-xs text-gray-300">(HTTP long-lived response)</div>
@@ -187,7 +187,7 @@ const RealTimeCommunication: React.FC = () => {
 
           {/* Server */}
           <div className="text-center">
-            <div className="w-24 h-24 bg-slate-100 rounded-2xl flex items-center justify-center mb-3 mx-auto border-2 border-slate-200">
+            <div className="w-16 h-16 sm:w-24 sm:h-24 bg-slate-100 rounded-2xl flex items-center justify-center mb-3 mx-auto border-2 border-slate-200">
               <div className="text-3xl">🖧</div>
             </div>
             <div className="text-sm font-semibold text-gray-700">Server</div>
@@ -220,13 +220,13 @@ const RealTimeCommunication: React.FC = () => {
         {/* Code Example */}
         <div className="bg-gray-900 rounded-xl p-5 mb-6">
           <div className="text-xs text-gray-400 mb-2">Example</div>
-          <pre className="text-green-400 text-sm font-mono whitespace-pre-wrap">
+          <pre className="text-green-400 text-sm font-mono whitespace-pre-wrap break-words">
             {channel.example}
           </pre>
         </div>
 
         {/* Pros & Cons */}
-        <div className="grid grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
           <div>
             <h3 className="font-semibold text-green-700 mb-3">✅ Pros</h3>
             <ul className="space-y-2">

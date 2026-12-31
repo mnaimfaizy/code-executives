@@ -184,8 +184,8 @@ const V8MemoryViz: React.FC<V8MemoryVizProps> = ({ className = '' }) => {
               stroke="rgba(255,255,255,0.3)"
               strokeWidth="1.5"
             />
-            <text x={163} y={157} fill="rgba(255,255,255,0.4)" fontSize="7">
-              refs→
+            <text x={162.5} y={157} textAnchor="middle" fill="rgba(255,255,255,0.4)" fontSize="7">
+              refs
             </text>
           </g>
 
@@ -302,11 +302,16 @@ const V8MemoryViz: React.FC<V8MemoryVizProps> = ({ className = '' }) => {
               strokeWidth="1.5"
               markerEnd="url(#arrowhead)"
             />
-            <text x={403} y={178} textAnchor="middle" fill="#fbbf24" fontSize="7" fontWeight="600">
-              Promote
-            </text>
-            <text x={403} y={195} textAnchor="middle" fill="rgba(255,255,255,0.3)" fontSize="6">
-              survived 2+ GC
+            {/* The gap is too narrow for the label, so it stands below both spaces */}
+            <text
+              x={402.5}
+              y={285}
+              textAnchor="middle"
+              fill="#fbbf24"
+              fontSize="7"
+              fontWeight="600"
+            >
+              → Promote: survived 2+ GCs
             </text>
           </g>
 

@@ -73,22 +73,24 @@ const TypeScriptCodeBlock: React.FC<TypeScriptCodeBlockProps> = ({
   const highlightSet = useMemo(() => new Set(highlightLines), [highlightLines]);
 
   return (
-    <div className={`rounded-xl overflow-hidden border border-gray-700/50 shadow-lg ${className}`}>
-      {/* Header bar */}
-      <div className="flex items-center justify-between px-4 py-2 bg-gray-800/90 border-b border-gray-700/50">
-        <div className="flex items-center gap-2">
+    <div
+      className={`@container rounded-xl overflow-hidden border border-gray-700/50 shadow-lg ${className}`}
+    >
+      {/* Header bar. In a narrow block the file name gets a line of its own, below the rest */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 bg-gray-800/90 border-b border-gray-700/50">
+        <div className="flex shrink-0 items-center gap-2">
           {/* Traffic-light dots */}
-          <span className="w-3 h-3 rounded-full bg-red-500/80" />
-          <span className="w-3 h-3 rounded-full bg-yellow-500/80" />
-          <span className="w-3 h-3 rounded-full bg-green-500/80" />
-          {title && (
-            <span className="ml-3 text-xs font-medium text-gray-400 uppercase tracking-wider">
-              {title}
-            </span>
-          )}
+          <span className="w-3 h-3 shrink-0 rounded-full bg-red-500/80" />
+          <span className="w-3 h-3 shrink-0 rounded-full bg-yellow-500/80" />
+          <span className="w-3 h-3 shrink-0 rounded-full bg-green-500/80" />
         </div>
+        {title && (
+          <span className="order-last min-w-0 basis-full break-words text-xs font-medium text-gray-400 uppercase tracking-wider @md:order-none @md:flex-1 @md:basis-auto">
+            {title}
+          </span>
+        )}
 
-        <div className="flex items-center gap-2">
+        <div className="ml-auto flex shrink-0 items-center gap-2">
           <span className="text-[10px] text-gray-500 font-mono uppercase">{language}</span>
           <button
             onClick={handleCopy}
