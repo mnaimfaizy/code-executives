@@ -379,7 +379,7 @@ const CAPTheorem2D: React.FC<CAPTheorem2DProps> = React.memo(({ className = '' }
 
   return (
     <div
-      className={`relative w-full min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50 rounded-2xl p-8 ${className}`}
+      className={`relative w-full min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50 rounded-2xl p-4 sm:p-8 ${className}`}
     >
       {/* Header */}
       <div className="text-center mb-8">
@@ -419,7 +419,7 @@ const CAPTheorem2D: React.FC<CAPTheorem2DProps> = React.memo(({ className = '' }
       {activeTab === 'basics' && (
         <div className="space-y-8">
           {/* CAP Triangle */}
-          <div className="bg-white rounded-xl p-8 shadow-lg">
+          <div className="bg-white rounded-xl p-4 sm:p-8 shadow-lg">
             <div className="text-center mb-6">
               <h3 className="text-2xl font-bold text-gray-900 mb-2">The CAP Triangle</h3>
               <p className="text-gray-600">
@@ -428,8 +428,8 @@ const CAPTheorem2D: React.FC<CAPTheorem2DProps> = React.memo(({ className = '' }
               </p>
             </div>
 
-            <div className="relative w-full max-w-96 mx-auto mb-6">
-              <svg viewBox="0 0 300 260" className="block w-full">
+            <div className="@container relative w-full max-w-96 mx-auto mb-6">
+              <svg viewBox="0 0 300 260" className="block w-full overflow-visible">
                 {/* Triangle */}
                 <polygon
                   points="150,30 30,230 270,230"
@@ -439,12 +439,12 @@ const CAPTheorem2D: React.FC<CAPTheorem2DProps> = React.memo(({ className = '' }
                   className="transition-all duration-500"
                 />
 
-                {/* Property Labels */}
+                {/* Property labels. A drawing under 320 pixels wide gets larger ones, on two lines */}
                 <text
                   x="150"
                   y="20"
                   textAnchor="middle"
-                  className="text-[13px] font-bold fill-gray-800"
+                  className="text-[19px] font-bold fill-gray-800 @xs:text-[13px]"
                 >
                   Consistency (C)
                 </text>
@@ -452,7 +452,15 @@ const CAPTheorem2D: React.FC<CAPTheorem2DProps> = React.memo(({ className = '' }
                   x="15"
                   y="245"
                   textAnchor="start"
-                  className="text-[13px] font-bold fill-gray-800"
+                  className="hidden text-[13px] font-bold fill-gray-800 @xs:block"
+                >
+                  Availability (A)
+                </text>
+                <text
+                  x="10"
+                  y="250"
+                  textAnchor="start"
+                  className="text-[19px] font-bold fill-gray-800 @xs:hidden"
                 >
                   Availability (A)
                 </text>
@@ -460,9 +468,19 @@ const CAPTheorem2D: React.FC<CAPTheorem2DProps> = React.memo(({ className = '' }
                   x="285"
                   y="245"
                   textAnchor="end"
-                  className="text-[13px] font-bold fill-gray-800"
+                  className="hidden text-[13px] font-bold fill-gray-800 @xs:block"
                 >
                   Partition Tolerance (P)
+                </text>
+                <text
+                  y="250"
+                  textAnchor="end"
+                  className="text-[19px] font-bold fill-gray-800 @xs:hidden"
+                >
+                  <tspan x="290">Partition</tspan>{' '}
+                  <tspan x="290" dy="20">
+                    Tolerance (P)
+                  </tspan>
                 </text>
 
                 {/* Interactive Areas */}
@@ -525,7 +543,7 @@ const CAPTheorem2D: React.FC<CAPTheorem2DProps> = React.memo(({ className = '' }
                         x={circleX}
                         y={circleY + 40}
                         textAnchor="middle"
-                        className={`text-sm font-bold ${
+                        className={`translate-y-[6px] text-[19px] font-bold @xs:translate-y-0 @xs:text-sm ${
                           isSelected
                             ? 'fill-gray-900'
                             : isUnavailable
