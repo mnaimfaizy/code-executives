@@ -189,7 +189,7 @@ const StringVisualization: React.FC<StringVisualizationProps> = ({
         </div>
 
         {/* Operation Controls */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-medium text-gray-600 mb-1">Search</label>
             <div className="flex gap-1">
@@ -197,7 +197,7 @@ const StringVisualization: React.FC<StringVisualizationProps> = ({
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="flex-1 px-2 py-1 text-xs border border-gray-300 rounded"
+                className="min-w-0 flex-1 px-2 py-1 text-xs border border-gray-300 rounded"
                 placeholder="pattern"
               />
               <button
@@ -216,7 +216,7 @@ const StringVisualization: React.FC<StringVisualizationProps> = ({
                 type="text"
                 value={replaceTerm}
                 onChange={(e) => setReplaceTerm(e.target.value)}
-                className="flex-1 px-2 py-1 text-xs border border-gray-300 rounded"
+                className="min-w-0 flex-1 px-2 py-1 text-xs border border-gray-300 rounded"
                 placeholder="with"
               />
               <button
@@ -258,7 +258,7 @@ const StringVisualization: React.FC<StringVisualizationProps> = ({
 
           <div>
             <label className="block text-xs font-medium text-gray-600 mb-1">Operations</label>
-            <div className="flex gap-1">
+            <div className="flex flex-wrap gap-1">
               <button
                 onClick={performConcat}
                 className={`${secondaryButtonClass} px-2 py-1 text-xs flex items-center`}

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import type { BaseNextJSVisualizationProps } from '../../../../../types/nextjs';
 
 interface PipelineViewerProps extends BaseNextJSVisualizationProps {
@@ -27,6 +27,21 @@ interface PipelineMetrics {
   errorCount: number;
 }
 
+const calculateMetrics = (flow: RequestFlowStep[]): PipelineMetrics => {
+  const completedSteps = flow.filter((step) => step.status === 'completed');
+  const middlewareSteps = flow.filter((step) => step.type === 'middleware');
+  const handlerSteps = flow.filter((step) => step.type === 'route-handler');
+  const errorSteps = flow.filter((step) => step.status === 'error');
+
+  return {
+    totalDuration: completedSteps.reduce((sum, step) => sum + (step.duration || 0), 0),
+    middlewareCount: middlewareSteps.length,
+    handlerDuration: handlerSteps.reduce((sum, step) => sum + (step.duration || 0), 0),
+    responseSize: 0, // Would be calculated from actual response data
+    errorCount: errorSteps.length,
+  };
+};
+
 const PipelineViewer: React.FC<PipelineViewerProps> = ({
   requestFlow: initialFlow = [],
   onStepSelect,
@@ -36,13 +51,6 @@ const PipelineViewer: React.FC<PipelineViewerProps> = ({
   const [requestFlow, setRequestFlow] = useState<RequestFlowStep[]>(initialFlow);
   const [selectedStep, setSelectedStep] = useState<RequestFlowStep | null>(null);
   const [isPlaying, setIsPlaying] = useState(autoPlay);
-  const [metrics, setMetrics] = useState<PipelineMetrics>({
-    totalDuration: 0,
-    middlewareCount: 0,
-    handlerDuration: 0,
-    responseSize: 0,
-    errorCount: 0,
-  });
 
   // Default request flow for demonstration
   const defaultFlow: RequestFlowStep[] = [
@@ -108,26 +116,7 @@ const PipelineViewer: React.FC<PipelineViewerProps> = ({
 
   const activeFlow = requestFlow.length > 0 ? requestFlow : defaultFlow;
 
-  // Calculate metrics
-  const calculateMetrics = useCallback((flow: RequestFlowStep[]): PipelineMetrics => {
-    const completedSteps = flow.filter((step) => step.status === 'completed');
-    const middlewareSteps = flow.filter((step) => step.type === 'middleware');
-    const handlerSteps = flow.filter((step) => step.type === 'route-handler');
-    const errorSteps = flow.filter((step) => step.status === 'error');
-
-    return {
-      totalDuration: completedSteps.reduce((sum, step) => sum + (step.duration || 0), 0),
-      middlewareCount: middlewareSteps.length,
-      handlerDuration: handlerSteps.reduce((sum, step) => sum + (step.duration || 0), 0),
-      responseSize: 0, // Would be calculated from actual response data
-      errorCount: errorSteps.length,
-    };
-  }, []);
-
-  // Update metrics when flow changes
-  useEffect(() => {
-    setMetrics(calculateMetrics(activeFlow));
-  }, [activeFlow, calculateMetrics]);
+  const metrics = calculateMetrics(activeFlow);
 
   // Auto-play functionality
   useEffect(() => {

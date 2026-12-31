@@ -212,14 +212,130 @@ export const createCardClass = (variant: 'base' | 'hover' = 'base') =>
 export const createButtonClass = (variant: 'primary' | 'secondary' | 'outline' = 'primary') =>
   `${theme.components.button.base} ${theme.components.button[variant]}`;
 
+interface SchemeClasses {
+  navCard: string;
+  navIcon: string;
+  statsCard: string;
+  cta: string;
+  text: string;
+}
+
+/**
+ * The classes of each colour, written out: Tailwind can't see a class name built at runtime, and
+ * a class it can't see gets no CSS.
+ */
+const schemeClasses: Record<string, SchemeClasses> = {
+  amber: {
+    navCard: 'border-amber-200 bg-amber-50 hover:bg-amber-100',
+    navIcon: 'bg-amber-200',
+    statsCard: 'border-amber-100',
+    cta: 'from-amber-600 to-indigo-600',
+    text: 'text-amber-600',
+  },
+  blue: {
+    navCard: 'border-blue-200 bg-blue-50 hover:bg-blue-100',
+    navIcon: 'bg-blue-200',
+    statsCard: 'border-blue-100',
+    cta: 'from-blue-600 to-indigo-600',
+    text: 'text-blue-600',
+  },
+  cyan: {
+    navCard: 'border-cyan-200 bg-cyan-50 hover:bg-cyan-100',
+    navIcon: 'bg-cyan-200',
+    statsCard: 'border-cyan-100',
+    cta: 'from-cyan-600 to-indigo-600',
+    text: 'text-cyan-600',
+  },
+  emerald: {
+    navCard: 'border-emerald-200 bg-emerald-50 hover:bg-emerald-100',
+    navIcon: 'bg-emerald-200',
+    statsCard: 'border-emerald-100',
+    cta: 'from-emerald-600 to-indigo-600',
+    text: 'text-emerald-600',
+  },
+  green: {
+    navCard: 'border-green-200 bg-green-50 hover:bg-green-100',
+    navIcon: 'bg-green-200',
+    statsCard: 'border-green-100',
+    cta: 'from-green-600 to-indigo-600',
+    text: 'text-green-600',
+  },
+  indigo: {
+    navCard: 'border-indigo-200 bg-indigo-50 hover:bg-indigo-100',
+    navIcon: 'bg-indigo-200',
+    statsCard: 'border-indigo-100',
+    cta: 'from-indigo-600 to-purple-600',
+    text: 'text-indigo-600',
+  },
+  orange: {
+    navCard: 'border-orange-200 bg-orange-50 hover:bg-orange-100',
+    navIcon: 'bg-orange-200',
+    statsCard: 'border-orange-100',
+    cta: 'from-orange-600 to-red-600',
+    text: 'text-orange-600',
+  },
+  purple: {
+    navCard: 'border-purple-200 bg-purple-50 hover:bg-purple-100',
+    navIcon: 'bg-purple-200',
+    statsCard: 'border-purple-100',
+    cta: 'from-purple-600 to-violet-600',
+    text: 'text-purple-600',
+  },
+  red: {
+    navCard: 'border-red-200 bg-red-50 hover:bg-red-100',
+    navIcon: 'bg-red-200',
+    statsCard: 'border-red-100',
+    cta: 'from-red-600 to-indigo-600',
+    text: 'text-red-600',
+  },
+  rose: {
+    navCard: 'border-rose-200 bg-rose-50 hover:bg-rose-100',
+    navIcon: 'bg-rose-200',
+    statsCard: 'border-rose-100',
+    cta: 'from-rose-600 to-indigo-600',
+    text: 'text-rose-600',
+  },
+  sky: {
+    navCard: 'border-sky-200 bg-sky-50 hover:bg-sky-100',
+    navIcon: 'bg-sky-200',
+    statsCard: 'border-sky-100',
+    cta: 'from-sky-600 to-indigo-600',
+    text: 'text-sky-600',
+  },
+  slate: {
+    navCard: 'border-slate-200 bg-slate-50 hover:bg-slate-100',
+    navIcon: 'bg-slate-200',
+    statsCard: 'border-slate-100',
+    cta: 'from-slate-600 to-indigo-600',
+    text: 'text-slate-600',
+  },
+  teal: {
+    navCard: 'border-teal-200 bg-teal-50 hover:bg-teal-100',
+    navIcon: 'bg-teal-200',
+    statsCard: 'border-teal-100',
+    cta: 'from-teal-600 to-indigo-600',
+    text: 'text-teal-600',
+  },
+};
+
+/**
+ * The classes for a `colorScheme`: a Tailwind colour ('teal'), or a module id ('datastructures'),
+ * which stands for that module's primary colour. Anything else gets blue, so that no card or
+ * button ends up without a colour.
+ */
+export const getSchemeClasses = (colorScheme: string): SchemeClasses => {
+  const moduleColors = theme.colors[colorScheme as keyof typeof theme.colors];
+  return schemeClasses[moduleColors?.primary ?? colorScheme] ?? schemeClasses.blue;
+};
+
 export const createNavCardClass = (colorScheme: string) =>
-  `${theme.components.nav.card} border-${colorScheme}-200 bg-${colorScheme}-50 hover:bg-${colorScheme}-100`;
+  `${theme.components.nav.card} ${getSchemeClasses(colorScheme).navCard}`;
 
 export const createStatsCardClass = (colorScheme: string) =>
-  `${theme.components.stats.card} border-${colorScheme}-100`;
+  `${theme.components.stats.card} ${getSchemeClasses(colorScheme).statsCard}`;
 
 export const createCTAClass = (colorScheme: string) =>
-  `${theme.components.cta.container} from-${colorScheme}-600 to-${colorScheme === 'purple' ? 'violet' : colorScheme === 'orange' ? 'red' : colorScheme === 'indigo' ? 'purple' : colorScheme === 'react' ? 'indigo' : 'indigo'}-600`;
+  `${theme.components.cta.container} ${getSchemeClasses(colorScheme).cta}`;
 
 // Pre-built component classes for common patterns
 export const sectionClasses = {

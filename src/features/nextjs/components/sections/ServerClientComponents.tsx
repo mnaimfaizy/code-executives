@@ -11,6 +11,12 @@ import CodeSplitter from '../visualizations/2d/CodeSplitter';
 import PayloadViewer from '../visualizations/2d/PayloadViewer';
 
 const ServerClientComponents: React.FC = () => {
+  const navigateToSection = (sectionName: string) => {
+    const baseUrl = '/nextjs?section=';
+    const encodedSection = encodeURIComponent(sectionName);
+    window.location.href = baseUrl + encodedSection;
+  };
+
   // Hero content
   const heroContent = (
     <div className="max-w-4xl mx-auto">
@@ -257,8 +263,8 @@ const ServerClientComponents: React.FC = () => {
       <CTASection
         title="Ready to Build Better Next.js Apps?"
         description="Master server and client component patterns to create faster, more interactive applications."
-        buttonText="Explore More Next.js Features"
-        onButtonClick={() => console.log('Navigate to next section')}
+        buttonText="Next: Data Fetching"
+        onButtonClick={() => navigateToSection('Data Fetching & Mutations')}
         colorScheme="primary"
       />
     </>

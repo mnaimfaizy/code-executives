@@ -19,6 +19,7 @@ import { env } from './core/config/env';
 const Home = lazy(() => import('./pages/Home'));
 const About = lazy(() => import('./pages/About'));
 const Progress = lazy(() => import('./pages/Progress'));
+const NotFound = lazy(() => import('./pages/NotFound'));
 const JavaScriptPage = lazy(() => import('./features/javascript'));
 const RxJSPage = lazy(() => import('./features/rxjs'));
 const GitPage = lazy(() => import('./features/git'));
@@ -237,6 +238,14 @@ const App: React.FC = () => {
                               element={
                                 <SuspenseRoute>
                                   <DatabasePage />
+                                </SuspenseRoute>
+                              }
+                            />
+                            <Route
+                              path="*"
+                              element={
+                                <SuspenseRoute>
+                                  <NotFound />
                                 </SuspenseRoute>
                               }
                             />

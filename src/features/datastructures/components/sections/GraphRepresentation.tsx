@@ -44,9 +44,9 @@ const GraphRepresentation: React.FC = () => {
                 <div className="text-center mb-2 text-gray-600">Undirected Graph: A-B-C</div>
                 <pre className="text-center">
                   {`   A  B  C
-A  0  1  1
-B  1  0  0
-C  1  0  0`}
+A  0  1  0
+B  1  0  1
+C  0  1  0`}
                 </pre>
               </div>
             </div>
@@ -88,9 +88,9 @@ C  1  0  0`}
               <div className="bg-white p-4 rounded-lg font-mono text-sm">
                 <div className="text-center mb-2 text-gray-600">Undirected Graph: A-B-C</div>
                 <pre className="text-left">
-                  {`A: [B, C]
-B: [A]
-C: [A]`}
+                  {`A: [B]
+B: [A, C]
+C: [B]`}
                 </pre>
               </div>
             </div>

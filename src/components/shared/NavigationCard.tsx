@@ -2,7 +2,7 @@
 // Shared navigation card component for sidebar sections
 
 import React from 'react';
-import { createNavCardClass } from '../../utils/theme';
+import { createNavCardClass, getSchemeClasses } from '../../utils/theme';
 
 interface NavigationCardProps {
   title: string;
@@ -22,6 +22,7 @@ const NavigationCard: React.FC<NavigationCardProps> = ({
   className = '',
 }) => {
   const navClass = createNavCardClass(colorScheme);
+  const { navIcon } = getSchemeClasses(colorScheme);
 
   return (
     <button onClick={onClick} className={`${navClass} ${className} w-full text-left group`}>
@@ -33,9 +34,7 @@ const NavigationCard: React.FC<NavigationCardProps> = ({
           <p className="text-xs text-gray-600 mt-1">{description}</p>
         </div>
         {icon && (
-          <div
-            className={`w-8 h-8 bg-${colorScheme}-200 rounded-lg flex items-center justify-center ml-3`}
-          >
+          <div className={`w-8 h-8 ${navIcon} rounded-lg flex items-center justify-center ml-3`}>
             {icon}
           </div>
         )}
