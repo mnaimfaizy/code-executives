@@ -27,14 +27,75 @@ interface PipelineMetrics {
   errorCount: number;
 }
 
+/** The flow shown when none is given: a request on its way, in its route handler. */
+const DEFAULT_FLOW: RequestFlowStep[] = [
+  {
+    id: 'start',
+    name: 'Request Start',
+    type: 'middleware',
+    status: 'completed',
+    description: 'Incoming HTTP request received',
+    position: { x: 50, y: 100 },
+    connections: ['auth-middleware'],
+  },
+  {
+    id: 'auth-middleware',
+    name: 'Authentication',
+    type: 'middleware',
+    status: 'completed',
+    duration: 15,
+    description: 'Validate JWT token and user permissions',
+    position: { x: 200, y: 100 },
+    connections: ['cors-middleware'],
+  },
+  {
+    id: 'cors-middleware',
+    name: 'CORS Headers',
+    type: 'middleware',
+    status: 'completed',
+    duration: 5,
+    description: 'Add CORS headers for cross-origin requests',
+    position: { x: 350, y: 100 },
+    connections: ['rate-limit'],
+  },
+  {
+    id: 'rate-limit',
+    name: 'Rate Limiting',
+    type: 'middleware',
+    status: 'completed',
+    duration: 8,
+    description: 'Check request rate limits',
+    position: { x: 500, y: 100 },
+    connections: ['route-handler'],
+  },
+  {
+    id: 'route-handler',
+    name: 'Route Handler',
+    type: 'route-handler',
+    status: 'processing',
+    duration: 45,
+    description: 'Process API route logic and database operations',
+    position: { x: 650, y: 200 },
+    connections: ['response'],
+  },
+  {
+    id: 'response',
+    name: 'Response',
+    type: 'response',
+    status: 'pending',
+    description: 'Send HTTP response to client',
+    position: { x: 800, y: 200 },
+    connections: [],
+  },
+];
+
 const calculateMetrics = (flow: RequestFlowStep[]): PipelineMetrics => {
-  const completedSteps = flow.filter((step) => step.status === 'completed');
   const middlewareSteps = flow.filter((step) => step.type === 'middleware');
   const handlerSteps = flow.filter((step) => step.type === 'route-handler');
   const errorSteps = flow.filter((step) => step.status === 'error');
 
   return {
-    totalDuration: completedSteps.reduce((sum, step) => sum + (step.duration || 0), 0),
+    totalDuration: flow.reduce((sum, step) => sum + (step.duration || 0), 0),
     middlewareCount: middlewareSteps.length,
     handlerDuration: handlerSteps.reduce((sum, step) => sum + (step.duration || 0), 0),
     responseSize: 0, // Would be calculated from actual response data
@@ -48,75 +109,13 @@ const PipelineViewer: React.FC<PipelineViewerProps> = ({
   autoPlay = false,
   className = '',
 }) => {
-  const [requestFlow, setRequestFlow] = useState<RequestFlowStep[]>(initialFlow);
+  const [requestFlow, setRequestFlow] = useState<RequestFlowStep[]>(
+    initialFlow.length > 0 ? initialFlow : DEFAULT_FLOW
+  );
   const [selectedStep, setSelectedStep] = useState<RequestFlowStep | null>(null);
   const [isPlaying, setIsPlaying] = useState(autoPlay);
 
-  // Default request flow for demonstration
-  const defaultFlow: RequestFlowStep[] = [
-    {
-      id: 'start',
-      name: 'Request Start',
-      type: 'middleware',
-      status: 'completed',
-      description: 'Incoming HTTP request received',
-      position: { x: 50, y: 100 },
-      connections: ['auth-middleware'],
-    },
-    {
-      id: 'auth-middleware',
-      name: 'Authentication',
-      type: 'middleware',
-      status: 'completed',
-      duration: 15,
-      description: 'Validate JWT token and user permissions',
-      position: { x: 200, y: 100 },
-      connections: ['cors-middleware'],
-    },
-    {
-      id: 'cors-middleware',
-      name: 'CORS Headers',
-      type: 'middleware',
-      status: 'completed',
-      duration: 5,
-      description: 'Add CORS headers for cross-origin requests',
-      position: { x: 350, y: 100 },
-      connections: ['rate-limit'],
-    },
-    {
-      id: 'rate-limit',
-      name: 'Rate Limiting',
-      type: 'middleware',
-      status: 'completed',
-      duration: 8,
-      description: 'Check request rate limits',
-      position: { x: 500, y: 100 },
-      connections: ['route-handler'],
-    },
-    {
-      id: 'route-handler',
-      name: 'Route Handler',
-      type: 'route-handler',
-      status: 'processing',
-      duration: 45,
-      description: 'Process API route logic and database operations',
-      position: { x: 650, y: 200 },
-      connections: ['response'],
-    },
-    {
-      id: 'response',
-      name: 'Response',
-      type: 'response',
-      status: 'pending',
-      description: 'Send HTTP response to client',
-      position: { x: 800, y: 200 },
-      connections: [],
-    },
-  ];
-
-  const activeFlow = requestFlow.length > 0 ? requestFlow : defaultFlow;
-
-  const metrics = calculateMetrics(activeFlow);
+  const metrics = calculateMetrics(requestFlow);
 
   // Auto-play functionality
   useEffect(() => {
@@ -129,7 +128,7 @@ const PipelineViewer: React.FC<PipelineViewerProps> = ({
 
         if (nextIndex >= currentFlow.length) {
           setIsPlaying(false);
-          return currentFlow;
+          return currentFlow.map((step) => ({ ...step, status: 'completed' as const }));
         }
 
         return currentFlow.map((step, index) =>
@@ -151,9 +150,17 @@ const PipelineViewer: React.FC<PipelineViewerProps> = ({
     onStepSelect?.(step);
   };
 
+  // Play or pause. A flow that has reached its end starts again from its first step.
+  const togglePlay = () => {
+    if (!isPlaying && requestFlow.every((step) => step.status === 'completed')) {
+      setRequestFlow(requestFlow.map((step) => ({ ...step, status: 'pending' as const })));
+    }
+    setIsPlaying(!isPlaying);
+  };
+
   // Reset pipeline
   const resetPipeline = () => {
-    setRequestFlow(defaultFlow.map((step) => ({ ...step, status: 'pending' as const })));
+    setRequestFlow(DEFAULT_FLOW.map((step) => ({ ...step, status: 'pending' as const })));
     setSelectedStep(null);
     setIsPlaying(false);
   };
@@ -192,7 +199,7 @@ const PipelineViewer: React.FC<PipelineViewerProps> = ({
 
   // Get connection path between steps
   const getConnectionPath = (fromStep: RequestFlowStep, toStep: RequestFlowStep) => {
-    const fromX = fromStep.position.x + 80; // Half width of step
+    const fromX = fromStep.position.x + 64; // Half width of step
     const fromY = fromStep.position.y + 30; // Half height of step
     const toX = toStep.position.x;
     const toY = toStep.position.y + 30;
@@ -210,7 +217,7 @@ const PipelineViewer: React.FC<PipelineViewerProps> = ({
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-4">
           <button
-            onClick={() => setIsPlaying(!isPlaying)}
+            onClick={togglePlay}
             className={`px-4 py-2 rounded-lg transition-colors flex items-center space-x-2 ${
               isPlaying
                 ? 'bg-red-500 hover:bg-red-600 text-white'
@@ -253,9 +260,9 @@ const PipelineViewer: React.FC<PipelineViewerProps> = ({
             style={{ minWidth: '1000px', minHeight: '400px' }}
           >
             {/* Connection lines */}
-            {activeFlow.map((step) =>
+            {requestFlow.map((step) =>
               step.connections.map((connectionId) => {
-                const toStep = activeFlow.find((s) => s.id === connectionId);
+                const toStep = requestFlow.find((s) => s.id === connectionId);
                 if (!toStep) return null;
 
                 const isActive = step.status === 'completed' && toStep.status !== 'pending';
@@ -298,10 +305,10 @@ const PipelineViewer: React.FC<PipelineViewerProps> = ({
           </svg>
 
           {/* Pipeline steps */}
-          {activeFlow.map((step) => (
+          {requestFlow.map((step) => (
             <div
               key={step.id}
-              className={`absolute w-40 h-16 rounded-lg border-2 cursor-pointer transition-all duration-300 flex flex-col items-center justify-center text-center text-xs font-medium ${getStepColor(
+              className={`absolute w-32 h-16 rounded-lg border-2 cursor-pointer transition-all duration-300 flex flex-col items-center justify-center text-center text-xs font-medium ${getStepColor(
                 step
               )} ${selectedStep?.id === step.id ? 'ring-2 ring-blue-500 shadow-lg' : ''}`}
               style={{

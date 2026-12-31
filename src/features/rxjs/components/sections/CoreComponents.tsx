@@ -157,7 +157,7 @@ const CoreComponents: React.FC = () => {
               <div className="flex items-center justify-between mb-8">
                 {/* Source */}
                 <div className="text-center">
-                  <div className="w-20 h-20 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-bold text-lg mb-3">
+                  <div className="mx-auto w-20 h-20 sm:w-28 sm:h-28 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-bold text-sm sm:text-lg mb-3">
                     Source
                   </div>
                   <p className="text-sm text-gray-600">Observable</p>
@@ -173,7 +173,7 @@ const CoreComponents: React.FC = () => {
 
                 {/* Transform */}
                 <div className="text-center">
-                  <div className="w-20 h-20 bg-gradient-to-br from-purple-500 to-pink-600 rounded-full flex items-center justify-center text-white font-bold text-lg mb-3">
+                  <div className="mx-auto w-20 h-20 sm:w-28 sm:h-28 bg-gradient-to-br from-purple-500 to-pink-600 rounded-full flex items-center justify-center text-white font-bold text-sm sm:text-lg mb-3">
                     Transform
                   </div>
                   <p className="text-sm text-gray-600">Operators</p>
@@ -189,7 +189,7 @@ const CoreComponents: React.FC = () => {
 
                 {/* Consume */}
                 <div className="text-center">
-                  <div className="w-20 h-20 bg-gradient-to-br from-green-500 to-teal-600 rounded-full flex items-center justify-center text-white font-bold text-lg mb-3">
+                  <div className="mx-auto w-20 h-20 sm:w-28 sm:h-28 bg-gradient-to-br from-green-500 to-teal-600 rounded-full flex items-center justify-center text-white font-bold text-sm sm:text-lg mb-3">
                     Consume
                   </div>
                   <p className="text-sm text-gray-600">Observer</p>

@@ -294,7 +294,7 @@ export const StackVisualization: React.FC<StackVisualizationProps> = ({
           />
         </div>
 
-        <div className="flex space-x-2">
+        <div className="flex flex-wrap gap-2">
           <button
             onClick={() => handleOperation('push')}
             disabled={isAnimating || !inputValue || stack.length >= maxSize}

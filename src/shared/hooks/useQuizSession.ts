@@ -31,6 +31,8 @@ interface UseQuizSessionResult {
   remainingSeconds: number;
   recentResults: QuizResultSummary[];
   latestResult: QuizResultSummary | null;
+  /** The latest result was produced in this visit, not read back from storage */
+  isLatestResultNew: boolean;
   /**
    * The milestones the latest result earned when it was produced in this visit (ADR 0005).
    * Empty for a result read back from storage, so a reload does not announce it again.
@@ -71,7 +73,8 @@ export const useQuizSession = (moduleId: LearningModuleId): UseQuizSessionResult
 
   const questionMap = useMemo(() => (bank ? createQuestionMap(bank) : {}), [bank]);
 
-  const [earned, setEarned] = useState<{ attemptId: string; milestones: Milestone[] } | null>(
+  /** The attempt that ended in this visit, with the milestones it earned */
+  const [finished, setFinished] = useState<{ attemptId: string; milestones: Milestone[] } | null>(
     null
   );
   /** The attempt whose result was last taken in: a result is recorded once, whoever asks twice */
@@ -101,9 +104,7 @@ export const useQuizSession = (moduleId: LearningModuleId): UseQuizSessionResult
       setRecentResults(nextResults);
 
       const update = recordQuizResult(result);
-      setEarned(
-        update.earned.length > 0 ? { attemptId: result.attemptId, milestones: update.earned } : null
-      );
+      setFinished({ attemptId: result.attemptId, milestones: update.earned });
     },
     [storageKeys.results]
   );
@@ -368,6 +369,9 @@ export const useQuizSession = (moduleId: LearningModuleId): UseQuizSessionResult
     [activeAttempt]
   );
 
+  const latestResult = recentResults[0] ?? null;
+  const isLatestResultNew = finished !== null && latestResult?.attemptId === finished.attemptId;
+
   return {
     bank,
     isLoading,
@@ -379,9 +383,9 @@ export const useQuizSession = (moduleId: LearningModuleId): UseQuizSessionResult
     answeredQuestions,
     remainingSeconds,
     recentResults,
-    latestResult: recentResults[0] ?? null,
-    milestonesReached:
-      earned && recentResults[0]?.attemptId === earned.attemptId ? earned.milestones : [],
+    latestResult,
+    isLatestResultNew,
+    milestonesReached: isLatestResultNew ? finished.milestones : [],
     startAttempt,
     restartAttempt,
     submitAttempt,

@@ -127,7 +127,7 @@ const DataFetching: React.FC = () => {
             <div className="space-y-4">
               <div>
                 <h4 className="font-medium text-gray-900 mb-2">Server Component with Fetch</h4>
-                <div className="bg-white p-4 rounded border text-sm font-mono overflow-x-auto">
+                <pre className="bg-white p-4 rounded border text-sm font-mono overflow-x-auto">
                   {`// app/posts/page.tsx
 async function getPosts() {
   const res = await fetch('https://api.example.com/posts', {
@@ -155,14 +155,14 @@ export default async function PostsPage() {
     </div>
   );
 }`}
-                </div>
+                </pre>
               </div>
 
               <div>
                 <h4 id="error-handling" className="scroll-mt-20 font-medium text-gray-900 mb-2">
                   Error Handling
                 </h4>
-                <div className="bg-white p-4 rounded border text-sm font-mono overflow-x-auto">
+                <pre className="bg-white p-4 rounded border text-sm font-mono overflow-x-auto">
                   {`// app/posts/error.tsx
 'use client';
 
@@ -181,7 +181,7 @@ export default function ErrorBoundary({
     </div>
   );
 }`}
-                </div>
+                </pre>
               </div>
             </div>
           </div>
@@ -257,7 +257,7 @@ export default function ErrorBoundary({
             <div className="space-y-6">
               <div>
                 <h4 className="font-medium text-gray-900 mb-2">Form Submission</h4>
-                <div className="bg-white p-4 rounded border text-sm font-mono overflow-x-auto">
+                <pre className="bg-white p-4 rounded border text-sm font-mono overflow-x-auto">
                   {`// app/actions.ts
 'use server';
 
@@ -293,12 +293,12 @@ export default function CreatePost() {
     </form>
   );
 }`}
-                </div>
+                </pre>
               </div>
 
               <div>
                 <h4 className="font-medium text-gray-900 mb-2">Client Component Integration</h4>
-                <div className="bg-white p-4 rounded border text-sm font-mono overflow-x-auto">
+                <pre className="bg-white p-4 rounded border text-sm font-mono overflow-x-auto">
                   {`// app/like-button.tsx
 'use client';
 
@@ -328,7 +328,7 @@ export async function likePost(postId: string) {
 
   revalidatePath('/');
 }`}
-                </div>
+                </pre>
               </div>
             </div>
           </div>
@@ -402,29 +402,29 @@ export async function likePost(postId: string) {
             <div className="space-y-4">
               <div>
                 <h4 className="font-medium text-gray-900 mb-2">Static Data (Rarely Changes)</h4>
-                <div className="bg-white p-3 rounded border text-sm font-mono">
+                <pre className="bg-white p-3 rounded border text-sm font-mono overflow-x-auto">
                   {`fetch('https://api.example.com/static-data', {
   next: { revalidate: false } // Never revalidate
 })`}
-                </div>
+                </pre>
               </div>
 
               <div>
                 <h4 className="font-medium text-gray-900 mb-2">Dynamic Data (ISR)</h4>
-                <div className="bg-white p-3 rounded border text-sm font-mono">
+                <pre className="bg-white p-3 rounded border text-sm font-mono overflow-x-auto">
                   {`fetch('https://api.example.com/posts', {
   next: { revalidate: 3600 } // Revalidate every hour
 })`}
-                </div>
+                </pre>
               </div>
 
               <div>
                 <h4 className="font-medium text-gray-900 mb-2">Real-time Data</h4>
-                <div className="bg-white p-3 rounded border text-sm font-mono">
+                <pre className="bg-white p-3 rounded border text-sm font-mono overflow-x-auto">
                   {`fetch('https://api.example.com/live-data', {
   next: { revalidate: 0 } // Always fetch fresh
 })`}
-                </div>
+                </pre>
               </div>
             </div>
           </div>

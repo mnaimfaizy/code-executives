@@ -14,6 +14,8 @@ interface EdgeLocation {
   latency: number;
   status: 'active' | 'standby' | 'maintenance';
   load: number; // 0-100
+  /** Where the name goes when a neighbour is too close for it to stay above the dot */
+  labelSide?: 'left' | 'right';
 }
 
 interface RequestPath {
@@ -53,6 +55,7 @@ const EdgeNetwork: React.FC<EdgeNetworkProps> = ({ region = 'global', className 
         latency: 85,
         status: 'active',
         load: 60,
+        labelSide: 'left',
       },
       {
         id: 'tokyo',
@@ -83,6 +86,7 @@ const EdgeNetwork: React.FC<EdgeNetworkProps> = ({ region = 'global', className 
         latency: 95,
         status: 'active',
         load: 55,
+        labelSide: 'right',
       },
       {
         id: 'singapore',
@@ -275,23 +279,31 @@ const EdgeNetwork: React.FC<EdgeNetworkProps> = ({ region = 'global', className 
     setIsSimulating(!isSimulating);
   };
 
-  const getStatusColor = (status: string) => {
+  // Class names for SVG shapes: a bg- class does not colour them
+  const getStatusFill = (status: string) => {
     switch (status) {
       case 'active':
-        return 'bg-green-500';
+        return 'fill-green-500';
       case 'standby':
-        return 'bg-yellow-500';
+        return 'fill-yellow-500';
       case 'maintenance':
-        return 'bg-red-500';
+        return 'fill-red-500';
       default:
-        return 'bg-gray-500';
+        return 'fill-gray-500';
     }
   };
 
-  const getLoadColor = (load: number) => {
-    if (load < 40) return 'bg-green-500';
-    if (load < 70) return 'bg-yellow-500';
-    return 'bg-red-500';
+  const getLoadStroke = (load: number) => {
+    if (load < 40) return 'stroke-green-500';
+    if (load < 70) return 'stroke-yellow-500';
+    return 'stroke-red-500';
+  };
+
+  /** The name stands above the dot, or beside it when a neighbour is too close */
+  const getLabelPosition = (edge: EdgeLocation, x: number, y: number) => {
+    if (edge.labelSide === 'left') return { x: x - 16, y: y + 4, textAnchor: 'end' as const };
+    if (edge.labelSide === 'right') return { x: x + 16, y: y + 4, textAnchor: 'start' as const };
+    return { x, y: y - 15, textAnchor: 'middle' as const };
   };
 
   // Calculate position on map (simple projection)
@@ -374,6 +386,10 @@ const EdgeNetwork: React.FC<EdgeNetworkProps> = ({ region = 'global', className 
             {region === 'regional' && 'Regional distribution across North America'}
             {region === 'local' && 'Local edge network in New York metropolitan area'}
           </p>
+          <p className="text-sm text-gray-600 mt-1">
+            The ring around a location shows its load: green below 40%, yellow below 70%, red from
+            70%.
+          </p>
         </div>
 
         <div
@@ -416,10 +432,9 @@ const EdgeNetwork: React.FC<EdgeNetworkProps> = ({ region = 'global', className 
                     cx={pos.x}
                     cy={pos.y}
                     r={isSelected ? '8' : '6'}
-                    fill={getStatusColor(edge.status)}
                     stroke={isSelected ? '#1d4ed8' : '#6b7280'}
                     strokeWidth={isSelected ? '3' : '1'}
-                    className="cursor-pointer transition-all duration-200"
+                    className={`${getStatusFill(edge.status)} cursor-pointer transition-all duration-200`}
                     onClick={() => setSelectedEdge(selectedEdge === edge.id ? null : edge.id)}
                   />
 
@@ -429,7 +444,7 @@ const EdgeNetwork: React.FC<EdgeNetworkProps> = ({ region = 'global', className 
                     cy={pos.y}
                     r="12"
                     fill="none"
-                    stroke={getLoadColor(edge.load)}
+                    className={`${getLoadStroke(edge.load)} pointer-events-none`}
                     strokeWidth="2"
                     strokeDasharray={`${(edge.load / 100) * 75.4} 75.4`}
                     transform={`rotate(-90 ${pos.x} ${pos.y})`}
@@ -438,9 +453,7 @@ const EdgeNetwork: React.FC<EdgeNetworkProps> = ({ region = 'global', className 
 
                   {/* Location label */}
                   <text
-                    x={pos.x}
-                    y={pos.y - 15}
-                    textAnchor="middle"
+                    {...getLabelPosition(edge, pos.x, pos.y)}
                     className="text-xs font-medium fill-gray-700 pointer-events-none"
                   >
                     {edge.name}
@@ -449,20 +462,18 @@ const EdgeNetwork: React.FC<EdgeNetworkProps> = ({ region = 'global', className 
               );
             })}
 
-            {/* User location */}
+            {/* User location: a small dot inside the nearest edge's, which stays visible */}
             <circle
               cx={getMapPosition(userLocation.lat, userLocation.lng).x}
               cy={getMapPosition(userLocation.lat, userLocation.lng).y}
-              r="8"
-              fill="#ef4444"
-              stroke="#dc2626"
-              strokeWidth="2"
+              r="3"
+              className="fill-blue-700 pointer-events-none"
             />
             <text
               x={getMapPosition(userLocation.lat, userLocation.lng).x}
-              y={getMapPosition(userLocation.lat, userLocation.lng).y - 15}
+              y={getMapPosition(userLocation.lat, userLocation.lng).y + 24}
               textAnchor="middle"
-              className="text-xs font-medium fill-red-700"
+              className="text-xs font-medium fill-blue-700 pointer-events-none"
             >
               You
             </text>

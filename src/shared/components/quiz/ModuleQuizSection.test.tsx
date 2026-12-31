@@ -92,6 +92,20 @@ describe('ModuleQuizSection and milestones', () => {
   });
 });
 
+describe('ModuleQuizSection and its notification', () => {
+  it('announces a result once, when it is produced, and not on a later visit', async () => {
+    localStorage.clear();
+    const bank = (await loadQuizBank(MODULE))!;
+    await takeAttempt(bank, 'right');
+    expect(await screen.findByRole('alert')).toHaveTextContent(/quiz finished with 100%/);
+
+    cleanup();
+    renderQuiz();
+    expect(await screen.findByTestId('latest-result')).toHaveTextContent('100%');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+});
+
 describe('ModuleQuizSection and questions without an answer', () => {
   beforeEach(() => {
     localStorage.clear();
