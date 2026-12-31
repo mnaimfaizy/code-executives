@@ -204,7 +204,7 @@ const MarbleDiagram2D: React.FC<MarbleDiagram2DProps> = ({
   return (
     <div className={`bg-white rounded-xl border border-gray-200 shadow-sm p-6 ${className}`}>
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="mb-6 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-0">
         <div>
           <h3 className="text-xl font-bold text-gray-900 mb-2">Interactive Marble Diagrams</h3>
           <p className="text-sm text-gray-600">
@@ -298,7 +298,7 @@ const MarbleDiagram2D: React.FC<MarbleDiagram2DProps> = ({
       </div>
 
       {/* Visualization */}
-      <div className="relative">
+      <div className="relative overflow-x-auto">
         <svg
           ref={svgRef}
           width={width}

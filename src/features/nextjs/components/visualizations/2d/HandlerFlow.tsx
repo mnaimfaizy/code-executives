@@ -271,8 +271,8 @@ const HandlerFlow: React.FC<HandlerFlowProps> = ({
   return (
     <div className={`space-y-4 ${className}`}>
       {/* Controls */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center space-x-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <button
             onClick={togglePlay}
             className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors flex items-center space-x-2"
@@ -288,7 +288,7 @@ const HandlerFlow: React.FC<HandlerFlowProps> = ({
             <span>Reset</span>
           </button>
         </div>
-        <div className="flex items-center space-x-4 text-sm">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
           <div className="flex items-center space-x-2">
             <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
             <span>Setup</span>
@@ -306,8 +306,8 @@ const HandlerFlow: React.FC<HandlerFlowProps> = ({
 
       {/* Request Info */}
       <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:flex-nowrap sm:gap-0">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:flex-nowrap">
             <div className={`px-3 py-1 rounded-full text-sm font-medium ${getMethodColor(method)}`}>
               {method}
             </div>
@@ -335,22 +335,22 @@ const HandlerFlow: React.FC<HandlerFlowProps> = ({
       <div className="relative bg-white border border-gray-200 rounded-lg overflow-hidden">
         {/* Phase headers */}
         <div className="grid grid-cols-3 border-b border-gray-200">
-          <div className="p-3 bg-blue-50 border-r border-gray-200 text-center">
-            <div className="font-semibold text-blue-900">Setup</div>
+          <div className="px-1 py-3 bg-blue-50 border-r border-gray-200 text-center sm:p-3">
+            <div className="text-xs font-semibold text-blue-900 sm:text-base">Setup</div>
             <div className="text-xs text-blue-700">Request parsing</div>
           </div>
-          <div className="p-3 bg-orange-50 border-r border-gray-200 text-center">
-            <div className="font-semibold text-orange-900">Processing</div>
+          <div className="px-1 py-3 bg-orange-50 border-r border-gray-200 text-center sm:p-3">
+            <div className="text-xs font-semibold text-orange-900 sm:text-base">Processing</div>
             <div className="text-xs text-orange-700">Business logic</div>
           </div>
-          <div className="p-3 bg-green-50 text-center">
-            <div className="font-semibold text-green-900">Response</div>
+          <div className="px-1 py-3 bg-green-50 text-center sm:p-3">
+            <div className="text-xs font-semibold text-green-900 sm:text-base">Response</div>
             <div className="text-xs text-green-700">Send result</div>
           </div>
         </div>
 
         {/* Handler steps */}
-        <div className="p-6 space-y-4">
+        <div className="p-3 space-y-4 sm:p-6">
           {steps.map((step, index) => {
             const isActive = index === currentStep;
             const isCompleted = index < currentStep;
@@ -359,7 +359,7 @@ const HandlerFlow: React.FC<HandlerFlowProps> = ({
             return (
               <div
                 key={step.id}
-                className={`flex items-center space-x-4 p-4 rounded-lg border-2 transition-all duration-300 ${
+                className={`flex items-center gap-3 p-3 rounded-lg border-2 sm:gap-4 sm:p-4 transition-all duration-300 ${
                   isActive
                     ? 'border-blue-500 bg-blue-50 shadow-md'
                     : isCompleted
@@ -395,7 +395,7 @@ const HandlerFlow: React.FC<HandlerFlowProps> = ({
 
                 {/* Step content */}
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between mb-1">
+                  <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-1 sm:flex-nowrap sm:gap-0">
                     <h4
                       className={`font-semibold transition-colors ${
                         isActive || isCompleted ? 'text-gray-900' : 'text-gray-500'
@@ -408,7 +408,7 @@ const HandlerFlow: React.FC<HandlerFlowProps> = ({
                         </span>
                       )}
                     </h4>
-                    <div className="flex items-center space-x-2">
+                    <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
                       <span
                         className={`px-2 py-1 rounded-full text-xs font-medium ${
                           step.phase === 'setup'
@@ -447,7 +447,7 @@ const HandlerFlow: React.FC<HandlerFlowProps> = ({
         {responseData && (
           <div className="border-t border-gray-200 p-4 bg-gray-50">
             <h4 className="font-semibold text-gray-900 mb-2">Response Preview</h4>
-            <div className="bg-white p-3 rounded border text-sm font-mono text-gray-800 max-h-32 overflow-y-auto">
+            <div className="bg-white p-3 rounded border text-sm font-mono text-gray-800 break-words max-h-32 overflow-y-auto">
               {typeof responseData === 'string'
                 ? responseData
                 : JSON.stringify(responseData, null, 2)}

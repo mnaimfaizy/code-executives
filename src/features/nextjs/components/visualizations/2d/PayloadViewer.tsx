@@ -193,7 +193,7 @@ const PayloadViewer: React.FC<PayloadViewerProps> = ({
                 onClick={() => setSelectedItem(selectedItem === item.id ? null : item.id)}
               >
                 {/* Item Header */}
-                <div className="flex items-center justify-between mb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3 sm:flex-nowrap sm:gap-0">
                   <div className="flex items-center space-x-2">
                     <span className="text-lg">{getItemIcon(item.type)}</span>
                     <span className="font-medium text-gray-900">{item.name}</span>
@@ -245,9 +245,9 @@ const PayloadViewer: React.FC<PayloadViewerProps> = ({
           {selectedItemData && (
             <div className="bg-white border border-gray-200 rounded-lg p-6">
               <div className="flex items-center justify-between mb-6">
-                <h4 className="text-xl font-semibold text-gray-900 flex items-center space-x-3">
+                <h4 className="min-w-0 text-xl font-semibold text-gray-900 flex flex-wrap items-center gap-x-3 gap-y-1">
                   <span className="text-lg">{getItemIcon(selectedItemData.type)}</span>
-                  <span>{selectedItemData.name}</span>
+                  <span className="min-w-0 break-words">{selectedItemData.name}</span>
                   <span
                     className={`px-2 py-1 rounded text-xs font-medium ${getItemColor(selectedItemData.type)}`}
                   >
@@ -268,7 +268,7 @@ const PayloadViewer: React.FC<PayloadViewerProps> = ({
                 <div>
                   <h5 className="font-medium text-gray-900 mb-3">Content Structure</h5>
                   <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
-                    <pre className="text-sm font-mono text-gray-800 whitespace-pre-wrap">
+                    <pre className="text-sm font-mono text-gray-800 break-words whitespace-pre-wrap">
                       {JSON.stringify(selectedItemData.content, null, 2)}
                     </pre>
                   </div>
@@ -280,7 +280,7 @@ const PayloadViewer: React.FC<PayloadViewerProps> = ({
                     <h5 className="font-medium text-gray-900 mb-3">Serialized Payload</h5>
                     <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
                       <div className="text-xs text-gray-600 mb-2">RSC Protocol Format:</div>
-                      <pre className="text-sm font-mono text-gray-800 break-all">
+                      <pre className="text-sm font-mono text-gray-800 break-all whitespace-pre-wrap">
                         {selectedItemData.serialized}
                       </pre>
                     </div>
@@ -358,8 +358,8 @@ const PayloadViewer: React.FC<PayloadViewerProps> = ({
             <h5 className="font-medium text-gray-900">Payload Breakdown</h5>
             {payload.map((item) => (
               <div key={item.id} className="border border-gray-200 rounded-lg p-4">
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center space-x-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2 sm:flex-nowrap sm:gap-0">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 sm:flex-nowrap">
                     <span>{getItemIcon(item.type)}</span>
                     <span className="font-medium">{item.name}</span>
                     <span className={`px-2 py-1 rounded text-xs ${getItemColor(item.type)}`}>

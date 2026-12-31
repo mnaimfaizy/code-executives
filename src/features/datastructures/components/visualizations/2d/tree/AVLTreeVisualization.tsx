@@ -635,7 +635,7 @@ const AVLTreeVisualization: React.FC<AVLVisualizationProps> = ({
     <div className={`avl-tree-visualization ${className}`}>
       {/* Controls */}
       <div className="flex flex-wrap gap-4 mb-6">
-        <div className="flex items-center space-x-2">
+        <div className="flex flex-wrap items-center gap-2">
           <input
             type="number"
             placeholder="Value to insert"
@@ -655,7 +655,7 @@ const AVLTreeVisualization: React.FC<AVLVisualizationProps> = ({
           </button>
         </div>
 
-        <div className="flex items-center space-x-2">
+        <div className="flex flex-wrap items-center gap-2">
           <input
             type="number"
             placeholder="Value to search"
@@ -707,7 +707,7 @@ const AVLTreeVisualization: React.FC<AVLVisualizationProps> = ({
       </div>
 
       {/* Tree Visualization */}
-      <div className="relative bg-gradient-to-br from-white to-gray-50 rounded-xl border-2 border-gray-200 p-6 shadow-inner">
+      <div className="relative bg-gradient-to-br from-white to-gray-50 rounded-xl border-2 border-gray-200 p-2 sm:p-6 shadow-inner">
         <svg
           width={SVG_WIDTH}
           height={SVG_HEIGHT}
@@ -719,7 +719,7 @@ const AVLTreeVisualization: React.FC<AVLVisualizationProps> = ({
         </svg>
 
         {nodes.size === 0 && (
-          <div className="absolute inset-0 flex items-center justify-center">
+          <div className="flex items-center justify-center sm:absolute sm:inset-0">
             <div className="text-center p-8 bg-white/80 backdrop-blur-sm rounded-xl border-2 border-dashed border-gray-300">
               <div className="text-6xl mb-4">⚖️</div>
               <p className="text-lg font-semibold text-gray-900 mb-2">Build Your AVL Tree</p>
@@ -734,7 +734,7 @@ const AVLTreeVisualization: React.FC<AVLVisualizationProps> = ({
       {/* Legend */}
       <div className="mt-4 bg-gradient-to-br from-gray-50 to-white rounded-xl p-4 border border-gray-200">
         <h4 className="text-sm font-semibold text-gray-900 mb-3">Legend</h4>
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-3 text-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 text-xs">
           <div className="flex items-center space-x-2">
             <div className="w-6 h-6 bg-green-500 rounded-full border-2 border-green-600"></div>
             <span className="text-gray-700">Root Node</span>

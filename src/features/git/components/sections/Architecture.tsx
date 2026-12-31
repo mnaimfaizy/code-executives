@@ -49,7 +49,7 @@ const Architecture: React.FC = () => {
               <Server className="w-16 h-16 text-orange-600" />
             </div>
           </div>
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">
+          <h1 className="text-3xl font-bold text-gray-900 mb-4 sm:text-4xl">
             Git Architecture: Distributed by Design
           </h1>
           <p className="text-xl text-gray-700 mb-6 leading-relaxed">
@@ -166,13 +166,13 @@ const Architecture: React.FC = () => {
 
       {/* Interactive Architecture Visualization */}
       <div className="bg-white rounded-xl p-8 mb-8 shadow-lg border border-gray-200">
-        <div className="flex justify-between items-center mb-6">
+        <div className="flex flex-wrap justify-between items-center gap-3 mb-6 sm:flex-nowrap sm:gap-0">
           <h2 className="text-3xl font-bold text-gray-900">Interactive Architecture Demo</h2>
-          <div className="flex items-center space-x-4">
+          <div className="flex w-full items-center space-x-4 sm:w-auto">
             <select
               value={activeDemo}
               onChange={(e) => setActiveDemo(Number(e.target.value))}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent sm:w-auto"
             >
               {architectureDemos.map((demo) => (
                 <option key={demo.id} value={demo.id}>
@@ -315,7 +315,7 @@ const Architecture: React.FC = () => {
       <div className="bg-gradient-to-br from-orange-50 to-red-50 rounded-xl p-8 mb-8 border border-orange-200">
         <h2 className="text-3xl font-bold text-gray-900 mb-6">Technical Architecture Details</h2>
 
-        <div className="grid md:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           <div>
             <h3 className="text-xl font-semibold text-gray-800 mb-4 flex items-center">
               <Database className="w-6 h-6 text-orange-600 mr-2" />
@@ -325,7 +325,7 @@ const Architecture: React.FC = () => {
               Each Git repository contains the complete project history in the `.git` directory.
               This includes all commits, branches, tags, and configuration information.
             </p>
-            <div className="bg-white rounded-lg p-4 border border-orange-200">
+            <div className="overflow-x-auto bg-white rounded-lg p-4 border border-orange-200">
               <pre className="text-sm text-gray-800 font-mono">
                 {`.git/
 ├── objects/     # Git object database

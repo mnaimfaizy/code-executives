@@ -187,10 +187,10 @@ const BundleViewer: React.FC<BundleViewerProps> = ({
 
     return (
       <div
-        className="relative bg-gray-50 border border-gray-200 rounded-lg p-4"
+        className="relative overflow-x-auto bg-gray-50 border border-gray-200 rounded-lg p-4 sm:overflow-visible"
         style={{ height: containerHeight }}
       >
-        <div className="grid grid-cols-5 gap-1 h-full">
+        <div className="grid min-w-[480px] grid-cols-5 gap-1 h-full sm:min-w-0">
           {filteredData.slice(0, 20).map((module) => {
             const percentage = calculatePercentage(module.size);
             const relativeSize = (module.size / maxSize) * 100;
@@ -232,8 +232,8 @@ const BundleViewer: React.FC<BundleViewerProps> = ({
     const maxRadius = 150;
 
     return (
-      <div className="flex justify-center">
-        <svg width="600" height="400" className="border border-gray-200 rounded">
+      <div className="overflow-x-auto">
+        <svg width="600" height="400" className="mx-auto border border-gray-200 rounded">
           {/* Center circle */}
           <circle
             cx={centerX}
@@ -309,13 +309,13 @@ const BundleViewer: React.FC<BundleViewerProps> = ({
             className="flex items-center justify-between p-3 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer"
             onClick={() => setSelectedModule(module)}
           >
-            <div className="flex items-center space-x-3">
+            <div className="flex min-w-0 items-center space-x-3">
               <div
                 className="w-4 h-4 rounded"
                 style={{ backgroundColor: categoryColors[module.category] }}
               />
-              <div>
-                <div className="font-medium text-gray-900">{module.name}</div>
+              <div className="min-w-0">
+                <div className="font-medium text-gray-900 break-words">{module.name}</div>
                 <div className="text-sm text-gray-500 truncate max-w-xs">{module.path}</div>
               </div>
             </div>
@@ -348,7 +348,7 @@ const BundleViewer: React.FC<BundleViewerProps> = ({
               <button
                 key={mode}
                 onClick={() => setViewMode(mode)}
-                className={`px-4 py-2 text-sm font-medium rounded-md transition-colors capitalize ${
+                className={`px-3 py-2 text-sm font-medium rounded-md sm:px-4 transition-colors capitalize ${
                   viewMode === mode
                     ? 'bg-white shadow-sm text-gray-900'
                     : 'text-gray-600 hover:text-gray-900'
@@ -360,7 +360,7 @@ const BundleViewer: React.FC<BundleViewerProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center space-x-4">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <select
             value={filterCategory}
             onChange={(e) => setFilterCategory(e.target.value)}

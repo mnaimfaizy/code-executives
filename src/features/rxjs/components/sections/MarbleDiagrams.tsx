@@ -186,7 +186,7 @@ const MarbleDiagrams: React.FC = () => {
 
                         <div className="bg-gray-50 rounded-lg p-4">
                           <h5 className="font-semibold text-gray-800 mb-2">Never Completes</h5>
-                          <div className="font-mono text-sm bg-white rounded p-3 border mb-2">
+                          <div className="font-mono text-sm bg-white rounded p-3 border mb-2 overflow-x-auto">
                             <div className="text-blue-600">--1--2--3--4--5--6--7---</div>
                           </div>
                           <p className="text-xs text-gray-600">Stream continues indefinitely</p>
@@ -273,7 +273,7 @@ const MarbleDiagrams: React.FC = () => {
                         <div>
                           <div className="bg-white rounded-lg p-4">
                             <h5 className="font-semibold text-gray-800 mb-3">Marble Diagram</h5>
-                            <div className="font-mono text-sm space-y-2">
+                            <div className="font-mono text-sm space-y-2 overflow-x-auto">
                               <div className="text-gray-600">Input: --1--2--3--4--|</div>
                               <div className="text-teal-600"> map(x =&gt; x * 2)</div>
                               <div className="text-blue-600">Output: --2--4--6--8--|</div>
@@ -304,7 +304,7 @@ const MarbleDiagrams: React.FC = () => {
                         <div>
                           <div className="bg-white rounded-lg p-4">
                             <h5 className="font-semibold text-gray-800 mb-3">Marble Diagram</h5>
-                            <div className="font-mono text-sm space-y-2">
+                            <div className="font-mono text-sm space-y-2 overflow-x-auto">
                               <div className="text-gray-600">Input: --1--2--3--4--|</div>
                               <div className="text-blue-600"> scan((acc, x) =&gt; acc + x, 0)</div>
                               <div className="text-green-600">Output: --1--3--6--10-|</div>
@@ -335,7 +335,7 @@ const MarbleDiagrams: React.FC = () => {
                         <div>
                           <div className="bg-white rounded-lg p-4">
                             <h5 className="font-semibold text-gray-800 mb-3">Marble Diagram</h5>
-                            <div className="font-mono text-sm space-y-2">
+                            <div className="font-mono text-sm space-y-2 overflow-x-auto">
                               <div className="text-gray-600">Source: --1--2--3--4--5--6--|</div>
                               <div className="text-gray-600">
                                 Notifier: ------a-----b-----c-----
@@ -382,7 +382,7 @@ const MarbleDiagrams: React.FC = () => {
                         <div>
                           <div className="bg-white rounded-lg p-4">
                             <h5 className="font-semibold text-gray-800 mb-3">Marble Diagram</h5>
-                            <div className="font-mono text-sm space-y-2">
+                            <div className="font-mono text-sm space-y-2 overflow-x-auto">
                               <div className="text-gray-600">Input: --1--2--3--4--5--6--|</div>
                               <div className="text-green-600"> filter(x =&gt; x % 2 === 0)</div>
                               <div className="text-blue-600">Output: -----2-----4-----6--|</div>
@@ -411,7 +411,7 @@ const MarbleDiagrams: React.FC = () => {
                         <div>
                           <div className="bg-white rounded-lg p-4">
                             <h5 className="font-semibold text-gray-800 mb-3">Marble Diagram</h5>
-                            <div className="font-mono text-sm space-y-2">
+                            <div className="font-mono text-sm space-y-2 overflow-x-auto">
                               <div className="text-gray-600">Input: --1--2--3--4--5--6--7--</div>
                               <div className="text-yellow-600"> take(3)</div>
                               <div className="text-blue-600">Output: --1--2--(3|)</div>
@@ -435,14 +435,14 @@ const MarbleDiagrams: React.FC = () => {
 
                     {/* DistinctUntilChanged Example */}
                     <div className="bg-indigo-50 rounded-xl p-6 border border-indigo-200">
-                      <h4 className="text-xl font-bold text-gray-900 mb-4">
+                      <h4 className="text-xl font-bold text-gray-900 mb-4 break-words">
                         distinctUntilChanged() - Eliminate Duplicates
                       </h4>
                       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                         <div>
                           <div className="bg-white rounded-lg p-4">
                             <h5 className="font-semibold text-gray-800 mb-3">Marble Diagram</h5>
-                            <div className="font-mono text-sm space-y-2">
+                            <div className="font-mono text-sm space-y-2 overflow-x-auto">
                               <div className="text-gray-600">Input: --1--1--2--2--2--3--1--|</div>
                               <div className="text-indigo-600"> distinctUntilChanged()</div>
                               <div className="text-blue-600">Output: --1-----2--------3--1--|</div>
@@ -473,7 +473,7 @@ const MarbleDiagrams: React.FC = () => {
                         <div>
                           <div className="bg-white rounded-lg p-4">
                             <h5 className="font-semibold text-gray-800 mb-3">Marble Diagram</h5>
-                            <div className="font-mono text-sm space-y-2">
+                            <div className="font-mono text-sm space-y-2 overflow-x-auto">
                               <div className="text-gray-600">Input: --1-23-4---5-6----7----|</div>
                               <div className="text-pink-600">
                                 {' '}
@@ -518,7 +518,7 @@ const MarbleDiagrams: React.FC = () => {
                         <div>
                           <div className="bg-white rounded-lg p-4">
                             <h5 className="font-semibold text-gray-800 mb-3">Marble Diagram</h5>
-                            <div className="font-mono text-sm space-y-2">
+                            <div className="font-mono text-sm space-y-2 overflow-x-auto">
                               <div className="text-gray-600">Stream A: --1-----3-----5--|</div>
                               <div className="text-gray-600">Stream B: ----2-----4-----6|</div>
                               <div className="text-orange-600"> merge(streamA, streamB)</div>
@@ -549,7 +549,7 @@ const MarbleDiagrams: React.FC = () => {
                         <div>
                           <div className="bg-white rounded-lg p-4">
                             <h5 className="font-semibold text-gray-800 mb-3">Marble Diagram</h5>
-                            <div className="font-mono text-sm space-y-2">
+                            <div className="font-mono text-sm space-y-2 overflow-x-auto">
                               <div className="text-gray-600">Stream A: --1-----3-----5--|</div>
                               <div className="text-gray-600">Stream B: ----2-----4-----6|</div>
                               <div className="text-purple-600"> combineLatest([A, B])</div>
@@ -581,7 +581,7 @@ const MarbleDiagrams: React.FC = () => {
                         <div>
                           <div className="bg-white rounded-lg p-4">
                             <h5 className="font-semibold text-gray-800 mb-3">Marble Diagram</h5>
-                            <div className="font-mono text-sm space-y-2">
+                            <div className="font-mono text-sm space-y-2 overflow-x-auto">
                               <div className="text-gray-600">Stream A: --1-----3-----5--|</div>
                               <div className="text-gray-600">Stream B: ----2-----4-----6----|</div>
                               <div className="text-green-600"> zip(streamA, streamB)</div>
@@ -614,7 +614,7 @@ const MarbleDiagrams: React.FC = () => {
                         <div>
                           <div className="bg-white rounded-lg p-4">
                             <h5 className="font-semibold text-gray-800 mb-3">Marble Diagram</h5>
-                            <div className="font-mono text-sm space-y-2">
+                            <div className="font-mono text-sm space-y-2 overflow-x-auto">
                               <div className="text-gray-600">Source: --a-----b-----c--|</div>
                               <div className="text-gray-600">Other: -1-2-3-4-5-6-7-8-|</div>
                               <div className="text-blue-600"> withLatestFrom(other$)</div>
@@ -660,7 +660,7 @@ const MarbleDiagrams: React.FC = () => {
                         <div>
                           <div className="bg-white rounded-lg p-4">
                             <h5 className="font-semibold text-gray-800 mb-3">Marble Diagram</h5>
-                            <div className="font-mono text-sm space-y-2">
+                            <div className="font-mono text-sm space-y-2 overflow-x-auto">
                               <div className="text-gray-600">Source: --1--2--3--#</div>
                               <div className="text-red-600"> (error occurs)</div>
                               <div className="text-red-600">Output: --1--2--3--#</div>
@@ -693,7 +693,7 @@ const MarbleDiagrams: React.FC = () => {
                         <div>
                           <div className="bg-white rounded-lg p-4">
                             <h5 className="font-semibold text-gray-800 mb-3">Marble Diagram</h5>
-                            <div className="font-mono text-sm space-y-2">
+                            <div className="font-mono text-sm space-y-2 overflow-x-auto">
                               <div className="text-gray-600">Source: --1--2--3--#</div>
                               <div className="text-yellow-600">
                                 {' '}
@@ -732,7 +732,7 @@ const MarbleDiagrams: React.FC = () => {
                         <div>
                           <div className="bg-white rounded-lg p-4">
                             <h5 className="font-semibold text-gray-800 mb-3">Marble Diagram</h5>
-                            <div className="font-mono text-sm space-y-2">
+                            <div className="font-mono text-sm space-y-2 overflow-x-auto">
                               <div className="text-gray-600">Attempt 1: --1--2--#</div>
                               <div className="text-gray-600">Attempt 2: --1--2--3--4--|</div>
                               <div className="text-green-600"> retry(1)</div>
@@ -763,7 +763,7 @@ const MarbleDiagrams: React.FC = () => {
                         <div>
                           <div className="bg-white rounded-lg p-4">
                             <h5 className="font-semibold text-gray-800 mb-3">Marble Diagram</h5>
-                            <div className="font-mono text-sm space-y-2">
+                            <div className="font-mono text-sm space-y-2 overflow-x-auto">
                               <div className="text-gray-600">Source: --1--2--#</div>
                               <div className="text-gray-600">Delay: -------a (1s delay)</div>
                               <div className="text-purple-600">

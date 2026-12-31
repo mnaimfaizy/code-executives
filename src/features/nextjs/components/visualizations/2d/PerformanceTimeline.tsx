@@ -177,7 +177,7 @@ const PerformanceTimeline: React.FC<PerformanceTimelineProps> = ({
   return (
     <div className={`space-y-4 ${className}`}>
       {/* Controls */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center space-x-4">
           <button
             onClick={() => setIsPlaying(!isPlaying)}
@@ -192,7 +192,7 @@ const PerformanceTimeline: React.FC<PerformanceTimelineProps> = ({
           </button>
         </div>
 
-        <div className="flex items-center space-x-4 text-sm">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
           <div className="flex items-center space-x-2">
             <div className="w-3 h-3 bg-green-500 rounded-full"></div>
             <span>Good</span>
@@ -211,146 +211,148 @@ const PerformanceTimeline: React.FC<PerformanceTimelineProps> = ({
       {/* Performance Chart */}
       <div className="bg-white border border-gray-200 rounded-lg p-4">
         <div className="relative">
-          <svg width={chartWidth} height={chartHeight} className="border border-gray-200 rounded">
-            {/* Grid lines */}
-            <defs>
-              <pattern id="grid" width="40" height="20" patternUnits="userSpaceOnUse">
-                <path d="M 40 0 L 0 0 0 20" fill="none" stroke="#f3f4f6" strokeWidth="1" />
-              </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill="url(#grid)" />
+          <div className="overflow-x-auto">
+            <svg width={chartWidth} height={chartHeight} className="border border-gray-200 rounded">
+              {/* Grid lines */}
+              <defs>
+                <pattern id="grid" width="40" height="20" patternUnits="userSpaceOnUse">
+                  <path d="M 40 0 L 0 0 0 20" fill="none" stroke="#f3f4f6" strokeWidth="1" />
+                </pattern>
+              </defs>
+              <rect width="100%" height="100%" fill="url(#grid)" />
 
-            {/* Threshold lines */}
-            {showThresholds &&
-              selectedMetric &&
-              thresholds[selectedMetric as keyof MetricThresholds] && (
-                <g>
-                  {Object.entries(thresholds[selectedMetric as keyof MetricThresholds]).map(
-                    ([level, value]) => {
-                      const config = metricConfigs[selectedMetric as keyof typeof metricConfigs];
-                      if (!config) return null;
+              {/* Threshold lines */}
+              {showThresholds &&
+                selectedMetric &&
+                thresholds[selectedMetric as keyof MetricThresholds] && (
+                  <g>
+                    {Object.entries(thresholds[selectedMetric as keyof MetricThresholds]).map(
+                      ([level, value]) => {
+                        const config = metricConfigs[selectedMetric as keyof typeof metricConfigs];
+                        if (!config) return null;
 
-                      const y =
-                        chartHeight -
-                        margin.bottom -
-                        (value / config.max) * (chartHeight - margin.top - margin.bottom);
-                      const color = level === 'good' ? '#10b981' : '#ef4444';
-                      const label = level === 'good' ? 'Good' : 'Poor';
+                        const y =
+                          chartHeight -
+                          margin.bottom -
+                          (value / config.max) * (chartHeight - margin.top - margin.bottom);
+                        const color = level === 'good' ? '#10b981' : '#ef4444';
+                        const label = level === 'good' ? 'Good' : 'Poor';
+
+                        return (
+                          <g key={level}>
+                            <line
+                              x1={margin.left}
+                              y1={y}
+                              x2={chartWidth - margin.right}
+                              y2={y}
+                              stroke={color}
+                              strokeWidth="1"
+                              strokeDasharray="5,5"
+                              opacity="0.7"
+                            />
+                            <text
+                              x={chartWidth - margin.right + 5}
+                              y={y + 4}
+                              fill={color}
+                              fontSize="10"
+                              fontWeight="bold"
+                            >
+                              {label}
+                            </text>
+                          </g>
+                        );
+                      }
+                    )}
+                  </g>
+                )}
+
+              {/* Data lines */}
+              {Object.keys(metricConfigs).map((metricKey) => {
+                const config = metricConfigs[metricKey as keyof typeof metricConfigs];
+                const points = visibleMetrics
+                  .map((metric) => getPointPosition(metric, metricKey as keyof PerformanceMetric))
+                  .filter((point) => point !== null) as { x: number; y: number }[];
+
+                if (points.length < 2) return null;
+
+                const pathData = points
+                  .map((point, index) => `${index === 0 ? 'M' : 'L'} ${point.x} ${point.y}`)
+                  .join(' ');
+
+                return (
+                  <g key={metricKey}>
+                    <path
+                      d={pathData}
+                      stroke={config.color}
+                      strokeWidth={selectedMetric === metricKey ? 3 : 2}
+                      fill="none"
+                      opacity={selectedMetric === null || selectedMetric === metricKey ? 1 : 0.3}
+                      className="cursor-pointer"
+                      onClick={() =>
+                        setSelectedMetric(selectedMetric === metricKey ? null : metricKey)
+                      }
+                    />
+
+                    {/* Data points */}
+                    {points.map((point, index) => {
+                      const metric = visibleMetrics[index];
+                      const value = metric[metricKey as keyof PerformanceMetric] as number;
+                      const isHovered = hoveredPoint === metric;
 
                       return (
-                        <g key={level}>
-                          <line
-                            x1={margin.left}
-                            y1={y}
-                            x2={chartWidth - margin.right}
-                            y2={y}
-                            stroke={color}
-                            strokeWidth="1"
-                            strokeDasharray="5,5"
-                            opacity="0.7"
-                          />
-                          <text
-                            x={chartWidth - margin.right + 5}
-                            y={y + 4}
-                            fill={color}
-                            fontSize="10"
-                            fontWeight="bold"
-                          >
-                            {label}
-                          </text>
-                        </g>
+                        <circle
+                          key={index}
+                          cx={point.x}
+                          cy={point.y}
+                          r={isHovered ? 6 : 4}
+                          fill={getPerformanceColor(value, metricKey)}
+                          stroke={config.color}
+                          strokeWidth="2"
+                          className="cursor-pointer"
+                          onMouseEnter={() => setHoveredPoint(metric)}
+                          onMouseLeave={() => setHoveredPoint(null)}
+                        />
                       );
-                    }
-                  )}
-                </g>
-              )}
+                    })}
+                  </g>
+                );
+              })}
 
-            {/* Data lines */}
-            {Object.keys(metricConfigs).map((metricKey) => {
-              const config = metricConfigs[metricKey as keyof typeof metricConfigs];
-              const points = visibleMetrics
-                .map((metric) => getPointPosition(metric, metricKey as keyof PerformanceMetric))
-                .filter((point) => point !== null) as { x: number; y: number }[];
+              {/* Event markers */}
+              {visibleMetrics.map((metric, index) => {
+                if (!metric.event) return null;
+                const point = getPointPosition(metric, 'lcp'); // Use any metric for positioning
+                if (!point) return null;
 
-              if (points.length < 2) return null;
-
-              const pathData = points
-                .map((point, index) => `${index === 0 ? 'M' : 'L'} ${point.x} ${point.y}`)
-                .join(' ');
-
-              return (
-                <g key={metricKey}>
-                  <path
-                    d={pathData}
-                    stroke={config.color}
-                    strokeWidth={selectedMetric === metricKey ? 3 : 2}
-                    fill="none"
-                    opacity={selectedMetric === null || selectedMetric === metricKey ? 1 : 0.3}
-                    className="cursor-pointer"
-                    onClick={() =>
-                      setSelectedMetric(selectedMetric === metricKey ? null : metricKey)
-                    }
-                  />
-
-                  {/* Data points */}
-                  {points.map((point, index) => {
-                    const metric = visibleMetrics[index];
-                    const value = metric[metricKey as keyof PerformanceMetric] as number;
-                    const isHovered = hoveredPoint === metric;
-
-                    return (
-                      <circle
-                        key={index}
-                        cx={point.x}
-                        cy={point.y}
-                        r={isHovered ? 6 : 4}
-                        fill={getPerformanceColor(value, metricKey)}
-                        stroke={config.color}
-                        strokeWidth="2"
-                        className="cursor-pointer"
-                        onMouseEnter={() => setHoveredPoint(metric)}
-                        onMouseLeave={() => setHoveredPoint(null)}
-                      />
-                    );
-                  })}
-                </g>
-              );
-            })}
-
-            {/* Event markers */}
-            {visibleMetrics.map((metric, index) => {
-              if (!metric.event) return null;
-              const point = getPointPosition(metric, 'lcp'); // Use any metric for positioning
-              if (!point) return null;
-
-              return (
-                <g key={`event-${index}`}>
-                  <line
-                    x1={point.x}
-                    y1={margin.top}
-                    x2={point.x}
-                    y2={chartHeight - margin.bottom}
-                    stroke="#8b5cf6"
-                    strokeWidth="2"
-                    strokeDasharray="5,5"
-                  />
-                  <text
-                    x={point.x}
-                    y={margin.top - 5}
-                    textAnchor="middle"
-                    fill="#8b5cf6"
-                    fontSize="10"
-                    fontWeight="bold"
-                  >
-                    {metric.event}
-                  </text>
-                </g>
-              );
-            })}
-          </svg>
+                return (
+                  <g key={`event-${index}`}>
+                    <line
+                      x1={point.x}
+                      y1={margin.top}
+                      x2={point.x}
+                      y2={chartHeight - margin.bottom}
+                      stroke="#8b5cf6"
+                      strokeWidth="2"
+                      strokeDasharray="5,5"
+                    />
+                    <text
+                      x={point.x}
+                      y={margin.top - 5}
+                      textAnchor="middle"
+                      fill="#8b5cf6"
+                      fontSize="10"
+                      fontWeight="bold"
+                    >
+                      {metric.event}
+                    </text>
+                  </g>
+                );
+              })}
+            </svg>
+          </div>
 
           {/* Legend */}
-          <div className="absolute top-4 right-4 bg-white border border-gray-200 rounded-lg p-3 shadow-lg">
+          <div className="mt-4 bg-white border border-gray-200 rounded-lg p-3 shadow-lg sm:absolute sm:top-4 sm:right-4 sm:mt-0">
             <div className="grid grid-cols-2 gap-2 text-xs">
               {Object.entries(metricConfigs).map(([key, config]) => (
                 <button

@@ -80,7 +80,7 @@ const Hooks: React.FC = () => {
               Subscribes to React context without introducing nesting. Eliminates "prop drilling"
               for deeply nested components.
             </p>
-            <div className="bg-indigo-100 p-3 rounded text-sm font-mono text-indigo-900">
+            <div className="bg-indigo-100 p-3 rounded text-sm font-mono text-indigo-900 overflow-x-auto">
               const theme = useContext(ThemeContext);
             </div>
           </div>
@@ -129,7 +129,7 @@ const Hooks: React.FC = () => {
             <p className="text-sm text-cyan-700 mb-2">
               Creates a mutable ref object that persists across renders. Useful for DOM access.
             </p>
-            <div className="bg-cyan-100 p-2 rounded text-xs font-mono text-cyan-900">
+            <div className="bg-cyan-100 p-2 rounded text-xs font-mono text-cyan-900 overflow-x-auto">
               const inputRef = useRef&lt;HTMLInputElement&gt;(null);
             </div>
           </div>
@@ -159,7 +159,7 @@ const Hooks: React.FC = () => {
 
           <div className="bg-gray-50 border-l-4 border-gray-400 p-4 rounded-r-lg">
             <h4 className="font-semibold text-gray-800 mb-2">Example: useLocalStorage Hook</h4>
-            <div className="bg-gray-100 p-3 rounded text-sm font-mono text-gray-900">
+            <div className="bg-gray-100 p-3 rounded text-sm font-mono text-gray-900 overflow-x-auto">
               function useLocalStorage(key, initialValue) {'{'}
               <br />
               &nbsp;&nbsp;const [storedValue, setStoredValue] = useState(() =&gt; {'{'}

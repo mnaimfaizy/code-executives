@@ -1065,7 +1065,7 @@ const RedBlackTreeVisualization: React.FC<RBVisualizationProps> = ({
 
       {/* Controls */}
       <div className="flex flex-wrap gap-4 mb-6">
-        <div className="flex items-center space-x-2">
+        <div className="flex flex-wrap items-center gap-2">
           <input
             type="number"
             placeholder="Value to insert"
@@ -1085,7 +1085,7 @@ const RedBlackTreeVisualization: React.FC<RBVisualizationProps> = ({
           </button>
         </div>
 
-        <div className="flex items-center space-x-2">
+        <div className="flex flex-wrap items-center gap-2">
           <input
             type="number"
             placeholder="Value to delete"
@@ -1105,7 +1105,7 @@ const RedBlackTreeVisualization: React.FC<RBVisualizationProps> = ({
           </button>
         </div>
 
-        <div className="flex items-center space-x-2">
+        <div className="flex flex-wrap items-center gap-2">
           <input
             type="number"
             placeholder="Value to search"
@@ -1134,7 +1134,7 @@ const RedBlackTreeVisualization: React.FC<RBVisualizationProps> = ({
 
       {/* Red-Black Properties */}
       <div className="mb-4 p-4 bg-red-50 rounded-lg">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:flex-nowrap sm:gap-0">
           <div className="text-sm">
             <span className="font-medium text-red-700">RB Properties: </span>
             <span
@@ -1155,7 +1155,7 @@ const RedBlackTreeVisualization: React.FC<RBVisualizationProps> = ({
       </div>
 
       {/* Tree Visualization */}
-      <div className="relative bg-white rounded-lg border border-gray-200 p-4">
+      <div className="relative bg-white rounded-lg border border-gray-200 p-2 sm:p-4">
         <svg
           width={SVG_WIDTH}
           height={SVG_HEIGHT}
@@ -1258,7 +1258,7 @@ const RedBlackTreeVisualization: React.FC<RBVisualizationProps> = ({
         </svg>
 
         {nodes.size === 0 && (
-          <div className="absolute inset-0 flex items-center justify-center">
+          <div className="flex items-center justify-center sm:absolute sm:inset-0">
             <div className="text-center backdrop-blur-sm bg-white/30 rounded-2xl p-8 border-4 border-gradient-to-r from-red-200 via-purple-200 to-blue-200 shadow-xl">
               <div className="text-6xl mb-4 animate-pulse">🔴⚫</div>
               <p className="text-base font-medium text-gray-700 mb-2">
@@ -1278,7 +1278,7 @@ const RedBlackTreeVisualization: React.FC<RBVisualizationProps> = ({
           <Palette className="w-5 h-5 mr-2 text-indigo-600" />
           Node Types & States
         </h4>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-sm">
           <div className="flex items-center space-x-3 bg-white rounded-lg p-2 shadow-sm">
             <div className="w-6 h-6 rounded-full bg-gradient-to-br from-red-400 to-red-600 shadow-md"></div>
             <span className="font-medium text-gray-700">Red Node</span>

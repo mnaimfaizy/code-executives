@@ -165,7 +165,7 @@ const UnionFindVisualization: React.FC<UnionFindVisualizationProps> = ({ classNa
 
   return (
     <div
-      className={`relative w-full h-96 bg-white rounded-lg border-2 border-gray-200 p-4 ${className}`}
+      className={`relative w-full min-h-96 sm:h-96 bg-white rounded-lg border-2 border-gray-200 p-4 ${className}`}
     >
       {/* Title */}
       <div className="text-center mb-4">
@@ -178,7 +178,7 @@ const UnionFindVisualization: React.FC<UnionFindVisualizationProps> = ({ classNa
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-3 gap-4 mb-4 text-sm">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-4 text-sm">
         <div className="text-center">
           <div className="font-semibold text-blue-600">{setCount}</div>
           <div className="text-gray-600">Sets</div>
@@ -196,7 +196,7 @@ const UnionFindVisualization: React.FC<UnionFindVisualizationProps> = ({ classNa
       </div>
 
       {/* Visualization */}
-      <div className="relative mb-4" style={{ height: '200px' }}>
+      <div className="relative mb-4 overflow-x-auto" style={{ minHeight: '200px' }}>
         <svg width="400" height="200" className="border border-gray-300 rounded">
           {/* Edges */}
           {edges.map((edge, index) => {

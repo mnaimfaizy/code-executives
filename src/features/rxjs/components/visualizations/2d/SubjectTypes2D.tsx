@@ -310,8 +310,8 @@ const SubjectTypes2D: React.FC<SubjectTypes2DProps> = ({
         <p className="text-sm text-gray-600">{getSubjectTypeDescription(subjectType)}</p>
       </div>
 
-      {/* Visualization */}
-      <div className="relative">
+      {/* Visualization (the top subscriber is drawn above the svg: pt-40 makes room) */}
+      <div className="relative overflow-x-auto pt-40 sm:overflow-visible sm:pt-0">
         <svg width={width} height={height} className="overflow-visible">
           {/* Time Progress Indicator */}
           <line

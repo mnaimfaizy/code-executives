@@ -204,12 +204,12 @@ function Counter() {
         >
           {isPlaying ? 'Pause' : 'Play'} Animation
         </button>
-        <div className="flex items-center space-x-2">
+        <div className="flex min-w-0 items-center space-x-2">
           <span className="text-sm text-gray-600">Step:</span>
           <select
             value={currentStep}
             onChange={(e) => handleStepChange(Number(e.target.value))}
-            className="px-3 py-1 border border-gray-300 rounded-md text-sm"
+            className="min-w-0 px-3 py-1 border border-gray-300 rounded-md text-sm"
           >
             {steps.map((step, index) => (
               <option key={step.id} value={index}>
@@ -263,7 +263,7 @@ function Counter() {
                 <span>Server-Side HTML</span>
               </h5>
               <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
-                <pre className="text-sm font-mono text-gray-800 whitespace-pre-wrap">
+                <pre className="text-sm font-mono text-gray-800 break-words whitespace-pre-wrap">
                   {currentStepData.serverContent}
                 </pre>
               </div>
@@ -277,7 +277,7 @@ function Counter() {
               </h5>
               <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
                 {currentStepData.clientContent ? (
-                  <pre className="text-sm font-mono text-gray-800 whitespace-pre-wrap">
+                  <pre className="text-sm font-mono text-gray-800 break-words whitespace-pre-wrap">
                     {currentStepData.clientContent}
                   </pre>
                 ) : (

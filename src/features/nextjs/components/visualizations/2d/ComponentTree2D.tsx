@@ -301,7 +301,7 @@ const ComponentTree2D: React.FC<ComponentTree2DProps> = ({
 
       {/* Controls */}
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center space-x-4">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <button
             onClick={() => setExpandedNodes(new Set())}
             className="px-4 py-2 bg-gray-500 hover:bg-gray-600 text-white rounded-lg font-medium transition-colors"
@@ -326,7 +326,7 @@ const ComponentTree2D: React.FC<ComponentTree2DProps> = ({
         </div>
 
         {/* Legend */}
-        <div className="flex items-center space-x-4 text-sm">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
           <div className="flex items-center space-x-2">
             <div className="w-4 h-4 bg-green-500 rounded"></div>
             <span>Server Component</span>
@@ -355,7 +355,7 @@ const ComponentTree2D: React.FC<ComponentTree2DProps> = ({
       {selectedNode && showDetails && (
         <div className="bg-white border border-gray-200 rounded-lg p-6">
           <div className="flex items-center justify-between mb-4">
-            <h4 className="text-lg font-semibold text-gray-900 flex items-center space-x-2">
+            <h4 className="text-lg font-semibold text-gray-900 flex flex-wrap items-center gap-x-2 gap-y-1">
               <span>{getNodeIcon(selectedNode.type)}</span>
               <span>{selectedNode.name}</span>
               <span

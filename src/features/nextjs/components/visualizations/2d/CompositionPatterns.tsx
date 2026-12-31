@@ -535,7 +535,7 @@ export function ClientDashboard({ user, posts }) {
                         <span>Server Component</span>
                       </h5>
                       <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
-                        <pre className="text-sm font-mono text-gray-800 whitespace-pre-wrap">
+                        <pre className="text-sm font-mono text-gray-800 break-words whitespace-pre-wrap">
                           {pattern.serverCode}
                         </pre>
                       </div>
@@ -550,7 +550,7 @@ export function ClientDashboard({ user, posts }) {
                         <span>Client Component</span>
                       </h5>
                       <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
-                        <pre className="text-sm font-mono text-gray-800 whitespace-pre-wrap">
+                        <pre className="text-sm font-mono text-gray-800 break-words whitespace-pre-wrap">
                           {pattern.clientCode}
                         </pre>
                       </div>

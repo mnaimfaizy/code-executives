@@ -276,7 +276,7 @@ const CodeSplitter: React.FC<CodeSplitterProps> = ({
 
                     {selectedModule === module.name && showDetails && (
                       <div className="mt-4 p-3 bg-gray-50 rounded-lg">
-                        <pre className="text-sm font-mono text-gray-800 whitespace-pre-wrap">
+                        <pre className="text-sm font-mono text-gray-800 break-words whitespace-pre-wrap">
                           {module.code}
                         </pre>
                       </div>
@@ -327,7 +327,7 @@ const CodeSplitter: React.FC<CodeSplitterProps> = ({
                         <summary className="cursor-pointer text-blue-600 hover:text-blue-800">
                           View Code
                         </summary>
-                        <pre className="mt-2 p-2 bg-white border border-gray-200 rounded text-xs font-mono text-gray-800 whitespace-pre-wrap">
+                        <pre className="mt-2 p-2 bg-white border border-gray-200 rounded text-xs font-mono text-gray-800 break-words whitespace-pre-wrap">
                           {module.code}
                         </pre>
                       </details>

@@ -447,7 +447,7 @@ const Engine2D: React.FC<Engine2DProps> = ({ activeDemo, onAnimationStateChange 
     <div className="w-full max-w-6xl mx-auto">
       {/* Engine Pipeline Visualization */}
       <div className="bg-gray-50 rounded-lg p-4 mb-6">
-        <div className="flex justify-between items-center mb-4">
+        <div className="mb-4 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-0">
           <h3 className="text-lg font-semibold text-gray-800">{getDemoTitle()}</h3>
           <div className="flex items-center space-x-4">
             <div className="text-sm">
@@ -705,9 +705,9 @@ const Engine2D: React.FC<Engine2DProps> = ({ activeDemo, onAnimationStateChange 
 
       {/* Performance Metrics */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-        <div className="bg-white rounded-lg p-4 shadow-md border-l-4 border-blue-500">
+        <div className="bg-white rounded-lg p-3 sm:p-4 shadow-md border-l-4 border-blue-500">
           <h3 className="text-sm font-semibold text-gray-600">Processing Speed</h3>
-          <div className="text-2xl font-bold text-blue-600">
+          <div className="text-lg sm:text-2xl font-bold text-blue-600">
             {animationPhase === 'processing'
               ? 'Active'
               : animationPhase === 'complete'
@@ -717,23 +717,23 @@ const Engine2D: React.FC<Engine2DProps> = ({ activeDemo, onAnimationStateChange 
           <p className="text-xs text-gray-500">Pipeline Status</p>
         </div>
 
-        <div className="bg-white rounded-lg p-4 shadow-md border-l-4 border-green-500">
+        <div className="bg-white rounded-lg p-3 sm:p-4 shadow-md border-l-4 border-green-500">
           <h3 className="text-sm font-semibold text-gray-600">Optimization</h3>
-          <div className="text-2xl font-bold text-green-600">
+          <div className="text-lg sm:text-2xl font-bold text-green-600">
             {activeDemo === 3 ? 'TurboFan' : activeDemo === 2 ? 'Ignition' : 'V8'}
           </div>
           <p className="text-xs text-gray-500">Engine Component</p>
         </div>
 
-        <div className="bg-white rounded-lg p-4 shadow-md border-l-4 border-purple-500">
+        <div className="bg-white rounded-lg p-3 sm:p-4 shadow-md border-l-4 border-purple-500">
           <h3 className="text-sm font-semibold text-gray-600">Pipeline Steps</h3>
-          <div className="text-2xl font-bold text-purple-600">{steps.length}</div>
+          <div className="text-lg sm:text-2xl font-bold text-purple-600">{steps.length}</div>
           <p className="text-xs text-gray-500">Total Stages</p>
         </div>
 
-        <div className="bg-white rounded-lg p-4 shadow-md border-l-4 border-orange-500">
+        <div className="bg-white rounded-lg p-3 sm:p-4 shadow-md border-l-4 border-orange-500">
           <h3 className="text-sm font-semibold text-gray-600">Current Step</h3>
-          <div className="text-2xl font-bold text-orange-600">
+          <div className="text-lg sm:text-2xl font-bold text-orange-600">
             {animationPhase === 'processing'
               ? currentStep + 1
               : animationPhase === 'complete'

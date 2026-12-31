@@ -57,5 +57,22 @@ describe('PipelineViewer', () => {
       });
       expect(box('Request Start')).toHaveClass('bg-blue-100');
     });
+
+    it('shows the status that the selected step has now, not the one it had when clicked', () => {
+      render(<PipelineViewer />);
+      fireEvent.click(screen.getByText('Response'));
+      const status = screen.getByText('Status:').parentElement;
+      expect(status).toHaveTextContent('Status: pending');
+
+      fireEvent.click(screen.getByRole('button', { name: /Play/ }));
+      act(() => {
+        vi.advanceTimersByTime(1000);
+      });
+      expect(status).toHaveTextContent('Status: processing');
+      act(() => {
+        vi.advanceTimersByTime(1000);
+      });
+      expect(status).toHaveTextContent('Status: completed');
+    });
   });
 });

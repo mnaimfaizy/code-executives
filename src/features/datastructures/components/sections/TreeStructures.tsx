@@ -47,11 +47,11 @@ const TreeStructures: React.FC = () => {
     <>
       <ThemeCard>
         <div className="space-y-6">
-          <div className="flex items-start space-x-4">
+          <div className="flex flex-wrap items-start gap-4 sm:flex-nowrap">
             <div className="bg-blue-100 p-3 rounded-lg">
               <TreePine className="w-6 h-6 text-blue-600" />
             </div>
-            <div className="flex-1">
+            <div className="w-full min-w-0 sm:w-auto sm:flex-1">
               <h3 className="text-xl font-bold text-gray-900 mb-2">Tree Structures Overview</h3>
               <p className="text-gray-700 mb-4">
                 Trees are fundamental data structures that organize data hierarchically, making them

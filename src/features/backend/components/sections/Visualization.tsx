@@ -28,10 +28,12 @@ const Visualization: React.FC = () => {
   return (
     <div className="space-y-8">
       {/* Hero */}
-      <div className="bg-gradient-to-br from-slate-50 via-white to-zinc-50 rounded-2xl p-8 border border-slate-200 shadow-lg">
+      <div className="bg-gradient-to-br from-slate-50 via-white to-zinc-50 rounded-2xl p-6 border border-slate-200 shadow-lg sm:p-8">
         <div className="flex items-center space-x-3 mb-4">
           <Eye className="w-8 h-8 text-slate-600" />
-          <h1 className="text-4xl font-bold text-gray-900">Interactive Visualizations</h1>
+          <h1 className="text-3xl font-bold text-gray-900 sm:text-4xl">
+            Interactive Visualizations
+          </h1>
         </div>
         <p className="text-xl text-gray-700 leading-relaxed max-w-4xl">
           Backend concepts can feel abstract — invisible processes communicating over networks.

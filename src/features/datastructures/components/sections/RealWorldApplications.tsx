@@ -194,7 +194,7 @@ const RealWorldApplications: React.FC = () => {
   const selectedCase = useCases.find((uc) => uc.id === selectedUseCase) || useCases[0];
 
   return (
-    <div className="max-w-7xl mx-auto p-6 space-y-12">
+    <div className="max-w-7xl mx-auto py-6 sm:px-6 space-y-12">
       {/* Header */}
       <div className="text-center space-y-4">
         <div className="flex items-center justify-center space-x-2 text-green-600">
@@ -211,7 +211,7 @@ const RealWorldApplications: React.FC = () => {
 
       {/* Tab Navigation */}
       <div className="flex justify-center">
-        <div className="flex bg-gray-100 rounded-lg p-1">
+        <div className="flex flex-col bg-gray-100 rounded-lg p-1 sm:flex-row">
           <button
             onClick={() => setActiveTab('showcase')}
             className={`px-6 py-3 rounded-md font-medium transition-colors ${
@@ -274,7 +274,7 @@ const RealWorldApplications: React.FC = () => {
           </div>
 
           {/* Selected Use Case Details */}
-          <div className="bg-white rounded-xl p-8 shadow-sm border border-gray-200">
+          <div className="bg-white rounded-xl p-5 sm:p-8 shadow-sm border border-gray-200">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
               {/* Left Column */}
               <div className="space-y-6">
@@ -357,7 +357,7 @@ const RealWorldApplications: React.FC = () => {
       {/* Performance Benchmarks Tab */}
       {activeTab === 'benchmarks' && (
         <div className="space-y-8">
-          <div className="bg-white rounded-xl p-8 shadow-sm border border-gray-200">
+          <div className="bg-white rounded-xl p-5 sm:p-8 shadow-sm border border-gray-200">
             <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center">
               <Zap className="w-6 h-6 mr-2 text-yellow-600" />
               Performance Benchmarks
@@ -456,7 +456,7 @@ const RealWorldApplications: React.FC = () => {
       {/* Recommendation Engine Tab */}
       {activeTab === 'recommender' && (
         <div className="space-y-8">
-          <div className="bg-white rounded-xl p-8 shadow-sm border border-gray-200">
+          <div className="bg-white rounded-xl p-5 sm:p-8 shadow-sm border border-gray-200">
             <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center">
               <Brain className="w-6 h-6 mr-2 text-purple-600" />
               Data Structure Recommendation Engine

@@ -413,7 +413,7 @@ function merge(left, right) {
       {/* Difficulty Selector */}
       <ThemeCard className="p-6">
         <h2 className="text-2xl font-bold text-gray-900 mb-4">Select Difficulty</h2>
-        <div className="flex justify-center space-x-4">
+        <div className="flex flex-wrap justify-center gap-x-4 gap-y-2">
           {(['beginner', 'intermediate', 'advanced'] as const).map((diff) => (
             <button
               key={diff}
@@ -436,10 +436,10 @@ function merge(left, right) {
       {/* Current Challenge */}
       {currentChallenge && (
         <ThemeCard className="p-6">
-          <div className="flex justify-between items-start mb-4">
+          <div className="flex flex-wrap justify-between items-start gap-y-3 mb-4 sm:flex-nowrap">
             <div>
               <h3 className="text-xl font-bold text-gray-900 mb-2">{currentChallenge.title}</h3>
-              <div className="flex items-center space-x-4">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                 <span
                   className={`px-2 py-1 rounded text-sm font-medium ${getDifficultyColor(currentChallenge.difficulty)}`}
                 >

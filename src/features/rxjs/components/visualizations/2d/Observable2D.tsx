@@ -121,6 +121,9 @@ const Observable2D: React.FC<Observable2DProps> = ({
     return startX + (time / totalDuration) * timelineWidth;
   };
 
+  const getSubscriberY = (index: number) => startY + 100 + index * (subscriberHeight + 20);
+  const lastSubscriberY = getSubscriberY(subscribersState.length - 1);
+
   const getEmissionOpacity = (emission: EmissionData, subscriber: SubscriberData) => {
     if (!subscriber.active) return 0.1;
 
@@ -144,7 +147,7 @@ const Observable2D: React.FC<Observable2DProps> = ({
   return (
     <div className={`bg-white rounded-xl border border-gray-200 shadow-sm p-6 ${className}`}>
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="mb-6 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-0">
         <div>
           <h3 className="text-xl font-bold text-gray-900 mb-2">
             Observable Lifecycle Visualization
@@ -191,7 +194,7 @@ const Observable2D: React.FC<Observable2DProps> = ({
       </div>
 
       {/* Visualization */}
-      <div className="relative">
+      <div className="relative overflow-x-auto sm:overflow-visible">
         <svg width={width} height={height} className="overflow-visible">
           {/* Time Progress Indicator */}
           <line
@@ -279,7 +282,7 @@ const Observable2D: React.FC<Observable2DProps> = ({
 
           {/* Subscriber Timelines */}
           {subscribersState.map((subscriber, index) => {
-            const yPos = startY + 100 + index * (subscriberHeight + 20);
+            const yPos = getSubscriberY(index);
 
             return (
               <g key={subscriber.id}>
@@ -411,6 +414,11 @@ const Observable2D: React.FC<Observable2DProps> = ({
             </text>
           </g>
         </svg>
+        {/* On a phone this box scrolls and would cut off observers drawn below the svg */}
+        <div
+          className="sm:hidden"
+          style={{ height: Math.max(0, lastSubscriberY + subscriberHeight / 2 - height) }}
+        />
       </div>
 
       {/* Info Panel */}

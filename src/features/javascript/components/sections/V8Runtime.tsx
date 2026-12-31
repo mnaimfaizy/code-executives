@@ -1240,7 +1240,7 @@ const V8Runtime: React.FC = () => {
       {/* ── Optimization Techniques ────────────────────────────────────────── */}
       <div className="bg-white rounded-xl p-8 mb-8 shadow-lg border border-gray-200">
         <h2 className="text-3xl font-bold text-gray-900 mb-6">Optimization Techniques</h2>
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {optimizationTechniques.map((t) => {
             const c = colorCls[t.color];
             return (
@@ -1292,7 +1292,7 @@ const V8Runtime: React.FC = () => {
             </button>
           ))}
         </div>
-        <div className="grid md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <div className="flex items-center gap-2 mb-1">
               <BookOpen className="w-4 h-4 text-red-600" />

@@ -386,9 +386,9 @@ const ComponentExplorer: React.FC<ComponentExplorerProps> = ({
                   }))
                 }
               >
-                <div className="flex items-center space-x-2">
+                <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                   <span>{component.type === 'server' ? '🖥️' : '💻'}</span>
-                  <span className="font-medium">{component.name}</span>
+                  <span className="min-w-0 font-medium break-words">{component.name}</span>
                   <span
                     className={`px-2 py-1 rounded text-xs ${
                       component.type === 'server'
@@ -417,8 +417,8 @@ const ComponentExplorer: React.FC<ComponentExplorerProps> = ({
         <div className="bg-white border border-gray-200 rounded-lg p-6">
           {selectedComponent ? (
             <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <h4 className="text-lg font-semibold text-gray-900">
+              <div className="flex flex-wrap items-center justify-between gap-2 sm:flex-nowrap sm:gap-0">
+                <h4 className="min-w-0 text-lg font-semibold text-gray-900 break-words">
                   Edit {selectedComponent.name}
                 </h4>
                 <span
@@ -557,7 +557,7 @@ const ComponentExplorer: React.FC<ComponentExplorerProps> = ({
         <div className="bg-white border border-gray-200 rounded-lg p-6">
           <h4 className="text-lg font-semibold text-gray-900 mb-4">Generated Page Code</h4>
           <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
-            <pre className="text-sm font-mono text-gray-800 whitespace-pre-wrap overflow-x-auto">
+            <pre className="text-sm font-mono text-gray-800 break-words whitespace-pre-wrap overflow-x-auto">
               {explorerState.output}
             </pre>
           </div>
@@ -579,9 +579,7 @@ const ComponentExplorer: React.FC<ComponentExplorerProps> = ({
           <div className="text-sm text-gray-600">Client Components</div>
         </div>
         <div className="bg-white border border-gray-200 rounded-lg p-4 text-center">
-          <div className="text-2xl font-bold text-gray-600">
-            {explorerState.components.length}
-          </div>
+          <div className="text-2xl font-bold text-gray-600">{explorerState.components.length}</div>
           <div className="text-sm text-gray-600">Total Components</div>
         </div>
       </div>

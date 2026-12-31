@@ -72,10 +72,10 @@ const BuffersStreams: React.FC = () => {
           binary data — bytes that represent files, network packets, images, or any other binary
           content.
         </p>
-        <div className="grid md:grid-cols-2 gap-6 mb-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
           <div className="bg-gray-900 rounded-lg p-4 border border-gray-700">
             <h4 className="text-sm font-semibold text-green-400 mb-3">Creating Buffers</h4>
-            <pre className="text-sm text-gray-300 font-mono whitespace-pre-wrap">{`// From string
+            <pre className="text-sm text-gray-300 font-mono break-words whitespace-pre-wrap">{`// From string
 const buf1 = Buffer.from('Hello');
 // <Buffer 48 65 6c 6c 6f>
 
@@ -169,11 +169,11 @@ buf1.toString('base64'); // 'SGVsbG8='`}</pre>
           When a readable stream produces data faster than the writable stream can consume it, data
           accumulates in memory. This is <strong>backpressure</strong>.
         </p>
-        <div className="grid md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="bg-red-50 rounded-xl p-5 border border-red-200">
             <h4 className="font-semibold text-red-800 mb-3">❌ Without .pipe() — Memory Leak!</h4>
             <div className="bg-gray-900 rounded-lg p-3 border border-red-700/30">
-              <pre className="text-xs text-red-400 font-mono whitespace-pre-wrap">{`// BAD: Ignores backpressure
+              <pre className="text-xs text-red-400 font-mono break-words whitespace-pre-wrap">{`// BAD: Ignores backpressure
 readable.on('data', (chunk) => {
   writable.write(chunk);
   // If writable is slow, data
@@ -184,7 +184,7 @@ readable.on('data', (chunk) => {
           <div className="bg-green-50 rounded-xl p-5 border border-green-200">
             <h4 className="font-semibold text-green-800 mb-3">✅ With .pipe() — Auto-managed</h4>
             <div className="bg-gray-900 rounded-lg p-3 border border-green-700/30">
-              <pre className="text-xs text-green-400 font-mono whitespace-pre-wrap">{`// GOOD: pipe() handles backpressure
+              <pre className="text-xs text-green-400 font-mono break-words whitespace-pre-wrap">{`// GOOD: pipe() handles backpressure
 readable.pipe(transform).pipe(writable);
 
 // Or use pipeline() for error handling

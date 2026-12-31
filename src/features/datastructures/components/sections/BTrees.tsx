@@ -51,11 +51,11 @@ const BTrees: React.FC = () => {
     <>
       <ThemeCard>
         <div className="space-y-6">
-          <div className="flex items-start space-x-4">
+          <div className="flex flex-wrap items-start gap-4 sm:flex-nowrap">
             <div className="bg-teal-100 p-3 rounded-lg">
               <Database className="w-6 h-6 text-teal-600" />
             </div>
-            <div className="flex-1">
+            <div className="w-full min-w-0 sm:w-auto sm:flex-1">
               <h3 className="text-xl font-bold text-gray-900 mb-2">B-Tree Properties</h3>
               <p className="text-gray-700 mb-4">
                 Essential characteristics that make B-Trees ideal for storage systems and databases.
@@ -110,11 +110,11 @@ const BTrees: React.FC = () => {
 
       <ThemeCard>
         <div className="space-y-6">
-          <div className="flex items-start space-x-4">
+          <div className="flex flex-wrap items-start gap-4 sm:flex-nowrap">
             <div className="bg-green-100 p-3 rounded-lg">
               <Zap className="w-6 h-6 text-green-600" />
             </div>
-            <div className="flex-1">
+            <div className="w-full min-w-0 sm:w-auto sm:flex-1">
               <h3 className="text-xl font-bold text-gray-900 mb-2">Interactive B-Tree</h3>
               <p className="text-gray-700 mb-4">
                 Explore B-Tree operations and see how nodes split and merge to maintain balance.
@@ -129,11 +129,11 @@ const BTrees: React.FC = () => {
 
       <ThemeCard>
         <div className="space-y-6">
-          <div className="flex items-start space-x-4">
+          <div className="flex flex-wrap items-start gap-4 sm:flex-nowrap">
             <div className="bg-purple-100 p-3 rounded-lg">
               <HardDrive className="w-6 h-6 text-purple-600" />
             </div>
-            <div className="flex-1">
+            <div className="w-full min-w-0 sm:w-auto sm:flex-1">
               <h3 className="text-xl font-bold text-gray-900 mb-2">Storage System Design</h3>
               <p className="text-gray-700 mb-4">
                 Understanding why B-Trees are optimized for disk storage and database systems.
@@ -182,11 +182,11 @@ const BTrees: React.FC = () => {
 
       <ThemeCard>
         <div className="space-y-6">
-          <div className="flex items-start space-x-4">
+          <div className="flex flex-wrap items-start gap-4 sm:flex-nowrap">
             <div className="bg-orange-100 p-3 rounded-lg">
               <BarChart3 className="w-6 h-6 text-orange-600" />
             </div>
-            <div className="flex-1">
+            <div className="w-full min-w-0 sm:w-auto sm:flex-1">
               <h3 className="text-xl font-bold text-gray-900 mb-2">B-Tree Operations</h3>
               <p className="text-gray-700 mb-4">
                 Core operations that maintain B-Tree properties through splits and merges.
@@ -221,11 +221,11 @@ const BTrees: React.FC = () => {
 
       <ThemeCard>
         <div className="space-y-6">
-          <div className="flex items-start space-x-4">
+          <div className="flex flex-wrap items-start gap-4 sm:flex-nowrap">
             <div className="bg-blue-100 p-3 rounded-lg">
               <BookOpen className="w-6 h-6 text-blue-600" />
             </div>
-            <div className="flex-1">
+            <div className="w-full min-w-0 sm:w-auto sm:flex-1">
               <h3 className="text-xl font-bold text-gray-900 mb-2">B-Tree Variants</h3>
               <p className="text-gray-700 mb-4">
                 Specialized B-Tree implementations for different storage and access patterns.
@@ -257,11 +257,11 @@ const BTrees: React.FC = () => {
 
       <ThemeCard>
         <div className="space-y-6">
-          <div className="flex items-start space-x-4">
+          <div className="flex flex-wrap items-start gap-4 sm:flex-nowrap">
             <div className="bg-indigo-100 p-3 rounded-lg">
               <Settings className="w-6 h-6 text-indigo-600" />
             </div>
-            <div className="flex-1">
+            <div className="w-full min-w-0 sm:w-auto sm:flex-1">
               <h3 className="text-xl font-bold text-gray-900 mb-2">Real-World Applications</h3>
               <p className="text-gray-700 mb-4">
                 B-Trees are the backbone of modern database and file system implementations.
@@ -299,11 +299,11 @@ const BTrees: React.FC = () => {
 
       <ThemeCard>
         <div className="space-y-6">
-          <div className="flex items-start space-x-4">
+          <div className="flex flex-wrap items-start gap-4 sm:flex-nowrap">
             <div className="bg-yellow-100 p-3 rounded-lg">
               <BarChart3 className="w-6 h-6 text-yellow-600" />
             </div>
-            <div className="flex-1">
+            <div className="w-full min-w-0 sm:w-auto sm:flex-1">
               <h3 className="text-xl font-bold text-gray-900 mb-2">Performance Characteristics</h3>
               <p className="text-gray-700 mb-4">
                 Understanding B-Tree performance in different scenarios and optimizations.

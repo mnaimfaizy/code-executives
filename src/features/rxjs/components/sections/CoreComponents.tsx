@@ -151,48 +151,48 @@ const CoreComponents: React.FC = () => {
             How They Work Together
           </h2>
 
-          <div className="bg-white rounded-xl p-8 border border-gray-200 shadow-sm">
+          <div className="bg-white rounded-xl p-4 sm:p-8 border border-gray-200 shadow-sm">
             <div className="max-w-4xl mx-auto">
               {/* Flow Diagram */}
               <div className="flex items-center justify-between mb-8">
                 {/* Source */}
                 <div className="text-center">
-                  <div className="mx-auto w-20 h-20 sm:w-28 sm:h-28 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-bold text-sm sm:text-lg mb-3">
+                  <div className="mx-auto w-18 h-18 sm:w-28 sm:h-28 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-bold text-xs sm:text-lg mb-3">
                     Source
                   </div>
-                  <p className="text-sm text-gray-600">Observable</p>
+                  <p className="text-xs sm:text-sm text-gray-600">Observable</p>
                 </div>
 
                 {/* Arrow 1 */}
                 <div className="flex-1 flex items-center justify-center">
-                  <div className="flex items-center space-x-2 px-4">
-                    <div className="w-8 h-0.5 bg-gray-400"></div>
+                  <div className="flex items-center px-1 sm:space-x-2 sm:px-4">
+                    <div className="w-2 sm:w-8 h-0.5 bg-gray-400"></div>
                     <div className="w-0 h-0 border-l-4 border-l-gray-400 border-t-2 border-t-transparent border-b-2 border-b-transparent"></div>
                   </div>
                 </div>
 
                 {/* Transform */}
                 <div className="text-center">
-                  <div className="mx-auto w-20 h-20 sm:w-28 sm:h-28 bg-gradient-to-br from-purple-500 to-pink-600 rounded-full flex items-center justify-center text-white font-bold text-sm sm:text-lg mb-3">
+                  <div className="mx-auto w-18 h-18 sm:w-28 sm:h-28 bg-gradient-to-br from-purple-500 to-pink-600 rounded-full flex items-center justify-center text-white font-bold text-xs sm:text-lg mb-3">
                     Transform
                   </div>
-                  <p className="text-sm text-gray-600">Operators</p>
+                  <p className="text-xs sm:text-sm text-gray-600">Operators</p>
                 </div>
 
                 {/* Arrow 2 */}
                 <div className="flex-1 flex items-center justify-center">
-                  <div className="flex items-center space-x-2 px-4">
-                    <div className="w-8 h-0.5 bg-gray-400"></div>
+                  <div className="flex items-center px-1 sm:space-x-2 sm:px-4">
+                    <div className="w-2 sm:w-8 h-0.5 bg-gray-400"></div>
                     <div className="w-0 h-0 border-l-4 border-l-gray-400 border-t-2 border-t-transparent border-b-2 border-b-transparent"></div>
                   </div>
                 </div>
 
                 {/* Consume */}
                 <div className="text-center">
-                  <div className="mx-auto w-20 h-20 sm:w-28 sm:h-28 bg-gradient-to-br from-green-500 to-teal-600 rounded-full flex items-center justify-center text-white font-bold text-sm sm:text-lg mb-3">
+                  <div className="mx-auto w-18 h-18 sm:w-28 sm:h-28 bg-gradient-to-br from-green-500 to-teal-600 rounded-full flex items-center justify-center text-white font-bold text-xs sm:text-lg mb-3">
                     Consume
                   </div>
-                  <p className="text-sm text-gray-600">Observer</p>
+                  <p className="text-xs sm:text-sm text-gray-600">Observer</p>
                 </div>
               </div>
 

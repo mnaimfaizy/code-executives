@@ -677,7 +677,7 @@ const ArchitecturePatterns2D: React.FC<ArchitecturePatterns2DProps> = ({ classNa
         })}
       </div>
 
-      <div className="grid lg:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Diagram */}
         <div className={`rounded-xl border-2 ${p.borderColor} ${p.bgColor} p-6 shadow-lg`}>
           <div className="flex items-center gap-3 mb-4">

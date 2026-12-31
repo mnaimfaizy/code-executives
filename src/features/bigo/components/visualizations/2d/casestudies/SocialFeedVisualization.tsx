@@ -237,7 +237,7 @@ const SocialFeedVisualization: React.FC<SocialFeedVisualizationProps> = ({ class
 
   return (
     <div
-      className={`relative w-full h-96 bg-white rounded-lg border-2 border-gray-200 p-4 ${className}`}
+      className={`relative w-full min-h-96 sm:h-96 bg-white rounded-lg border-2 border-gray-200 p-4 ${className}`}
     >
       {/* Title */}
       <div className="text-center mb-4">
@@ -259,7 +259,7 @@ const SocialFeedVisualization: React.FC<SocialFeedVisualizationProps> = ({ class
       </div>
 
       {/* Algorithm Results */}
-      <div className="grid grid-cols-2 gap-4 mb-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
         {algorithmResults.map((result, index) => (
           <div
             key={index}
@@ -306,7 +306,7 @@ const SocialFeedVisualization: React.FC<SocialFeedVisualizationProps> = ({ class
               ?.posts.map((post, index) => (
                 <div
                   key={post.id}
-                  className="flex items-center justify-between py-1 border-b border-gray-200 last:border-b-0"
+                  className="flex flex-wrap items-center justify-between py-1 border-b border-gray-200 last:border-b-0 sm:flex-nowrap"
                 >
                   <div className="flex items-center space-x-3">
                     <span className="font-bold text-gray-600 w-6">{index + 1}.</span>

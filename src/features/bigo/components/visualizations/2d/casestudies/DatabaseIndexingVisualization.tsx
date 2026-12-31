@@ -98,7 +98,7 @@ const DatabaseIndexingVisualization: React.FC<DatabaseIndexingVisualizationProps
       </div>
 
       {/* Controls */}
-      <div className="flex justify-center items-center space-x-4 mb-4">
+      <div className="flex flex-wrap justify-center items-center gap-x-4 gap-y-2 mb-4 sm:flex-nowrap">
         <div className="flex items-center space-x-2">
           <label className="text-sm font-medium text-gray-700">Data Size:</label>
           <select

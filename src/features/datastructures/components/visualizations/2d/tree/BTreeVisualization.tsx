@@ -670,7 +670,7 @@ const BTreeVisualization: React.FC<BTreeVisualizationProps> = ({ degree = 3, cla
   };
 
   return (
-    <div className={`bg-white rounded-lg p-6 ${className}`}>
+    <div className={`bg-white rounded-lg p-0 sm:p-6 ${className}`}>
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center space-x-3">
@@ -709,7 +709,7 @@ const BTreeVisualization: React.FC<BTreeVisualizationProps> = ({ degree = 3, cla
 
       {/* Controls */}
       <div className="flex flex-wrap gap-3 mb-6">
-        <div className="flex items-center space-x-2">
+        <div className="flex flex-wrap items-center gap-2">
           <input
             type="number"
             value={insertValue}
@@ -733,7 +733,7 @@ const BTreeVisualization: React.FC<BTreeVisualizationProps> = ({ degree = 3, cla
           </button>
         </div>
 
-        <div className="flex items-center space-x-2">
+        <div className="flex flex-wrap items-center gap-2">
           <input
             type="number"
             value={deleteValue}
@@ -757,7 +757,7 @@ const BTreeVisualization: React.FC<BTreeVisualizationProps> = ({ degree = 3, cla
           </button>
         </div>
 
-        <div className="flex items-center space-x-2">
+        <div className="flex flex-wrap items-center gap-2">
           <input
             type="number"
             value={searchValue}
@@ -959,7 +959,7 @@ const BTreeVisualization: React.FC<BTreeVisualizationProps> = ({ degree = 3, cla
           <span className="mr-2">🎨</span>
           Node States Legend
         </h4>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
           <div className="flex items-center space-x-3">
             <div
               className="w-16 h-10 rounded-lg"
@@ -1062,7 +1062,7 @@ const BTreeVisualization: React.FC<BTreeVisualizationProps> = ({ degree = 3, cla
 
       {/* Properties Display */}
       {root && (
-        <div className="mt-6 grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
           <div className="bg-gradient-to-br from-purple-500 to-pink-500 p-4 rounded-xl shadow-lg text-white">
             <div className="flex items-center justify-between mb-2">
               <div className="text-sm font-medium opacity-90">Height</div>

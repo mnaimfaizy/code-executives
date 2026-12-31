@@ -107,7 +107,7 @@ const Workflow2D: React.FC<Workflow2DProps> = ({ activeCommand, onCommandChange 
   return (
     <div className="w-full">
       {/* Controls */}
-      <div className="flex justify-center gap-4 mb-8">
+      <div className="flex flex-wrap justify-center gap-4 mb-8">
         <button
           onClick={startAnimation}
           disabled={isAnimating}
@@ -342,7 +342,7 @@ const Workflow2D: React.FC<Workflow2DProps> = ({ activeCommand, onCommandChange 
       </div>
 
       {/* Current Step Info */}
-      <div className="mt-6 bg-gradient-to-r from-orange-50 to-red-50 rounded-lg p-6 border border-orange-200">
+      <div className="mt-6 bg-gradient-to-r from-orange-50 to-red-50 rounded-lg p-4 border border-orange-200 sm:p-6">
         <div className="flex items-start gap-4">
           <div
             className="flex items-center justify-center w-12 h-12 rounded-full text-white flex-shrink-0"
@@ -350,7 +350,7 @@ const Workflow2D: React.FC<Workflow2DProps> = ({ activeCommand, onCommandChange 
           >
             {commands[animationStep].icon}
           </div>
-          <div className="flex-1">
+          <div className="min-w-0 flex-1">
             <h4 className="text-xl font-bold text-orange-900 mb-2">
               Step {animationStep + 1}: {commands[animationStep].title}
             </h4>
@@ -359,7 +359,7 @@ const Workflow2D: React.FC<Workflow2DProps> = ({ activeCommand, onCommandChange 
             <div className="grid md:grid-cols-2 gap-4">
               <div>
                 <h5 className="font-semibold text-orange-800 mb-2">Affected Areas:</h5>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   {commands[animationStep].affected.map((areaId) => {
                     const area = areas.find((a) => a.id === areaId);
                     return area ? (

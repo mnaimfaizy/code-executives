@@ -88,7 +88,7 @@ export const ComplexityIndicator: React.FC<ComplexityIndicatorProps> = ({
       </div>
 
       {/* Main Complexity Display */}
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {/* Time Complexity */}
         <div className={`p-3 rounded-lg border ${timeColorClass}`}>
           <div className="flex items-center space-x-2 mb-2">
@@ -161,7 +161,7 @@ export const ComplexityIndicator: React.FC<ComplexityIndicatorProps> = ({
       {showDetails && (
         <div className="space-y-2 pt-3 border-t border-gray-200">
           <h4 className="text-sm font-medium text-gray-900">Complexity Reference</h4>
-          <div className="grid grid-cols-2 gap-2 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
             <div className="flex items-center space-x-2">
               <div className="w-3 h-3 bg-green-500 rounded-full"></div>
               <span>O(1) - Excellent</span>

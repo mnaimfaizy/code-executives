@@ -177,11 +177,12 @@ const RoutingFlow2D: React.FC<BaseNextJSVisualizationProps> = ({
       <div key={node.id} className="select-none">
         <div
           className={`
-            flex items-center py-2 px-3 rounded-lg cursor-pointer transition-all duration-300
+            flex flex-wrap items-center gap-y-1 py-2 px-3 rounded-lg cursor-pointer
+            transition-all duration-300 sm:ml-[var(--tree-indent)] sm:flex-nowrap
             ${selectedNode === node.id ? 'bg-blue-100 border border-blue-300' : 'hover:bg-gray-50'}
             ${animatingNodes.has(node.id) ? 'animate-pulse bg-blue-50' : ''}
           `}
-          style={{ marginLeft: level * 20 }}
+          style={{ '--tree-indent': `${level * 20}px` } as React.CSSProperties}
           onClick={() => handleNodeClick(node.id)}
         >
           <div className="flex items-center space-x-2 flex-1">
@@ -223,7 +224,7 @@ const RoutingFlow2D: React.FC<BaseNextJSVisualizationProps> = ({
         </div>
 
         {node.children && (
-          <div className="ml-4 border-l border-gray-200 pl-4">
+          <div className="ml-2 border-l border-gray-200 pl-2 sm:ml-4 sm:pl-4">
             {renderFileTree(node.children, level + 1)}
           </div>
         )}
@@ -232,14 +233,14 @@ const RoutingFlow2D: React.FC<BaseNextJSVisualizationProps> = ({
   };
 
   return (
-    <div className={`bg-white border border-gray-200 rounded-lg p-6 ${className}`}>
+    <div className={`bg-white border border-gray-200 rounded-lg p-3 sm:p-6 ${className}`}>
       {/* Router Type Selector */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6 sm:flex-nowrap sm:gap-0">
         <h3 className="text-lg font-semibold text-gray-900">File Structure → URL Mapping</h3>
         <div className="flex bg-gray-100 rounded-lg p-1">
           <button
             onClick={() => setRouterType('pages')}
-            className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
+            className={`px-3 py-2 text-sm font-medium rounded-md sm:px-4 transition-colors ${
               routerType === 'pages'
                 ? 'bg-orange-500 text-white shadow-sm'
                 : 'text-gray-600 hover:text-gray-900'
@@ -249,7 +250,7 @@ const RoutingFlow2D: React.FC<BaseNextJSVisualizationProps> = ({
           </button>
           <button
             onClick={() => setRouterType('app')}
-            className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
+            className={`px-3 py-2 text-sm font-medium rounded-md sm:px-4 transition-colors ${
               routerType === 'app'
                 ? 'bg-blue-500 text-white shadow-sm'
                 : 'text-gray-600 hover:text-gray-900'
@@ -261,12 +262,12 @@ const RoutingFlow2D: React.FC<BaseNextJSVisualizationProps> = ({
       </div>
 
       {/* File Tree Visualization */}
-      <div className="bg-gray-50 rounded-lg p-4 min-h-[300px]">
+      <div className="bg-gray-50 rounded-lg p-2 min-h-[300px] sm:p-4">
         {renderFileTree(fileStructure[routerType])}
       </div>
 
       {/* Legend */}
-      <div className="mt-4 flex items-center justify-center space-x-6 text-xs text-gray-600">
+      <div className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-gray-600">
         <div className="flex items-center space-x-2">
           <svg className="w-3 h-3 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
             <path d="M2 6a2 2 0 012-2h5a2 2 0 012 2v2H2V6zM2 10v6a2 2 0 002 2h10a2 2 0 002-2V10H2z" />

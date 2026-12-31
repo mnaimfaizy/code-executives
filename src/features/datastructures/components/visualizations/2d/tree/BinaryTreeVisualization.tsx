@@ -585,7 +585,7 @@ const BinaryTreeVisualization: React.FC<BinaryTreeVisualizationProps> = ({
     <div className={`binary-tree-visualization ${className}`}>
       {/* Controls */}
       <div className="flex flex-wrap gap-4 mb-6">
-        <div className="flex items-center space-x-2">
+        <div className="flex flex-wrap items-center gap-2">
           <input
             type="number"
             placeholder="Value to insert"
@@ -604,7 +604,7 @@ const BinaryTreeVisualization: React.FC<BinaryTreeVisualizationProps> = ({
           </button>
         </div>
 
-        <div className="flex items-center space-x-2">
+        <div className="flex flex-wrap items-center gap-2">
           <input
             type="number"
             placeholder="Value to delete"
@@ -635,7 +635,7 @@ const BinaryTreeVisualization: React.FC<BinaryTreeVisualizationProps> = ({
       {/* Traversal Controls */}
       {showTraversal && nodes.size > 0 && (
         <div className="flex flex-wrap items-center gap-4 mb-4 p-4 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl border-2 border-blue-100 shadow-sm">
-          <div className="flex items-center space-x-2">
+          <div className="flex flex-wrap items-center gap-2">
             <label className="text-sm font-semibold text-blue-700">Traversal:</label>
             <select
               value={currentTraversalType}
@@ -677,7 +677,7 @@ const BinaryTreeVisualization: React.FC<BinaryTreeVisualizationProps> = ({
       )}
 
       {/* Tree Visualization */}
-      <div className="relative bg-gradient-to-br from-gray-50 via-white to-blue-50 rounded-xl border-2 border-gray-200 p-6 shadow-inner">
+      <div className="relative bg-gradient-to-br from-gray-50 via-white to-blue-50 rounded-xl border-2 border-gray-200 p-2 sm:p-6 shadow-inner">
         <svg
           width={SVG_WIDTH}
           height={SVG_HEIGHT}
@@ -689,7 +689,7 @@ const BinaryTreeVisualization: React.FC<BinaryTreeVisualizationProps> = ({
         </svg>
 
         {nodes.size === 0 && (
-          <div className="absolute inset-0 flex items-center justify-center">
+          <div className="flex items-center justify-center sm:absolute sm:inset-0">
             <div className="text-center bg-white/80 backdrop-blur-sm rounded-2xl p-8 border-2 border-gray-200 shadow-lg">
               <div className="text-6xl mb-4">🌳</div>
               <p className="text-lg font-semibold text-gray-700 mb-1">Build Your Binary Tree</p>
@@ -704,7 +704,7 @@ const BinaryTreeVisualization: React.FC<BinaryTreeVisualizationProps> = ({
       {/* Legend */}
       <div className="mt-4 bg-gradient-to-br from-gray-50 to-white rounded-xl p-4 border border-gray-200">
         <h4 className="text-sm font-semibold text-gray-900 mb-3">Legend</h4>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
           <div className="flex items-center space-x-2">
             <div className="w-6 h-6 bg-green-500 rounded-full border-2 border-green-600"></div>
             <span className="text-gray-700">Root Node</span>
@@ -736,23 +736,23 @@ const BinaryTreeVisualization: React.FC<BinaryTreeVisualizationProps> = ({
 
       {/* Tree Statistics */}
       <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
-        <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-4 border-2 border-blue-100 shadow-sm">
+        <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl px-2 py-4 sm:px-4 border-2 border-blue-100 shadow-sm">
           <div className="text-2xl font-bold text-blue-600">{nodes.size}</div>
           <div className="text-sm font-medium text-blue-700">Total Nodes</div>
         </div>
-        <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl p-4 border-2 border-purple-100 shadow-sm">
+        <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl px-2 py-4 sm:px-4 border-2 border-purple-100 shadow-sm">
           <div className="text-2xl font-bold text-purple-600">
             {Math.max(...Array.from(nodes.values()).map((n) => n.level), -1) + 1}
           </div>
           <div className="text-sm font-medium text-purple-700">Height</div>
         </div>
-        <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-4 border-2 border-green-100 shadow-sm">
+        <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl px-2 py-4 sm:px-4 border-2 border-green-100 shadow-sm">
           <div className="text-2xl font-bold text-green-600">
             {Array.from(nodes.values()).filter((n) => !n.left && !n.right).length}
           </div>
           <div className="text-sm font-medium text-green-700">Leaf Nodes</div>
         </div>
-        <div className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl p-4 border-2 border-amber-100 shadow-sm">
+        <div className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl px-2 py-4 sm:px-4 border-2 border-amber-100 shadow-sm">
           <div className="text-2xl font-bold text-amber-600">{maxNodes - nodes.size}</div>
           <div className="text-sm font-medium text-amber-700">Remaining</div>
         </div>

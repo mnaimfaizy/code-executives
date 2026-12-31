@@ -141,7 +141,7 @@ const PNPSpaceVisualization: React.FC<PNPSpaceVisualizationProps> = ({ className
 
   return (
     <div
-      className={`relative w-full h-96 bg-white rounded-lg border-2 border-gray-200 p-4 ${className}`}
+      className={`relative w-full min-h-96 sm:h-96 bg-white rounded-lg border-2 border-gray-200 p-4 ${className}`}
     >
       {/* Title */}
       <div className="text-center mb-4">
@@ -152,7 +152,7 @@ const PNPSpaceVisualization: React.FC<PNPSpaceVisualizationProps> = ({ className
       </div>
 
       {/* Category Filter */}
-      <div className="flex justify-center space-x-2 mb-4">
+      <div className="flex flex-wrap justify-center gap-2 mb-4">
         {(['P', 'NP', 'NPC', 'NPH'] as const).map((category) => (
           <button
             key={category}
@@ -223,7 +223,7 @@ const PNPSpaceVisualization: React.FC<PNPSpaceVisualizationProps> = ({ className
       </div>
 
       {/* Visualization */}
-      <div className="relative mb-4" style={{ height: '240px' }}>
+      <div className="relative mb-4 overflow-x-auto" style={{ minHeight: '240px' }}>
         <svg width="400" height="240" className="border border-gray-300 rounded">
           {/* Problem space regions */}
           <defs>

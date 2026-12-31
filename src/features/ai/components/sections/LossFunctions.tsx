@@ -116,9 +116,9 @@ const LossFunctions: React.FC = () => {
         </div>
       </ThemeCard>
       <ThemeCard>
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <h2 className="text-2xl font-bold text-gray-900">The Prediction Target</h2>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button
               onClick={shootArrow}
               className="flex items-center gap-1 px-3 py-1.5 text-sm bg-rose-100 text-rose-700 rounded-lg hover:bg-rose-200 transition-colors"
@@ -142,7 +142,7 @@ const LossFunctions: React.FC = () => {
 
         <div className="bg-gradient-to-br from-slate-50 to-rose-50/30 rounded-xl p-4 border border-rose-100">
           {/* Stats bar */}
-          <div className="flex justify-between items-center mb-4 bg-white rounded-lg p-3 border border-gray-200">
+          <div className="flex flex-wrap justify-between items-center gap-x-4 gap-y-1 mb-4 bg-white rounded-lg p-3 border border-gray-200">
             <div className="text-sm">
               <span className="text-gray-500">Predictions:</span>{' '}
               <span className="font-bold text-gray-900">{arrows.length}</span>
