@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlarmClock,
@@ -49,6 +49,8 @@ const ModuleQuizSection: React.FC<ModuleQuizSectionProps> = ({ moduleId }) => {
   const prefersReducedMotion = useReducedMotion();
   const { showToast } = useToast();
   const latestToastResultId = useRef<string | null>(null);
+  /** The attempt whose learner was told that questions have no answer yet */
+  const [warnedAttemptId, setWarnedAttemptId] = useState<string | null>(null);
   const {
     bank,
     isLoading,
@@ -94,6 +96,26 @@ const ModuleQuizSection: React.FC<ModuleQuizSectionProps> = ({ moduleId }) => {
   const timerProgress = totalAllowedSeconds === 0 ? 0 : remainingSeconds / totalAllowedSeconds;
   const attemptProgress = totalQuestions === 0 ? 0 : answeredQuestions / totalQuestions;
   const lowTime = remainingSeconds <= 60;
+  const unansweredIndexes = questionsForAttempt.flatMap((question, index) =>
+    isQuizAnswerComplete(question, getAnswer(question.id)) ? [] : [index]
+  );
+  const showUnansweredWarning =
+    unansweredIndexes.length > 0 && activeAttempt !== null && warnedAttemptId === activeAttempt.id;
+
+  /** Submits a finished attempt. An unfinished one first gets a warning, with a way back. */
+  const handleSubmit = () => {
+    if (activeAttempt && unansweredIndexes.length > 0) {
+      setWarnedAttemptId(activeAttempt.id);
+      return;
+    }
+    submitAttempt();
+  };
+
+  const goToFirstUnanswered = () => {
+    setWarnedAttemptId(null);
+    goToQuestion(unansweredIndexes[0]);
+  };
+
   const timerAnnouncement = useMemo(() => {
     if (!activeAttempt) {
       return null;
@@ -266,6 +288,7 @@ const ModuleQuizSection: React.FC<ModuleQuizSectionProps> = ({ moduleId }) => {
                 <p className="text-sm font-semibold uppercase tracking-[0.18em] text-rose-700">
                   Review Reference
                 </p>
+                <p className="mt-2 text-sm leading-6 text-gray-700">{item.question.scenario}</p>
                 <h5 className="mt-2 text-lg font-semibold text-gray-900">{item.question.prompt}</h5>
                 <p className="mt-3 text-sm leading-6 text-gray-700">{item.question.explanation}</p>
                 <div className="mt-4 grid gap-3 md:grid-cols-2">
@@ -360,7 +383,7 @@ const ModuleQuizSection: React.FC<ModuleQuizSectionProps> = ({ moduleId }) => {
           {currentQuestionIndex === totalQuestions - 1 ? (
             <button
               type="button"
-              onClick={submitAttempt}
+              onClick={handleSubmit}
               className="inline-flex items-center gap-2 rounded-xl bg-gray-900 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-gray-800"
             >
               <Flag className="h-4 w-4" />
@@ -375,6 +398,37 @@ const ModuleQuizSection: React.FC<ModuleQuizSectionProps> = ({ moduleId }) => {
               Next Question
               <ArrowRight className="h-4 w-4" />
             </button>
+          )}
+        </div>
+
+        {/* The region is there before the warning is, so the warning is announced */}
+        <div aria-live="polite" data-testid="unanswered-warning">
+          {showUnansweredWarning && (
+            <div className="rounded-2xl border border-amber-300 bg-amber-50 p-5">
+              <p className="text-sm font-semibold text-amber-900">
+                {unansweredIndexes.length === 1
+                  ? `Question ${unansweredIndexes[0] + 1} has no complete answer yet, and counts as wrong.`
+                  : `Questions ${unansweredIndexes
+                      .map((index) => index + 1)
+                      .join(', ')} have no complete answer yet, and count as wrong.`}
+              </p>
+              <div className="mt-3 flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={goToFirstUnanswered}
+                  className="rounded-xl bg-gray-900 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-gray-800"
+                >
+                  Go to question {unansweredIndexes[0] + 1}
+                </button>
+                <button
+                  type="button"
+                  onClick={submitAttempt}
+                  className="rounded-xl border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-800 transition-colors hover:bg-gray-50"
+                >
+                  Submit anyway
+                </button>
+              </div>
+            </div>
           )}
         </div>
       </div>

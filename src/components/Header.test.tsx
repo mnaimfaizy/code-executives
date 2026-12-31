@@ -3,6 +3,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { UIProvider } from '../shared/contexts';
+import { learningModuleConfigs } from '../shared/constants/moduleNavigation';
 import Header from './Header';
 
 const SENTENCE =
@@ -50,5 +51,24 @@ describe('Header', () => {
       'href',
       '/progress'
     );
+  });
+
+  it('has every module in its menus', async () => {
+    render(
+      <MemoryRouter>
+        <UIProvider>
+          <Header />
+        </UIProvider>
+      </MemoryRouter>
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: /menu/i }));
+    const menu = screen.getByLabelText('Mobile navigation menu');
+    const hrefs = within(menu)
+      .getAllByRole('link')
+      .map((link) => link.getAttribute('href'));
+    for (const { path } of Object.values(learningModuleConfigs)) {
+      expect(hrefs).toContain(path);
+    }
   });
 });

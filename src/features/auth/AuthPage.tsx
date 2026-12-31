@@ -42,7 +42,7 @@ const AuthPage: React.FC = () => {
   return (
     <>
       <SEO
-        title="Authentication & Authorization - Code Executives"
+        title="Authentication & Authorization"
         description="Master modern authentication and authorization: OAuth 2.0, OpenID Connect, PKCE, WebAuthn/Passkeys, Zero Trust Architecture, and AI Agent authentication through interactive visualizations."
         keywords={[
           'authentication',

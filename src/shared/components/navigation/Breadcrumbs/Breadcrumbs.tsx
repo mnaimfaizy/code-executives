@@ -1,6 +1,12 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ChevronRight, Home } from 'lucide-react';
+import { learningModuleConfigs } from '../../../constants/moduleNavigation';
+
+/** Names that a path can't spell: '/rxjs' is RxJS, '/datastructures' is Data Structures. */
+const moduleTitles = new Map<string, string>(
+  Object.values(learningModuleConfigs).map(({ id, title }) => [id, title])
+);
 
 /**
  * Breadcrumbs component for navigation hierarchy
@@ -30,6 +36,9 @@ export const Breadcrumbs: React.FC<{ className?: string }> = ({ className = '' }
 
   // Format pathname to readable text
   const formatPathname = (pathname: string): string => {
+    const moduleTitle = moduleTitles.get(pathname);
+    if (moduleTitle) return moduleTitle;
+
     return pathname
       .replace(/-/g, ' ')
       .split(' ')

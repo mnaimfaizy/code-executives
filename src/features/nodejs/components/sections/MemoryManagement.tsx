@@ -227,7 +227,7 @@ node --inspect app.js`}</pre>
       <CTASection
         title="Next: Module System"
         description="Learn the difference between CommonJS require() and ES Modules import."
-        buttonText="Continue to Module System →"
+        buttonText="Continue to Module System"
         onButtonClick={() => navigateToSection('Module System')}
         colorScheme="green"
       />

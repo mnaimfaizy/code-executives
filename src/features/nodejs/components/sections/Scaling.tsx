@@ -221,7 +221,7 @@ pm2 list`}</pre>
       <CTASection
         title="Next: Memory Management"
         description="Learn how V8 manages memory, garbage collection, and how to prevent memory leaks."
-        buttonText="Continue to Memory Management →"
+        buttonText="Continue to Memory Management"
         onButtonClick={() => navigateToSection('Memory Management')}
         colorScheme="green"
       />

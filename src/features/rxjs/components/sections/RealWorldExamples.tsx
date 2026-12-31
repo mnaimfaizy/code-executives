@@ -90,9 +90,6 @@ const RealWorldExamples: React.FC = () => {
                   { id: 'search', label: 'Search & Autocomplete', icon: '🔍', color: 'blue' },
                   { id: 'realtime', label: 'Real-time Data', icon: '📡', color: 'green' },
                   { id: 'forms', label: 'Form Validation', icon: '📝', color: 'purple' },
-                  { id: 'api', label: 'API Management', icon: '🌐', color: 'indigo' },
-                  { id: 'ui', label: 'UI Interactions', icon: '🎯', color: 'orange' },
-                  { id: 'state', label: 'State Management', icon: '🗄️', color: 'red' },
                 ] as const
               ).map((example) => (
                 <button
@@ -1100,113 +1097,6 @@ const RegistrationForm: React.FC = () => {
     </form>
   );
 };`}
-                      </pre>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Additional examples would follow the same pattern... */}
-              {activeExample === 'api' && (
-                <div className="space-y-8">
-                  <div className="text-center mb-8">
-                    <h3 className="text-2xl font-bold text-gray-900 mb-2">API Management</h3>
-                    <p className="text-gray-600">
-                      Handle complex API interactions with caching, retry logic, and request
-                      cancellation
-                    </p>
-                  </div>
-
-                  <div className="bg-indigo-50 rounded-xl p-6 border border-indigo-200">
-                    <h4 className="text-xl font-bold text-gray-900 mb-4">
-                      Complete API Service Example
-                    </h4>
-                    <div className="bg-gray-900 rounded-lg p-4">
-                      <pre className="text-sm text-white overflow-x-auto">
-                        {`// Coming soon - Advanced API management patterns
-// Including request deduplication, intelligent caching,
-// and coordinated API calls with dependencies
-
-class APIService {
-  // Implementation details...
-}
-
-// This section will cover:
-// - Request deduplication
-// - Intelligent caching strategies  
-// - Coordinated API calls
-// - Background sync
-// - Offline-first patterns`}
-                      </pre>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {activeExample === 'ui' && (
-                <div className="space-y-8">
-                  <div className="text-center mb-8">
-                    <h3 className="text-2xl font-bold text-gray-900 mb-2">UI Interactions</h3>
-                    <p className="text-gray-600">
-                      Handle complex user interactions with drag & drop, gestures, and animations
-                    </p>
-                  </div>
-
-                  <div className="bg-orange-50 rounded-xl p-6 border border-orange-200">
-                    <h4 className="text-xl font-bold text-gray-900 mb-4">
-                      Interactive UI Patterns
-                    </h4>
-                    <div className="bg-gray-900 rounded-lg p-4">
-                      <pre className="text-sm text-white overflow-x-auto">
-                        {`// Coming soon - UI interaction patterns
-// Including drag & drop, touch gestures,
-// and complex animation sequences
-
-class UIInteractionService {
-  // Implementation details...
-}
-
-// This section will cover:
-// - Drag and drop implementation
-// - Touch gesture recognition
-// - Animation coordination
-// - Scroll-based interactions
-// - Complex UI state management`}
-                      </pre>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {activeExample === 'state' && (
-                <div className="space-y-8">
-                  <div className="text-center mb-8">
-                    <h3 className="text-2xl font-bold text-gray-900 mb-2">State Management</h3>
-                    <p className="text-gray-600">
-                      Build reactive state management systems with RxJS
-                    </p>
-                  </div>
-
-                  <div className="bg-red-50 rounded-xl p-6 border border-red-200">
-                    <h4 className="text-xl font-bold text-gray-900 mb-4">
-                      Reactive State Management
-                    </h4>
-                    <div className="bg-gray-900 rounded-lg p-4">
-                      <pre className="text-sm text-white overflow-x-auto">
-                        {`// Coming soon - State management patterns
-// Including Redux-like patterns with RxJS,
-// local component state, and global app state
-
-class StateManager {
-  // Implementation details...
-}
-
-// This section will cover:
-// - Redux-like patterns with RxJS
-// - Local component state management
-// - Global application state
-// - State synchronization
-// - Time-travel debugging`}
                       </pre>
                     </div>
                   </div>

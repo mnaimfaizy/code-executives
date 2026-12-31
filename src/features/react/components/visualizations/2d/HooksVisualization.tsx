@@ -12,13 +12,15 @@ const HooksVisualization: React.FC = () => {
   const [counter, setCounter] = useState(0);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
-  // useEffect example
+  // useEffect example: only while its own tab is open, so the page keeps its title otherwise
   useEffect(() => {
+    if (activeHook !== 'useEffect') return;
+    const pageTitle = document.title;
     document.title = `Counter: ${counter}`;
     return () => {
-      // Cleanup would go here
+      document.title = pageTitle;
     };
-  }, [counter]);
+  }, [activeHook, counter]);
 
   // useMemo example
   const expensiveCalculation = useMemo(() => {

@@ -215,7 +215,7 @@ corepack enable
       <CTASection
         title="Next: Server Frameworks"
         description="Compare Express, Fastify, NestJS, Koa, and Hono — the most popular Node.js frameworks."
-        buttonText="Continue to Frameworks →"
+        buttonText="Continue to Frameworks"
         onButtonClick={() => navigateToSection('Frameworks')}
         colorScheme="green"
       />

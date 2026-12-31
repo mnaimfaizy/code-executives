@@ -47,8 +47,8 @@ const Introduction: React.FC = () => {
         <div className="space-y-4 text-gray-700 leading-relaxed">
           <p>
             RxJS (Reactive Extensions for JavaScript) is a{' '}
-            <strong>powerful library for reactive programming</strong>
-            using Observables, making it easier to compose asynchronous or callback-based code.
+            <strong>powerful library for reactive programming</strong> using Observables, making it
+            easier to compose asynchronous or callback-based code.
           </p>
           <p>
             Think of RxJS as <strong>lodash for events</strong> - any event, whether it's user

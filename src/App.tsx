@@ -10,6 +10,7 @@ import { SkipLinks } from './shared/components/accessibility';
 import { ToastProvider } from './shared/components/feedback/Toast';
 import { Breadcrumbs } from './shared/components/navigation/Breadcrumbs';
 import { ScrollToTop } from './shared/components/navigation/ScrollToTop';
+import { PageSEO } from './shared/components/SEO/PageSEO';
 import { UIProvider, ThemeProvider, AppProvider } from './shared/contexts';
 import { PerformanceDashboard } from './shared/components/performance';
 import analyticsService from './shared/services/analytics';
@@ -74,6 +75,7 @@ const App: React.FC = () => {
                   /* Main app layout with navigation chrome */
                   <>
                     <SkipLinks />
+                    <PageSEO />
                     <div className="flex min-h-screen flex-col bg-gray-50 text-gray-900">
                       <Header />
                       <div className="flex flex-1">

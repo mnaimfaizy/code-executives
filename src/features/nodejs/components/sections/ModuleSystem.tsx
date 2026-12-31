@@ -198,7 +198,7 @@ app.js   → Depends on package.json "type"`}</pre>
       <CTASection
         title="Next: Package Managers"
         description="Learn how npm, Yarn, and pnpm manage your dependencies differently."
-        buttonText="Continue to Package Managers →"
+        buttonText="Continue to Package Managers"
         onButtonClick={() => navigateToSection('Package Managers')}
         colorScheme="green"
       />

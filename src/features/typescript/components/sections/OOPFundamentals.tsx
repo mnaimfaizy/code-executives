@@ -163,7 +163,7 @@ const OOPFundamentals: React.FC = () => {
             title="Class Hierarchy"
             description="Visualize inheritance relationships"
             colorScheme="indigo"
-            onClick={() => navigateToSection('Class Hierarchy')}
+            onClick={() => navigateToSection('Classes & Objects')}
           />
           <NavigationCard
             title="Inheritance Flow"
@@ -228,7 +228,7 @@ const OOPFundamentals: React.FC = () => {
         title="Explore OOP Concepts"
         description="See these principles in action with interactive visualizations that demonstrate how TypeScript implements object-oriented programming concepts."
         buttonText="View Visualizations"
-        onButtonClick={() => navigateToSection('Class Hierarchy')}
+        onButtonClick={() => navigateToSection('TypeScript Visualization')}
         colorScheme="indigo"
       />
     </>

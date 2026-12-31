@@ -297,7 +297,7 @@ setTimeout(() => {
       <CTASection
         title="Next: Async Programming Patterns"
         description="Learn how callbacks, Promises, and async/await evolved to tame the event loop."
-        buttonText="Continue to Async Programming →"
+        buttonText="Continue to Async Programming"
         onButtonClick={() => navigateToSection('Async Programming')}
         colorScheme="green"
       />

@@ -1,5 +1,17 @@
 @import 'tailwindcss';
 
+/* A border without a colour of its own is light gray. Tailwind 4 gives it the colour of the
+   text, which draws black lines around the cards. */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
+  }
+}
+
 /* ===== ACCESSIBILITY ENHANCEMENTS ===== */
 
 /* Enhanced Focus Styles for Keyboard Navigation */

@@ -13,7 +13,6 @@ import BestPractices from './components/sections/BestPractices';
 import MigrationGuide from './components/sections/MigrationGuide';
 import TypeSystem from './components/sections/TypeSystem';
 import OOPFundamentals from './components/sections/OOPFundamentals';
-import ClassHierarchy from './components/sections/ClassHierarchy';
 import Inheritance from './components/sections/Inheritance';
 import Polymorphism from './components/sections/Polymorphism';
 import Encapsulation from './components/sections/Encapsulation';
@@ -37,7 +36,6 @@ const sectionComponents: Record<string, React.ComponentType> = {
   'Migration Guide': MigrationGuide,
   'Type System': TypeSystem,
   'OOP Fundamentals': OOPFundamentals,
-  'Class Hierarchy': ClassHierarchy,
   Inheritance: Inheritance,
   Polymorphism: Polymorphism,
   Encapsulation: Encapsulation,

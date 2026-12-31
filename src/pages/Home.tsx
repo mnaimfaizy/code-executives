@@ -316,7 +316,7 @@ const Home: React.FC = () => {
   const features = [
     {
       icon: <MonitorPlay className="w-8 h-8 text-indigo-600" />,
-      title: '96+ Interactive Visualizations',
+      title: '103+ Interactive Visualizations',
       description: 'See how engines, compilers, and frameworks work internally',
     },
     {
@@ -339,8 +339,8 @@ const Home: React.FC = () => {
   return (
     <>
       <SEO
-        title="Code Executives - Master Programming Internals"
-        description="Deep dive into JavaScript engines, Git internals, framework architectures, and system design. 96+ interactive visualizations for developers who want to understand how things really work under the hood."
+        title="Master Programming Internals"
+        description="Deep dive into JavaScript engines, Git internals, framework architectures, and system design. 103+ interactive visualizations for developers who want to understand how things really work under the hood."
         keywords={[
           'programming internals',
           'javascript engine internals',
@@ -373,7 +373,8 @@ const Home: React.FC = () => {
               <span className="font-semibold text-indigo-600">actually work</span> under the hood.
               For developers who want to understand JavaScript engines, Git internals, data
               structure performance, and framework architectures through{' '}
-              <span className="font-semibold text-purple-600">96+ interactive visualizations</span>.
+              <span className="font-semibold text-purple-600">103+ interactive visualizations</span>
+              .
             </p>
 
             {/* CTA Buttons */}

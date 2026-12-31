@@ -148,7 +148,7 @@ const JSX: React.FC = () => {
               <div>
                 <p className="font-medium text-gray-900">HTML Attributes</p>
                 <p className="text-gray-600 text-sm">
-                  Use kebab-case: <code className="bg-gray-100 px-1 rounded">onclick</code>,
+                  Use kebab-case: <code className="bg-gray-100 px-1 rounded">onclick</code>,{' '}
                   <code className="bg-gray-100 px-1 rounded">background-color</code>
                 </p>
               </div>
@@ -161,7 +161,7 @@ const JSX: React.FC = () => {
               <div>
                 <p className="font-medium text-gray-900">JSX Attributes</p>
                 <p className="text-gray-600 text-sm">
-                  Use camelCase: <code className="bg-gray-100 px-1 rounded">onClick</code>,
+                  Use camelCase: <code className="bg-gray-100 px-1 rounded">onClick</code>,{' '}
                   <code className="bg-gray-100 px-1 rounded">backgroundColor</code>
                 </p>
               </div>

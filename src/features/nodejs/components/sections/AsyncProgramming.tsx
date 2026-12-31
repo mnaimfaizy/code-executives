@@ -294,7 +294,7 @@ const config = await loadConfig();`}</pre>
       <CTASection
         title="Next: Buffers & Streams"
         description="Learn how Node.js processes gigabytes of data with only megabytes of memory."
-        buttonText="Continue to Buffers & Streams →"
+        buttonText="Continue to Buffers & Streams"
         onButtonClick={() => navigateToSection('Buffers & Streams')}
         colorScheme="green"
       />

@@ -300,7 +300,7 @@ export default app; // Any runtime`}</pre>
       <CTASection
         title="Next: Runtime Wars"
         description="Compare Node.js, Deno, and Bun — and see what the future of server-side JavaScript looks like."
-        buttonText="Continue to Runtime Wars →"
+        buttonText="Continue to Runtime Wars"
         onButtonClick={() => navigateToSection('Runtime Wars')}
         colorScheme="green"
       />

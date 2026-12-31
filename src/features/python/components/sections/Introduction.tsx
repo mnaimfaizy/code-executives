@@ -58,7 +58,7 @@ const Introduction: React.FC = () => {
           </p>
           <p>
             Unlike lower-level languages that require manual memory management and complex syntax,
-            Python provides an elegant abstraction layer that allows developers to focus on
+            Python provides an elegant abstraction layer that allows developers to focus on{' '}
             <strong>solving problems rather than managing implementation details</strong>.
           </p>
           <div className="bg-blue-50 border-l-4 border-blue-400 p-4 rounded-r-lg">

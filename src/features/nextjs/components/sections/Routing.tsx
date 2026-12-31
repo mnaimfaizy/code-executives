@@ -55,7 +55,7 @@ const Routing: React.FC = () => {
           <p>
             Unlike traditional React routers that require manual route configuration, Next.js
             automatically creates routes based on files in your{' '}
-            <code className="bg-gray-100 px-2 py-1 rounded text-sm">pages/</code> or
+            <code className="bg-gray-100 px-2 py-1 rounded text-sm">pages/</code> or{' '}
             <code className="bg-gray-100 px-2 py-1 rounded text-sm">app/</code> directories.
           </p>
           <div className="bg-blue-50 border-l-4 border-blue-400 p-4 rounded-r-lg">
