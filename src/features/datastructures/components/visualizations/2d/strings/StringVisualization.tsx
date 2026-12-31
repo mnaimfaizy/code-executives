@@ -301,9 +301,9 @@ const StringVisualization: React.FC<StringVisualizationProps> = ({
 
       {/* Visualization Area */}
       <div className={`${cardClass} p-6`}>
-        <div className="mb-4 flex items-center justify-between">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-lg font-semibold text-gray-900">String Visualization</h3>
-          <div className="flex items-center gap-4 text-sm text-gray-600">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-600">
             <span>Length: {currentString.length}</span>
             {operation !== 'idle' && (
               <span className="text-indigo-600 font-medium">Operation: {operation}</span>
