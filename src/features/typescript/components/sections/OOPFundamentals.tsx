@@ -190,7 +190,7 @@ const OOPFundamentals: React.FC = () => {
         <h3 className="text-lg font-bold text-gray-900 mb-4">Code Examples</h3>
         <div className="space-y-3 text-sm">
           <div className="bg-gray-50 p-3 rounded-lg">
-            <p className="font-mono text-xs text-gray-800">
+            <pre className="font-mono text-xs text-gray-800 overflow-x-auto">
               {`class Animal {
   protected name: string;
   constructor(name: string) {
@@ -200,16 +200,16 @@ const OOPFundamentals: React.FC = () => {
     console.log("...");
   }
 }`}
-            </p>
+            </pre>
           </div>
           <div className="bg-gray-50 p-3 rounded-lg">
-            <p className="font-mono text-xs text-gray-800">
+            <pre className="font-mono text-xs text-gray-800 overflow-x-auto">
               {`class Dog extends Animal {
   public speak(): void {
     console.log("Woof!");
   }
 }`}
-            </p>
+            </pre>
           </div>
         </div>
       </ThemeCard>
