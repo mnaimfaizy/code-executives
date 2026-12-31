@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { flushSync } from 'react-dom';
 import SectionLayout from '../../../../components/shared/SectionLayout';
 import ThemeCard from '../../../../components/shared/ThemeCard';
 import NavigationCard from '../../../../components/shared/NavigationCard';
@@ -16,6 +17,12 @@ const RenderingStrategies: React.FC = () => {
   };
 
   const [selectedStrategy, setSelectedStrategy] = useState<'ssr' | 'ssg' | 'csr' | 'isr'>('ssr');
+
+  /** Chooses a strategy, then shows its heading, which is on the page only while it is chosen. */
+  const showStrategy = (strategy: 'ssg' | 'csr' | 'isr') => {
+    flushSync(() => setSelectedStrategy(strategy));
+    showHeading(strategy);
+  };
 
   // Hero content
   const heroContent = (
@@ -378,19 +385,19 @@ const RenderingStrategies: React.FC = () => {
             title="CSR vs SSR"
             description="Client vs Server rendering"
             colorScheme="blue"
-            onClick={() => showHeading('csr')}
+            onClick={() => showStrategy('csr')}
           />
           <NavigationCard
             title="Static Generation"
             description="Build-time optimization"
             colorScheme="blue"
-            onClick={() => showHeading('ssg')}
+            onClick={() => showStrategy('ssg')}
           />
           <NavigationCard
             title="Incremental Regeneration"
             description="Hybrid approach benefits"
             colorScheme="blue"
-            onClick={() => showHeading('isr')}
+            onClick={() => showStrategy('isr')}
           />
           <NavigationCard
             title="Core Web Vitals"
