@@ -40,7 +40,8 @@ describe('Breadcrumbs', () => {
   it('should render path segments', () => {
     const { getByText } = renderWithRouter(<Breadcrumbs />);
 
-    expect(getByText('Javascript')).toBeInTheDocument();
+    // A module goes by its own name, not by the spelling of its path
+    expect(getByText('JavaScript')).toBeInTheDocument();
     expect(getByText('Closures')).toBeInTheDocument();
   });
 

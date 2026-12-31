@@ -7,7 +7,7 @@ const PlaygroundEntry: React.FC = () => {
   return (
     <ErrorBoundary level="feature">
       <SEO
-        title="Playground - Code Executives"
+        title="Playground"
         description="Interactive coding playground with real-time visualizations. Write JavaScript, TypeScript, or Python and see your code come to life with step-by-step execution tracing."
         keywords={[
           'code playground',

@@ -20,6 +20,7 @@ import {
   Shield,
   Rocket,
   HardDrive,
+  Waves,
 } from 'lucide-react';
 import { useUI } from '../shared/contexts';
 
@@ -90,6 +91,12 @@ const Header: React.FC = () => {
           path: '/nodejs',
           icon: <Server className="w-4 h-4" />,
           description: 'Node.js ecosystem & runtime',
+        },
+        {
+          label: 'RxJS',
+          path: '/rxjs',
+          icon: <Waves className="w-4 h-4" />,
+          description: 'Reactive programming with streams',
         },
       ],
     },

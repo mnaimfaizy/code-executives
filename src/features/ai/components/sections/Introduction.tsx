@@ -362,7 +362,7 @@ const Introduction: React.FC = () => {
       {/* Learning Path Overview */}
       <ThemeCard>
         <h2 className="text-2xl font-bold text-gray-900 mb-4">
-          🗺️ Your Learning Journey (11 Sections)
+          🗺️ Your Learning Journey (10 Sections)
         </h2>
         <p className="text-gray-700 mb-6 leading-relaxed">
           Each section builds on the previous one. We recommend going in order, but feel free to

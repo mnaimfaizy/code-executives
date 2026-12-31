@@ -674,7 +674,7 @@ const GlobalInterpreterLock: React.FC = () => {
       <CTASection
         title="Master Python Concurrency"
         description="Now that you understand the GIL, explore multiprocessing, asyncio, and the new free-threaded mode to write truly parallel Python."
-        buttonText="Explore Advanced Concurrency →"
+        buttonText="Explore Advanced Concurrency"
         onButtonClick={() => {
           window.location.href = '/python?section=Advanced%20Concepts';
         }}

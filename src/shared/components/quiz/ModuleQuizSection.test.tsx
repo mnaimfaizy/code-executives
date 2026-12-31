@@ -50,6 +50,9 @@ async function takeAttempt(bank: QuizBankFile, answers: 'right' | 'none'): Promi
 
   renderQuiz();
   await user.click(await screen.findByRole('button', { name: 'Submit Quiz' }));
+  if (answers === 'none') {
+    await user.click(await screen.findByRole('button', { name: 'Submit anyway' }));
+  }
 }
 
 describe('ModuleQuizSection and milestones', () => {
@@ -86,6 +89,43 @@ describe('ModuleQuizSection and milestones', () => {
     expect(await screen.findByTestId('latest-result')).toHaveTextContent('0%');
     expect(line()).toBeEmptyDOMElement();
     expect(readStoredProgressRecord()?.milestones[MILESTONE.id]).toBeUndefined();
+  });
+});
+
+describe('ModuleQuizSection and questions without an answer', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it('warns before an unfinished attempt is submitted, and leads back to the first such question', async () => {
+    const user = userEvent.setup();
+    const bank = (await loadQuizBank(MODULE))!;
+    renderQuiz();
+    await user.click(await screen.findByRole('button', { name: 'Start Quiz' }));
+    expect(screen.getByTestId('unanswered-warning')).toBeEmptyDOMElement();
+    for (let i = 1; i < bank.questionsPerAttempt; i++) {
+      await user.click(screen.getByRole('button', { name: 'Next Question' }));
+    }
+
+    await user.click(screen.getByRole('button', { name: 'Submit Quiz' }));
+    expect(screen.getByTestId('unanswered-warning')).toHaveTextContent('Questions 1, 2');
+    expect(screen.queryByTestId('latest-result')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Go to question 1' }));
+    expect(screen.getByText(`Question 1 of ${bank.questionsPerAttempt}`)).toBeInTheDocument();
+    expect(screen.getByTestId('unanswered-warning')).toBeEmptyDOMElement();
+  });
+
+  it('shows the situation of a question in the review, not only its last sentence', async () => {
+    const bank = (await loadQuizBank(MODULE))!;
+    await takeAttempt(bank, 'none');
+    await screen.findByTestId('latest-result');
+
+    const [result] = JSON.parse(localStorage.getItem(keys.results)!) as QuizResultSummary[];
+    for (const { questionId } of result.questionOutcomes) {
+      const { scenario } = bank.questions.find((question) => question.id === questionId)!;
+      expect(document.body).toHaveTextContent(scenario.replace(/\s+/g, ' ').trim());
+    }
   });
 });
 

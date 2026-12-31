@@ -131,7 +131,7 @@ const IndexingOptimization: React.FC = () => {
       <ThemeCard>
         <h2 className="text-2xl font-bold text-gray-900 mb-4">The Query Optimizer as GPS</h2>
         <p className="text-gray-700 mb-4 leading-relaxed">
-          When you write SQL, you tell the database <em>what</em> data you want — not <em>how</em>
+          When you write SQL, you tell the database <em>what</em> data you want — not <em>how</em>{' '}
           to get it. The Query Optimizer bridges this gap by acting as a GPS routing algorithm:
         </p>
         <div className="grid md:grid-cols-3 gap-4">

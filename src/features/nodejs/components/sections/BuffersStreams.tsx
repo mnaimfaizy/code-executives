@@ -204,7 +204,7 @@ pipeline(readable, transform, writable,
       <CTASection
         title="Next: Scaling Node.js"
         description="Learn how to use all CPU cores with Clustering and Worker Threads."
-        buttonText="Continue to Scaling →"
+        buttonText="Continue to Scaling"
         onButtonClick={() => navigateToSection('Scaling')}
         colorScheme="green"
       />

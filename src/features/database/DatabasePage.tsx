@@ -48,7 +48,7 @@ const DatabasePage: React.FC = () => {
   return (
     <>
       <SEO
-        title="Database & DBMS - Code Executives"
+        title="Database & DBMS"
         description="Master database internals, DBMS architecture, SQL optimization, B-Tree indexing, ACID transactions, and the comparative engines of Oracle vs PostgreSQL through interactive visualizations."
         keywords={[
           'database',

@@ -375,7 +375,7 @@ const QueryProcessor: React.FC = () => {
             <code className="bg-white px-1 rounded text-xs">EXPLAIN (ANALYZE, BUFFERS)</code>. If{' '}
             <em>rows=1000</em> but <em>actual rows=1,000,000</em> — you have a cardinality
             estimation problem. Run{' '}
-            <code className="bg-white px-1 rounded text-xs">ANALYZE tablename</code> and consider
+            <code className="bg-white px-1 rounded text-xs">ANALYZE tablename</code> and consider{' '}
             <code className="bg-white px-1 rounded text-xs">CREATE STATISTICS</code> for correlated
             columns.
           </p>
