@@ -111,6 +111,8 @@ describe('useQuizSession and progress', () => {
     const record = vi.spyOn(progress, 'recordQuizResult');
     const second = await openQuiz();
     await waitFor(() => expect(second.result.current.latestResult?.status).toBe('timed-out'));
+    // The learner has not seen this result yet, so it still counts as new
+    expect(second.result.current.isLatestResultNew).toBe(true);
     expect(record).toHaveBeenCalledTimes(1);
     expect(second.result.current.milestonesReached).toEqual([]);
     expect(progress.readStoredProgressRecord()?.milestones[MILESTONE_ID]).toBeUndefined();
@@ -120,6 +122,7 @@ describe('useQuizSession and progress', () => {
     record.mockClear();
     const third = await openQuiz();
     expect(third.result.current.recentResults).toHaveLength(1);
+    expect(third.result.current.isLatestResultNew).toBe(false);
     expect(record).not.toHaveBeenCalled();
   });
 

@@ -63,6 +63,7 @@ const ModuleQuizSection: React.FC<ModuleQuizSectionProps> = ({ moduleId }) => {
     remainingSeconds,
     recentResults,
     latestResult,
+    isLatestResultNew,
     milestonesReached,
     startAttempt,
     restartAttempt,
@@ -75,7 +76,12 @@ const ModuleQuizSection: React.FC<ModuleQuizSectionProps> = ({ moduleId }) => {
   } = useQuizSession(moduleId);
 
   useEffect(() => {
-    if (!latestResult || latestToastResultId.current === latestResult.attemptId) {
+    // A result read back from storage is on the page already; only a new one is news
+    if (
+      !latestResult ||
+      !isLatestResultNew ||
+      latestToastResultId.current === latestResult.attemptId
+    ) {
       return;
     }
 
@@ -87,7 +93,7 @@ const ModuleQuizSection: React.FC<ModuleQuizSectionProps> = ({ moduleId }) => {
       )}.`,
       4000
     );
-  }, [latestResult, moduleConfig.title, showToast]);
+  }, [isLatestResultNew, latestResult, moduleConfig.title, showToast]);
 
   const currentQuestionAnswer = currentQuestion ? getAnswer(currentQuestion.id) : null;
   const totalQuestions = activeAttempt?.questionIds.length ?? bank?.questionsPerAttempt ?? 5;

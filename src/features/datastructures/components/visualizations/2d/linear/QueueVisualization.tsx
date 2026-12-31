@@ -331,7 +331,7 @@ export const QueueVisualization: React.FC<QueueVisualizationProps> = ({
           />
         </div>
 
-        <div className="flex space-x-2">
+        <div className="flex flex-wrap gap-2">
           <button
             onClick={() => handleOperation('enqueue')}
             disabled={isAnimating || !inputValue || queue.length >= maxSize}

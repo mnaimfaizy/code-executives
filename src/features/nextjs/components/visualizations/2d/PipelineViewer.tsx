@@ -28,13 +28,12 @@ interface PipelineMetrics {
 }
 
 const calculateMetrics = (flow: RequestFlowStep[]): PipelineMetrics => {
-  const completedSteps = flow.filter((step) => step.status === 'completed');
   const middlewareSteps = flow.filter((step) => step.type === 'middleware');
   const handlerSteps = flow.filter((step) => step.type === 'route-handler');
   const errorSteps = flow.filter((step) => step.status === 'error');
 
   return {
-    totalDuration: completedSteps.reduce((sum, step) => sum + (step.duration || 0), 0),
+    totalDuration: flow.reduce((sum, step) => sum + (step.duration || 0), 0),
     middlewareCount: middlewareSteps.length,
     handlerDuration: handlerSteps.reduce((sum, step) => sum + (step.duration || 0), 0),
     responseSize: 0, // Would be calculated from actual response data
@@ -192,7 +191,7 @@ const PipelineViewer: React.FC<PipelineViewerProps> = ({
 
   // Get connection path between steps
   const getConnectionPath = (fromStep: RequestFlowStep, toStep: RequestFlowStep) => {
-    const fromX = fromStep.position.x + 80; // Half width of step
+    const fromX = fromStep.position.x + 64; // Half width of step
     const fromY = fromStep.position.y + 30; // Half height of step
     const toX = toStep.position.x;
     const toY = toStep.position.y + 30;
@@ -301,7 +300,7 @@ const PipelineViewer: React.FC<PipelineViewerProps> = ({
           {activeFlow.map((step) => (
             <div
               key={step.id}
-              className={`absolute w-40 h-16 rounded-lg border-2 cursor-pointer transition-all duration-300 flex flex-col items-center justify-center text-center text-xs font-medium ${getStepColor(
+              className={`absolute w-32 h-16 rounded-lg border-2 cursor-pointer transition-all duration-300 flex flex-col items-center justify-center text-center text-xs font-medium ${getStepColor(
                 step
               )} ${selectedStep?.id === step.id ? 'ring-2 ring-blue-500 shadow-lg' : ''}`}
               style={{
